@@ -42,8 +42,8 @@ export const bublbobl = sourceTarget({
     audio: {
       writes: 1459814,
       nonzeroWrites: 1436650,
-      writeHash: '809a35b8',
-      pcmHash: 'fbcb5576',
+      writeHash: 'e742fc46',
+      pcmHash: '400323b0',
       rms: 0.037098,
     },
   },

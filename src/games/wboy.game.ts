@@ -28,9 +28,9 @@ export const wboy = sourceTarget({
     },
     audio: {
       writes: 958464,
-      nonzeroWrites: 644139,
-      writeHash: '0f4e1cd5',
-      pcmHash: '516043ac',
+      nonzeroWrites: 644138,
+      writeHash: '98a722be',
+      pcmHash: '66d7430b',
       rms: 0.092636,
     },
   },

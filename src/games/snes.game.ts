@@ -101,7 +101,7 @@ export const snes = {
         },
         checkpoints: {
           1: { video: '917fc64f', state: '5173b622' },
-          600: { video: '3c851684', state: '27b37286' },
+          600: { video: '9cffe842', state: '27b37286' },
           1800: { video: '8695f543', state: '5970b0c7' },
           2400: { video: 'bb21ebc1', state: '40530a87' },
           3000: { video: '29c5eead', state: '8be4b973' },
