@@ -478,6 +478,8 @@ export interface Device {
   needsTick?(): boolean;
   /** Seconds until the soonest armed timer of this device or one inside it fires. */
   untilNextTimer?(): number;
+  /** Gives up the exact expiries timers armed at power-on took from a board whose rounds turn out not to end at timers. */
+  dropArmedExactTimes?(): void;
   /** The armed timer due soonest (IrDevice.soonestTimer): its exact expiry, and re-anchoring its countdown to it. */
   soonestTimer?(): { exactDueAttos(): bigint | undefined; anchorTo(now: bigint): number; anchorAt(seconds: number): number } | undefined;
   /** Host a device_execute_interface time slice in device cycles. */
@@ -1190,6 +1192,17 @@ class IrTimer {
     return ['remainingSeconds', 'disabledSeconds', 'intervalSeconds', 'period', 'parameter', 'adjustmentGeneration', 'expiry', 'exactExpiry', 'exactPeriod'];
   }
 
+  /** exactExpiry was counted from the board's exact time when armed, not the device's own. */
+  private armedExact = false;
+
+  /** Gives up an exact expiry counted from the board's time (see dropArmedExactTimes). */
+  dropArmedExact(): void {
+    if (!this.armedExact) return;
+    this.armedExact = false;
+    this.exactExpiry = undefined;
+    this.exactPeriod = undefined;
+  }
+
   /** The expiry exactly while the timer is armed, when it is known (see exactExpiry). */
   exactDue(): ExactAttotime | undefined {
     return Number.isFinite(this.remainingSeconds) ? this.exactExpiry : undefined;
@@ -1271,6 +1284,7 @@ class IrTimer {
     // MAME clamps a start delay in the past to now: the timer fires at once.
     // A sub-nanosecond negative is what a duration measured against the
     // instruction-time device clock comes to when the deadline is "now".
+    this.armedExact = false;
     this.remainingSeconds = Number.isFinite(delay) ? Math.max(0, delay) : Infinity;
     let expiry = armed + this.remainingSeconds;
     // A delay too small to move a double of the clock's size still moves
@@ -1289,6 +1303,7 @@ class IrTimer {
       const from = timerCallbackDepth > 0 ? timerExactExpiry : timerArmExact?.();
       if (from) {
         this.exactExpiry = attotimeBinary('+', from, delay > 0 ? exactDuration(delay) : ExactAttotime.zero) as ExactAttotime;
+        this.armedExact = true;
       }
     }
     this.exactPeriod = this.exactExpiry && Number.isFinite(this.period) ? exactDuration(this.period) : undefined;
@@ -3123,6 +3138,11 @@ class IrDevice implements Device {
    * The armed timer due soonest, as of the last untilNextTimer(): the board
    * asks right after its own walk, so walking again would only repeat it.
    */
+  dropArmedExactTimes(): void {
+    for (const { timer } of this.timers.values()) timer.dropArmedExact();
+    for (const child of this.children) child.dropArmedExactTimes?.();
+  }
+
   soonestTimer(): IrTimer | undefined {
     return this.soonestFound;
   }

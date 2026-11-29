@@ -1171,14 +1171,16 @@ class IrBoard implements Board {
               // kept and the bus looked up when the space is first used.
               let target = '';
               const processor = () => machine.execution.cpus.find(cpu => cpu.tag === target);
+              // Masked as any access through the space is (programSpace).
+              const inSpace = (address: number): number => this.programAddress(target, address);
               return {
                 set_tag: (tag: string) => {
                   target = String(tag);
                   return 0;
                 },
-                read_byte: (address: number) => this.cpuBuses.get(target)?.read(address) ?? 0xff,
+                read_byte: (address: number) => this.cpuBuses.get(target)?.read(inSpace(address)) ?? 0xff,
                 write_byte: (address: number, data: number) => {
-                  this.cpuBuses.get(target)?.write(address, data);
+                  this.cpuBuses.get(target)?.write(inSpace(address), data);
                   return 0;
                 },
                 data_width: () => {
@@ -2607,9 +2609,15 @@ class IrBoard implements Board {
         bus.install([], { start, end, mirror: Number(mirror) | 0, read, write });
         return 0;
       };
+      // Every access through an address space is masked to it, a driver's as
+      // well as the processor's (a map's global_mask, the address lines the
+      // chip has). Combat's TIA reads the operand at `pc() + 1` through
+      // `space(AS_PROGRAM).read_byte`: f5b3 on a 6507, which is 15b3, read as
+      // unmapped. A shifted space's addresses are its own units, not masked here.
+      const inSpace = (address: number): number => this.programAddress(specification.tag, address);
       const programSpace = {
-        read_byte: (address: number) => bus.read(address),
-        write_byte: (address: number, value: number) => bus.write(address, value),
+        read_byte: (address: number) => bus.read(inSpace(address)),
+        write_byte: (address: number, value: number) => bus.write(inSpace(address), value),
         ...installers(),
         // `install_view(start, end, view)`: the window. A view here overlays
         // the map beneath it entry by entry, and each entry's installs carry
@@ -2647,10 +2655,10 @@ class IrBoard implements Board {
           ? (address: number) => bus.in?.(address) ?? 0xff
           : accessor.space === 'opcodes'
             ? (address: number) => (bus.readOpcode ?? bus.read).call(bus, address)
-            : (address: number) => bus.read(address);
+            : (address: number) => bus.read(inSpace(address));
         const write = accessor.space === 'io'
           ? (address: number, value: number) => bus.out?.(address, value)
-          : (address: number, value: number) => bus.write(address, value);
+          : (address: number, value: number) => bus.write(inSpace(address), value);
         calls[`${accessor.member}.read_byte`] = read;
         calls[`${accessor.member}.write_byte`] = write;
       }
@@ -3734,6 +3742,8 @@ class IrBoard implements Board {
     // Where only seconds are known -- a device running in the round, posted
     // work, a delivery -- the timer keeps no exact expiry.
     this.exactTimeKnown = timerRounds;
+    // Armed at power-on, before this was known (exactMachineTime).
+    if (!timerRounds) for (const device of this.devices.values()) device.dropArmedExactTimes?.();
     // MAME's perfect interleave (schedule.cpp compute_perfect_interleave): the
     // second shortest cycle time, times its execute_min_cycles(), of every
     // device that executes. Asked when a window opens, as clocks may change.
@@ -3942,7 +3952,20 @@ class IrBoard implements Board {
           // round, fell so far behind that the Z80 dropped RDY before the
           // DMA had asked for the bus.
           const behind = (line - this.beamPosition()) * this.lineSeconds();
-          if (behind > 1e-12) advanceTimedHardware(behind);
+          if (behind > 1e-12) {
+            const standing = this.timedHardwareDelivered + this.heldDeviceSeconds;
+            advanceTimedHardware(behind);
+            // What it paid of the processor's last overrun is no longer owed
+            // to a catch-up: the 2600's 6507, held by WSYNC 51 cycles past a
+            // round, sat out the round its overrun covered, and its RIOT was
+            // given those 51 cycles again at the next access (Combat, frame
+            // 329).
+            if (this.timerCpuCarriedCycles > 0) {
+              const paid = (this.timedHardwareDelivered + this.heldDeviceSeconds - standing) / timerSecondsPerCycle();
+              const owed = this.timerCpuCarriedCycles - paid;
+              this.timerCpuCarriedCycles = owed > 1e-6 ? owed : 0;
+            }
+          }
           // Every processor stands at the round's end: the driver's timers
           // due there fire, after the devices' own.
           this.roundTimerArmed = undefined;
@@ -4429,6 +4452,30 @@ class IrBoard implements Board {
   }
 
 
+  /** Each processor's program-space mask, once its device exists (programAddress). */
+  private readonly programMasks = new Map<string, number>();
+
+  /**
+   * An address a driver or a device gives a processor's program space, masked
+   * to it: the map's global_mask and the address lines the chip has (its
+   * space config's width). A shifted space's addresses are its own units and
+   * are left as they are.
+   */
+  private programAddress(tag: string, address: number): number {
+    let mask = this.programMasks.get(tag);
+    if (mask === undefined) {
+      const specification = this.machine.execution.cpus.find(cpu => cpu.tag === tag);
+      const device = (this.cpus.get(tag) as { device?: Device } | undefined)?.device;
+      if (!specification || !device) return address;
+      const config = device.spaceConfig?.(0);
+      const shifted = (specification.space?.addressShift ?? config?.addressShift ?? 0) !== 0;
+      const width = config && config.addressBits < 32 ? 2 ** config.addressBits - 1 : 0xffffffff;
+      mask = shifted ? 0xffffffff : ((specification.mask ?? 0xffffffff) & width) >>> 0;
+      this.programMasks.set(tag, mask);
+    }
+    return mask === 0xffffffff ? address : (address & mask) >>> 0;
+  }
+
   /** A compiled core's STATE_GENPC, or undefined where it publishes none. */
   private processorPc(tag: string): number | undefined {
     const device = (this.cpus.get(tag) as { device?: { stateInt?(index: number): number | undefined } } | undefined)?.device;
@@ -4743,8 +4790,8 @@ class IrBoard implements Board {
   /** A round's start is firing timers due at its base, behind where the devices stand (nextTimerSeconds). */
   private firingTimersDueAtBase = false;
 
-  /** The board's rounds end at timers, so machine time is known exactly (exactMachineTime). */
-  private exactTimeKnown = false;
+  /** The board's rounds end at timers, so machine time is known exactly (exactMachineTime); undefined until worked out. */
+  private exactTimeKnown?: boolean;
 
   /**
    * MAME's `machine().time()` exactly, where the board knows it: a timer's
@@ -4762,8 +4809,14 @@ class IrBoard implements Board {
     // `from_ticks(16, clock())` there, ran on the sound Z80's cycle grid, and
     // counted from seconds it fell 3,318 attoseconds short of it, so a round
     // bounded by its edge left the Z80 a cycle short (one HALT fetch).
+    // A device_start runs before the board has worked out whether its rounds
+    // end at timers, and zero is its time either way; where they do not, the
+    // expiries it gave are dropped once that is known. Double Dragon's two
+    // MSM5205s arm their clocks there: without an exact expiry, one due 69 ps
+    // after a scanline's end fired at it, and the HD6309 lost the cycle MAME's
+    // next round, begun at the MSM5205's own time, has room for.
+    if (!this.schedulerRunning && this.exactTimeKnown !== false) return exactFromAttos(0n);
     if (!this.exactTimeKnown) return undefined;
-    if (!this.schedulerRunning) return exactFromAttos(0n);
     if (!runner) return undefined;
     if (generatedTimerExpiry() !== undefined) return generatedTimerExactExpiry();
     if (this.deliveringDeviceTime || this.runningRoundDevice !== undefined) return undefined;
