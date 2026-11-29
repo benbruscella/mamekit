@@ -3175,7 +3175,13 @@ class IrBoard implements Board {
     const nested = [...this.devices.values()].flatMap(device => device.nestedProcessors?.() ?? []).map(entry => ({
       ...entry, clock: entry.device.cycleClock(), runner: processorRunner(entry.device),
     }));
-    if (nested.length && leader) {
+    // Where the board runs MAME's perfect rounds (perfectRounds, below) they
+    // run in them, after the board's own processors, as MAME schedules them;
+    // stopping on its own clock's grid, one also ends each round there.
+    const nestedInRounds = machine.execution.perfectQuantum === true && machine.execution.perfectQuantumTag !== undefined &&
+      machine.execution.cpus.length > 1 &&
+      (machine.execution.executeDevices ?? []).every(entry => machine.execution.cpus.some(cpu => cpu.tag === entry.tag));
+    if (nested.length && leader && !nestedInRounds) {
       // Where their cycle counts start, on the leader's clock: built with the
       // board, so a board built to load a state into starts from the same
       // point, and each device saves its own count (executedCycles).
@@ -3255,6 +3261,9 @@ class IrBoard implements Board {
       const runner = { run: (cycles: number) => enabled() ? processor.run(cycles) : cycles };
       autonomousProcessors.push(roundProcessor(processor.tag, device, runner,
         () => enabled() ? undefined : 'eating'));
+    }
+    if (nestedInRounds) {
+      for (const entry of nested) autonomousProcessors.push(roundProcessor(entry.tag, entry.device, entry.runner, undefined));
     }
     this.roundProcessors = autonomousProcessors;
     // Firmware MCUs and clocked peripherals share elapsed board time with the
@@ -3762,6 +3771,16 @@ class IrBoard implements Board {
         if (!(cycles !== undefined && cycles > 0)) return undefined;
         quanta.push(cycles / clock);
       }
+      // A mounted card's processors execute too: with Super Mario Kart's
+      // DSP-1 (four cycles at 8 MHz) MAME's rounds are 500 ns, not the
+      // S-SMP's 977, and the 5A22's poll of the S-SMP's port sees its reply
+      // one poll sooner.
+      for (const { device } of [...this.devices.values()].flatMap(entry => entry.nestedProcessors?.() ?? [])) {
+        const clock = device.cycleClock();
+        if (!(clock > 0) || !device.methodNames().includes('execute_min_cycles')) continue;
+        const cycles = device.call('execute_min_cycles') as number;
+        if (cycles > 0) quanta.push(cycles / clock);
+      }
       return quanta.sort((left, right) => left - right)[1];
     };
     this.frameRunner = new GeneratedFrameRunner({
@@ -3819,18 +3838,21 @@ class IrBoard implements Board {
             // the round and took its NMI a HALT fetch (4 cycles) before MAME's.
             if (standing > 1e-12) {
               const ahead = Number(due - baseAttos) * 1e-18;
-              if (Math.abs(ahead - (soonest + standing)) <= EXACT_ANCHOR_LIMIT_SECONDS) {
-                exactUntil = ahead;
-              } else if (Math.abs(ahead - soonest) <= EXACT_ANCHOR_LIMIT_SECONDS) {
-                // The countdown agrees with the expiry from the base, not from
-                // where the devices stand: counted from them it overshoots by
-                // their whole lead. It is put back on the expiry from there.
-                // Battlezone's vector generator re-armed from its last expiry
-                // while the devices stood a 6502 cycle less 1 ns past the base;
-                // the round ran that far beyond MAME's, the POKEY took the
-                // cycle MAME's leaves for the next round, and its RANDOM read a
-                // step ahead at frame 209.
-                soonest = timer.anchorTo(baseAttos + BigInt(Math.round(standing * 1e18)));
+              // The countdown runs either from where the devices stand or from
+              // the base (a timer armed between timeslices): whichever agrees
+              // with the expiry better. From the base, it overshoots by the
+              // devices' whole lead, and is put back on the expiry from where
+              // they stand. Battlezone's vector generator re-armed from its
+              // last expiry while the devices stood a 6502 cycle less 1 ns
+              // past the base; the round ran that far beyond MAME's, the POKEY
+              // took the cycle MAME's leaves for the next round, and its
+              // RANDOM read a step ahead at frame 209. R-Type's 8259, armed for
+              // now by the scanline timer with the devices 0.9 ns ahead, was
+              // never due at the base and fired inside the V30's slice.
+              const fromDevices = Math.abs(ahead - (soonest + standing));
+              const fromBase = Math.abs(ahead - soonest);
+              if (Math.min(fromDevices, fromBase) <= EXACT_ANCHOR_LIMIT_SECONDS) {
+                if (fromBase < fromDevices) soonest = timer.anchorTo(baseAttos + BigInt(Math.round(standing * 1e18)));
                 exactUntil = ahead;
               }
               return;
@@ -3883,7 +3905,10 @@ class IrBoard implements Board {
           // No timer fires inside the round: the device clock stops short of
           // the soonest, and the rest waits for the round's end. One the clock
           // has passed already holds it where it stands.
-          this.roundTimerBudget = soonest > 1e-9 ? soonest - 1e-9 : soonest + headroom > 1e-10 ? 0 : Infinity;
+          // Nor a timer a few picoseconds off that is held exactly and so not
+          // due yet: given no bound, Double Dragon's devices ran past its FM
+          // timer 130 ns on, in a round an MSM5205 37 ps away ended.
+          this.roundTimerBudget = soonest > 1e-9 ? soonest - 1e-9 : dueAtBase() ? Infinity : 0;
           // A timer armed inside the round that falls due before its end ends
           // the running slice and becomes the round's bound, as MAME's
           // emu_timer::adjust aborts the timeslice for a new soonest timer.
@@ -4184,11 +4209,18 @@ class IrBoard implements Board {
           // a settle asks only for what lies beyond it; measured without it,
           // each line's settle held the same shortfall again.
           const reached = this.timedHardwareDelivered + this.heldDeviceSeconds;
-          if (reached < -owed) advanceTimedHardware(-owed - reached);
+          // The overrun runs no timer that MAME's rounds have not reached: the
+          // settle stops short of the soonest and leaves the rest owed. R-Type's
+          // V30 overran line 192 of frame 328 by 875 ns, and its YM2151's
+          // timer, 706 ns past the line, raised the sound Z80's IRQ there, an
+          // instruction early.
+          const pay = -owed - reached;
+          const room = this.roundTimers && owed < 0 ? Math.max(0, soonestTimer() - 1e-9) : Infinity;
+          if (pay > 0) advanceTimedHardware(Math.min(pay, room));
           // Settled to where the processor stands, its last overrun included:
           // nothing is still carried for a catch-up to pay, and paying it again
           // ran the 2C02 an OAM DMA's overrun ahead of the CPU (#184).
-          if (this.deviceClockFollowsProcessors) this.timerCpuCarriedCycles = 0;
+          if (this.deviceClockFollowsProcessors) this.timerCpuCarriedCycles = pay > room && this.catchUpDeviceTime ? (pay - room) / timerSecondsPerCycle() : 0;
           for (const tick of this.peripheralTicks) tick(seconds);
           // Driver-armed one-shots expire at the line boundary at or after
           // their time, which is the finest grain this schedule offers -- the
@@ -4466,7 +4498,10 @@ class IrBoard implements Board {
     if (mask === undefined) {
       const specification = this.machine.execution.cpus.find(cpu => cpu.tag === tag);
       const device = (this.cpus.get(tag) as { device?: Device } | undefined)?.device;
-      if (!specification || !device) return address;
+      if (!specification) return address;
+      // Before its device exists only the map's mask is known, and not kept.
+      if (!device) return specification.space?.addressShift || specification.mask === undefined
+        ? address : (address & specification.mask) >>> 0;
       const config = device.spaceConfig?.(0);
       const shifted = (specification.space?.addressShift ?? config?.addressShift ?? 0) !== 0;
       const width = config && config.addressBits < 32 ? 2 ** config.addressBits - 1 : 0xffffffff;

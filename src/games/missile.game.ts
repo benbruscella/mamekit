@@ -45,8 +45,8 @@ export const missile = sourceTarget({
     audio: {
       writes: 1258291,
       nonzeroWrites: 1258289,
-      writeHash: '1a244c24',
-      pcmHash: '51b421c8',
+      writeHash: 'bd3d048b',
+      pcmHash: 'b0fecfc3',
       rms: 0.942298,
     },
   },

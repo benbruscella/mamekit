@@ -3141,6 +3141,7 @@ class IrDevice implements Device {
   dropArmedExactTimes(): void {
     for (const { timer } of this.timers.values()) timer.dropArmedExact();
     for (const child of this.children) child.dropArmedExactTimes?.();
+    this.slotChild?.dropArmedExactTimes?.();
   }
 
   soonestTimer(): IrTimer | undefined {

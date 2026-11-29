@@ -83,6 +83,14 @@ metadata:
 - `compare --against HEAD` is empty when the work is already committed (the user commits mid-session): check `changed` in `.cache/compare/overlay/<sha>/.overlay.json`, and git log, before quoting "same". It also never sees compiler changes.
 - The anchor change also fixed mslug (RAM identical on every compared frame, was 277) and moved rtype 92 -> 122.
 
+**qbert, combat, ddragon, rtype closed (2026-11-29, after "303 12"):** all timer/round exactness, found by `diverge` on the differing bytes then a probe of `frameRunner.onRound/onRoundEnd/nextTimerSeconds`.
+- qbert (369): sound_manager 50 Hz bound was float seconds; `exactStreamsUpdate` = count * period.
+- combat (329): `space().read_byte` unmasked (6507 = 13 lines, width from the CPU device's spaceConfig; `programAddress`); the RIOT lost 51 cycles because onRoundEnd paid the CPU's overrun without reducing `timerCpuCarriedCycles`.
+- ddragon (1058): MSM5205 timers armed in device_start had no exact expiry (exactTimeKnown unset then), fired 69 ps early inside the 100 ps tolerance; then `roundTimerBudget` became Infinity for a timer < 100 ps off, so the YM timer fired in-round. `dropArmedExactTimes` removes them on non-timer-round boards AND must visit slotChild (without it C64 tape pictures got worse).
+- rtype (90 -> 122 -> 328 -> exact): 8259 timer due at the base, devices 0.9 ns ahead, never fired by the due loop (pick the closer of the two countdown readings); the line settle paid the V30's overrun past the YM2151's timer.
+- smkart (84 -> 86): DSP-1 is the third executing processor (interleave 500 ns, not 977) and runs in rounds now. Left: MAME's hblank driver timer ends rounds; making ALL driver timers end perfect rounds still breaks SMW at frame 86 (tried again, reverted).
+- Wrong turns to skip: `as_ticks` rounding (combat), `heldDeviceSeconds` (combat), 64 kHz S-SMP tick (smkart).
+
 **Open:**
 - ddragon frame 1058: the main IRQ lands one 6309 instruction early.
 - elevator frame 893: the MCU sits out by 1.7 fs inside the perfect-quantum window.

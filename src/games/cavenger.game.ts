@@ -24,9 +24,9 @@ export const cavenger = sourceTarget({
     },
     audio: {
       writes: 958171,
-      nonzeroWrites: 527165,
-      writeHash: '3acfe2ff',
-      pcmHash: 'b6d6196a',
+      nonzeroWrites: 527164,
+      writeHash: 'c0c5818e',
+      pcmHash: 'fb47270c',
       rms: 0.110566,
     },
   },
