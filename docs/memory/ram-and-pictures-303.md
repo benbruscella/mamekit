@@ -91,6 +91,13 @@ metadata:
 - smkart (84 -> 86): DSP-1 is the third executing processor (interleave 500 ns, not 977) and runs in rounds now. Left: MAME's hblank driver timer ends rounds; making ALL driver timers end perfect rounds still breaks SMW at frame 86 (tried again, reverted).
 - Wrong turns to skip: `as_ticks` rounding (combat), `heldDeviceSeconds` (combat), 64 kHz S-SMP tick (smkart).
 
+**Computers (2026-11-30, continued in #307 on branch 307-typed-keys-ram-and-pictures; #304 merged at 303 18):**
+- 14 computer goldens re-recorded for the typed-key fix (two rounds and acceptance agree; CI not yet checked). c64p:ultimax unchanged.
+- Typed keys: natural-keyboard pressed at the start of the frame its 50 ms elapsed; MAME's timer fires mid-frame and ports show it at the next ioport update. The BUFFER (busy(), so PLAY) must still move at the timer: delaying both wrecks every tape. Fixes c64/c64p cartridge contracts, most of c64p quickload, c64 tape 4316 -> 192 px, spectrum tape 4500; c64p tape 619 -> 667.
+- `compare --against` cannot judge it: acceptance-harness.ts imports src/runtime/natural-keyboard.ts, so both sides have the tree's. Compare with a previous full run's figures instead.
+- The c64/c64p "disk frame 1" rows were a RAM offset of +1; the +1 itself came from the typing lead.
+- Tried and backed out: settling the C64's devices to the processor (deviceClockFollowsProcessors where a perfect quantum runs executing devices on device time). VIC-II then stays level with the 6510 (it slipped twice by a cycle during boot: the beam's period is the exact 14.318181 MHz/14, MAME's CPU and VIC use 1022727 Hz) and c64 BASIC boot matches MAME (d012 poll), c64 disk RAM 2.4 -> 0.3 bytes/frame; but c64p cartridge is no longer exact at 300 and quickload at 1800/2100. Patch: .mamekit/c64-clock-follows-cpu.patch.
+
 **Open:**
 - ddragon frame 1058: the main IRQ lands one 6309 instruction early.
 - elevator frame 893: the MCU sits out by 1.7 fs inside the perfect-quantum window.
