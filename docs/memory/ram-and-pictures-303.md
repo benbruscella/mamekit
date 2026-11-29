@@ -1,6 +1,6 @@
 ---
 name: ram-and-pictures-303
-description: "#303 (branch 303-ram-and-pictures-still-off-mame): diverge --list/--around, hosted-processor taps, and the scheduler rules that closed wboy, matmania, elevator to 892"
+description: "#303 (branch 303-ram-and-pictures-still-off-mame): diverge --list/--around/--watch, hosted taps, scheduler rules that closed wboy, matmania, junglek, arkanoid, carnival, bzone; elevator 893 open"
 metadata:
   node_type: memory
   type: project
@@ -72,9 +72,14 @@ metadata:
 - carnival: `m_screen->hblank()` was unbound (fell to memberCall → never blank), and `beamHpos` returned pixel 0 in one-line rounds (runningBeam declines them; generated cores call timing() only at slice ends). Now `beamHblank` is bound for drivers and devices, and hpos asks `runningBeam(cycles, true)`. vpos left alone. RAM identical 1800 (was 159), pixels 0. Only carnival reads hblank; hpos readers galaxian/scramble/jumpbug/frogger unchanged (compare --against HEAD: same).
 - elevator 893 under the watch: perfect-window steps put our MCU one instruction ahead at a poll (MAME db, ours dd). All three processors' local times sit exactly on MAME's truncated cycle grids (mod 0), and the window quantum is MAME's (Z80 min_cycles 1 → 333333333333). Remaining suspect: where the main Z80's partial-instruction slices end (our targets get pulled to its local after 1-2 cycle runs); needs MAME's per-slice cycles, which Lua can't read.
 
+**bzone closed (2026-11-29, uncommitted):** RAM identical 1800 frames (was 49). Two causes, both POKEY RANDOM (182a) a step off:
+- `attotime::from_hz(clock) * cycles` (avg run_state_machine re-arm) was a bare float `*`: expiry 1.27 ps short, POKEY lost a cycle (frame 49). `markAttotimeFactoryProducts` (exact-attotime-marking.ts) marks `*`/`/` with an `attotime::from_*` call operand as attotime. Needs `--build-app` (device IR), not a single-target gen.
+- Frame 209: devices stood 660 ns (a 6502 cycle less 1 ns) ahead of the base; the AVG countdown agreed with the exact expiry *from the base*, so boundExactly's "ahead" branch (which compared against countdown + standing) fell back to the countdown and the round overshot MAME's by the lead. Now that branch also accepts `|ahead - soonest| <= limit` and anchors the countdown from the devices (`timer.anchorTo`).
+- The 17-bit LFSR shifts right: each RANDOM byte is the previous >> 1. 2c after 58 = one step AHEAD, not behind.
+- Probe method: runGameAcceptance with onBoard wrapping frameRunner.nextTimerSeconds / onRoundEnd, printing exact targets mod the POKEY period. Write probe output to a file (piped through grep|tail, one hung silent).
+
 **Open:**
 - ddragon frame 1058: the main IRQ lands one 6309 instruction early.
 - elevator frame 893: the MCU sits out by 1.7 fs inside the perfect-quantum window.
 - elevator frame 892 cause, seen from the main side: it polls the security MCU's status `8801` (taitosjsec ZLSTATUS, under perfect_quantum(10us)) and ours reports ready one poll (6 us) before MAME's.
-- arkanoid frame 10 (RAM c7fb at 61): `d00c` bit 6 (the inverted host flag) clears 22 us (4 polls) early in ours, every command. The MCU's accesses are identical in time on both sides (PC2 rising at 166758.67 us), so only the round boundary differs: ours 166814.67 = main CPU's d018 write (set_input_line synchronize cut at 166648) + 1/6000 s; MAME's fits 160000 (sound_manager 50 Hz) + 41 quanta = 166833.33, i.e. MAME behaves as if that write did not cut the round. Skipping our cross-processor line synchronize (temporary dist switch) made it worse (frame 13), so the cut matters somewhere. Unresolved; reading diexec/schedule.cpp gives MAME the cut too.
 - These need MAME's scheduler state, which the oracle doesn't record. [[mame-scheduler-synchronize]]

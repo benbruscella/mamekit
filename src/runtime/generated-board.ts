@@ -3801,7 +3801,20 @@ class IrBoard implements Board {
             // the round and took its NMI a HALT fetch (4 cycles) before MAME's.
             if (standing > 1e-12) {
               const ahead = Number(due - baseAttos) * 1e-18;
-              if (Math.abs(ahead - (soonest + standing)) <= EXACT_ANCHOR_LIMIT_SECONDS) exactUntil = ahead;
+              if (Math.abs(ahead - (soonest + standing)) <= EXACT_ANCHOR_LIMIT_SECONDS) {
+                exactUntil = ahead;
+              } else if (Math.abs(ahead - soonest) <= EXACT_ANCHOR_LIMIT_SECONDS) {
+                // The countdown agrees with the expiry from the base, not from
+                // where the devices stand: counted from them it overshoots by
+                // their whole lead. It is put back on the expiry from there.
+                // Battlezone's vector generator re-armed from its last expiry
+                // while the devices stood a 6502 cycle less 1 ns past the base;
+                // the round ran that far beyond MAME's, the POKEY took the
+                // cycle MAME's leaves for the next round, and its RANDOM read a
+                // step ahead at frame 209.
+                soonest = timer.anchorTo(baseAttos + BigInt(Math.round(standing * 1e18)));
+                exactUntil = ahead;
+              }
               return;
             }
             // Only drift: the countdown carries what the exact expiry does not
