@@ -44,8 +44,8 @@ export const elevator = sourceTarget({
     audio: {
       writes: 729907,
       nonzeroWrites: 728268,
-      writeHash: '61ec590f',
-      pcmHash: 'd86c4c31',
+      writeHash: '9bab73eb',
+      pcmHash: '6fc82cad',
       rms: 0.274962,
     },
   },

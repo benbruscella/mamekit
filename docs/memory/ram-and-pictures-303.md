@@ -72,11 +72,16 @@ metadata:
 - carnival: `m_screen->hblank()` was unbound (fell to memberCall → never blank), and `beamHpos` returned pixel 0 in one-line rounds (runningBeam declines them; generated cores call timing() only at slice ends). Now `beamHblank` is bound for drivers and devices, and hpos asks `runningBeam(cycles, true)`. vpos left alone. RAM identical 1800 (was 159), pixels 0. Only carnival reads hblank; hpos readers galaxian/scramble/jumpbug/frogger unchanged (compare --against HEAD: same).
 - elevator 893 under the watch: perfect-window steps put our MCU one instruction ahead at a poll (MAME db, ours dd). All three processors' local times sit exactly on MAME's truncated cycle grids (mod 0), and the window quantum is MAME's (Z80 min_cycles 1 → 333333333333). Remaining suspect: where the main Z80's partial-instruction slices end (our targets get pulled to its local after 1-2 cycle runs); needs MAME's per-slice cycles, which Lua can't read.
 
-**bzone closed (2026-11-29, uncommitted):** RAM identical 1800 frames (was 49). Two causes, both POKEY RANDOM (182a) a step off:
+**bzone closed (2026-11-29, committed in "303 12"):** RAM identical 1800 frames (was 49). Two causes, both POKEY RANDOM (182a) a step off:
 - `attotime::from_hz(clock) * cycles` (avg run_state_machine re-arm) was a bare float `*`: expiry 1.27 ps short, POKEY lost a cycle (frame 49). `markAttotimeFactoryProducts` (exact-attotime-marking.ts) marks `*`/`/` with an `attotime::from_*` call operand as attotime. Needs `--build-app` (device IR), not a single-target gen.
 - Frame 209: devices stood 660 ns (a 6502 cycle less 1 ns) ahead of the base; the AVG countdown agreed with the exact expiry *from the base*, so boundExactly's "ahead" branch (which compared against countdown + standing) fell back to the countdown and the round overshot MAME's by the lead. Now that branch also accepts `|ahead - soonest| <= limit` and anchors the countdown from the devices (`timer.anchorTo`).
 - The 17-bit LFSR shifts right: each RANDOM byte is the previous >> 1. 2c after 58 = one step AHEAD, not behind.
 - Probe method: runGameAcceptance with onBoard wrapping frameRunner.nextTimerSeconds / onRoundEnd, printing exact targets mod the POKEY period. Write probe output to a file (piped through grep|tail, one hung silent).
+
+**Corrections (2026-11-29):**
+- `beamHpos` is also `update_now()`'s column: dkong, dkongjr, qix, tutankham, upndown, wboy, spectrum and spec128 use it as well as the direct hpos readers. The carnival change made the Spectrum tape pictures better (mminer exact at 3 more frames; spec128 @1200 6808 -> 880 px).
+- `compare --against HEAD` is empty when the work is already committed (the user commits mid-session): check `changed` in `.cache/compare/overlay/<sha>/.overlay.json`, and git log, before quoting "same". It also never sees compiler changes.
+- The anchor change also fixed mslug (RAM identical on every compared frame, was 277) and moved rtype 92 -> 122.
 
 **Open:**
 - ddragon frame 1058: the main IRQ lands one 6309 instruction early.

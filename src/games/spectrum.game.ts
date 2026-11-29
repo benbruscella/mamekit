@@ -76,10 +76,10 @@ export const spectrum = {
       },
       checkpoints: {
         1: { video: '4ef8340c', state: '193331aa' },
-        300: { video: '1a718cf8', state: 'e8e5219a' },
-        1200: { video: 'f25a276a', state: '608611e4' },
-        6000: { video: 'f7eeaefb', state: 'a970f672' },
-        11000: { video: '3988ec74', state: '11167c63' },
+        300: { video: 'bcadfb8b', state: 'e8e5219a' },
+        1200: { video: 'aa33e1a3', state: '608611e4' },
+        6000: { video: '98ed6d64', state: 'a970f672' },
+        11000: { video: '777b1e74', state: '11167c63' },
         12000: { video: '2c06353a', state: '7b2c2c97' },
       },
       audio: {

@@ -30,6 +30,20 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Battlezone, Arkanoid, Carnival, Jungle King, Metal Slug and Pac-Man match MAME's memory: exact timers, hosted MCU lines, the beam's column ([#303](https://github.com/benbruscella/mamekit/issues/303))
+
+**For players:** Jungle King's sprite collisions work. The Simpsons draws its layers in the right order, and the ZX Spectrum's tape-loading pictures are closer to MAME's. Battlezone, Arkanoid, Carnival, Metal Slug, Pac-Man and Ms. Pac-Man now have the same memory as MAME on every frame compared with no input.
+
+**Under the hood:**
+- `attotime::from_*` products stay exact (`markAttotimeFactoryProducts`). Battlezone's vector generator re-armed its timer 1.27 ps short, which cost the POKEY a cycle.
+- A device timer whose countdown agrees with its exact expiry from the round's base is put back on it when the devices stand ahead of the base. Battlezone's rounds had run 660 ns past MAME's; Metal Slug and R-Type (first difference 92 -> 122) gained too.
+- A hosted processor's own input-line changes synchronize, as MAME's do, and end its slice. Arkanoid's main CPU had seen its MCU's flag clear 22 us early.
+- `screen.hblank()` is bound, and `hpos()` (and so `update_now()`) follows the running processor in one-line rounds (Carnival, the Spectrum's border).
+- Indexed `&=` through a pointer uses the element's type (Jungle King's collision rectangles).
+- Synchronized work drains only when due and bounds a round on its exact time; a soft reset is a zero-delay timer that re-arms periodic interrupts; NMI edges are kept under HALT; `add_quantum` is modelled (R-Type).
+- Pac-Man's interrupt-vector write no longer clears the IRQ line. `konami_sortlayers` compiles and zoomed sprites use MAME's truncated steps (The Simpsons).
+- `mamekit diverge` gains `--list`, `--around`, taps on hosted processors, and `--watch`, which logs other processors' PCs with each access on both sides.
+
 ### Qix, Wardner, the Namco four, Mortal Kombat and NBA Jam match MAME: the MC6845 re-bases the screen, a reset keeps time, held CPUs run last ([#300](https://github.com/benbruscella/mamekit/issues/300))
 
 **For players:** Nothing visible in most games. Qix runs exactly as MAME does, through a reset too: its memory matches MAME's on every compared frame, with and without input. Wardner's memory matches MAME's on every compared frame too, where it left MAME at the first, and so do Dig Dug's, Xevious's, Galaga's and Pole Position's. Mortal Kombat and NBA Jam already matched MAME; the tool comparing them was wrong.
