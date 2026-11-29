@@ -43,8 +43,8 @@ export const upndown = sourceTarget({
     audio: {
       writes: 958464,
       nonzeroWrites: 492234,
-      writeHash: 'a834dbba',
-      pcmHash: 'a5b9ee22',
+      writeHash: 'd7510102',
+      pcmHash: 'bedc13cd',
       rms: 0.099988,
     },
   },

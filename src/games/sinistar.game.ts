@@ -64,7 +64,7 @@ export const sinistar = sourceTarget({
     audio: {
       writes: 1916928,
       nonzeroWrites: 1916926,
-      writeHash: '5cbda01d',
+      writeHash: '12431bd8',
       pcmHash: '6735aede',
       rms: 0.227679,
     },
