@@ -1244,6 +1244,11 @@ export class GeneratedFrameRunner {
     return this.base.exact;
   }
 
+  /** The longest a round outside a perfect_quantum window runs, in seconds. */
+  quantumSeconds(): number {
+    return this.roundQuantum * 1e-18;
+  }
+
   /**
    * The running processor's local time `elapsedCycles` into its slice, in
    * total attoseconds, as MAME's `local_time()` has it; undefined outside a

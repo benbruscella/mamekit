@@ -39,6 +39,7 @@ import { attotimeSecondsFromTicks, ExactAttotime, exactFromAttos, exactToAttos }
 import { callLinksGeneration, DEFAULT_CONSTANTS, GENERATED_STRUCT, generatedVector, noteCallLinksChanged, noteUnresolvedCall, resizableBuffer, prepareGeneratedMachinePositional, resizeGeneratedContainer } from '../ir/execute.ts';
 import { walkOperations, walkExpressions } from '../ir/walk.ts';
 import { GeneratedFrameRunner, screenPeriods } from './generated-frame.ts';
+import { hzToAttoseconds } from './attotime.ts';
 import {
   GeneratedMameVideoPrimitives,
   GeneratedVideoRenderer,
@@ -3693,6 +3694,13 @@ class IrBoard implements Board {
     // processors is only where a round ends. Venture's sound CPU read its
     // PIA's CA1 flag a round early without it (#275).
     const streamsUpdateHz = machine.execution.streamsUpdateFrequency;
+    const streamsPeriod = streamsUpdateHz === undefined ? undefined : BigInt(hzToAttoseconds(streamsUpdateHz));
+    /** The sound manager's expiry in total attoseconds, when it is the soonest round-ending timer. */
+    const exactStreamsUpdate = (): bigint | undefined => {
+      const pending = this.pendingTimers.get('sound_manager.update');
+      return pending && streamsPeriod !== undefined && pending.at === this.soonestRoundEnding()
+        ? BigInt(pending.param) * streamsPeriod : undefined;
+    };
     if (timerRounds && streamsUpdateHz !== undefined) {
       const member = 'sound_manager.update';
       this.roundTimerMembers.add(member);
@@ -3901,7 +3909,19 @@ class IrBoard implements Board {
           }
           if (!this.pendingTimers.size) return Math.min(untilDevice, untilWork);
           fireRoundTimers(this.roundBaseSeconds);
-          const untilDriver = soonestRoundTimer(this.roundBaseSeconds);
+          let untilDriver = soonestRoundTimer(this.roundBaseSeconds);
+          // The sound manager's timer stands on an exact 50 Hz grid, and in
+          // seconds its expiry comes back hundreds of attoseconds off, past
+          // the runner's slop: Q*bert's 8088, a whole cycle short of it in the
+          // middle of a REP MOVSW, lost that cycle and broke the copy a word
+          // before MAME's. Worked out only where it bounds the round.
+          if (untilDriver <= Math.min(untilDevice, untilWork) + 1e-12 && untilDriver <= this.frameRunner!.quantumSeconds()) {
+            const exact = exactStreamsUpdate();
+            if (exact !== undefined && this.exactTimeKnown) {
+              const seconds = Number(exact - this.frameRunner!.baseExact()) * 1e-18;
+              if (Math.abs(seconds - untilDriver) <= EXACT_ANCHOR_LIMIT_SECONDS) untilDriver = seconds;
+            }
+          }
           if (untilDriver < this.roundTimerBudget) this.roundTimerBudget = Math.max(0, untilDriver - 1e-9);
           return Math.min(untilDevice, untilDriver, untilWork);
         },
