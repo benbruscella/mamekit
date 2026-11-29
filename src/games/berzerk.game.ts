@@ -32,8 +32,8 @@ export const berzerk = sourceTarget({
     audio: {
       writes: 965839,
       nonzeroWrites: 133290,
-      writeHash: 'e2426541',
-      pcmHash: 'ad38c0d9',
+      writeHash: '06915ee5',
+      pcmHash: 'feb57511',
       rms: 0.019211,
     },
   },

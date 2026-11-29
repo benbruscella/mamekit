@@ -63,7 +63,7 @@ export const joust = sourceTarget({
     audio: {
       writes: 5335448,
       nonzeroWrites: 5330690,
-      writeHash: 'e5a99224',
+      writeHash: '79066c30',
       pcmHash: '4b410092',
       rms: 0.215374,
     },

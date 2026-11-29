@@ -61,8 +61,8 @@ export const mk = sourceTarget({
     audio: {
       writes: 2105769,
       nonzeroWrites: 2104838,
-      writeHash: 'e8f9df58',
-      pcmHash: 'f645ca5c',
+      writeHash: '81d67b87',
+      pcmHash: '0127e6d0',
       rms: 0.087282,
     },
   },

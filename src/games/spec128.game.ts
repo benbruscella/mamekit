@@ -71,10 +71,10 @@ export const spec128 = {
       },
       checkpoints: {
         1: { video: 'bbcdf0e0', state: 'a3526d96' },
-        300: { video: 'd9ebcf40', state: 'a64998f9' },
+        300: { video: 'dbc4e0b0', state: 'a64998f9' },
         3000: { video: '8438bfb5', state: '18bc5121' },
-        8500: { video: '63dd3d82', state: '546812f1' },
-        9000: { video: '7e352ec3', state: '58acb418' },
+        8500: { video: '7c95853f', state: '546812f1' },
+        9000: { video: '852b1901', state: '58acb418' },
       },
       audio: {
         writes: 8636346,

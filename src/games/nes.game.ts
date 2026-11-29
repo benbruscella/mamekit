@@ -247,7 +247,7 @@ export const nes = {
       audio: {
         writes: 1437632,
         nonzeroWrites: 477841,
-        writeHash: '897324f0',
+        writeHash: '2d4f3dbd',
         pcmHash: '94059518',
         rms: 0.014466,
       },

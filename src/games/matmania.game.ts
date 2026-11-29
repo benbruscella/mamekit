@@ -27,7 +27,7 @@ export const matmania = sourceTarget({
     audio: {
       writes: 1002700,
       nonzeroWrites: 1002697,
-      writeHash: '98344120',
+      writeHash: 'be39b7e3',
       pcmHash: '64af45ab',
       rms: 0.194693,
     },

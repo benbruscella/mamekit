@@ -44,8 +44,8 @@ export const rygar = sourceTarget({
     audio: {
       writes: 1622016,
       nonzeroWrites: 1164265,
-      writeHash: '00f0da69',
-      pcmHash: '968b7dc8',
+      writeHash: '7e29b352',
+      pcmHash: '498d95d0',
       rms: 0.068745,
     },
   },

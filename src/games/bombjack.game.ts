@@ -43,7 +43,7 @@ export const bombjack = sourceTarget({
     audio: {
       writes: 1946419,
       nonzeroWrites: 1946414,
-      writeHash: '6c5e2e74',
+      writeHash: 'd11e1fdf',
       pcmHash: '4326a84e',
       rms: 0.115349,
     },

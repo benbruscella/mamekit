@@ -64,7 +64,7 @@ export const spyhunt = sourceTarget({
     audio: {
       writes: 1919999,
       nonzeroWrites: 1919997,
-      writeHash: '28c77012',
+      writeHash: 'f5e0f5e5',
       pcmHash: '1e665a1a',
       rms: 0.685481,
     },

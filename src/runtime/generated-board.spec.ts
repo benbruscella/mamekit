@@ -23,6 +23,7 @@ import type { Cpu, CpuBus } from './generated-cpu.ts';
 import {
   registerGeneratedDevice,
   createDevice,
+  withGeneratedTimerExpiry,
   type Device,
 } from './generated-device.ts';
 
@@ -638,6 +639,46 @@ assert.ok(instructionObservations.some(samples => new Set(samples).size > 1),
   clockedPeripheral = (clockedBoard as unknown as { devices: Map<string, Device> }).devices.get('counter');
 }
 
+// scheduler().synchronize() outside a slice (a device timer's callback) runs
+// what is due by its own time, not work a processor ahead in the round posted
+// for later: that is a timer still to come. Wonder Boy's SN76489 READY timer
+// synchronized through its input merger and ran the main Z80's PIO NMI,
+// posted 143 us further on, before the sound Z80 had caught up to it.
+{
+  const internals = screenHostBoard as unknown as {
+    scheduledWork: { at: number; run: () => void }[];
+    synchronize(run: () => void): void;
+  };
+  screenHostBoard.frame(new Uint32Array(320 * 264));
+  const ran: string[] = [];
+  internals.scheduledWork.push({ at: 10, run: () => ran.push('later') });
+  withGeneratedTimerExpiry(1, () => internals.synchronize(() => ran.push('now')));
+  assert.deepEqual(ran, ['now'], 'work posted for later waits for its time');
+  assert.equal(internals.scheduledWork.length, 1);
+  internals.scheduledWork.length = 0;
+}
+
+// A processor's hold is MAME's suspend mask: RESET and HALT are separate
+// reasons, so clearing one leaves the other. Double Dragon's bankswitch_w
+// clears the sub CPU's HALT while its RESET is still asserted; as one flag,
+// that let the HD63701 run, and its shared RAM stopped answering the main CPU.
+{
+  const internals = screenHostBoard as unknown as {
+    cpuHeld: Map<string, number>;
+    holdCpu(tag: string, reason: number, held: boolean): void;
+    cpuInReset(tag: string): boolean;
+  };
+  const RESET = 0x2;
+  const HALT = 0x1;
+  internals.holdCpu('maincpu', RESET, true);
+  internals.holdCpu('maincpu', HALT, true);
+  internals.holdCpu('maincpu', HALT, false);
+  assert.equal(internals.cpuInReset('maincpu'), true, 'a HALT clear leaves RESET held');
+  assert.equal(internals.cpuHeld.get('maincpu'), RESET);
+  internals.holdCpu('maincpu', RESET, false);
+  assert.equal(internals.cpuHeld.get('maincpu'), 0, 'and with both clear it runs');
+}
+
 // A clocked peripheral's fractional cycles are part of a save state. They are
 // delivered after every instruction, so they run in a plain array, written into
 // the saved record (`hostedCarry`) when a save is taken and read back from it
@@ -1055,6 +1096,47 @@ for (const suspends of [true, false]) {
   } else {
     assert.ok(probe.get('m_backwards') > 0, 'a whole-instruction core services its timers after the instruction');
   }
+}
+
+// A timer a device_start arms stands on an exact expiry where the board's
+// rounds end at timers (time is zero exactly at power-on, before the board has
+// worked out whether they do), and on none where they do not: kept there, the
+// C64's datassette and its card's timers ran on an expiry nothing anchors.
+for (const lockstep of [false, true]) {
+  const powerOnMachine: BoardIr = {
+    ...beamTimerMachine,
+    game: `power-on-timer-${lockstep}`,
+    devices: [{ id: 'device:order', tag: 'probe', type: 'ORDER_FIXTURE', member: 'm_probe' }],
+    execution: { ...beamTimerMachine.execution, ...(lockstep ? { perfectQuantum: true } : {}) },
+  };
+  const powerOnBoard = createGeneratedBoard(powerOnMachine,
+    { game: powerOnMachine.game, family: 'fixture', cpus: [], ranges: [],
+      screen: { width: 1, height: 240, refresh: 60, vtotal: 262, vbstart: 241, rotate: 0 },
+      clocks: { namco06: 0, wsg: 0 } },
+    { maincpu: Uint8Array.of(0) }, { read: () => 0xff }, { soundWrite() {} });
+  const probe = (powerOnBoard as unknown as { devices: Map<string, Device> }).devices.get('probe')!;
+  probe.untilNextTimer!();
+  assert.equal(probe.soonestTimer!()?.exactDueAttos(), lockstep ? undefined : 10n ** 18n / 997n,
+    `a power-on timer's exact expiry, ${lockstep ? 'lockstep' : 'timer-ended rounds'}`);
+}
+
+// A driver's or a device's access through a program space is masked to it, as
+// the processor's own is: f5b3 on a 6507's 13 lines is 15b3 (Combat).
+{
+  const maskedMachine: BoardIr = {
+    ...beamTimerMachine,
+    game: 'space-mask',
+    execution: { ...beamTimerMachine.execution, cpus: [{ ...beamTimerMachine.execution.cpus[0]!, mask: 0x1fff }] },
+  };
+  const maskedBoard = createGeneratedBoard(maskedMachine,
+    { game: maskedMachine.game, family: 'fixture', cpus: [], ranges: [],
+      screen: { width: 1, height: 240, refresh: 60, vtotal: 262, vbstart: 241, rotate: 0 },
+      clocks: { namco06: 0, wsg: 0 } },
+    { maincpu: Uint8Array.of(0) }, { read: () => 0xff }, { soundWrite() {} });
+  const programAddress = (maskedBoard as unknown as { programAddress(tag: string, address: number): number })
+    .programAddress.bind(maskedBoard);
+  assert.equal(programAddress(beamTimerMachine.execution.cpus[0]!.tag, 0xf5b3), 0x15b3);
+  assert.equal(programAddress('absent', 0xf5b3), 0xf5b3);
 }
 
 // MAME's `-iec8 ""`: the slot stays and selects nothing, and its card goes

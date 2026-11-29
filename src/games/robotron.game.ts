@@ -64,7 +64,7 @@ export const robotron = sourceTarget({
     audio: {
       writes: 5335448,
       nonzeroWrites: 5334466,
-      writeHash: 'd08bc3e0',
+      writeHash: '1db9387f',
       pcmHash: 'd43879bf',
       rms: 0.212221,
     },
