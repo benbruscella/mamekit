@@ -793,3 +793,19 @@ console.log('generated-frame.spec: 21 passed');
   assert.deepEqual(timeline, ['callback:vblank', 'callback:vblank-end', 'render'], 'VBLANK end\'s events once, before the picture');
   assert.equal(runner.frameCount, 2);
 }
+
+// Under a perfect quantum MAME's rounds are a cycle long wherever another
+// device executes, whether the runner runs it or not: the C64's VIC-II and
+// CIAs run on device time, and its 6510, run a whole line at a time, took a
+// CIA's interrupt an instruction late.
+for (const beside of [true, false]) {
+  const budgets = new Set<number>();
+  new GeneratedFrameRunner({
+    machine: { ...machine, execution: { ...machine.execution, perfectQuantum: true,
+      executeDevices: [{ tag: 'maincpu' }, ...beside ? [{ tag: 'cia' }] : []] } },
+    processors: [{ tag: 'maincpu', run: budget => { budgets.add(budget); return budget; } }],
+    video: { width: 1, height: 1, render() {}, vblank() {} },
+  }).frame(new Uint32Array(1));
+  assert.deepEqual([...budgets], [beside ? 1 : 20],
+    beside ? 'a lone processor beside an executing device runs cycle by cycle' : 'and alone it runs whole lines');
+}

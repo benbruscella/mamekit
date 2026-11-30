@@ -5,6 +5,7 @@ import {
   attotimeFieldAssignment,
   attotimeSecondsFromHz,
   attotimeSecondsFromTicks,
+  attotimeTicksFromSeconds,
   constructExactAttotime,
   ExactAttotime,
   exactAttotime,
@@ -88,6 +89,16 @@ assert.equal(attotimeSecondsFromTicks(49_536, 3_000_000), 16511999999983488 / 1e
 assert.equal(exactToAttos(exactDuration(attotimeSecondsFromTicks(49_536, 3_000_000))), 16511999999983488n);
 assert.equal(attotimeSecondsFromTicks(6_000_001, 3_000_000), 2 + 333333333333 / 1e18);
 assert.equal(exactToAttos(exactDuration(attotimeSecondsFromTicks(6_000_001, 3_000_000))), 2_000_000_333_333_333_333n);
+// attotime_to_clocks: a reading on a tick is that tick, whichever side of it a
+// countdown of doubles leaves the seconds; short of it by more, the one before.
+assert.equal(attotimeTicksFromSeconds(1267e-6 - 5e-14, 1_000_000), 1267);
+assert.equal(attotimeTicksFromSeconds(1267e-6 + 5e-14, 1_000_000), 1267);
+assert.equal(attotimeTicksFromSeconds(1267e-6 - 1e-9, 1_000_000), 1266);
+assert.equal(attotimeTicksFromSeconds(-1e-17, 1_000_000), 0);
+assert.equal(attotimeTicksFromSeconds(2.5, 1_000_000), 2_500_000);
+for (const ticks of [1, 3, 49_536, 2_999_999, 6_000_001]) {
+  assert.equal(attotimeTicksFromSeconds(attotimeSecondsFromTicks(ticks, 3_000_000), 3_000_000), ticks);
+}
 // A value not made by them converts to the nearest attosecond.
 assert.equal(exactToAttos(exactDuration(0.5)), 500_000_000_000_000_000n);
 assert.deepEqual(parts(exactFromAttos(1_250_000_000_000_000_000n)), [1, 250_000_000_000_000_000n]);

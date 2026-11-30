@@ -24,11 +24,11 @@ export const jumpbug = sourceTarget({
     checkpoints: {
       1: { video: 'b2afb37a', state: 'ec0468f5' },
       60: { video: 'f7e6ac81', state: 'ac46d730' },
-      180: { video: '027e01a0', state: 'c28a0e3d' },
-      300: { video: '69c4ea9c', state: '6e9e5d50' },
-      600: { video: 'c29258cd', state: 'bbbc11cf' },
-      900: { video: '7c3cdf85', state: '5b1159f5' },
-      1200: { video: '9ae29426', state: '8a6c4fda' },
+      180: { video: 'd2cddaa3', state: 'c28a0e3d' },
+      300: { video: '0e5ad41b', state: '6e9e5d50' },
+      600: { video: 'b1b2c583', state: 'bbbc11cf' },
+      900: { video: 'c197651f', state: '5b1159f5' },
+      1200: { video: '53c4b2c2', state: '8a6c4fda' },
     },
     audio: {
       writes: 950399,

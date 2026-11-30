@@ -3298,6 +3298,12 @@ class IrBoard implements Board {
       new Map(synchronizedProcessors.map(processor => [processor.tag, 0])),
     );
     const carries = new Float64Array(synchronizedProcessors.length);
+    // MAME counts a processor's cycles in whole attoseconds each
+    // (m_attoseconds_per_cycle), and so does the round clock the time
+    // delivered here is settled to. At the untruncated rate a processor of
+    // the same clock fell a cycle behind its host every few million.
+    const cycleRates = Float64Array.from(synchronizedProcessors,
+      processor => 1e18 / Number(hzToAttoseconds(processor.clock)));
     this.stateSyncs.push({
       capture: () => synchronizedProcessors.forEach((processor, index) =>
         hostedCarry.set(processor.tag, carries[index]!)),
@@ -3315,7 +3321,7 @@ class IrBoard implements Board {
           carries[index] = 0;
           continue;
         }
-        const carry = carries[index]! + seconds * processor.clock;
+        const carry = carries[index]! + seconds * cycleRates[index]!;
         const target = Math.floor(carry);
         if (target <= 0) {
           carries[index] = carry;
@@ -3570,7 +3576,7 @@ class IrBoard implements Board {
       // partial-mode rule below, since a driver's screen update may have side
       // effects a mid-frame call would repeat.
       this.screenUpdateNow = () => {
-        if (activeFramebuffer) video?.updateNow(activeFramebuffer, this.beamLine(), this.beamHpos());
+        if (activeFramebuffer) video?.updateNow(activeFramebuffer, this.beamLine(), this.beamColumn());
       };
       this.screenUpdatePartial = (line, beam) => {
         if (activeFramebuffer) video?.updatePartial(activeFramebuffer, line, beam);
@@ -3588,7 +3594,7 @@ class IrBoard implements Board {
         calls[`${owner}.hpos`] = () => this.beamHpos();
         calls[`${owner}.hblank`] = () => this.beamHblank() ? 1 : 0;
         calls[`${owner}.update_now`] = () => {
-          if (activeFramebuffer) video?.updatePartialAt(activeFramebuffer, this.beamLine(), this.beamHpos());
+          if (activeFramebuffer) video?.updatePartialAt(activeFramebuffer, this.beamLine(), this.beamColumn());
           return 1;
         };
       }
@@ -3702,7 +3708,12 @@ class IrBoard implements Board {
     // device clock ticks. Walking every device cost Lagrange Point a fifth
     // of its frame.
     const timerDevices = [...timedDevices, ...cardDeviceSet];
-    if (timerRounds) this.deviceClockFollowsProcessors = true;
+    // Where a perfect quantum runs executing devices on device time (the
+    // C64's VIC-II and CIAs), they share the processor's clock, which MAME
+    // truncates to whole hertz; the beam's does not, and settled to the beam
+    // they slipped against it a cycle every million or so.
+    const executesOnDeviceTime = machine.execution.perfectQuantum === true && !roundQuantum;
+    if (timerRounds || executesOnDeviceTime) this.deviceClockFollowsProcessors = true;
     this.roundTimers = timerRounds;
     // sound_manager's update timer (sound.cpp): armed at power-on for
     // STREAMS_UPDATE_ATTOTIME and every period after, on every machine. It is
@@ -5050,7 +5061,18 @@ class IrBoard implements Board {
   /** Pixels a line has in the screen's own labels. */
   private rasterWidth(): number {
     const screen = this.machine.execution.screen;
-    return Math.max(1, this.configuredRaster()?.width ?? screen.htotal ?? screen.width);
+    return Math.max(1, this.configuredRaster()?.width ?? (screen.htotal ?? screen.width) * this.pixelsPerColumn());
+  }
+
+  /**
+   * MAME's screen pixels in one of the picture's columns: the renderScale a
+   * picture is drawn back down by, else 1. hpos() and time_until_pos()
+   * count MAME's pixels. In columns, the Galaxian family's
+   * stars, whose origin is the beam position they are enabled at, started
+   * up to two thirds of a line away from MAME's (#307).
+   */
+  private pixelsPerColumn(): number {
+    return this.machine.video?.renderScale?.x ?? 1;
   }
 
   /**
@@ -5084,8 +5106,13 @@ class IrBoard implements Board {
   private beamHblank(): boolean {
     const screen = this.machine.execution.screen;
     const left = screen.xOffset ?? 0;
-    const position = this.beamHpos();
+    const position = this.beamColumn();
     return position < left || position > left + screen.width - 1;
+  }
+
+  /** hpos() as a column of the picture. */
+  private beamColumn(): number {
+    return Math.floor(this.beamHpos() / this.pixelsPerColumn());
   }
 
   /** The beam's pixel within its line: MAME's `screen_device::hpos()`. */

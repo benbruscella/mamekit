@@ -204,6 +204,26 @@ export function attotimeSecondsFromTicks(ticks: unknown, frequency: unknown): nu
   return rememberExact(BigInt(whole) * ATTOS_PER_SECOND + remainder * (ATTOS_PER_SECOND / BigInt(hz)));
 }
 
+/**
+ * What a duration held in seconds may fall short of the whole tick MAME's
+ * lands on. A timer's countdown is a sum of doubles: over 5,000 of the 1541's
+ * VIA counter reads were each within 1e-13 s of one.
+ */
+const TICK_TOLERANCE_ATTOS = 1e6;
+
+/**
+ * device_t's `attotime_to_clocks`: whole seconds at the clock, then the rest
+ * over the truncated `attoseconds_per_clock`. Floored as seconds * clock, a
+ * reading on the tick itself came out one clock low (#307).
+ */
+export function attotimeTicksFromSeconds(seconds: number, frequency: number): number {
+  if (!(frequency > 0)) return 0;
+  const whole = Math.floor(seconds);
+  if (!Number.isFinite(whole) || frequency > 0xffffffff) return Math.floor(seconds * frequency);
+  const period = Math.floor(1e18 / frequency);
+  return whole * frequency + Math.floor(((seconds - whole) * 1e18 + TICK_TOLERANCE_ATTOS) / period);
+}
+
 function add(left: ExactAttotime, right: ExactAttotime): ExactAttotime {
   if (left.secs >= MAX_SECONDS || right.secs >= MAX_SECONDS) return ExactAttotime.never;
   let attos = left.attos + right.attos;

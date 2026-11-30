@@ -52,6 +52,14 @@ export class NaturalKeyboard {
   /** A fixed step from `postCoded`; 0 for MAME's per-character default. */
   private rate = 0;
   private lastCr = false;
+  /**
+   * Fields set by a step, not yet on the ports. MAME's timer fires partway
+   * through a frame and a port shows what it set at the next ioport frame
+   * update; the buffer, and so `busy()`, moves at the timer. Set at the start
+   * of the timer's own frame, every typed key read a frame early: the C64's
+   * KERNAL scanned one at frame 183, MAME's at 184.
+   */
+  private settling: { binding: FieldBinding; down: boolean }[] = [];
 
   /**
    * `alternates` is MAME's own table of characters typed another way
@@ -132,6 +140,7 @@ export class NaturalKeyboard {
 
   /** Abandon whatever is still to be typed, releasing anything it holds. */
   cancel(): void {
+    this.settling = [];
     for (const field of this.current?.fields ?? []) this.target.press(field, false, SOURCE);
     this.queue = [];
     this.current = undefined;
@@ -144,6 +153,8 @@ export class NaturalKeyboard {
    * frame's ports. At most one step is taken, so every press spans a frame.
    */
   tick(seconds: number): void {
+    // What the last frame's timer set reaches the ports at this frame's update.
+    for (const { binding, down } of this.settling.splice(0)) this.target.press(binding, down, SOURCE);
     if (!this.queue.length) return;
     this.remaining -= seconds;
     if (this.remaining > 0) return;
@@ -188,7 +199,7 @@ export class NaturalKeyboard {
     if (code) {
       do {
         const field = code.fields[this.fieldIndex];
-        if (field) this.target.press(field, !this.keyDown, SOURCE);
+        if (field) this.settling.push({ binding: field, down: !this.keyDown });
       } while (code.fields[this.fieldIndex] && ++this.fieldIndex < FIELDS_PER_CODE && this.keyDown);
       advance = this.fieldIndex >= FIELDS_PER_CODE || !code.fields[this.fieldIndex];
     } else {

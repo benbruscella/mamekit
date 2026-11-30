@@ -91,6 +91,22 @@ metadata:
 - smkart (84 -> 86): DSP-1 is the third executing processor (interleave 500 ns, not 977) and runs in rounds now. Left: MAME's hblank driver timer ends rounds; making ALL driver timers end perfect rounds still breaks SMW at frame 86 (tried again, reverted).
 - Wrong turns to skip: `as_ticks` rounding (combat), `heldDeviceSeconds` (combat), 64 kHz S-SMP tick (smkart).
 
+**Computers (2026-11-30, continued in #307 on branch 307-typed-keys-ram-and-pictures; #304 merged at 303 18):**
+- 14 computer goldens re-recorded for the typed-key fix (two rounds and acceptance agree; PR #308's CI passed). c64p:ultimax unchanged.
+- Typed keys: natural-keyboard pressed at the start of the frame its 50 ms elapsed; MAME's timer fires mid-frame and ports show it at the next ioport update. The BUFFER (busy(), so PLAY) must still move at the timer: delaying both wrecks every tape. Fixes c64/c64p cartridge contracts, most of c64p quickload, c64 tape 4316 -> 192 px, spectrum tape 4500; c64p tape 619 -> 667.
+- `compare --against` cannot judge it: acceptance-harness.ts imports src/runtime/natural-keyboard.ts, so both sides have the tree's. Compare with a previous full run's figures instead.
+- The c64/c64p "disk frame 1" rows were a RAM offset of +1; the +1 itself came from the typing lead.
+- C64 clock (#307, done): needed three parts. (1) `deviceClockFollowsProcessors` where a perfect quantum runs executing devices on device time; (2) hosted cycles counted at 1e18/hzToAttoseconds(clock), else a cycle lost per ~4M (64C border stripes 8 px out); (3) `permanentLockstep` for a lone processor with an executing device beside it: no drive mounted meant no lockstep, and a third of the CIA IRQs came an instruction late. Diagnosis: `diverge --io u7:dc0d-dc0d --list u7`, late only in scenarios WITHOUT a drive. Reach: perfectQuantum boards only (c64, c64p, snes, qix, carnival, btime; the last four unchanged). (1) has no spec that fails without it.
+
+**After PR #308's first CI (2026-11-30), same branch:**
+- rtype pictures exact: `pal5bit` in execute.ts scaled by 255/31 instead of palexpand's bit repetition (57/58, 198/197). A ±1 colour-level diff spread over a picture = palette expansion, not video timing; count the colour pairs first.
+- Galaxian family: hpos() counted 1x columns where MAME's screen is 3x (renderScale), so `galaxian_stars_enable_w` set the wrong star origin. galaxian 468 -> 161, jumpbug 327-365 -> 118 @600. All that is left (scramble's 72 too) is columns where MAME lights part of its 3x pixel: needs rendering at 3x, a design decision.
+- `attotime_to_clocks` floored a double: the 1541 VIA read one count low at 5398001 us. Fixed with a 1e-12 s allowance (readings were all within 1e-13).
+- c64/disk 267: NOT fixable cheaply. MAME's 6502 stops mid-instruction, so under the perfect quantum the C64's $DD00 write at .433 us goes before the drive's $1800 read at .000; our lockstep is whole instructions. Needs cycle-resumable cores.
+- c64p/disk 274: the drive reads unformatted disk (random flux, machine().rand in 64h156); likely ties between the controller's double times and MAME's attotime decide the draw order. Inferred, not traced.
+- `npm run test:games:matrix` with an EMPTY MAMEKIT_ACCEPTANCE_GAMES runs everything: check the key list first. Keys are `game` or `game:scenarioId`.
+- Simpsons re-measured: 300/600/900 exact, 1200 48 px (offset -1); the rows in #307 were stale.
+
 **Open:**
 - ddragon frame 1058: the main IRQ lands one 6309 instruction early.
 - elevator frame 893: the MCU sits out by 1.7 fs inside the perfect-quantum window.
