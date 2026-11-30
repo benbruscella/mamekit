@@ -30,6 +30,12 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### The comparison with MAME sees played RAM, RAM behind handlers and vector pictures ([#309](https://github.com/benbruscella/mamekit/issues/309))
+
+**For players:** Nothing visible.
+
+**Under the hood:** `mamekit record` and `compare` now dump RAM on both runs of every scenario, with no input and with the contract's input, to the contract's last frame. `ram:contract` is a sixth measure. The 256 MB limit that stopped Final Fight, Street Fighter II, Ghouls'n Ghosts, Metal Slug and Super Mario Kart early is gone: dumps are read a frame at a time and MAME's cache is streamed. Where the main CPU maps no RAM range (Missile Command, Phoenix, the Commodore 64, the ZX Spectrums), RAM is compared by member name, MAME's save items and shares against `GeneratedBoard.namedMemory()`, through a wrapper script (`oracle-items.lua`) so `oracle.lua` and every cached MAME run keyed by it are unchanged. Bank-device address spaces count as board RAM. A vector screen's MAME snapshot is taken at our size, so Asteroids and Battlezone count pixels. A scenario has one frame offset: 0 unless another has more exact frames, and the played run is read at the no-input run's. `record` runs anything that differs from MAME again before listing it, and `compare` retakes a measure that came out worse.
+
 ### A crisp picture that fills the screen, and a CRT mode ([#305](https://github.com/benbruscella/mamekit/issues/305))
 
 **For players:** Every machine's picture is sharp: text and tile edges are hard instead of blurred, with no uneven columns, and the screen fills the space the page gives it instead of stopping at a whole multiple of its height. The Scanlines button is now **CRT**: the picture goes soft along each raster line with a darker gap between lines, as its monitor showed it. If you had Scanlines on, CRT is on. In a small window the gaps fade out instead of striping. Vector games keep their smooth lines, and they and machines with an LCD, such as the Game Boy, have no CRT button.
