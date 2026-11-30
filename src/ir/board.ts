@@ -682,6 +682,11 @@ export interface GeneratedScreen {
    * and absent for an LCD or SVG screen, whose pixels are square.
    */
   physicalAspect?: [number, number];
+  /**
+   * A vector monitor (SCREEN_TYPE_VECTOR, or a VECTOR device as the screen):
+   * the beam draws lines, so the picture has no raster lines.
+   */
+  vector?: true;
   rotate: number;
   /** SCREEN, CPU, or video device responsible for producing pixels. */
   ownerTag?: string;

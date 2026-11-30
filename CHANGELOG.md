@@ -30,6 +30,12 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### A crisp picture that fills the screen, and a CRT mode ([#305](https://github.com/benbruscella/mamekit/issues/305))
+
+**For players:** Every machine's picture is sharp: text and tile edges are hard instead of blurred, with no uneven columns, and the screen fills the space the page gives it instead of stopping at a whole multiple of its height. The Scanlines button is now **CRT**: the picture goes soft along each raster line with a darker gap between lines, as its monitor showed it. If you had Scanlines on, CRT is on. In a small window the gaps fade out instead of striping. Vector games keep their smooth lines, and they and machines with an LCD, such as the Game Boy, have no CRT button.
+
+**Under the hood:** The screen canvas was the native frame, stretched by the browser's bilinear filter, with the scanlines a striped `div` on top. The frame is now enlarged into the canvas first (`screen-presentation.ts`): with nearest-neighbour at the largest whole multiple that fits, per axis and in device pixels, so the browser's smoothing touches only the edge of each dot. CRT mode keeps the source resolution along each line, enlarges by whole rows across them and darkens each line's last rows. Both go through the one screen path in `shell.ts`, bezel and rotated screens included. The screen IR gains `vector`, from MAME's `SCREEN_TYPE_VECTOR`, so the shell knows a vector monitor from the screen itself. Save-state thumbnails read the native frame and are unchanged.
+
 ### Typed keys reach the computers on MAME's frame ([#307](https://github.com/benbruscella/mamekit/issues/307))
 
 **For players:** Keys typed for you reach the Commodore 64, 64C and ZX Spectrum on the same frame as in MAME. The Commodore cartridges and the 64C's quickload match MAME's pictures at every frame compared, the disk drives' memory is far closer, and the C64's and Spectrum's tape loading is closer. The 64C's tape loading is slightly further off than before. R-Type's pictures match MAME's, Galaxian's and Jump Bug's stars are in MAME's places, and the Game Boy's sound is closer.

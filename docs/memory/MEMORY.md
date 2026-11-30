@@ -6,12 +6,13 @@
 - [Ask before MAME sweeps](ask-before-mame-sweeps.md) · [Sweep watch command](sweep-watch-command.md) — multi-MAME runs need OK; hand over a progress command
 - [Use the user's tree](dont-wipe-served-dist.md) · [Run data commands yourself](run-data-commands-yourself.md) · [Serve from dist](serve-from-dist.md) — no side trees; dry-run .data tooling; `npm run serve`
 - [gen:all at the end](gen-all-at-end.md) · [CI local checks](ci-local-checks.md) · [Frugal blast radius](frugal-blast-radius.md) — single-target while iterating; `test:current`; derive impacted games
-- [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — follow-ups go in GitHub #247; PRs and commits never name #247, sub-issues stay attached
+- [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — #247 closed 2026-12-01; new findings get their own issue (#309 accuracy, #310 speed, #311 tooling); PRs and commits never name #247, sub-issues stay attached
 - [Attribution from release notes](attribution-from-release-notes.md) — MAMEDEV notes + copyright-holders, never git log
 - [Worktree PR hooks](worktree-pr-hooks.md) · [No stash in scripts](stash-in-scripts.md)
 
 ## Tooling, environment, pitfalls
 - [mamekit compare commands](mamekit-compare-commands.md) · [MAME oracle tool](mame-oracle-tool.md) · [MAME baseline #204](mame-baseline-204.md) · [Oracle input mirroring #198](oracle-input-mirroring-198.md) — `mamekit against|record|compare|show`
+- [Compare coverage limits](compare-coverage-limits.md) — no played-run RAM; CPS-1 RAM stops at frame 1016
 - [MAME reference capture](mame-reference-capture.md) · [MAME window and cursor](mame-window-flag.md) · [MAME frame-diff rotation](mame-frame-diff-rotation.md) · [Oracle MAME-side drift](oracle-mame-side-drift.md) · [Cold nvram boot divergence](cold-nvram-boot-divergence.md)
 - [listxml fact oracle](listxml-fact-oracle.md) · [MAME listxml port audit](mame-listxml-port-audit.md) — -listxml is ground truth
 - [Dist rebuild pitfalls](dist-rebuild-pitfalls.md) · [Dist rebuild breaks sweeps](dist-rebuild-breaks-sweeps.md) · [Single-target gen scope](single-target-gen-scope.md) · [Stale main dist baseline](stale-main-dist-baseline.md) · [Disabled-target diagnosis](disabled-target-diagnosis.md)

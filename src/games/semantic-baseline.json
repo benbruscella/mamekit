@@ -29,7 +29,7 @@
       "palette": "prom:proms"
     },
     "asteroid": {
-      "sha256": "b90577d0431607653a702a5bcbdf7b3445fb54acbacc68af36bc8cd7cd73d8c8",
+      "sha256": "f98424d7d142e1de24d0ed7b087d6171a63d4aa738ed026a22e70d8647e143f2",
       "callbacks": 12,
       "frameEvents": 1,
       "devices": 10,
@@ -92,7 +92,7 @@
       "palette": "ram:palette:-:big:256:2"
     },
     "bzone": {
-      "sha256": "5335aab80bf66076f0a286793d72ef2a4b2c04c0c0f77e933555f21d082e7367",
+      "sha256": "1eec71ed6bd47c68be7fd82ff6b9d9d5a580a5de31e3ba1b06be5f76c98905e9",
       "callbacks": 3,
       "frameEvents": 1,
       "devices": 9,

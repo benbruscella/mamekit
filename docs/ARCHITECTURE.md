@@ -1430,6 +1430,20 @@ calls a frame, and Castlevania III ran at 40 ms a frame until both held (#171).
   a modal, because it is a flow you are in rather than a drawer you pull out.
   Neither takes anything from the page, which the saves shelf used to do by
   joining the column and shrinking the machine every time it opened;
+- `screen-presentation.ts`: how the frame is enlarged for the display, the
+  same for every board. The screen fills the space the page leaves it at the
+  screen's physical aspect. By default the frame is drawn with
+  nearest-neighbour at the largest whole multiple of itself that fits, in
+  device pixels and per axis, and the browser smooths only what is left
+  (sharp bilinear): hard dot edges, and no column wider than its neighbour.
+  The panel's CRT button keeps the source resolution along each raster line,
+  so that smoothing blends neighbouring dots, enlarges by whole rows down the
+  screen and darkens the last rows of each line into a gap; the gap fades
+  below three device pixels a line. What the monitor was comes from the
+  screen's own facts, never a machine list: an LCD (no `physicalAspect`) has
+  no CRT button, and neither has a `vector` screen, whose frame is a drawing
+  of the beam and is smoothed at any size. Save-state thumbnails
+  read the native frame, so neither mode changes them;
 - `input.ts`: port state, MAME polarity, SOCD and DIP defaults, with the
   keyboard as one edge source. Every source posts what its control did and
   `advance()` settles the ports once per frame, so a machine only ever sees

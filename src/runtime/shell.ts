@@ -4,6 +4,7 @@
 
 import { createBoard, loadBoardSlotCards } from './generated-board.ts';
 import { loadArtwork, type ArtTint, type ArtWindow } from './artwork.ts';
+import { fitScreenBox, planPresentation } from './screen-presentation.ts';
 import { bindingsForCards, KeyboardInput, type FieldBinding, type DipDefault, type PortSpec } from './input.ts';
 import { GamepadInput, padName } from './gamepad.ts';
 import { PointerInput } from './pointer.ts';
@@ -1249,6 +1250,9 @@ export async function runShell(
   (window as unknown as Record<string, unknown>).mamekit = {
     board, input, pads, pointer, config: cfg, audio, regions, memory, netplay, samplePath,
     framebuffer: fb,
+    // The presented frame at native size (rotated, tinted): what browser QA
+    // compares, whatever the screen canvas enlarges it to.
+    screenFrame: ui.frame,
     step: stepFrames,
     qaDrive,
     soundWrites,
@@ -1489,7 +1493,7 @@ export async function runShell(
     media: () => recordMedia(transportImages),
     missingMedia: media => missingMedia(transportImages, media),
     putMedia: media => putMedia(transportImages, media),
-    screen: ui.canvas,
+    screen: ui.frame,
     toast: ui.toast,
     // The shelf hangs off its own button rather than joining the page
     // column, so opening it no longer shrinks the machine being played.
@@ -2130,10 +2134,12 @@ function buildDom(cfg: ShellConfig) {
   canvas.width = dispW; canvas.height = dispH;
   // No cursor over the screen: a spinner's cursor is noise, and an arcade
   // monitor never had one.
-  // Scaled up smoothly, as MAME's render target is by default (its `filter`
-  // option, bilinear): at a physical aspect the scale is rarely a whole
-  // number, and nearest-neighbour then makes some dots a screen pixel wider
-  // than others -- the SNES's 4:3 picture looked blocky, and its dithered
+  // The browser scales this canvas smoothly to the size the page gives it,
+  // but the canvas is not the native frame: `present` enlarges the frame into
+  // it first (screen-presentation.ts), so the smoothing has little left to
+  // blur. Smoothing the native frame itself blurred every dot edge; nearest-
+  // neighbour all the way made some dots a screen pixel wider than others at
+  // a 4:3 aspect -- the SNES's picture looked blocky, and its dithered
   // backgrounds like noise.
   canvas.style.cssText = 'image-rendering:auto;background:#000;cursor:none';
   canvas.dataset.screen = '1'; // stable handle for browser QA screenshots
@@ -2181,24 +2187,63 @@ function buildDom(cfg: ShellConfig) {
     // on every deck ever made, so they read as glyphs alone.
     for (const bay of deck.querySelectorAll<HTMLElement>('[data-media-bay]')) compactRow(bay);
   };
-  // Scanlines, as MAME's `-effect scanlines` overlays them: every other line
-  // of the picture's own raster darkened, so they meet its lines at any scale
-  // (and run down a rotated monitor's). A viewer's choice, kept per browser.
-  const scanlinesKey = 'mamekit:scanlines';
-  let scanlinesOn = false;
-  try { scanlinesOn = localStorage.getItem(scanlinesKey) === '1'; } catch { /* not kept */ }
-  const scanlines = document.createElement('div');
-  scanlines.dataset.scanlines = '';
-  scanlines.setAttribute('aria-hidden', 'true');
-  const placeScanlines = (): void => {
-    const width = parseFloat(canvas.style.width) || 0;
-    const height = parseFloat(canvas.style.height) || 0;
-    const period = (rotated ? width : height) / Math.max(1, h);
-    scanlines.style.cssText = `position:absolute;pointer-events:none;
-      left:${canvas.style.left || '0px'};top:${canvas.style.top || '0px'};width:${width}px;height:${height}px;
-      display:${scanlinesOn ? 'block' : 'none'};
-      background:repeating-linear-gradient(${rotated ? 'to right' : 'to bottom'},
-        transparent 0, transparent ${period / 2}px, rgba(0,0,0,.38) ${period / 2}px, rgba(0,0,0,.38) ${period}px)`;
+  // The CRT look: a viewer's choice, kept per browser under the key the
+  // Scanlines toggle it grew out of used, so whoever had that on has this on.
+  // What the monitor was comes from the screen itself, never from which
+  // machine it is. An LCD (no physical aspect) was no CRT. A vector monitor
+  // has neither dots to keep hard nor raster lines to put gaps between, so
+  // its picture would be the same in both modes. Neither gets the choice.
+  const crtKey = 'mamekit:scanlines';
+  const rasterScreen = cfg.board.screen.physicalAspect !== undefined && !cfg.board.screen.vector;
+  let crtOn = false;
+  try { crtOn = localStorage.getItem(crtKey) === '1'; } catch { /* not kept */ }
+  // The frame as the monitor shows it, at its native size: rotated, and
+  // tinted by the cabinet's overlays. Save-state thumbnails read this, so
+  // they do not change with how the picture is enlarged.
+  const frame = document.createElement('canvas');
+  frame.width = dispW; frame.height = dispH;
+  const frameCtx = frame.getContext('2d')!;
+  const ctx = canvas.getContext('2d')!;
+  let gapFill: CanvasPattern | null = null;
+  let framePainted = false;
+  /** Enlarge the frame into the screen canvas (screen-presentation.ts). */
+  const present = (): void => {
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+    if (gapFill) {
+      ctx.fillStyle = gapFill;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+  };
+  /** Size the screen canvas for the box the page gave it, and how it is shown. */
+  const planScreen = (): void => {
+    const plan = planPresentation({
+      width: dispW,
+      height: dispH,
+      cssWidth: parseFloat(canvas.style.width) || dispW,
+      cssHeight: parseFloat(canvas.style.height) || dispH,
+      pixelRatio: globalThis.devicePixelRatio || 1,
+      crt: crtOn && rasterScreen,
+      vector: cfg.board.screen.vector === true,
+      linesVertical: rotated,
+      linesReversed: cfg.board.screen.rotate === 90 || cfg.board.screen.rotate === 180,
+    });
+    const resized = canvas.width !== plan.width || canvas.height !== plan.height;
+    // Sizing a canvas clears it, and a paused machine draws no next frame.
+    if (resized) { canvas.width = plan.width; canvas.height = plan.height; }
+    gapFill = null;
+    if (plan.gap.length) {
+      const rows = document.createElement('canvas');
+      rows.width = rotated ? plan.gap.length : 1;
+      rows.height = rotated ? 1 : plan.gap.length;
+      const rowsCtx = rows.getContext('2d')!;
+      plan.gap.forEach((dark, row) => {
+        rowsCtx.fillStyle = `rgba(0,0,0,${dark})`;
+        rowsCtx.fillRect(rotated ? row : 0, rotated ? 0 : row, 1, 1);
+      });
+      gapFill = ctx.createPattern(rows, 'repeat');
+    }
+    if (framePainted) present();
   };
   const fit = () => {
     // The screen takes what the page leaves it: everything else in the column
@@ -2225,29 +2270,28 @@ function buildDom(cfg: ShellConfig) {
       canvas.style.width = `${winW}px`;
       canvas.style.height = `${winH}px`;
     } else {
-      const displayScale = Math.max(1, Math.floor(availH / dispH));
-      const height = dispH * displayScale;
       // screen_device::physical_aspect(): a CRT shows its raster at 4:3 (or
       // the driver's set_physical_aspect) whatever its dot count, so a 512x240
       // SNES picture is not 2.13:1. An LCD has none and keeps square pixels.
+      // The screen fills what it is given at that shape: held to a whole
+      // multiple of its lines, a 240-line screen took 720 of 900 pixels.
       const aspect = cfg.board.screen.physicalAspect;
       const shape = aspect ? (rotated ? aspect[1] / aspect[0] : aspect[0] / aspect[1]) : dispW / dispH;
-      const width = Math.min(innerWidth - 32, height * shape);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${width < height * shape ? width / shape : height}px`;
+      const box = fitScreenBox(shape, innerWidth - 32, availH);
+      canvas.style.width = `${box.width}px`;
+      canvas.style.height = `${box.height}px`;
     }
     // The control panel is as wide as the glass above it, so the two read as
     // one cabinet rather than a screen with a widget underneath. Narrow
     // screens get a floor, or the buttons would be stacked six deep.
     const glass = parseFloat(bezel ? holder.style.width : canvas.style.width) || 0;
     deck.style.width = `${Math.min(innerWidth - 32, Math.max(360, glass))}px`;
-    placeScanlines();
+    planScreen();
     compactToolbar();
   };
   fit();
   addEventListener('resize', fit);
   holder.appendChild(canvas);
-  holder.appendChild(scanlines);
   cab.appendChild(holder);
 
   const overlay = document.createElement('div');
@@ -2345,28 +2389,29 @@ function buildDom(cfg: ShellConfig) {
   keysCell.style.cssText = 'display:none;align-items:center;gap:7px';
   const keysButton = titleButton('Keys', 'Show the key legend', 'Show what every key does', 'quiet', 'keys');
   keysButton.setAttribute('aria-expanded', 'false');
-  const scanlinesButton = titleButton('Scanlines', 'Scanlines', 'Darken every other raster line, as a CRT shows them', 'quiet', 'scanlines');
-  scanlinesButton.dataset.scanlinesToggle = '';
-  const paintScanlines = (): void => {
-    scanlinesButton.setAttribute('aria-pressed', String(scanlinesOn));
-    paintTitleButton(scanlinesButton, scanlinesOn);
+  const crtButton = titleButton('CRT', 'CRT picture',
+    'Show the picture as its monitor did: soft along each raster line, with the gaps between lines', 'quiet', 'scanlines');
+  crtButton.dataset.crtToggle = '';
+  const paintCrt = (): void => {
+    crtButton.setAttribute('aria-pressed', String(crtOn));
+    paintTitleButton(crtButton, crtOn);
   };
-  paintScanlines();
-  scanlinesButton.onclick = () => {
-    scanlinesOn = !scanlinesOn;
-    try { localStorage.setItem(scanlinesKey, scanlinesOn ? '1' : '0'); } catch { /* not kept */ }
-    paintScanlines();
-    placeScanlines();
-    scanlinesButton.blur();
+  paintCrt();
+  crtButton.onclick = () => {
+    crtOn = !crtOn;
+    try { localStorage.setItem(crtKey, crtOn ? '1' : '0'); } catch { /* not kept */ }
+    paintCrt();
+    planScreen();
+    crtButton.blur();
   };
-  keysCell.append(toolbarDivider(), scanlinesButton, keysButton);
+  // No raster CRT, no button: an LCD never looked like one, and a vector
+  // monitor's picture has no lines for it to change.
+  keysCell.append(toolbarDivider(), ...(rasterScreen ? [crtButton] : []), keysButton);
   keysButton.onclick = () => {
     if (popoverFor(keysButton)) { closePopover(); return; }
     showPopover(keysButton, help, () => legendHost.appendChild(help));
   };
 
-  const ctx = canvas.getContext('2d')!;
-  ctx.imageSmoothingEnabled = false;
   const off = document.createElement('canvas');
   off.width = w; off.height = h;
   const offCtx = off.getContext('2d')!;
@@ -2375,6 +2420,8 @@ function buildDom(cfg: ShellConfig) {
     overlay,
     /** the machine's screen, for pointer capture */
     canvas,
+    /** the picture at its native size, whatever the screen is showing it as */
+    frame,
     addControls: (controls: HTMLElement) => { root.appendChild(controls); fit(); },
     /**
      * A strip of the control panel for one of the machine's own transports
@@ -2525,9 +2572,9 @@ function buildDom(cfg: ShellConfig) {
       if (nw === w && nh === h) return;
       w = nw; h = nh;
       dispW = rotated ? h : w; dispH = rotated ? w : h;
-      canvas.width = dispW; canvas.height = dispH;
+      frame.width = dispW; frame.height = dispH;
       off.width = w; off.height = h;
-      ctx.imageSmoothingEnabled = false;
+      framePainted = false;
       fit();
     },
     // ROM missing: turn the dark CRT into an inviting drop target
@@ -2760,36 +2807,39 @@ function buildDom(cfg: ShellConfig) {
     },
     blit: (image: ImageData) => {
       offCtx.putImageData(image, 0, 0);
-      ctx.save();
+      frameCtx.imageSmoothingEnabled = false;
+      frameCtx.save();
       if (cfg.board.screen.rotate === 90) {
         // rotate the native landscape frame clockwise onto the portrait canvas
-        ctx.translate(dispW, 0);
-        ctx.rotate(Math.PI / 2);
+        frameCtx.translate(dispW, 0);
+        frameCtx.rotate(Math.PI / 2);
       } else if (cfg.board.screen.rotate === 270) {
         // counter-clockwise (Space Invaders cabinets)
-        ctx.translate(0, dispH);
-        ctx.rotate(-Math.PI / 2);
+        frameCtx.translate(0, dispH);
+        frameCtx.rotate(-Math.PI / 2);
       } else if (cfg.board.screen.rotate === 180) {
-        ctx.translate(dispW, dispH);
-        ctx.rotate(Math.PI);
+        frameCtx.translate(dispW, dispH);
+        frameCtx.rotate(Math.PI);
       }
-      ctx.drawImage(off, 0, 0);
-      ctx.restore();
+      frameCtx.drawImage(off, 0, 0);
+      frameCtx.restore();
       if (artworkTints.length) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'multiply';
+        frameCtx.save();
+        frameCtx.globalCompositeOperation = 'multiply';
         for (const tint of artworkTints) {
-          ctx.fillStyle = `rgba(${tint.red * 255},${tint.green * 255},` +
+          frameCtx.fillStyle = `rgba(${tint.red * 255},${tint.green * 255},` +
             `${tint.blue * 255},${tint.alpha})`;
-          ctx.fillRect(
+          frameCtx.fillRect(
             tint.x * dispW,
             tint.y * dispH,
             tint.w * dispW,
             tint.h * dispH,
           );
         }
-        ctx.restore();
+        frameCtx.restore();
       }
+      framePainted = true;
+      present();
     },
   };
 }
