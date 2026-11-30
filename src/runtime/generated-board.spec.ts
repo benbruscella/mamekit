@@ -652,6 +652,32 @@ assert.ok(instructionObservations.some(samples => new Set(samples).size > 1),
   clockedPeripheral = (clockedBoard as unknown as { devices: Map<string, Device> }).devices.get('counter');
 }
 
+// hpos() counts MAME's screen pixels, which a picture drawn back down by a
+// renderScale has several of in each of its columns.
+{
+  const columns = (scale: number): { hpos: number; column: number } => {
+    const scaledMachine: BoardIr = {
+      ...clockedMachine, game: `hpos-scale-${scale}-fixture`,
+      video: { ...clockedMachine.video, renderScale: { x: scale, y: 1 } } as BoardIr['video'],
+      execution: { ...clockedMachine.execution,
+        screen: { ...clockedMachine.execution.screen, htotal: 384, vtotal: 4, height: 4, vbstart: 4 } },
+    };
+    const board = createGeneratedBoard(scaledMachine,
+      { game: scaledMachine.game, family: 'fixture', cpus: [], ranges: [],
+        screen: { width: 1, height: 4, refresh: 60, vtotal: 4, vbstart: 4, rotate: 0 }, clocks: { namco06: 0, wsg: 0 } },
+      { maincpu: Uint8Array.of(0) }, { read: () => 0xff }, { soundWrite() {} }) as unknown as {
+        currentLine: number; currentLineFraction: number; beamHpos(): number; beamColumn(): number;
+      };
+    board.currentLine = 1;
+    board.currentLineFraction = 0.5;
+    return { hpos: board.beamHpos(), column: board.beamColumn() };
+  };
+  assert.deepEqual(columns(1), { hpos: 192, column: 192 });
+  assert.deepEqual(columns(3), { hpos: 576, column: 192 });
+  // The fixture's device is the one the specs below ask about.
+  clockedPeripheral = (clockedBoard as unknown as { devices: Map<string, Device> }).devices.get('counter');
+}
+
 // Otherwise it runs in MAME's round, after the CPU: inside the CPU's slice it
 // stands where the last round left it, and the round brings it level.
 {

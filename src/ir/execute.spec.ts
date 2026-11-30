@@ -29,6 +29,14 @@ import type { BoardIr, GeneratedHandler, GeneratedHandlerProgram } from './board
 let passed = 0;
 const check = (name: string, run: () => void): void => { run(); passed++; void name; };
 
+check('palNbit repeats the bits as palexpand does, rather than scaling by 255', () => {
+  assert.equal(applyGeneratedMacro('pal5bit', [7]), 57);
+  assert.equal(applyGeneratedMacro('pal5bit', [24]), 198);
+  assert.equal(applyGeneratedMacro('pal5bit', [31]), 255);
+  assert.equal(applyGeneratedMacro('pal4bit', [0x1a]), 0xaa);
+  assert.equal(applyGeneratedMacro('pal1bit', [1]), 255);
+});
+
 const program = (operations: GeneratedHandlerProgram['operations']): GeneratedHandlerProgram =>
   ({ operations, diagnostics: [] });
 

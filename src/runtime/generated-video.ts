@@ -9,6 +9,7 @@ import {
   executeGeneratedMachineProgram,
   type GeneratedHandlerBindings,
 } from './generated-handler.ts';
+import { palExpand } from '../ir/execute.ts';
 import { GeneratedRectangle } from './rectangle.ts';
 import { decodeGfx, redecodeGfxElement, type GfxSet } from './gfx.ts';
 
@@ -1069,23 +1070,6 @@ class GeneratedBitmapPalette implements GeneratedPaletteDevice {
   pens(): Uint32Array {
     return this.colors;
   }
-}
-
-/**
- * MAME palexpand<NumBits>: fill eight bits by repeating the raw value from the
- * most significant bit down, truncating the final partial copy.
- */
-function palExpand(value: number, bits: number): number {
-  if (bits <= 0) return 0;
-  const masked = value & ((1 << bits) - 1);
-  if (bits >= 8) return masked & 0xff;
-  let expanded = 0;
-  for (let filled = 0; filled < 8;) {
-    const take = Math.min(bits, 8 - filled);
-    expanded = ((expanded << take) | (masked >>> (bits - take))) & 0xff;
-    filled += take;
-  }
-  return expanded;
 }
 
 class GeneratedPalette implements GeneratedPaletteDevice {

@@ -36,7 +36,7 @@ import {
 import { installedViewEntry, type InstalledView } from './address-space-install.ts';
 import { GENERATED_CPP_EXCEPTIONS, UNION_VIEW, UNION_ELEMENTS, buildCallLinks, generatedPointerElement, setGeneratedPointerElement, generatedMemberAddress, generatedObjectAddress, generatedPackedWord, generatedSwapObjects, copyGeneratedBytes, DEFAULT_CONSTANTS, generatedBoundSearch, generatedBitswap, generatedPointerOffset, generatedSynchronize, noteCallLinksChanged, REFERENCE_PARAMETERS, programLambdas, deviceLambdaName, resizableBuffer, type GeneratedLValue } from '../ir/execute.ts';
 import { walkExpressions, walkOperations } from '../ir/walk.ts';
-import { attotimeBinary, attotimeField, attotimeFieldAssignment, attotimeSecondsFromHz, attotimeSecondsFromTicks, ExactAttotime, exactAttotime, exactAttotimeFromHz, exactDuration, exactToAttos, withAttotimeField } from '../ir/exact-attotime.ts';
+import { attotimeBinary, attotimeField, attotimeFieldAssignment, attotimeSecondsFromHz, attotimeSecondsFromTicks, attotimeTicksFromSeconds, ExactAttotime, exactAttotime, exactAttotimeFromHz, exactDuration, exactToAttos, withAttotimeField } from '../ir/exact-attotime.ts';
 import { markResizable, stateValue } from './machine-state.ts';
 import { GeneratedRectangle } from './rectangle.ts';
 import { IrEmuFile, IrFlacDecoder, mameStringFormat, type SamplePath } from './sample-path.ts';
@@ -1906,7 +1906,7 @@ class IrDevice implements Device {
     // method of the same name: ymfm's engine is ticked by its own `clock()`.
     self.clock ??= () => clock;
     self.clocks_to_attotime ??= (ticks: unknown) => attotimeSecondsFromTicks(ticks, clock);
-    self.attotime_to_clocks ??= (seconds: unknown) => Math.floor(Number(seconds) * clock);
+    self.attotime_to_clocks ??= (seconds: unknown) => attotimeTicksFromSeconds(Number(seconds), clock);
     self.machine = () => ({
       sample_rate: () => Number(this.bindings.calls?.['machine().sample_rate']?.() ?? 48000),
       rand: () => Number(this.bindings.calls?.['machine().rand']?.() ?? 0),
@@ -2344,7 +2344,7 @@ class IrDevice implements Device {
         // `attotime_to_clocks(now - m_last_updated)`, and unbound that was
         // zero every time -- the square waves never toggled and the console
         // rendered silence however loud the game set the envelope.
-        attotime_to_clocks: seconds => Math.floor(Number(seconds) * clock),
+        attotime_to_clocks: seconds => attotimeTicksFromSeconds(Number(seconds), clock),
         'attotime::from_hz': frequency => attotimeSecondsFromHz(frequency),
         'attotime::from_ticks': (ticks, frequency) => attotimeSecondsFromTicks(ticks, frequency),
         // The rest of attotime's constructors, in the seconds every duration

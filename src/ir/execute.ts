@@ -2648,6 +2648,23 @@ const STD_COMPARISONS: Readonly<Record<string, (left: unknown, right: unknown) =
   'std::not_equal_to': (left, right) => Number(toNumber(left) !== toNumber(right)),
 };
 
+/**
+ * MAME palexpand<NumBits>: fill eight bits by repeating the raw value from the
+ * most significant bit down, truncating the final partial copy.
+ */
+export function palExpand(value: number, bits: number): number {
+  if (bits <= 0) return 0;
+  const masked = value & ((1 << bits) - 1);
+  if (bits >= 8) return masked & 0xff;
+  let expanded = 0;
+  for (let filled = 0; filled < 8;) {
+    const take = Math.min(bits, 8 - filled);
+    expanded = ((expanded << take) | (masked >>> (bits - take))) & 0xff;
+    filled += take;
+  }
+  return expanded;
+}
+
 export function applyGeneratedMacro(name: string, args: unknown[]): unknown {
   const constant = CONSTANT_MACROS.get(name);
   if (constant !== undefined) return constant;
@@ -2921,9 +2938,7 @@ export function applyGeneratedMacro(name: string, args: unknown[]): unknown {
   }
   const paletteExpansion = /^pal([1-8])bit$/.exec(name);
   if (paletteExpansion) {
-    const bits = Number(paletteExpansion[1]);
-    const maximum = (1 << bits) - 1;
-    return Math.round((toNumber(args[0]) & maximum) * 255 / maximum);
+    return palExpand(toNumber(args[0]), Number(paletteExpansion[1]));
   }
   if (name === 'assert' || name === 'static_assert') return 0;
   // C++17 `std::size`: the extent of an array. Unanswered it returned
