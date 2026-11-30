@@ -1,11 +1,16 @@
 ---
 name: outstanding-issue
-description: Known-but-unfixed gaps live in GitHub issue #247, not a docs file (docs/OUTSTANDING.md deleted 2026-11-11)
+description: "#247 (the outstanding-gaps epic) closed 2026-12-01; a new finding gets its own issue; #309 accuracy, #310 speed, #311 tooling"
 metadata:
   type: feedback
 ---
 
-Follow-ups found during development (measured, explained, not fixed) go into GitHub issue #247 "Outstanding: known gaps found during development". The user asked on 2026-11-11 to move every docs/OUTSTANDING.md entry there and delete the file: "I will track stuff there".
+#247 was the log of known-but-unfixed gaps. On 2026-12-01 the user said it was "blowing out" and agreed to close it once every entry had a home:
+- #309: one full comparison with MAME, then pictures, played runs and sound onsets.
+- #310: CI speed and fps floors.
+- #311: gates, tooling and scheduler gaps.
+- #186: Game Boy.
+- Known differences (14.1, 14.3, 14.6, 14.12) and flakes (7.8, 11.4) are recorded in its closing table, not being worked on.
 
-**Why:** the user tracks follow-ups in GitHub, not in a committed doc.
-**How to apply:** add new entries to #247's body, editing the body itself rather than adding comments. Since 2026-11-19 (user's choice) the body is grouped PER GAME (one `###` per machine), then CROSS-CUTTING (speed and CI floors, scheduler and runtime, sound measurement, compares, tooling), then DONE (struck one-liners with the fixing PR). Each entry keeps its old number in brackets as a stable ID, and a new entry takes the next free number. The user questioned why the repo cites #247 at all (about 20 `minimumFps` comments in src/games/*.game.ts say `(issue #247, 5.2)`); don't add new code references to it, and prefer self-contained comments. Never recreate docs/OUTSTANDING.md, and never duplicate follow-ups into the feature issue. Related: [[sound-242]], [[issue-progress-comments]].
+**Why:** a log with no finish line can't be closed, and it mixed bugs, old compares, floors and flakes.
+**How to apply:** put a new finding in the open issue it belongs to, or open a new one. Don't add to #247 and don't start another catch-all log. Its body is kept so `(issue #247, 5.2)` comments resolve; don't add new code references to it. Never recreate docs/OUTSTANDING.md. Related: [[sound-242]], [[issue-progress-comments]], [[compare-coverage-limits]].

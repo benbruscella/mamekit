@@ -220,18 +220,18 @@ export async function audioPeak(page: Page): Promise<number> {
 }
 
 /**
- * The presented screen as a PNG, read back from the canvas the shell blits to.
+ * The presented screen as a PNG: the rotated, tinted frame at native
+ * resolution, which is what QA is actually asking about.
  *
- * Deliberately the backing store rather than an element screenshot: the canvas
- * is CSS-scaled to fit the window (and the cabinet bezel's CRT cut-out), so a
- * rendered screenshot is a fraction of a pixel different between a headed and
- * a headless window. The backing store is the rotated, presented frame at
- * native resolution, which is what QA is actually asking about.
+ * Deliberately not the `[data-screen]` canvas or an element screenshot. That
+ * canvas holds the frame enlarged for the window it is in (crisp or CRT, see
+ * src/runtime/screen-presentation.ts) and is then CSS-scaled to fit, so both
+ * differ between a headed and a headless window. The shell keeps the native
+ * frame it enlarges from and hands it to QA as `mamekit.screenFrame`.
  */
 export async function screenPng(page: Page): Promise<Buffer> {
-  const dataUrl = await page.locator('[data-screen]').evaluate(
-    canvas => (canvas as HTMLCanvasElement).toDataURL('image/png'),
-  );
+  const dataUrl = await page.evaluate(() =>
+    (window as unknown as { mamekit: { screenFrame: HTMLCanvasElement } }).mamekit.screenFrame.toDataURL('image/png'));
   return Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
 }
 
