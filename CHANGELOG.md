@@ -32,9 +32,14 @@ MAMEDEV's release notes (see the README).
 
 ### Typed keys reach the computers on MAME's frame ([#307](https://github.com/benbruscella/mamekit/issues/307))
 
-**For players:** Keys typed for you reach the Commodore 64, 64C and ZX Spectrum on the same frame as in MAME. The Commodore cartridges and the 64C's quickload match MAME's pictures at all but one frame compared, and the C64's and Spectrum's tape loading is closer. The 64C's tape loading is slightly further off than before.
+**For players:** Keys typed for you reach the Commodore 64, 64C and ZX Spectrum on the same frame as in MAME. The Commodore cartridges and the 64C's quickload match MAME's pictures at every frame compared, the disk drives' memory is far closer, and the C64's and Spectrum's tape loading is closer. The 64C's tape loading is slightly further off than before.
 
 **Under the hood:** MAME's natural keyboard timer fires mid-frame and the ports show the key at the next ioport update. `NaturalKeyboard` now holds each key edge for that update, while the buffer (and the PLAY that waits on it) still moves at the timer. The goldens of the computer contracts that type are re-recorded.
+
+On the C64 and 64C, the VIC-II and the CIAs now stay level with the 6510:
+- They are timed off the processor, not the beam, whose period isn't the truncated clock MAME counts the chips in.
+- Their cycles are counted in MAME's whole attoseconds. At the untruncated rate they lost a cycle in about four million.
+- A lone processor with another executing device beside it runs cycle by cycle, as MAME's perfect quantum does. Without a disk drive mounted, the 6510 took about a third of the CIA's interrupts an instruction late.
 
 ### Battlezone, R-Type, Double Dragon, Q*bert, Arkanoid, Carnival, Combat and more match MAME's memory: exact timers, hosted MCU lines, the beam's column ([#303](https://github.com/benbruscella/mamekit/issues/303))
 

@@ -348,8 +348,14 @@ export class GeneratedFrameRunner {
       ? perfectProcessor.cycle.total * perfectMinCycles
       : undefined;
     this.perfectRounds = options.perfectRounds === true && perfectQuantumAttos !== undefined && this.processors.length > 1;
+    // A lone processor is in lockstep too where another device executes (the
+    // C64's VIC-II and CIAs, which run on device time): MAME's rounds are a
+    // cycle long for them as well. Run in longer slices, the 6510 took a
+    // CIA's interrupt an instruction late whenever it fell on the fetch cycle.
+    const executesBeside = (options.machine.execution.executeDevices ?? [])
+      .some(device => !this.processors.some(entry => entry.processor.tag === device.tag));
     this.permanentLockstep = options.machine.execution.perfectQuantum === true &&
-      this.processors.length > 1 && !this.perfectRounds;
+      (this.processors.length > 1 || executesBeside) && !this.perfectRounds;
     this.order = Int32Array.from(this.processors, (_, index) => index);
     this.suspendable = this.processors.some(entry => entry.processor.suspended);
     this.held = new Uint8Array(this.processors.length);

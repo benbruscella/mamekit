@@ -3298,6 +3298,12 @@ class IrBoard implements Board {
       new Map(synchronizedProcessors.map(processor => [processor.tag, 0])),
     );
     const carries = new Float64Array(synchronizedProcessors.length);
+    // MAME counts a processor's cycles in whole attoseconds each
+    // (m_attoseconds_per_cycle), and so does the round clock the time
+    // delivered here is settled to. At the untruncated rate a processor of
+    // the same clock fell a cycle behind its host every few million.
+    const cycleRates = Float64Array.from(synchronizedProcessors,
+      processor => 1e18 / Number(hzToAttoseconds(processor.clock)));
     this.stateSyncs.push({
       capture: () => synchronizedProcessors.forEach((processor, index) =>
         hostedCarry.set(processor.tag, carries[index]!)),
@@ -3315,7 +3321,7 @@ class IrBoard implements Board {
           carries[index] = 0;
           continue;
         }
-        const carry = carries[index]! + seconds * processor.clock;
+        const carry = carries[index]! + seconds * cycleRates[index]!;
         const target = Math.floor(carry);
         if (target <= 0) {
           carries[index] = carry;
@@ -3702,7 +3708,12 @@ class IrBoard implements Board {
     // device clock ticks. Walking every device cost Lagrange Point a fifth
     // of its frame.
     const timerDevices = [...timedDevices, ...cardDeviceSet];
-    if (timerRounds) this.deviceClockFollowsProcessors = true;
+    // Where a perfect quantum runs executing devices on device time (the
+    // C64's VIC-II and CIAs), they share the processor's clock, which MAME
+    // truncates to whole hertz; the beam's does not, and settled to the beam
+    // they slipped against it a cycle every million or so.
+    const executesOnDeviceTime = machine.execution.perfectQuantum === true && !roundQuantum;
+    if (timerRounds || executesOnDeviceTime) this.deviceClockFollowsProcessors = true;
     this.roundTimers = timerRounds;
     // sound_manager's update timer (sound.cpp): armed at power-on for
     // STREAMS_UPDATE_ATTOTIME and every period after, on every machine. It is
