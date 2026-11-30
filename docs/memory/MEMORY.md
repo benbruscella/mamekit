@@ -12,7 +12,7 @@
 
 ## Tooling, environment, pitfalls
 - [mamekit compare commands](mamekit-compare-commands.md) · [MAME oracle tool](mame-oracle-tool.md) · [MAME baseline #204](mame-baseline-204.md) · [Oracle input mirroring #198](oracle-input-mirroring-198.md) — `mamekit against|record|compare|show`
-- [Compare coverage limits](compare-coverage-limits.md) — no played-run RAM; CPS-1 RAM stops at frame 1016
+- [Compare coverage limits](compare-coverage-limits.md) — since #309: RAM on both runs to the last frame, by member name behind handlers; a by-name difference can be representation
 - [MAME reference capture](mame-reference-capture.md) · [MAME window and cursor](mame-window-flag.md) · [MAME frame-diff rotation](mame-frame-diff-rotation.md) · [Oracle MAME-side drift](oracle-mame-side-drift.md) · [Cold nvram boot divergence](cold-nvram-boot-divergence.md)
 - [listxml fact oracle](listxml-fact-oracle.md) · [MAME listxml port audit](mame-listxml-port-audit.md) — -listxml is ground truth
 - [Dist rebuild pitfalls](dist-rebuild-pitfalls.md) · [Dist rebuild breaks sweeps](dist-rebuild-breaks-sweeps.md) · [Single-target gen scope](single-target-gen-scope.md) · [Stale main dist baseline](stale-main-dist-baseline.md) · [Disabled-target diagnosis](disabled-target-diagnosis.md)

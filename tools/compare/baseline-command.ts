@@ -18,7 +18,7 @@
  *   --baseline <commit>  the baseline to compare with or show (default: the newest recorded);
  *                        with record, a baseline to finish from a later commit of the same src
  *   --measures list      compare only these: pixels, ram, audio, or any of
- *                        pixels:none pixels:contract ram audio:none audio:contract
+ *                        pixels:none pixels:contract ram ram:contract audio:none audio:contract
  *   --allow-dirty        record from a tree with local changes (marked dirty; not a baseline to quote)
  *   --redo list          with record and named targets: take these measures again, replacing
  *                        what was recorded (MAME's reference changed: a sample set was added).
@@ -31,7 +31,10 @@
  * through `mamekit against`, which gives both sides the same input:
  *
  *   * with no input (--input none --ram --audio): pixels, RAM and audio;
- *   * with the contract's own input (--input contract --audio): pixels and audio.
+ *   * with the contract's own input (--input contract --ram --audio): the same three,
+ *     its pictures read at the frame offset the no-input run settled.
+ *
+ * RAM is dumped on every frame of both runs, to the contract's last frame.
  *
  * Audio is measured as tools/compare-audio.mjs measures it (the level, the
  * octave bands and the onset rate), from our capture and MAME's -wavwrite of
@@ -49,7 +52,10 @@
  * exhibit's oracle.json, and generation rewrites oracle.json, but neither
  * touches a baseline. A measure once recorded is never run again; a failed
  * one is retried by the next `record`, so a stopped run resumes. Every step
- * that fails is run once more before the failure is believed (#190).
+ * that fails is run once more before the failure is believed, and so is every
+ * step that differs from MAME: this host corrupts a run now and then (#190),
+ * so a difference is recorded once two runs agree on it. A comparison takes a
+ * measure that came out worse a second time, for the same reason.
  *
  * `compare` re-runs the stored plans on the current tree, writes the runs to
  * .mamekit/compare/<target>.json and prints a verdict per measure: better,
@@ -66,7 +72,7 @@ import { loadGenerationGameContracts } from '../../src/games/contracts.ts';
 import { gameOutputDir } from '../../src/gen/output-layout.ts';
 import type { ShellConfig } from '../../src/runtime/shell.ts';
 import {
-  cliArguments, audioLevelDb, audioMeasure, audioSpectrumDb, baselineUnits, compareUnit, MEASURES, SILENCE_RMS, pixelsMeasure, ramMeasure, runFailure, selectUnits, unitPlan,
+  cliArguments, audioLevelDb, audioMeasure, audioSpectrumDb, baselineUnits, compareUnit, dumpsRam, MEASURES, SILENCE_RMS, pixelsMeasure, ramMeasure, runFailure, runFindings, selectUnits, unitPlan,
   type AudioResult, type BaselineUnit, type Measure, type MeasureName, type MeasureVerdict, type PixelsResult, type RamSummary,
   type StepPlan, type UnitPlan, type UnitRecord, type Verdict,
 } from './baseline.ts';
@@ -74,7 +80,7 @@ import { mamekitIdentity, projectRoot, resolveMame } from './mame-side.ts';
 import { baselineRoot, compareRoot, cliEntry } from './paths.ts';
 import { describeOverlay, runtimeOverlay } from './overlay.ts';
 import { mameSourceDir } from '../../src/paths.ts';
-import { boardRam, ramBytesPerFrame } from './plan.ts';
+import { boardRam, boardRamByName } from './plan.ts';
 import type { RunReport } from './report.ts';
 
 const thisFile = 'mamekit';
@@ -169,10 +175,12 @@ const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) 
 const units = selectUnits(baselineUnits(await loadGenerationGameContracts()), names);
 const safe = (key: string) => key.replace(/[^\w.-]+/g, '-');
 
-function ramBytes(unit: BaselineUnit): number {
+function hasRam(unit: BaselineUnit): boolean {
   const path = join(gameOutputDir(dist, unit.category as never, unit.target), 'config.json');
   if (!existsSync(path)) throw new Error(`${unit.target} is not generated; run npm run gen:all first`);
-  return ramBytesPerFrame(boardRam(readJson<ShellConfig>(path)));
+  const config = readJson<ShellConfig>(path);
+  // Ranges the board maps, or members read by name where its main processor maps none.
+  return boardRam(config).length > 0 || boardRamByName(config);
 }
 
 /** Units grouped by target, in contract order: one target's runs share its oracle report, so they run in turn. */
@@ -227,70 +235,111 @@ const lastLines = (text: string) => text.trim().split('\n').filter(Boolean).slic
 /**
  * One oracle run, run once more if it fails: a native crash or a stray
  * divergence on this host is not believed until it happens twice (#190).
+ *
+ * With `confirm`, a run that differs from MAME is taken again too, and a
+ * third time if the two disagree: what is kept is a result two runs gave.
+ * MAME's side comes from the cache on a repeat, so it costs our side alone.
  */
-async function oracleRun(plan: StepPlan, scratch: string, extra: readonly string[] = []): Promise<{ run?: RunReport; failure?: string; retried?: string }> {
-  let first: string | undefined;
-  let outcome: { run?: RunReport; failure?: string } = {};
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const out = `${scratch}.json`;
-    rmSync(out, { force: true });
-    const ran = await runTool([cliEntry, ...cliArguments(plan), ...extra, ...cacheFlags, '--out', out], `${scratch}.log`);
-    const runs = existsSync(out) ? Object.values(readJson<Record<string, RunReport>>(out)) : [];
-    if (runs[0]) {
-      if (runs[0].mameCached) mameTally.cached++;
-      else mameTally.ran++;
+async function oracleRun(plan: StepPlan, scratch: string, extra: readonly string[] = [], confirm = false):
+  Promise<{ run?: RunReport; failure?: string; retried?: string; confirmed?: true }> {
+  const once = async (): Promise<{ run?: RunReport; failure?: string; retried?: string }> => {
+    let first: string | undefined;
+    let outcome: { run?: RunReport; failure?: string } = {};
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const out = `${scratch}.json`;
+      rmSync(out, { force: true });
+      const ran = await runTool([cliEntry, ...cliArguments(plan), ...extra, ...cacheFlags, '--out', out], `${scratch}.log`);
+      const runs = existsSync(out) ? Object.values(readJson<Record<string, RunReport>>(out)) : [];
+      if (runs[0]) {
+        if (runs[0].mameCached) mameTally.cached++;
+        else mameTally.ran++;
+      }
+      outcome = runs[0]
+        ? { run: runs[0], ...(runFailure(runs[0]) ? { failure: runFailure(runs[0]) } : {}) }
+        : { failure: `the oracle exited ${ran.status ?? 'on a signal'}: ${lastLines(ran.tail)}` };
+      if (!outcome.failure) return { ...outcome, ...(first ? { retried: first } : {}) };
+      first ??= outcome.failure;
     }
-    outcome = runs[0]
-      ? { run: runs[0], ...(runFailure(runs[0]) ? { failure: runFailure(runs[0]) } : {}) }
-      : { failure: `the oracle exited ${ran.status ?? 'on a signal'}: ${lastLines(ran.tail)}` };
-    if (!outcome.failure) return { ...outcome, ...(first ? { retried: first } : {}) };
-    first ??= outcome.failure;
-  }
-  return outcome;
+    return outcome;
+  };
+  const first = await once();
+  const found = first.run && !first.failure ? runFindings(first.run) : undefined;
+  if (!confirm || found === undefined) return first;
+  const second = await once();
+  const again = second.run && !second.failure ? runFindings(second.run) : undefined;
+  if (again === found) return { ...first, confirmed: true };
+  // Two runs of one plan, two results: a third says which the host made up.
+  const third = await once();
+  const last = third.run && !third.failure ? runFindings(third.run) : undefined;
+  const note = 'two runs of one plan differed; kept the result two of three gave';
+  if (last === found) return { ...first, retried: note, confirmed: true };
+  if (last === again && !second.failure) return { ...second, retried: note, ...(again !== undefined ? { confirmed: true as const } : {}) };
+  return { ...third, retried: 'three runs of one plan gave three results; kept the last' };
 }
 
 /** The commit each measure was taken on: a baseline can be finished from a later, tools-only commit. */
 const toolsCommit = mamekitIdentity().commit;
 
 const RECORD_FIELD: Record<MeasureName, Exclude<keyof UnitRecord, 'plan'>> = {
-  'pixels:none': 'pixelsNone', 'pixels:contract': 'pixelsContract', ram: 'ram', 'audio:none': 'audioNone', 'audio:contract': 'audioContract',
+  'pixels:none': 'pixelsNone', 'pixels:contract': 'pixelsContract', ram: 'ram', 'ram:contract': 'ramContract',
+  'audio:none': 'audioNone', 'audio:contract': 'audioContract',
 };
 
 const pending = (measure: Measure<unknown> | undefined) => !measure || measure.status === 'failed';
+
+interface MeasureOptions {
+  /** Arguments every run gets (`--runtime <commit>`). */
+  extra?: readonly string[];
+  /** Take a run that differs from MAME again before it is kept (#190). */
+  confirm?: boolean;
+  /** The picture offset to read the contract run at when the no-input run is not taken here. */
+  settled?: number;
+}
 
 /**
  * Fills a unit's record: every measure not yet recorded, or recorded as
  * failed, and never one already recorded. `want` limits a comparison to the
  * measures asked for.
+ *
+ * The contract run's pictures are read at the offset the no-input run settled
+ * (`--settled-offset`): one offset a scenario, since input cannot change the
+ * frame a machine boots on.
  */
 async function measureUnit(unit: BaselineUnit, record: UnitRecord, scratch: string,
-  want: (measure: MeasureName) => boolean, save: () => void, extra: readonly string[] = []): Promise<void> {
+  want: (measure: MeasureName) => boolean, save: () => void, options: MeasureOptions = {}): Promise<void> {
   const { plan } = record;
+  const extra = options.extra ?? [];
   const due = (measure: MeasureName, kept: Measure<unknown> | undefined) => want(measure) && pending(kept);
-  if (due('pixels:none', record.pixelsNone) || due('ram', record.ram) || due('audio:none', record.audioNone)) {
-    const { run, failure, retried } = await oracleRun(plan.none, `${scratch}-none`, extra);
-    const from = <T>(measure: (run: RunReport) => Measure<T>): Measure<T> => {
-      const kept = run ? measure(run) : { status: 'failed' as const, reason: failure! };
-      return { ...kept, ...(retried ? { retried } : {}), measuredOn: toolsCommit };
+  const taken = (outcome: Awaited<ReturnType<typeof oracleRun>>) => <T>(measure: (run: RunReport) => Measure<T>): Measure<T> => {
+    const kept = outcome.run ? measure(outcome.run) : { status: 'failed' as const, reason: outcome.failure! };
+    return {
+      ...kept, ...(outcome.retried ? { retried: outcome.retried } : {}), ...(outcome.confirmed ? { confirmed: true as const } : {}),
+      measuredOn: toolsCommit,
     };
+  };
+  const ramOf = (step: StepPlan, from: ReturnType<typeof taken>): Measure<RamSummary> | undefined =>
+    plan.ramSkipped ? { status: 'skipped', reason: plan.ramSkipped, measuredOn: toolsCommit }
+      // A plan recorded before #309 dumps no RAM on its contract run: nothing to take or to compare.
+      : dumpsRam(step) ? from(ramMeasure) : undefined;
+  if (due('pixels:none', record.pixelsNone) || due('ram', record.ram) || due('audio:none', record.audioNone)) {
+    const from = taken(await oracleRun(plan.none, `${scratch}-none`, extra, options.confirm));
     if (due('pixels:none', record.pixelsNone)) record.pixelsNone = from(pixelsMeasure);
-    if (due('ram', record.ram)) {
-      record.ram = plan.ramSkipped ? { status: 'skipped', reason: plan.ramSkipped, measuredOn: toolsCommit } : from(ramMeasure);
-    }
+    if (due('ram', record.ram)) record.ram = ramOf(plan.none, from);
     if (due('audio:none', record.audioNone)) record.audioNone = from(audioMeasure);
     save();
     progress(unit, 'no input', record.pixelsNone, record.ram, record.audioNone);
   }
-  if (due('pixels:contract', record.pixelsContract) || due('audio:contract', record.audioContract)) {
-    const { run, failure, retried } = await oracleRun(plan.contract, `${scratch}-contract`, extra);
-    const from = <T>(measure: (run: RunReport) => Measure<T>): Measure<T> => {
-      const kept = run ? measure(run) : { status: 'failed' as const, reason: failure! };
-      return { ...kept, ...(retried ? { retried } : {}), measuredOn: toolsCommit };
-    };
+  const contractRam = Boolean(plan.ramSkipped) || dumpsRam(plan.contract);
+  if (due('pixels:contract', record.pixelsContract) || (contractRam && due('ram:contract', record.ramContract)) ||
+    due('audio:contract', record.audioContract)) {
+    const settled = record.pixelsNone?.status === 'ok' ? record.pixelsNone.result!.offset : options.settled;
+    const from = taken(await oracleRun(plan.contract, `${scratch}-contract`,
+      [...extra, ...(settled !== undefined ? ['--settled-offset', String(settled)] : [])], options.confirm));
     if (due('pixels:contract', record.pixelsContract)) record.pixelsContract = from(pixelsMeasure);
+    if (due('ram:contract', record.ramContract)) record.ramContract = ramOf(plan.contract, from);
     if (due('audio:contract', record.audioContract)) record.audioContract = from(audioMeasure);
     save();
-    progress(unit, 'contract', record.pixelsContract, record.audioContract);
+    progress(unit, 'contract', record.pixelsContract, record.ramContract, record.audioContract);
   }
 }
 
@@ -374,7 +423,7 @@ async function record(): Promise<void> {
     for (const unit of list) {
       if (!file.units[unit.key]) {
         try {
-          file.units[unit.key] = { plan: unitPlan(unit, ramBytes(unit)) };
+          file.units[unit.key] = { plan: unitPlan(unit, hasRam(unit)) };
         } catch (error) {
           console.log(`[-] ${unit.key}: ${(error as Error).message}`);
           continue;
@@ -384,7 +433,7 @@ async function record(): Promise<void> {
       // Replacing a recorded measure is only ever asked for, by name.
       for (const measure of redo) delete entry[RECORD_FIELD[measure]];
       await measureUnit(unit, entry, join(dir, 'logs', safe(unit.key)), () => true,
-        () => { entry.measuredAt = new Date().toISOString(); writeJson(path, file); });
+        () => { entry.measuredAt = new Date().toISOString(); writeJson(path, file); }, { confirm: true });
     }
   });
   show(dir);
@@ -446,8 +495,25 @@ async function compare(): Promise<void> {
         continue;
       }
       const after: UnitRecord = { plan: was.plan };
-      await measureUnit(unit, after, join(compareRoot, 'logs', safe(unit.key)), want, () => {});
-      const verdicts = compareUnit(was, after, measures);
+      const settled = was.pixelsNone?.result?.offset;
+      const scratch = join(compareRoot, 'logs', safe(unit.key));
+      await measureUnit(unit, after, scratch, want, () => {}, { settled });
+      let verdicts = compareUnit(was, after, measures);
+      // A measure that came out worse is taken again before it is said (#190):
+      // what the second run does not repeat was the host's, and is noted.
+      const worse = measures.filter(measure => verdicts[measure]?.verdict === 'worse');
+      if (worse.length) {
+        const again: UnitRecord = { plan: was.plan };
+        await measureUnit(unit, again, `${scratch}-again`, measure => worse.includes(measure), () => {},
+          { settled: after.pixelsNone?.result?.offset ?? settled });
+        const second = compareUnit(was, again, worse);
+        for (const measure of worse) {
+          if (second[measure]?.verdict === 'worse') continue;
+          const field = RECORD_FIELD[measure];
+          Object.assign(after, { [field]: { ...again[field], retried: `a first run was worse: ${verdicts[measure]?.detail ?? ''}` } });
+          verdicts = { ...verdicts, [measure]: second[measure] };
+        }
+      }
       out.units[unit.key] = { after, verdicts };
       rows.push({ key: unit.key, verdicts });
       writeJson(join(compareRoot, `${target}.json`), out);
@@ -510,14 +576,14 @@ async function compareAgainst(commitish: string): Promise<void> {
     for (const unit of list) {
       let plan: UnitPlan;
       try {
-        plan = unitPlan(unit, ramBytes(unit));
+        plan = unitPlan(unit, hasRam(unit));
       } catch (error) {
         console.log(`[-] ${unit.key}: ${(error as Error).message}`);
         continue;
       }
       const before: UnitRecord = { plan };
       const after: UnitRecord = { plan };
-      await measureUnit(unit, before, join(root, 'logs', `${safe(unit.key)}-before`), want, () => {}, ['--runtime', overlay.commit]);
+      await measureUnit(unit, before, join(root, 'logs', `${safe(unit.key)}-before`), want, () => {}, { extra: ['--runtime', overlay.commit] });
       await measureUnit(unit, after, join(root, 'logs', safe(unit.key)), want, () => {});
       const verdicts = compareUnit(before, after, measures);
       out.units[unit.key] = { before, after, verdicts };
@@ -539,8 +605,8 @@ function show(dir: string): void {
   if (markdown) {
     lines.push(`Baseline \`${identity.commit}\` (src ${identity.srcIsMain ? `= main ${identity.main}` : 'not main'}), MAME ${identity.mame}, ` +
       `Node ${identity.node}, recorded ${identity.startedAt.slice(0, 10)}.`, '',
-      '| scenario | pixels, no input | pixels, contract input | RAM, no input | audio, no input | audio, contract input |',
-      '|---|---|---|---|---|---|');
+      '| scenario | pixels, no input | pixels, contract input | RAM, no input | RAM, contract input | audio, no input | audio, contract input |',
+      '|---|---|---|---|---|---|---|');
   } else {
     lines.push(`baseline ${identity.commit}${identity.dirty ? ' (dirty)' : ''}, src ${identity.srcIsMain ? `= main ${identity.main}` : 'not main'}, ` +
       `MAME ${identity.mame}, Node ${identity.node}, dist ${identity.distBuildId}, from ${identity.startedAt}`);
@@ -554,9 +620,12 @@ function show(dir: string): void {
     }
     const measures: [string, Measure<unknown> | undefined][] = [
       ['pixels, no input', entry.pixelsNone], ['pixels, contract', entry.pixelsContract], ['RAM', entry.ram],
+      ['RAM, contract', entry.ramContract],
       ['audio, no input', entry.audioNone], ['audio, contract', entry.audioContract],
     ];
     for (const [name, measure] of measures) {
+      // A baseline from before #309 planned no RAM on its contract run: not a gap in the record.
+      if (!measure && name === 'RAM, contract' && !entry.plan.ramSkipped && !dumpsRam(entry.plan.contract)) continue;
       if (!measure) missing.push(`${unit.key} ${name}: not recorded`);
       else if (measure.status !== 'ok') missing.push(`${unit.key} ${name}: ${measure.status}, ${measure.reason}`);
     }

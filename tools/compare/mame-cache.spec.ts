@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { mameCacheKey, mameCaptures, setFiles, type MameCacheInputs } from './mame-cache.ts';
+import { differingCapture, mameCacheKey, mameCaptures, restoreMame, setFiles, storeMame, type MameCacheInputs } from './mame-cache.ts';
+import { mameCacheRoot } from './paths.ts';
 
 const scratch = mkdtempSync(join(tmpdir(), 'mamekit-mame-cache-'));
 try {
@@ -51,6 +52,25 @@ try {
   }
   assert.deepEqual(mameCaptures(work).sort(), ['mame-300.rgb', 'mame-done.txt', 'mame-size.txt', 'mame.wav'],
     'MAME\'s captures, not its plan, its private directories or our side\'s files');
+
+  // --- kept and brought back, byte for byte ----------------------------------
+  // Under a version of its own, so the real cache is never touched.
+  const version = `spec-${process.pid}`;
+  try {
+    const ram = Buffer.alloc(300_000, 7);
+    ram.writeUInt32LE(0xdeadbeef, 123_456);
+    writeFileSync(join(work, 'mame-ram.bin'), ram);
+    await storeMame(version, 'dkong', 'abc', work, { status: 0, output: 'done' });
+    const back = join(scratch, 'back');
+    mkdirSync(back);
+    const kept = await restoreMame(version, 'dkong', 'abc', back);
+    assert.equal(kept?.status, 0);
+    assert.ok(readFileSync(join(back, 'mame-ram.bin')).equals(ram), 'a dump comes back as it was written');
+    assert.equal(differingCapture(version, 'dkong', 'abc', work), undefined);
+    assert.equal(await restoreMame(version, 'dkong', 'another', back), undefined, 'nothing kept under another key');
+  } finally {
+    rmSync(join(mameCacheRoot, version), { recursive: true, force: true });
+  }
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

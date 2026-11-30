@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import type { FieldBinding } from '../../src/runtime/input.ts';
-import { inputTimeline, MEDIA_SWITCH, moveBootEvent, parseIoTap, parseRanges, ramFrames, startSchedule } from './plan.ts';
-import { mameFrames } from './mame-side.ts';
+import type { ShellConfig } from '../../src/runtime/shell.ts';
+import { boardRam, boardRamByName, inputTimeline, MEDIA_SWITCH, moveBootEvent, parseIoTap, parseRanges, ramBytesPerFrame, ramFrames, ramItemLabel, startSchedule } from './plan.ts';
+import { itemsScriptPath, luaScriptPath, mameFrames, oracleScriptPath, watchScriptPath } from './mame-side.ts';
 
 const bindings: FieldBinding[] = [
   { port: 'ctrl1:JOYPAD', mask: 0x08, keys: ['Enter'], label: 'Start', type: 'IPT_START' },
@@ -90,6 +91,32 @@ assert.deepEqual(ramFrames({ cpus: [], from: 1, to: 10, every: 4 }), [1, 5, 9]);
 // MAME captures every compared frame at every offset tried, never frame 0.
 assert.deepEqual(mameFrames({ frames: [1, 600], offsets: [-1, 0, 1] } as never, [2]),
   { snapshots: [1, 2, 599, 600, 601], ram: [1, 2, 3] });
+
+// RAM the board maps: each processor's ranges, and a bank device's own space (the
+// Spectrum's RAM is mapped in `specmem`, behind the processor's one handler).
+const board = (cpus: object[], bankDevices: object[] = []) => ({ board: { cpus, bankDevices } }) as unknown as ShellConfig;
+const spectrum = board(
+  [{ tag: 'maincpu', ranges: [{ start: 0, end: 0xffff, kind: 'handler' }] }],
+  [{ tag: 'specmem', ranges: [{ start: 0x4000, end: 0x5aff, kind: 'ram', share: 'video_ram' }, { start: 0x5b00, end: 0xffff, kind: 'ram' }] }]);
+assert.deepEqual(boardRam(spectrum), [{ tag: 'specmem', ranges: [[0x4000, 0x5aff], [0x5b00, 0xffff]] }]);
+// Read by member name as well wherever the main processor maps no RAM range: a fact of the map.
+assert.equal(boardRamByName(spectrum), true);
+const c64 = board([
+  { tag: 'u7', ranges: [{ start: 0, end: 0xffff, kind: 'handler' }] },
+  { tag: 'iec8:c1541:ucd5', ranges: [{ start: 0, end: 0x7ff, kind: 'ram' }] },
+]);
+assert.equal(boardRamByName(c64), true, 'a drive\'s RAM is not the machine\'s');
+assert.equal(boardRamByName(board([{ tag: 'maincpu', ranges: [{ start: 0x4000, end: 0x4fff, kind: 'ram' }] }])), false);
+// A frame's dump is the ranges, then the items; an item is named as a divergence prints it.
+assert.equal(ramBytesPerFrame([{ tag: 'maincpu', ranges: [[0, 0xff]] }], [{ device: 'ram', name: 'm_pointer', bytes: 0x1000 }]), 0x1100);
+assert.equal(ramItemLabel({ device: 'ram', name: 'm_pointer', bytes: 1 }), 'ram/m_pointer');
+assert.equal(ramItemLabel({ device: '', name: 'm_videoram_pg', bytes: 1, parts: 2 }), 'm_videoram_pg');
+assert.equal(ramItemLabel({ device: '', name: 'videoram', share: true, bytes: 1 }), 'share videoram');
+// oracle.lua's text keys every cached MAME run, so what only some runs need is a wrapper they alone name.
+assert.equal(oracleScriptPath({}), luaScriptPath);
+assert.equal(oracleScriptPath({ io: { watch: ['mcu'] } }), watchScriptPath);
+assert.equal(oracleScriptPath({ ram: { items: [{}] }, io: { watch: ['mcu'] } }), itemsScriptPath);
+assert.equal(oracleScriptPath({ ram: { items: [] } }), luaScriptPath, 'a plan with no items is the plain run, and keeps its cached MAME side');
 
 console.log('oracle plan.spec: ok');
 

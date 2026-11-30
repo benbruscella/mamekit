@@ -17,7 +17,7 @@ import type { GameInputAction, GameTestContract } from '../../src/games/types.ts
 import { gameOutputDir } from '../../src/gen/output-layout.ts';
 import type { ShellConfig } from '../../src/runtime/shell.ts';
 import type { Board } from '../../src/runtime/types.ts';
-import { bootFrame, InputRecorder, inputTimeline, MEDIA_SWITCH, moveBootEvent, ramFrames, startSchedule, type IoPlan, type OraclePlan, type OursBoot } from './plan.ts';
+import { bootFrame, InputRecorder, inputTimeline, MEDIA_SWITCH, moveBootEvent, ramFrames, startSchedule, type IoPlan, type OraclePlan, type OursBoot, type RamItem } from './plan.ts';
 
 type IoTap = IoPlan['taps'][number];
 import { projectRoot } from './mame-side.ts';
@@ -332,12 +332,48 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
     }
   };
 
+  // Members read by name (plan.ram.members): listed at the first dump, once
+  // machine_start has allocated them, and the same list on every frame after.
+  type NamedMemory = { device: string; name: string; share?: true; parts: ArrayLike<number>[] };
+  let items: RamItem[] | undefined;
+  const partBytes = (part: ArrayLike<number>): Uint8Array => ArrayBuffer.isView(part)
+    ? new Uint8Array(part.buffer, part.byteOffset, part.byteLength)
+    : Uint8Array.from(part as ArrayLike<number>, value => value & 0xff);
+  const readNamed = (): Uint8Array[] => {
+    if (!plan.ram?.members || !liveBoard) return [];
+    // Asked afresh each frame: a member can be given another array as the machine runs.
+    const all = (liveBoard as unknown as { namedMemory?(): NamedMemory[] }).namedMemory?.() ?? [];
+    // A share an address range already dumps is not dumped twice.
+    type Mapped = { ranges?: { share?: string }[] };
+    const ranged = new Set([...config.board.cpus as Mapped[], ...(config.board as { bankDevices?: Mapped[] }).bankDevices ?? []]
+      .flatMap(cpu => (cpu.ranges ?? []).flatMap(range => range.share ? [range.share] : [])));
+    const key = (entry: { device: string; name: string; share?: true }) => `${entry.share ? 'share ' : ''}${entry.device}/${entry.name}`;
+    const named = all.filter(entry => !(entry.share && ranged.has(entry.name)));
+    const held = new Map(named.map(entry => [key(entry), Buffer.concat(entry.parts.map(partBytes))]));
+    if (!items) {
+      items = named.map(entry => ({
+        device: entry.device, name: entry.name, ...(entry.share ? { share: true as const } : {}), bytes: held.get(key(entry))!.length,
+        ...(entry.parts.length > 1 ? { parts: entry.parts.length } : {}),
+      }));
+      if (booted) booted.ramItems = items;
+    }
+    return items.map(item => {
+      const bytes = new Uint8Array(item.bytes);
+      bytes.set((held.get(key(item)) ?? new Uint8Array()).subarray(0, item.bytes));
+      return bytes;
+    });
+  };
+
+  /** A bank device's own space (plan.ts boardRam): the Spectrum's RAM is mapped in `specmem`. */
+  const bankBuses = () =>
+    (liveBoard as unknown as { bankDeviceBuses?: Map<string, { read(address: number): number }> } | undefined)?.bankDeviceBuses;
+
   const readRam = (buses: ReadonlyMap<string, { read(address: number): number }>): Uint8Array => {
     const chunks: Uint8Array[] = [];
     dumping = true;
     try {
       for (const cpu of plan.ram!.cpus) {
-        const bus = buses.get(cpu.tag);
+        const bus = buses.get(cpu.tag) ?? bankBuses()?.get(cpu.tag);
         if (!bus) throw new Error(`the board has no CPU bus ${cpu.tag}`);
         for (const [start, end] of cpu.ranges) {
           const bytes = new Uint8Array(end - start + 1);
@@ -345,6 +381,7 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
           chunks.push(bytes);
         }
       }
+      chunks.push(...readNamed());
     } finally {
       dumping = false;
     }
@@ -416,7 +453,7 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
         };
         const buses = (board as unknown as { cpuBuses?: Map<string, unknown> }).cpuBuses;
         if (plan.ram?.fromBoard && buses) {
-          plan.ram.cpus = plan.ram.cpus.filter(cpu => buses.has(cpu.tag));
+          plan.ram.cpus = plan.ram.cpus.filter(cpu => buses.has(cpu.tag) || bankBuses()?.has(cpu.tag));
           boot.ramCpus = plan.ram.cpus;
         }
         booted = boot;

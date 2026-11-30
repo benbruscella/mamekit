@@ -5370,6 +5370,39 @@ class IrBoard implements Board {
     return kept;
   }
 
+  /**
+   * The byte arrays this machine holds under MAME's own names: the driver's
+   * members (`m_videoram`, or `m_videoram_pg`'s two pages as two parts) and
+   * each RAM device's bytes (`ram_device::m_pointer`). MAME registers the same
+   * bytes as save-state items under those names, so RAM that sits behind a
+   * handler, where no address range reaches it, is still read from where it is
+   * kept. A memory share goes by its tag, as MAME's does. A plain array is one
+   * byte an element; a typed one is its own bytes.
+   * Arrays under `least` bytes are registers, not RAM, and are left out.
+   */
+  namedMemory(least = 256): { device: string; name: string; share?: true; parts: ArrayLike<number>[] }[] {
+    const numeric = (value: unknown): value is ArrayLike<number> =>
+      (ArrayBuffer.isView(value) && !(value instanceof DataView))
+      || (Array.isArray(value) && value.length > 0 && value.every(item => typeof item === 'number'));
+    const bytes = (part: ArrayLike<number>) => ArrayBuffer.isView(part) ? part.byteLength : part.length;
+    const found: { device: string; name: string; share?: true; parts: ArrayLike<number>[] }[] = [];
+    // A share is MAME's by its tag; a member that is a view of one adds nothing to it.
+    const shared = new Set<ArrayBufferLike>();
+    for (const [tag, memory] of Object.entries(this.shares)) {
+      shared.add(memory.buffer);
+      if (memory.byteLength >= least) found.push({ device: '', name: tag, share: true, parts: [memory] });
+    }
+    const add = (device: string, name: string, value: unknown) => {
+      if (ArrayBuffer.isView(value) && shared.has(value.buffer)) return;
+      const parts = numeric(value) ? [value]
+        : Array.isArray(value) && value.length > 0 && value.every(numeric) ? value as ArrayLike<number>[] : undefined;
+      if (parts && parts.reduce((sum, part) => sum + bytes(part), 0) >= least) found.push({ device, name, parts });
+    };
+    for (const [name, value] of Object.entries(this.state)) add('', name, value);
+    for (const [tag, memory] of this.deviceAllocations) add(tag, 'm_pointer', memory);
+    return found;
+  }
+
   memory(row: { cpu: string; space?: string; share?: string }): MemoryAccess | undefined {
     if (row.share !== undefined) {
       const bytes = this.shares[row.share];

@@ -28,6 +28,28 @@ try {
   assert.deepEqual(pictures.tied, [0, 1], 'two MAME frames fit as well; both are reported');
   assert.equal(differingPixels({ width: 1, height: 1, rgb: new Uint8Array(3) }, { width: 2, height: 1, rgb: new Uint8Array(6) }), undefined);
 
+  // The offset is 0 unless another has more frames exact. MAME's frame 3 is ours exactly.
+  const same = new Uint8Array(6 * 4);
+  for (let index = 0; index < 6; index++) same.set([0, 0, index, 255], index * 4);
+  writeFileSync(join(dir, 'mame-3.rgb'), same);
+  const earned = comparePictures(dir, [1], [0, 2], { width: 3, height: 2, rotate: 0 });
+  assert.equal(earned.offset, 2, 'an offset with a frame exact that 0 has not is earned');
+  assert.equal(earned.fewest, undefined);
+  // An offset already settled (the no-input run's) is the one a played run is read at.
+  const settled = comparePictures(dir, [1], [0, 2], { width: 3, height: 2, rotate: 0 }, 0);
+  assert.equal(settled.offset, 0);
+  assert.deepEqual(settled.results, [{ frame: 1, mame: 1, pixels: 1 }]);
+  assert.deepEqual(settled.fewest, { offset: 2, pixels: 0 }, 'what it would have chosen is still said');
+  // Fewer differing pixels alone moves nothing: two pixels at 0, one at +1, none exact.
+  const two = new Uint8Array(words);
+  two.set([0, 0, 9, 255], 0);
+  writeFileSync(join(dir, 'ours-4.rgba'), readFileSync(join(dir, 'ours-1.rgba')));
+  writeFileSync(join(dir, 'mame-4.rgb'), two);
+  writeFileSync(join(dir, 'mame-5.rgb'), words);
+  const still = comparePictures(dir, [4], [0, 1], { width: 3, height: 2, rotate: 0 });
+  assert.equal(still.offset, 0, 'a still picture that fits +1 a little better does not choose it');
+  assert.deepEqual(still.fewest, { offset: 1, pixels: 1 });
+
   // The side-by-side PNG is a valid 8-bit RGB image of all three panels.
   const both = sideBySide(pictures.pictures.get(1)!.mame!, pictures.pictures.get(1)!.ours!);
   assert.equal(both.width, 3 * 3 + 8);
@@ -91,6 +113,23 @@ try {
   const unread = compareRam(dir, ram, [1, 2, 3, 4], [1, 2, 3, 4, 5], [0], [4], [{ tag: 'maincpu', start: 0x10, end: 0x11 }]);
   assert.equal(unread.firstDivergence?.frame, 3);
   assert.deepEqual(unread.firstDivergence?.addresses, [{ cpu: 'maincpu', address: '13', mame: 0, ours: 1 }]);
+
+  // RAM by member name (#309): a frame is the ranges, then each item. MAME's items are in a
+  // file of their own (oracle-items.lua), and an item it has no save item for is left out.
+  const named = {
+    ...ram,
+    items: [{ device: 'ram', name: 'm_pointer', bytes: 2 }, { device: '', name: 'm_rom', bytes: 2 }],
+  };
+  writeFileSync(join(dir, 'ours-ram.bin'), new Uint8Array([1, 2].flatMap(frame => [...state(frame), frame, 9, 5, 5])));
+  writeFileSync(join(dir, 'mame-ram.bin'), new Uint8Array([1, 2].flatMap(state)));
+  writeFileSync(join(dir, 'mame-items.bin'), new Uint8Array([1, 9, 0, 0, 2, 8, 0, 0]));
+  writeFileSync(join(dir, 'mame-items.txt'), '0 ok\n1 missing\n');
+  const byName = compareRam(dir, named, [1, 2], [1, 2], [0], [2]);
+  assert.equal(byName.bytesPerFrame, 6, 'the ranges and the one member MAME has');
+  assert.deepEqual(byName.byName, ['ram/m_pointer (2)']);
+  assert.deepEqual(byName.unmatched, ['m_rom']);
+  assert.deepEqual(byName.differing, { 1: 0, 2: 1 }, 'a member MAME does not keep is never a difference');
+  assert.deepEqual(byName.firstDivergence?.addresses, [{ cpu: 'ram/m_pointer', address: '1', mame: 8, ours: 9 }]);
 
   // I/O: the first access that differs, frame labels aside.
   writeFileSync(join(dir, 'mame-io.txt'), '3 R 0 2002 80\n3 W 0 2000 10\n');

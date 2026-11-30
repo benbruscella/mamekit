@@ -36,6 +36,10 @@ export interface RunReport {
     scale?: number;
     /** Every offset that fits as well (a still screen fits several). */
     tied: number[];
+    /** The offset read at was given (`--settled-offset`), not chosen from this run's pictures. */
+    settled?: true;
+    /** The offset leaving the fewest differing pixels over the run, when it is not the one read at. */
+    fewest?: { offset: number; pixels: number };
     /** Every offset tried, and its frames: a comparison reads a later run at the baseline's offset first. */
     byOffset?: Record<number, FrameResult[]>;
     frames: FrameResult[];
