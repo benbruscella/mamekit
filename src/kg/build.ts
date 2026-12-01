@@ -22,7 +22,7 @@ import {
 import { deviceConfiguredScreen } from '../mame/screen-config.ts';
 import { indexMameHardware } from '../mame/hardware.ts';
 import {
-  classLineage, configuredGfxInfo, constructorGfxInfo, deviceGfxSource, ownsGfxInterface,
+  classLineage, configuredGfxInfo, constructorGfxInfo, deviceGfxSource, ownsGfxInterface, startGfxInfo,
   type DeviceGfxSource, type GfxInfoSelection,
 } from './device-gfx.ts';
 import {
@@ -1589,10 +1589,10 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
       } else {
         // No table in the add statement: the device's own class has it.
         const owner = gfxDevice(dev.type);
-        const selection = owner && configuredGfxInfo(
+        const selection = owner && (startGfxInfo(owner.source, owner.className, consts) ?? configuredGfxInfo(
           owner.source, owner.className, dev.config, consts,
           constructorGfxInfo(owner.source, owner.className, consts),
-        );
+        ));
         if (owner && selection) {
           deviceGfxSelections.push({
             cfgId, devId, deviceTag: dev.tag, lineage: classLineage(owner.source.ast, owner.className),

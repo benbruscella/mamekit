@@ -794,7 +794,7 @@
       "palette": "ram:palette:-:native:8:2"
     },
     "wardner": {
-      "sha256": "873e25cc5e79e6ece121181626d1c4fe2afb7ede36707e1d31538a1365dffb75",
+      "sha256": "bafb0d3f30fa7f1b5ca52de6644136cacce106a9d565c6d670bd31857c77d61e",
       "callbacks": 20,
       "frameEvents": 4,
       "devices": 14,

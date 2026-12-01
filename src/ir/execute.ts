@@ -573,6 +573,12 @@ export const DEFAULT_CONSTANTS: Record<string, number> = {
   TILEMAP_FLIPX: 1,
   TILEMAP_FLIPY: 2,
   TILEMAP_DRAW_OPAQUE: 0x80,
+  // emu/drawgfx.h: which priority-bitmap values hide a prio_* draw. Unbound,
+  // Wardner's priority callback masked nothing it meant to.
+  GFX_PMASK_1: 0xaaaa,
+  GFX_PMASK_2: 0xcccc,
+  GFX_PMASK_4: 0xf0f0,
+  GFX_PMASK_8: 0xff00,
   // <numbers>: the speaker's sinc kernel steps by `std::numbers::pi / 2 / 4`.
   'std::numbers::pi': Math.PI,
   // emu/sound.h: a stream that takes the rate of what it connects to. Read as

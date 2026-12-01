@@ -345,6 +345,27 @@ export function constructorGfxInfo(
     : { kind: 'unresolved', reason: `${className}'s constructors select different tables` };
 }
 
+/**
+ * The table the device decodes when it starts: `decode_gfx(gfxinfo)` in its
+ * `device_start`, which is where a device whose constructor hands
+ * `device_gfx_interface` no table (Toaplan's sprite generator) names its own.
+ * That call decodes its argument whatever the configuration selected, so its
+ * answer replaces theirs. The body is run as a setter's is: the table is the
+ * one MAME's control flow reaches. `undefined` when the start names none.
+ */
+export function startGfxInfo(
+  source: DeviceGfxSource,
+  className: string,
+  constants: Record<string, number>,
+): GfxInfoSelection | undefined {
+  const fn = source.ast.findFunctionInHierarchy(className, 'device_start');
+  const names = /\bdecode_gfx\s*\(\s*(?=[^\s)])/g;
+  const text = fn ? stripComments(fn.body) : '';
+  if (!fn || !text.match(names)) return undefined;
+  const body = text.replace(names, 'set_info(');
+  return evaluateSetInfo({ ...fn, body, parameters: '' }, [], constants);
+}
+
 /** Every `.method(args)` / `->method(args)` a configuration statement calls on its device, in order. */
 export function configMethodCalls(statement: string): { method: string; args: string[] }[] {
   const calls: { method: string; args: string[] }[] = [];

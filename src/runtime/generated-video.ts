@@ -531,6 +531,12 @@ interface TileInfo {
   flags: number;
   category: number;
   group: number;
+  /**
+   * tile_data::pen_data, when the callback points it somewhere after set():
+   * the tile's pens come from this array (tile width per row) instead of the
+   * gfx element's. CPS-1 points an out-of-range code at a blank tile this way.
+   */
+  penData?: { source: ArrayLike<number>; offset: number };
 }
 
 /**
@@ -624,9 +630,23 @@ class GeneratedIndexedBitmap implements BitmapTarget {
 export function createGeneratedTileInfoTarget(tile: TileInfo): {
   category: number;
   group: number;
+  pen_data: unknown;
   set(gfx: number, code: number, color: number, flags: number): void;
 } {
   return {
+    get pen_data(): unknown {
+      return tile.penData;
+    },
+    set pen_data(value: unknown) {
+      const pointer = value as { generatedPointer?: boolean; source?: ArrayLike<number>; offset?: number } | undefined;
+      if (pointer?.generatedPointer && pointer.source) {
+        tile.penData = { source: pointer.source, offset: Number(pointer.offset ?? 0) };
+      } else if (value && typeof value === 'object' && 'length' in value) {
+        tile.penData = { source: value as ArrayLike<number>, offset: 0 };
+      } else {
+        throw new Error('tileinfo.pen_data: not an array of pens');
+      }
+    },
     get category(): number {
       return tile.category;
     },
@@ -641,6 +661,8 @@ export function createGeneratedTileInfoTarget(tile: TileInfo): {
     },
     set(gfx: number, code: number, color: number, flags: number): void {
       Object.assign(tile, { gfx, code, color, flags });
+      // tile_data::set points pen_data back at the element's own pixels.
+      tile.penData = undefined;
     },
   };
 }
@@ -1566,10 +1588,12 @@ export class GeneratedGfxElement {
     sy: number,
     transparentMask = 0,
     priority?: GeneratedPriorityOp,
+    penData?: { source: ArrayLike<number>; offset: number },
   ): void {
     const gfx = this.decoded;
     const element = modulo(code, gfx.count);
-    const base = element * gfx.width * gfx.height;
+    const pens = penData ? penData.source : gfx.pixels;
+    const base = penData ? penData.offset : element * gfx.width * gfx.height;
     const colorBase = this.entry.colorBase + color * this.penGranularity;
     const direct = bitmap.direct;
     const directStartX = direct &&
@@ -1594,7 +1618,7 @@ export class GeneratedGfxElement {
         const x = sx + px * this.entry.xscale;
         if (x < clip.min_x || x > clip.max_x) continue;
         const sourceX = flipX ? gfx.width - 1 - px : px;
-        const pen = gfx.pixels[base + sourceY * gfx.width + sourceX]!;
+        const pen = pens[base + sourceY * gfx.width + sourceX]!;
         if (transparentMask & (1 << pen)) continue;
         if (priority) {
           if (priority.kind === 'stamp') {
@@ -2004,6 +2028,9 @@ class GeneratedTilemap {
         (tile.flags >> 1) & 1,
         column * this.plan.tileWidth,
         row * this.plan.tileHeight,
+        0,
+        undefined,
+        tile.penData,
       );
     };
     if (!this.pixmapCacheComplete || this.mapper) {
@@ -2105,7 +2132,7 @@ class GeneratedTilemap {
       this.tiles[tileIndex] = tile;
     }
     if (needsUpdate) {
-      Object.assign(tile, { gfx: 0, code: 0, color: 0, flags: 0, category: 0, group: 0 });
+      Object.assign(tile, { gfx: 0, code: 0, color: 0, flags: 0, category: 0, group: 0, penData: undefined });
       const tileinfo = createGeneratedTileInfoTarget(tile);
       const bindings = this.bindings();
       const deviceTileInfo = this.tileInfoCall ?? bindings.referenceCalls?.[this.plan.tileInfo];
@@ -2201,9 +2228,12 @@ class GeneratedTilemap {
     // then places every tile and the clip rejects the rest.
     const xDelta = this.plan.scrollDx?.[flipX ? 1 : 0] ?? 0;
     const yDelta = this.plan.scrollDy?.[flipY ? 1 : 0] ?? 0;
-    const scrollsVertically = Boolean(this.plan.scrollColumns) ||
+    // A scroll delta moves the map as a scroll value does, and it wraps the
+    // same way: Wardner's text map is 256 lines at a delta of -30, so its
+    // first rows come round again at the foot of a 240-line screen.
+    const scrollsVertically = Boolean(this.plan.scrollColumns) || yDelta !== 0 ||
       this.scrollY.some(value => value !== 0);
-    const scrollsHorizontally = Boolean(this.plan.scrollRows) ||
+    const scrollsHorizontally = Boolean(this.plan.scrollRows) || xDelta !== 0 ||
       this.scrollX.some(value => value !== 0);
     const firstOutputRow = scrollsVertically
       ? 0
@@ -2232,7 +2262,24 @@ class GeneratedTilemap {
         this.plan.rows,
         this.scrollX.length,
       );
-      const xScroll = this.scrollX[scrollRow] ?? 0;
+      // tilemap_t::draw_common: a scroll row is a band of map height / rows
+      // lines, each drawn with its own scrollx. Bands shorter than a tile
+      // (CPS-1's 1024 rows over 16-line tiles) cut this tile row into runs of
+      // lines that share one value.
+      const runs: { x: number; from: number; to: number }[] = [];
+      if (this.scrollX.length > this.plan.rows && this.scrollY.length === 1) {
+        const bands = this.scrollX.length;
+        for (let line = 0; line < this.plan.tileHeight; line++) {
+          const band = Math.min(bands - 1,
+            Math.floor((outputRow * this.plan.tileHeight + line) * bands / mapHeight));
+          const x = this.scrollX[band] ?? 0;
+          const last = runs[runs.length - 1];
+          if (last && last.x === x) last.to = line;
+          else runs.push({ x, from: line, to: line });
+        }
+      } else {
+        runs.push({ x: this.scrollX[scrollRow] ?? 0, from: 0, to: this.plan.tileHeight - 1 });
+      }
       // A single vertical scroll value applies to the whole row.  Reject the
       // other rows before walking their columns; partial-update games would
       // otherwise visit every cell in a 32x32 map for each scanline merely
@@ -2256,6 +2303,9 @@ class GeneratedTilemap {
         }
         if (!visible) continue;
       }
+      for (const run of runs) {
+      const xScroll = run.x;
+      const whole = run.from === 0 && run.to === this.plan.tileHeight - 1;
       for (
         let outputColumn = firstOutputColumn;
         outputColumn <= lastOutputColumn;
@@ -2371,9 +2421,16 @@ class GeneratedTilemap {
             ) {
               continue;
             }
+            let runClip = clip;
+            if (!whole) {
+              const top = Math.max(clip.min_y, wrappedY + run.from);
+              const bottom = Math.min(clip.max_y, wrappedY + run.to);
+              if (top > bottom) continue;
+              runClip = new GeneratedRectangle(clip.min_x, clip.max_x, top, bottom);
+            }
             gfx.draw(
               bitmap,
-              clip,
+              runClip,
               tile.code,
               tile.color,
               Number(tileFlipX),
@@ -2382,9 +2439,11 @@ class GeneratedTilemap {
               wrappedY,
               transparentMask,
               priority,
+              tile.penData,
             );
           }
         }
+      }
       }
     }
   }
