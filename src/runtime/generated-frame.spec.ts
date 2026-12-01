@@ -148,6 +148,41 @@ periodicRunner.rearmPeriodic('maincpu');
 periodicAt.length = 0;
 periodicRunner.frame(new Uint32Array(1));
 assert.deepEqual(periodicAt, [84, 108], 'a re-armed timer counts from where it was re-armed');
+
+// A periodic TIMER device is armed `adjust(start delay, param, period)`: with
+// no start delay it fires at reset's own time and every period after, where a
+// processor's periodic interrupt waits one period first.
+{
+  let cycles = 0;
+  const at: number[] = [];
+  const timerRunner = new GeneratedFrameRunner({
+    machine: {
+      ...machine,
+      execution: {
+        ...machine.execution,
+        frameEvents: [{
+          callbackId: 'callback:timer',
+          ownerTag: 'stars',
+          signal: 'configure_periodic',
+          line: 0,
+          state: 0,
+          frequency: 150,
+          periodAttoseconds: String(10n ** 18n / 150n),
+          firstAttoseconds: '0',
+        }],
+      },
+    },
+    processors: [{ tag: 'maincpu', run: budget => { cycles += budget; return budget; } }],
+    onEvent: () => { at.push(cycles); },
+  });
+  timerRunner.frame(new Uint32Array(1));
+  assert.deepEqual(at, [0, 24, 48], 'a periodic TIMER fires at its start delay, then every period');
+  timerRunner.reset();
+  cycles = 0;
+  at.length = 0;
+  timerRunner.frame(new Uint32Array(1));
+  assert.deepEqual(at, [0, 24, 48], 'and from its start delay again after a reset');
+}
 periodicRunner.rearmPeriodic('othercpu');
 periodicAt.length = 0;
 periodicRunner.frame(new Uint32Array(1));
@@ -621,7 +656,7 @@ assert.deepEqual(offscreenTimeline, ['cpu', 'render']);
   ]);
 }
 
-console.log('generated-frame.spec: 21 passed');
+console.log('generated-frame.spec: 22 passed');
 
 // A processor held in RESET or HALT sits its slices out, but MAME's timeslice
 // still books them to it (eatcycles): every cycle it does not run is eaten,

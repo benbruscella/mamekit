@@ -65,13 +65,16 @@ assert.deepEqual(mcs48.spaces?.find(space => space.index === 1), {
 });
 
 const video = compileMameVideo(graph, mameSrc, machine.id);
-assert.ok(video, 'Juno First MAME video source must lower to executable bitmap IR');
-assert.equal(video.plan.bitmap?.member, 'm_videoram');
-assert.equal(video.plan.bitmap?.rowStart, 16);
-assert.equal(video.plan.bitmap?.rows, 224);
-assert.equal(video.plan.bitmap?.bytesPerRow, 128);
-assert.equal(video.plan.bitmap?.bitsPerPixel, 4);
-assert.equal(video.plan.bitmap?.paletteRam?.entries, 16);
+// Tutankham's screen update, run as MAME wrote it. Juno First maps no scroll
+// share, so the state class's optional finder answers found() false.
+assert.ok(video, 'Juno First MAME video source must lower to executable video IR');
+assert.equal(video.plan.bitmap, undefined, 'the screen update is the handler MAME wrote');
+assert.equal(video.plan.ramPalette?.entries, 16);
+assert.equal(video.plan.ramPalette?.converter, 'tutankhm_state.raw_to_rgb_func');
+assert.deepEqual(
+  graph.nodes.find(node => node.id === machine.id)?.props.optionalShares,
+  ['m_scroll=scroll'],
+);
 assert.deepEqual(video.plan.initialState.m_blitterdata, [0, 0, 0, 0]);
 
 const blitter = graph.nodes.find(node =>
@@ -97,4 +100,4 @@ executeGeneratedProgram(
 );
 assert.equal(videoRam[0] & 0x0f, 0x0a, 'source-derived blitter must copy ROM pixels');
 
-console.log('junofrst.spec: bank, I8039, bitmap, blitter and DAC lowering passed');
+console.log('junofrst.spec: bank, I8039, handler video, blitter and DAC lowering passed');

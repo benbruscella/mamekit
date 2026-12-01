@@ -1152,3 +1152,48 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
   });
   assert.equal(regs[2], 0xbf);
 }
+
+// A screen update that colours its own pixels runs these for every one of
+// them (Tutankham's, 172,032 times a frame), so each has a direct form: a
+// declared integer over a whole literal divides in place, a store through a
+// pointer local whose memory is known goes into that memory, and a share
+// finder dereferenced is its first element.
+{
+  const pixelEmitted = generatedDeviceMethodsSource({
+    ...definition,
+    members: [{ name: 'm_scroll', valueType: 'optional_shared_ptr<uint8_t>' }],
+    hotMethods: ['half', 'store', 'scroll'],
+    methods: [{
+      name: 'half',
+      parameters: 'u8 data',
+      source: { file: 'src/devices/test.cpp', line: 20 },
+      program: compileMameHandler('uint8_t const effx = data; return effx / 2;'),
+    }, {
+      name: 'store',
+      parameters: 'u32 *dst, int x, u32 color',
+      source: { file: 'src/devices/test.cpp', line: 21 },
+      program: compileMameHandler('u32 *const dbase = dst + x * 3; if (dbase[0] == 0) dbase[0] = color; dbase[1] = color;'),
+    }, {
+      name: 'scroll',
+      parameters: '',
+      source: { file: 'src/devices/test.cpp', line: 22 },
+      program: compileMameHandler('return *m_scroll;'),
+    }],
+  } as GeneratedDeviceDefinition);
+  assert.match(pixelEmitted.source, /Math\.trunc\(\(effx\) \/ \(2\)\)/, 'a declared integer over a literal divides in place');
+  assert.doesNotMatch(pixelEmitted.source, /runtime\.divide\(effx/);
+  const pixelMethods = Function(`return ${pixelEmitted.source}`)() as Record<string, (runtime: unknown, ...args: unknown[]) => unknown>;
+  assert.equal(pixelMethods.half!({ members: {} }, 7), 3);
+  const row = new Uint32Array(8);
+  const hostWrites: unknown[][] = [];
+  const pixelRuntime = {
+    members: {},
+    readIndex: () => { throw new Error('a known pointer reads its memory itself'); },
+    writeIndex: (...args: unknown[]) => { hostWrites.push(args); },
+  };
+  pixelMethods.store!(pixelRuntime, row, 1, 0xff112233);
+  assert.deepEqual([...row], [0, 0, 0, 0xff112233, 0xff112233, 0, 0, 0], 'a number stored through a known pointer lands in its memory');
+  assert.equal(hostWrites.length, 0, 'without going through the host');
+  assert.equal(pixelMethods.scroll!({ members: { m_scroll: Uint8Array.of(42) }, dereference: () => { throw new Error('a share is read directly'); } }), 42);
+}
+

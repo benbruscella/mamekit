@@ -3082,8 +3082,19 @@ class IrBoard implements Board {
         declaredBits ?? cpuOwnedBits,
         deviceMembers,
       );
+      // required_shared_ptr/optional_shared_ptr::found(): the share is mapped.
+      // Tutankham's screen update asks `m_scroll.found()` for every pixel.
+      for (const member of [`m_${tag}`, ...(machine.execution.shareBindings ?? [])
+        .filter(binding => binding.share === tag).map(binding => binding.member)]) {
+        if (!deviceMembers.has(member)) this.bindings.calls![`${member}.found`] ??= () => 1;
+      }
     }
 
+    // An optional_shared_ptr with no share behind it: Juno First runs
+    // Tutankham's screen update without Tutankham's scroll register.
+    for (const member of machine.execution.unmappedShareFinders ?? []) {
+      this.bindings.calls![`${member}.found`] ??= () => 0;
+    }
     for (const [tag, device] of this.devices) {
       for (const signal of device.signalNames()) {
         wireGeneratedDevice(device, machine, tag, signal, this.effects);

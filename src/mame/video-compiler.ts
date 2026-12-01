@@ -166,10 +166,12 @@ export function compileMameVideo(
       ...(paletteCallbacks.length ? { paletteCallbacks } : {}),
     };
   }
-  // A screen-update entry point may select between source-defined renderers
-  // (Tutankham dispatches to its Scramble and bootleg bitmap paths). Probe the
-  // directly called methods as well as the entry point; a bitmap plan is valid
-  // only when one of those source bodies proves the packed-memory geometry.
+  // A screen-update entry point may hand over to another source method. Probe
+  // the directly called methods as well as the entry point; a bitmap plan is
+  // valid only when one of those source bodies proves the memory geometry.
+  // A packed, palette-RAM framebuffer is not one of these: Tutankham's update
+  // also draws a star field, scrolls and takes partial updates, so it runs as
+  // the handler it is.
   const bitmapCandidates = screen
     ? [
         screen,
@@ -180,7 +182,6 @@ export function compileMameVideo(
     : [];
   const bitmap = bitmapCandidates
     .map(candidate =>
-      compilePackedPaletteBitmap(graph, ast, source, constants, candidate) ??
       compileDirectBitmap(graph, candidate.className, candidate.name, candidate))
     .find((candidate): candidate is NonNullable<GeneratedVideoPlan['bitmap']> =>
       Boolean(candidate)) ?? compileCrtcPackedBitmap(graph, ast, source, constants);
@@ -835,59 +836,6 @@ export function sourceRegionBindings(source: string): Record<string, string> {
     });
   }
   return bindings;
-}
-
-function compilePackedPaletteBitmap(
-  graph: KnowledgeGraph,
-  ast: MameAstIndex,
-  source: string,
-  constants: Record<string, number>,
-  screen: MameFunction,
-): NonNullable<GeneratedVideoPlan['bitmap']> | undefined {
-  const fail = (reason: string): undefined => {
-    if (process.env.MAMEKIT_DEBUG_VIDEO === '1') {
-      console.error(`packed bitmap: ${reason}`);
-    }
-    return undefined;
-  };
-  const body = screen.body;
-  const access = /\b(m_\w+)\s*\[\s*(\w+)\s*\*\s*(\d+)\s*\+\s*(\w+)\s*\/\s*(\d+)\s*\]/.exec(body);
-  const shift = />>\s*\(\s*(\d+)\s*\*\s*\(\s*\w+\s*&\s*(\d+)\s*\)\s*\)/.exec(body);
-  if (!access || !shift) return fail(`pixel access missing in ${screen.className}::${screen.name}`);
-  const bytesPerRow = Number(access[3]);
-  const pixelsPerByte = Number(access[5]);
-  const bitsPerPixel = Number(shift[1]);
-  if (
-    !Number.isInteger(bytesPerRow) ||
-    pixelsPerByte !== 2 ||
-    bitsPerPixel !== 4
-  ) return fail('packed pixel geometry did not lower');
-  const palette = compileRawRamPalette(graph, ast, source, constants);
-  if (!palette) return fail('palette RAM network did not lower');
-  const screenDevice = graph.nodes.find(node =>
-    node.label === 'Device' && node.props.type === 'SCREEN');
-  const raw = screenDevice?.props.screenRaw as number[] | undefined;
-  if (!raw || raw.length < 7) return fail('screen raw timing is missing');
-  const rowStart = Number(raw[5]);
-  const rows = Number(raw[6]) - rowStart;
-  if (!Number.isInteger(rowStart) || !Number.isInteger(rows) || rows <= 0) {
-    return fail('visible row timing is invalid');
-  }
-  return {
-    member: access[1]!,
-    rowStart,
-    rows,
-    bytesPerRow,
-    xOffset: 0,
-    lsbFirst: true,
-    bitsPerPixel,
-    paletteRam: palette,
-    ...(/\bm_flipscreen_x\b/.test(body) ? { flipXMember: 'm_flipscreen_x' } : {}),
-    ...(/\bm_flipscreen_y\b/.test(body) ? { flipYMember: 'm_flipscreen_y' } : {}),
-    black: 0xff000000,
-    white: 0xffffffff,
-    source: sourceRef(screen),
-  };
 }
 
 /**
@@ -1617,6 +1565,31 @@ function compileSetFormatRamPalette(
     deviceIds.has(node.id) && node.label === 'Device' && node.props.type === 'PALETTE');
   if (!device) return fail('no PALETTE device in machine composition');
   const raw = ((device.props.config as string[] | undefined) ?? []).join('\n');
+  // palette_device::device_start binds memshare(tag()) and tag() + "_ext".
+  const tag = String(device.props.tag);
+  const shares = new Set(graph.nodes
+    .filter(node => node.label === 'AddressRange')
+    .map(node => String(node.props.share ?? '')));
+  // `set_format(1, tutankhm_state::raw_to_rgb_func, 16)`: bytes per entry, the
+  // driver's own converter and the entry count. The converter is a handler
+  // (kg/build.ts recordPaletteInit), with MAME's resnet.cpp in its closure.
+  const own = /\.set_format\s*\(\s*(\d+)\s*,\s*&?\s*(\w+)::(\w+)\s*,\s*([^,)]+)\)/.exec(raw);
+  const ownConverter = own && own[2] !== 'palette_device' && own[2] !== 'raw_to_rgb_converter'
+    ? ast.findFunctionInHierarchy(own[2]!, own[3]!)
+    : undefined;
+  if (own && ownConverter) {
+    const entries = expressionNumber(own[4], constants);
+    if (!entries) return fail(`set_format entry count did not evaluate: ${own[4]}`);
+    if (!shares.has(tag)) return fail(`no address-map share named "${tag}"`);
+    return {
+      tag,
+      entries,
+      bytesPerEntry: Number(own[1]),
+      channels: [],
+      converter: `${ownConverter.className}.${ownConverter.name}`,
+      source: sourceRef(ownConverter),
+    };
+  }
   const format = /\.set_format\s*\(\s*(?:palette_device::)?(\w+)\s*,\s*([^,)]+)/.exec(raw);
   if (!format) return fail(`no set_format in ${raw}`);
   const entries = expressionNumber(format[2]);
@@ -1661,11 +1634,6 @@ function compileSetFormatRamPalette(
   const endianness = /\.set_endianness\s*\(\s*ENDIANNESS_(LITTLE|BIG)\s*\)/.exec(raw)?.[1]
     ?.toLowerCase() as 'little' | 'big' | undefined;
 
-  // palette_device::device_start binds memshare(tag()) and tag() + "_ext".
-  const tag = String(device.props.tag);
-  const shares = new Set(graph.nodes
-    .filter(node => node.label === 'AddressRange')
-    .map(node => String(node.props.share ?? '')));
   if (!shares.has(tag)) return fail(`no address-map share named "${tag}"`);
   const extShare = `${tag}_ext`;
   const reset = compileRamPaletteReset(

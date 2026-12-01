@@ -140,6 +140,16 @@ assert.equal(
   'and the configured device clock stands in for clock()',
 );
 assert.equal(attotimePeriodAttoseconds('m_period'), undefined, 'a period that is no constructor has no attoseconds');
+// A periodic TIMER's period may come out of rescap.h: PERIOD_OF_555_ASTABLE is
+// `attotime::from_nsec(attoseconds_t(693000000 * (r1 + 2.0 * r2) * c))`, a
+// double truncated to whole nanoseconds. Tutankham's star blink is 831.6 ms.
+assert.equal(
+  attotimePeriodAttoseconds('attotime::from_nsec(attoseconds_t( 693000000 * (100000 + 2.0 * 10000) * 0.00001))'),
+  831_600_000n * 1_000_000_000n,
+  'from_nsec truncates its count to whole nanoseconds',
+);
+assert.equal(attotimePeriodAttoseconds('attotime::from_usec(100)'), 100_000_000_000_000n, 'from_usec is whole microseconds');
+assert.equal(attotimePeriodAttoseconds('attotime::zero'), 0n, 'attotime::zero is no time at all');
 assert.deepEqual(
   parseIoportMembers(`
     required_ioport_array<4> m_io_in;

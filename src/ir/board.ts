@@ -107,6 +107,8 @@ export interface GeneratedCallback {
   periodHz?: number;
   /** The period in attoseconds, as attotime.h truncates it (attotimePeriodAttoseconds). */
   periodAttoseconds?: string;
+  /** A periodic TIMER device's start delay in attoseconds (`set_start_delay`, zero without). */
+  startDelayAttoseconds?: string;
   periodExpr?: string;
   scanlines?: number[];
   /** TIMER.configure_scanline start and cadence, expanded against screen vtotal. */
@@ -710,6 +712,12 @@ export interface GeneratedFrameEvent {
   frequency?: number;
   /** Its period in attoseconds, as MAME's attotime holds it; 1 / frequency without. */
   periodAttoseconds?: string;
+  /**
+   * When it first fires after reset, in attoseconds: a periodic TIMER device
+   * is armed `adjust(start delay, param, period)`, so at its start delay.
+   * Without, one period (`set_periodic_int`).
+   */
+  firstAttoseconds?: string;
   source?: BoardSourceRef;
 }
 
@@ -791,6 +799,11 @@ export interface GeneratedExecutionPlan {
   initialShares?: { share: string; bytes?: number[]; fill?: number }[];
   /** Source member names that alias an address-map memory share. */
   shareBindings?: { share: string; member: string; bits?: 8 | 16 }[];
+  /**
+   * The driver's `optional_shared_ptr` finders whose share no address map of
+   * this machine declares: `found()` answers false for each.
+   */
+  unmappedShareFinders?: string[];
   /** Driver lifecycle handlers executed in source-derived base-first order. */
   startHandlers?: string[];
   resetHandlers?: string[];
@@ -1076,6 +1089,12 @@ export interface GeneratedRamPalettePlan {
   initialColors?: { pen: number; color: number }[];
   /** inverted_rgb_decoder complements the raw value before expansion. */
   inverted?: boolean;
+  /**
+   * `set_format(bytes, cls::raw_to_rgb, entries)`: the driver's own converter,
+   * as `<class>.<method>`. It runs as the board handler it is for every entry
+   * written, and `channels` is then empty.
+   */
+  converter?: string;
   /**
    * Reset-time palette RAM writes made explicitly by the driver. Some boards
    * power up with undefined palette RAM and MAME supplies a visible POST

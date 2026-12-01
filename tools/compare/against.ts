@@ -271,6 +271,8 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
   }
   if (!bootText) {
     if (!flag('--keep')) rmSync(dir, { recursive: true, force: true });
+    // Ours never reached its first frame: say why, where a run is printed.
+    if (!quiet) printRun(key, report);
     return report;
   }
   const boot = JSON.parse(bootText) as OursBoot;

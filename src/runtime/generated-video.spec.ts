@@ -651,6 +651,40 @@ assert.deepEqual(
   assert.equal(palette.colors[0], 0xff7733aa);
 }
 
+// `set_format(1, cls::raw_to_rgb, 2)`: a converter the driver wrote itself runs
+// as the handler it is, for the power-on entries and then for each one
+// written. Tutankham colours its palette RAM through a resistor network.
+{
+  const converterMachine: BoardIr = {
+    ...machine,
+    handlers: [...(machine.handlers ?? []), {
+      id: 'handler:fixture_state.raw_to_rgb',
+      ownerClass: 'fixture_state',
+      method: 'raw_to_rgb',
+      parameters: 'u32 raw',
+      program: compileMameHandler('return 0xff000000 | (raw + 1);'),
+    }],
+    video: {
+      gfx: [],
+      tilemaps: [],
+      initialState: {},
+      ramPalette: {
+        tag: 'palette',
+        entries: 2,
+        bytesPerEntry: 1,
+        channels: [],
+        converter: 'fixture_state.raw_to_rgb',
+      },
+    },
+  };
+  const state: Record<string, unknown> = {};
+  const primitives = new GeneratedMameVideoPrimitives(converterMachine, {}, state, {});
+  const palette = state.m_palette as { colors: Uint32Array };
+  assert.deepEqual([...palette.colors.subarray(0, 2)], [0xff000001, 0xff000001], 'power-on entries are converted');
+  primitives.writePaletteRam(1, 0x40);
+  assert.deepEqual([...palette.colors.subarray(0, 2)], [0xff000001, 0xff000041], 'and each entry as it is written');
+}
+
 // Split palette RAM is two independent memory_array instances. Endianness is
 // applied within each share; extmem remains the high half of the raw entry.
 // GNG uses one byte in each half on an MC6809 bus.
@@ -861,4 +895,4 @@ assert.deepEqual(
   assert.deepEqual([0, 1, 22, 23].map(index => zoomSource(index, 24, step, 1)), [15, 14, 0, 0]);
 }
 
-console.log('generated-video.spec: 26 passed');
+console.log('generated-video.spec: 27 passed');

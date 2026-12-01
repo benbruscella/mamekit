@@ -40,7 +40,7 @@ import {
   parseGfxDecodes, parseIncludes, parseDeviceTypeDecls, parseDeviceDefaultClocks,
   parseInitPatches, parseInitRomTransforms, parseInstalledHandlers, parseTextMacros, parseMemoryBanks, evalExpr,
   parseEnumConstants, normalizeTemplatedMethod, matchParen, splitArgs,
-  parseConstexprFunctions, expandConstexprCalls,
+  parseConstexprFunctions, expandConstexprCalls, type ConstexprFunction,
   type InputPortsDef,
   type AddressMapDef,
   type AddressRangeDef,
@@ -1024,6 +1024,7 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
       ...(driverStateMembers(ast, cfg.cls).length
         ? { stateMembers: driverStateMembers(ast, cfg.cls).map(member => JSON.stringify(member)) }
         : {}),
+      ...(driverOptionalShares(ast, cfg.cls).length ? { optionalShares: driverOptionalShares(ast, cfg.cls) } : {}),
       ...(driverMemoryBanks(ast, cfg.cls, memberTags).length
         ? { memoryBanks: driverMemoryBanks(ast, cfg.cls, memberTags).map(bank => JSON.stringify(bank)) }
         : {}),
@@ -1314,6 +1315,7 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
         memberTags,
         consts,
         configClock,
+        constexprFunctions,
       );
     }
     let hardwareIndex: ReturnType<typeof indexMameHardware> | undefined;
@@ -1536,6 +1538,7 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
         memberTags,
         consts,
         configClock,
+        constexprFunctions,
       );
       // Since MAME split screen_device by display type, a vector display is
       // its own video-output device and renders itself: the driver no longer
@@ -2393,6 +2396,9 @@ const CALLBACK_OPERATIONS = new Set([
   // int3_callback and int3off_callback were never compiled at all, so the
   // scanline-interrupt chain had nothing to run even once `adjust` existed.
   'configure_generic',
+  // A periodic TIMER fires its callback by itself, every period from reset:
+  // the 555 that blinks Tutankham's stars.
+  'configure_periodic',
 ]);
 
 /** Return the complete argument of attotime::from_hz, including nested parens. */
@@ -2455,6 +2461,19 @@ export function attotimePeriodAttoseconds(
     const period = exactAttotimeFromHz(hz);
     return period.is_never() ? undefined : exactToAttos(period);
   }
+  // from_nsec / from_usec / from_msec / from_seconds take a whole count
+  // (attotime.h), so a double handed to one truncates as C++ converts it.
+  const whole = /\bfrom_(nsec|usec|msec|seconds)\s*\(/.exec(value);
+  if (whole) {
+    const open = whole.index + whole[0].length - 1;
+    const close = matchingParenthesis(value, open);
+    if (close < 0) return undefined;
+    const amount = evalExpr(value.slice(open + 1, close).replace(/\battoseconds_t\s*\(/g, '('), constants);
+    if (amount === null || !Number.isFinite(amount)) return undefined;
+    const scale = { nsec: 1_000_000_000n, usec: 1_000_000_000_000n, msec: 1_000_000_000_000_000n, seconds: 1_000_000_000_000_000_000n }[whole[1] as 'nsec'];
+    return BigInt(Math.trunc(amount)) * scale;
+  }
+  if (/\battotime::zero\b/.test(value)) return 0n;
   const ticks = /\bfrom_ticks\s*\(\s*([^,]+)\s*,\s*([^)]+)\)/.exec(value);
   if (!ticks) return undefined;
   const count = evalExpr(ticks[1]!, constants);
@@ -2486,6 +2505,27 @@ export function attotimeSeconds(
   if (amount === null) return undefined;
   const scale = unit === 'usec' ? 1e-6 : unit === 'msec' ? 1e-3 : unit === 'nsec' ? 1e-9 : 1;
   return amount * scale;
+}
+
+/**
+ * The driver state class's `optional_shared_ptr` finders with the share each
+ * names, as `member=tag`: `optional_shared_ptr<uint8_t> m_scroll` built
+ * `m_scroll(*this, "scroll")`. Tutankham maps that share and Juno First, on
+ * the same state class, does not; its `m_scroll.found()` is then false.
+ */
+export function driverOptionalShares(ast: MameAstIndex, className: string): string[] {
+  const classes = new Map(
+    ast.ast.units.flatMap(unit => unit.classes).map(entry => [entry.name, entry]),
+  );
+  const shares = new Map<string, string>();
+  for (const name of sourceClassHierarchy(ast, className).reverse()) {
+    const body = stripComments(classes.get(name)?.body ?? '');
+    for (const declared of body.matchAll(/\boptional_shared_ptr\s*<[^<>;]*>\s+(m_\w+)\s*;/g)) {
+      const tag = new RegExp(`\\b${declared[1]}\\s*\\(\\s*\\*this\\s*,\\s*"([^"]+)"\\s*\\)`).exec(body)?.[1];
+      if (tag) shares.set(declared[1]!, tag);
+    }
+  }
+  return [...shares].map(([member, tag]) => `${member}=${tag}`);
 }
 
 /**
@@ -2751,6 +2791,8 @@ function emitCallbacks(
   constants: Record<string, number>,
   /** What `clock()` resolves to in this config: the configured device's clock. */
   configClock?: number,
+  /** One-expression constexpr helpers a period may be written in (rescap.h's PERIOD_OF_555_ASTABLE). */
+  constexprFunctions: Record<string, ConstexprFunction> = {},
 ): void {
   let callbackIndex = 0;
   const configPrefix = devId.slice(0, devId.lastIndexOf('/') + 1);
@@ -2881,6 +2923,28 @@ function emitCallbacks(
       const attos = period ? attotimePeriodAttoseconds(period, constants, configClock) : undefined;
       if (attos !== undefined) props.periodAttoseconds = attos.toString();
       if (period) props.periodExpr = period;
+    }
+    if (operation.name === 'configure_periodic') {
+      // timer_device::configure_periodic(callback, period): device_reset arms
+      // it `adjust(m_start_delay, m_param, m_period)`, so it first fires at
+      // the start delay (zero unless set_start_delay says otherwise) and then
+      // every period.
+      props.signal = 'configure_periodic';
+      const period = expandConstexprCalls(operation.args[1] ?? '', constexprFunctions);
+      const attos = attotimePeriodAttoseconds(period, constants, configClock);
+      const delay = /\.set_start_delay\s*\(([^;]*)\)/.exec(config.join('\n'))?.[1];
+      const delayAttos = delay === undefined
+        ? 0n
+        : attotimePeriodAttoseconds(expandConstexprCalls(delay, constexprFunctions), constants, configClock);
+      props.periodExpr = operation.args[1] ?? '';
+      // A config this graph holds but no machine composes (a sound board of
+      // the same source file) may be written in what is not evaluated here.
+      // The machine that does compose such a timer refuses it (emit-machine).
+      if (attos !== undefined && attos > 0n && delayAttos !== undefined) {
+        props.periodAttoseconds = attos.toString();
+        props.periodHz = 1e18 / Number(attos);
+        props.startDelayAttoseconds = delayAttos.toString();
+      }
     }
     if (operation.name === 'configure_scanline') {
       props.signal = 'configure_scanline';

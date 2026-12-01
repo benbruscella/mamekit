@@ -906,6 +906,9 @@ class GeneratedRamPalette implements GeneratedPaletteDevice {
   private readonly ext?: Uint8Array;
   /** palette_device::device_start halves bytes-per-entry across a split share. */
   private readonly bytesPerEntry: number;
+  private readonly convert?: (raw: number) => number;
+  /** A converter is a board handler: callable once the video's bindings are composed. */
+  private converterReady = false;
 
   constructor(
     plan: GeneratedRamPalettePlan,
@@ -914,8 +917,11 @@ class GeneratedRamPalette implements GeneratedPaletteDevice {
     busWrittenShares: ReadonlySet<string> = new Set(),
     /** The screen is a pen bitmap (IND16), which decides what black_pen() is. */
     indexed = true,
+    /** The driver's own set_format converter (`plan.converter`), raw entry in, rgb_t out. */
+    convert?: (raw: number) => number,
   ) {
     this.plan = plan;
+    this.convert = convert;
     this.indexed = indexed;
     this.bytesPerEntry = plan.extShare ? plan.bytesPerEntry / 2 : plan.bytesPerEntry;
     const bytes = plan.entries * this.bytesPerEntry;
@@ -945,12 +951,14 @@ class GeneratedRamPalette implements GeneratedPaletteDevice {
     this.colors = new Uint32Array(plan.entries + 2);
     this.colors[plan.entries] = packRgb(0, 0, 0);
     this.colors[plan.entries + 1] = packRgb(0xff, 0xff, 0xff);
+    if (convert) return;
     for (let pen = 0; pen < plan.entries; pen++) this.update(pen);
     this.reset();
   }
 
   /** Replay palette basemem/extmem writes lowered from machine_reset(). */
   reset(): void {
+    this.converterReady = true;
     this.ram.fill(0);
     this.ext?.fill(0);
     for (let pen = 0; pen < this.plan.entries; pen++) this.update(pen);
@@ -996,6 +1004,10 @@ class GeneratedRamPalette implements GeneratedPaletteDevice {
 
   private update(pen: number): void {
     if (pen < 0 || pen >= this.plan.entries) return;
+    if (this.convert) {
+      if (this.converterReady) this.colors[pen] = this.convert(this.entry(pen)) >>> 0;
+      return;
+    }
     const raw = this.plan.inverted ? ~this.entry(pen) : this.entry(pen);
     const rgb: Record<'r' | 'g' | 'b', number> = { r: 0, g: 0, b: 0 };
     const intensity = this.plan.intensity
@@ -2756,6 +2768,7 @@ export class GeneratedMameVideoPrimitives implements GeneratedVideoPrimitives, R
         shares,
         generatedBusWrittenShares(machine),
         isIndexedScreen(machine),
+        this.paletteConverter(ramPalettePlan),
       );
       this.palettes.set('m_palette', this.ramPalette);
     }
@@ -3105,6 +3118,12 @@ export class GeneratedMameVideoPrimitives implements GeneratedVideoPrimitives, R
     // Source creation order and generated plan order are identical.
     let nextCreatedTilemap = 0;
     const calls = bindings.calls ??= {};
+    // device_palette_interface::pen_color by the finder a handler names it
+    // through: a screen update that colours its own pixels asks for every one
+    // (Tutankham's, 172,032 times a frame).
+    for (const [member, palette] of [...this.palettes, ...(this.palette ? [['m_palette', this.palette] as const] : [])]) {
+      calls[`${member}.pen_color`] ??= pen => palette.pen_color!(pen);
+    }
     // screen_device::width() and height() are the whole raster (m_width,
     // m_height), not the visible window. Answered with the window, Double
     // Dragon's scanline callback took line 0's previous line as 239, not 271,
@@ -3136,6 +3155,7 @@ export class GeneratedMameVideoPrimitives implements GeneratedVideoPrimitives, R
     }
     // A palette RAM converted by the driver's set_format routine: its
     // power-on entries, now that the routine can run.
+    if (machine.video?.ramPalette?.converter) this.ramPalette?.reset();
     this.bitmapPalette?.reset();
   }
 

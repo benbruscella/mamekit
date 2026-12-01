@@ -215,6 +215,8 @@ export class GeneratedFrameRunner {
   private readonly periodicEvents: {
     event: GeneratedFrameEvent;
     period: Attotime;
+    /** From reset to the first expiry: the period, or a TIMER device's start delay. */
+    first: Attotime;
     next: Attotime;
   }[] = [];
   /**
@@ -364,7 +366,10 @@ export class GeneratedFrameRunner {
         const period = new Attotime().setExact(event.periodAttoseconds !== undefined
           ? BigInt(event.periodAttoseconds)
           : BigInt(hzToAttoseconds(event.frequency)));
-        this.periodicEvents.push({ event, period, next: new Attotime().set(period) });
+        const first = event.firstAttoseconds !== undefined
+          ? new Attotime().setExact(BigInt(event.firstAttoseconds))
+          : period;
+        this.periodicEvents.push({ event, period, first, next: new Attotime().set(first) });
         continue;
       }
       const lineEvents = this.eventsByLine.get(event.line) ?? [];
@@ -672,7 +677,7 @@ export class GeneratedFrameRunner {
     for (const processor of this.processors) processor.local.clear();
     this.frameBase.clear();
     this.base.clear();
-    for (const event of this.periodicEvents) event.next.set(event.period);
+    for (const event of this.periodicEvents) event.next.set(event.first);
     this.windowOpen = false;
     this.windowExpire.clear();
     this.quantumBoosts = [];
@@ -693,7 +698,7 @@ export class GeneratedFrameRunner {
    * its contract's reset, and its scanline latch read a line early.
    */
   softReset(): void {
-    for (const scheduled of this.periodicEvents) scheduled.next.set(this.base).addTime(scheduled.period);
+    for (const scheduled of this.periodicEvents) scheduled.next.set(this.base).addTime(scheduled.first);
     this.timerFired = true;
     this.frames = 0;
     this.awaitingPresent = false;

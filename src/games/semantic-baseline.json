@@ -20,7 +20,7 @@
       "palette": "none"
     },
     "arkanoid": {
-      "sha256": "3047a03a3ade8168b6f39397cf1231ebdad46cdd190a3c9a418040bd0b040f31",
+      "sha256": "72eaebb90a1a7534fd6f4466c6a30e1f3c4e528a6a743028f3e1bf7d280e4d54",
       "callbacks": 9,
       "frameEvents": 1,
       "devices": 9,
@@ -56,7 +56,7 @@
       "palette": "none"
     },
     "bnj": {
-      "sha256": "e921da11d0fe04b0a53dec2e4af489b754d80be5b994c553abfc1c84d51cdb55",
+      "sha256": "916af5074b2131965d8c857295410e9fbd7aeb2e383adabd13d9355dcc584c37",
       "callbacks": 6,
       "frameEvents": 34,
       "devices": 12,
@@ -74,7 +74,7 @@
       "palette": "ram:palette:-:native:128:2"
     },
     "btime": {
-      "sha256": "85d75e8f9248ed13086fafb6f9523d09d01d458fae795a0ee1d780959fff5846",
+      "sha256": "20168a512cd2be265b9009e2aa95b6e4285f8856a884532b542997979167e4f0",
       "callbacks": 6,
       "frameEvents": 34,
       "devices": 12,
@@ -137,7 +137,7 @@
       "palette": "none"
     },
     "centiped": {
-      "sha256": "1a2d559ce0d846f2ae539ea2378b2dfebd388e09fc87d513ebb84b320a6f3807",
+      "sha256": "ff9d607569228664fb6bd2b058d29dcfc0fd4cf18c7d83451efc78b40026bbd6",
       "callbacks": 6,
       "frameEvents": 16,
       "devices": 10,
@@ -146,11 +146,11 @@
       "palette": "ram:palette:-:native:260:2"
     },
     "coleco": {
-      "sha256": "167a727642c70edddb5da506001bde9b95b910fa2e5bc601631db43996d1491f",
-      "callbacks": 5,
-      "frameEvents": 0,
+      "sha256": "08d1a3b75c7a21a5aa624b35776db464ea81966ff5282aed32cdbb7400f14b62",
+      "callbacks": 6,
+      "frameEvents": 1,
       "devices": 8,
-      "handlers": 15,
+      "handlers": 17,
       "maps": 2,
       "palette": "none"
     },
@@ -164,7 +164,7 @@
       "palette": "prom:proms"
     },
     "congo": {
-      "sha256": "a5f764dd7b87c42cd8a4f93f0b63d461c5934d89d7b5fcfb655e1e85e5248152",
+      "sha256": "87c08396987a6486e41c8bd79b6e78c3a2c7a1d217fa271e3de22bacf6183d05",
       "callbacks": 24,
       "frameEvents": 3,
       "devices": 13,
@@ -173,7 +173,7 @@
       "palette": "none"
     },
     "crush": {
-      "sha256": "66cfb34a084f3988e423518d4fe544f4b3d97d060fff9d1943cf23fec45ff770",
+      "sha256": "4393313047142f2435f53bea7f9a7588f13155f493076e347e046b659f0449de",
       "callbacks": 8,
       "frameEvents": 2,
       "devices": 8,
@@ -200,7 +200,7 @@
       "palette": "none"
     },
     "digdug": {
-      "sha256": "6c3dcb3fcaab68ea15fdee1db874489cf8b4f4dc54255f7dd45f784f7961b792",
+      "sha256": "c9502f55da9766dfb5bc2a5e77dd7417ec6fae51120b7aa63129994411c10f84",
       "callbacks": 50,
       "frameEvents": 6,
       "devices": 17,
@@ -227,7 +227,7 @@
       "palette": "none"
     },
     "elevator": {
-      "sha256": "998eafcd3f5015c58efe2f4e43a3b412fe2d38988d448ad339c3fb458df97cc2",
+      "sha256": "89b92d45093d2997fecb73098aacf7423cd0f34a59e47abbc4f8d910643de5f3",
       "callbacks": 20,
       "frameEvents": 2,
       "devices": 17,
@@ -254,7 +254,7 @@
       "palette": "none"
     },
     "frogger": {
-      "sha256": "e1d9fdf57f4eb319a7dcdab78e64a27c93e181e874703f80c7480383c9ca066a",
+      "sha256": "c0ec8379fded3bfeec7b7a6613b56549c930e20767fc969393da37a154eba0be",
       "callbacks": 13,
       "frameEvents": 2,
       "devices": 22,
@@ -272,7 +272,7 @@
       "palette": "none"
     },
     "galaxian": {
-      "sha256": "decb8536d94a66653e79b6d7b565559505a90252fe00a8e629d0c46f80205511",
+      "sha256": "273a18f664e9378e74bfa49548a60e4f1cad4e1166afa3418281cd82d90f22ab",
       "callbacks": 3,
       "frameEvents": 2,
       "devices": 8,
@@ -371,7 +371,7 @@
       "palette": "none"
     },
     "jumpbug": {
-      "sha256": "22f68281bfbf504b740f0bdcf3933d4e9ab25bd5f5d891da406caa05d7e863c0",
+      "sha256": "0e7cf99107f81bf55c6b7895b83b7ed046d5e3b7ae4322b6111713c9c014f78f",
       "callbacks": 3,
       "frameEvents": 2,
       "devices": 6,
@@ -380,7 +380,7 @@
       "palette": "none"
     },
     "junglek": {
-      "sha256": "75b28811a1a7c52e9b50a9f563e4aca9280d9a04a2735d081a9bf86e65e0a31a",
+      "sha256": "e7f06b7383cdd5a18c206503e48e85cab293b02e2dc6aa4757220c2d054d863f",
       "callbacks": 11,
       "frameEvents": 2,
       "devices": 15,
@@ -389,16 +389,16 @@
       "palette": "ram:palette:-:native:64:2"
     },
     "junofrst": {
-      "sha256": "33b5d653318a716016702061cd983367bf55ead46c5e4274eceaab8f92100a70",
+      "sha256": "82ca98a2908e98642f325ec18aabf85bd59ff28b321c1ab6e678d4fbebdb18a2",
       "callbacks": 12,
       "frameEvents": 2,
       "devices": 15,
-      "handlers": 42,
+      "handlers": 43,
       "maps": 4,
-      "palette": "none"
+      "palette": "ram:palette:-:native:16:1"
     },
     "kungfum": {
-      "sha256": "a5c7f3480acbf4d9eb25c66f7123f660e3418f5c766c34d060a66fe170bb28b9",
+      "sha256": "e5125adaa1b37aed0a8f0af0fb8b243a40aa358178f952ffe74ec0890f9beecd",
       "callbacks": 13,
       "frameEvents": 1,
       "devices": 28,
@@ -479,7 +479,7 @@
       "palette": "none"
     },
     "mslug": {
-      "sha256": "3deeefb8f82831334424bade6b327a2d5cbcd9d9a0063f452f5a00de3149fdaf",
+      "sha256": "e2eb52ec7c93e655eadddc77d8be5dbaee4003731b209f18d4b60a49e5386277",
       "callbacks": 12,
       "frameEvents": 0,
       "devices": 19,
@@ -488,7 +488,7 @@
       "palette": "none"
     },
     "mspacman": {
-      "sha256": "62ed1d510b7477b007c061238b954d951e4250b38dd461a64b9229aefa975fbe",
+      "sha256": "0ee15bab2ab3be84509a0cfc15ed972c773a0a6757352d0f64422abc24309935",
       "callbacks": 9,
       "frameEvents": 2,
       "devices": 8,
@@ -515,7 +515,7 @@
       "palette": "none"
     },
     "pacman": {
-      "sha256": "c2d79d34b2e70f16ccb910239e4d9eb09effe8212cc9c785ce29d478ec0bb8f8",
+      "sha256": "683fd130bd0b21d5a4ef643483b2298935c092e99f35a8251a24587289ef042d",
       "callbacks": 8,
       "frameEvents": 2,
       "devices": 8,
@@ -533,7 +533,7 @@
       "palette": "none"
     },
     "pengo": {
-      "sha256": "efdfd2e303a0ac045c4db102502c3a999997eaec4322955ba0f466d767c84c9f",
+      "sha256": "313eb3c9470005fa0da85cc51593875e69d439947973997efd19bcb57bb4793f",
       "callbacks": 12,
       "frameEvents": 2,
       "devices": 8,
@@ -596,7 +596,7 @@
       "palette": "none"
     },
     "rampage": {
-      "sha256": "220e8b5dfb036291fc92338bb440c52f9d1da6c55314ca1e7bda525d06165a84",
+      "sha256": "787c2624ea868f14b94db37c0e59f826de951631ae04f26fca834b5cdfa4013c",
       "callbacks": 8,
       "frameEvents": 2,
       "devices": 16,
@@ -641,11 +641,11 @@
       "palette": "ram:palette:-:big:1024:2"
     },
     "scramble": {
-      "sha256": "3d26e3860048ad7e4a4df99e4ec8e10bcab215d56385bced6bce0f310dcdc04a",
-      "callbacks": 13,
-      "frameEvents": 2,
+      "sha256": "ae20a96319489b508bfedc472072f393fa0687a14bd536c4833c07c28b0e870f",
+      "callbacks": 14,
+      "frameEvents": 3,
       "devices": 33,
-      "handlers": 58,
+      "handlers": 59,
       "maps": 6,
       "palette": "none"
     },
@@ -668,7 +668,7 @@
       "palette": "ram:palette:-:native:3072:2"
     },
     "shinobi": {
-      "sha256": "b05772c4e925b946982de4417049c78f42b6f499aa7ec1dcb01591c98812b4c1",
+      "sha256": "0c951613b29a98dfcb0f1925cff68dab29f75618b6e19bd22cb45d7c359ad0d3",
       "callbacks": 19,
       "frameEvents": 1,
       "devices": 16,
@@ -767,13 +767,13 @@
       "palette": "none"
     },
     "tutankhm": {
-      "sha256": "dc7eb2c623533523ad29fadbcda34e7e81799a0548b16000a571618ab1c5387b",
-      "callbacks": 12,
-      "frameEvents": 2,
+      "sha256": "4b6c6d9cc10664796538fe7b98a3053b73eb0a7152a9cbab136455ac342c7d37",
+      "callbacks": 13,
+      "frameEvents": 3,
       "devices": 18,
-      "handlers": 45,
+      "handlers": 46,
       "maps": 2,
-      "palette": "none"
+      "palette": "ram:palette:-:native:16:1"
     },
     "upndown": {
       "sha256": "c7a30fef933047eb589fc46052022578f38279661cee7bdc8976b29de9a88ed3",
@@ -812,7 +812,7 @@
       "palette": "none"
     },
     "xevious": {
-      "sha256": "a3de616acbc4d0ae57c6efd9552649beb4b4b72c6ba8979c9c543e0dca3679d0",
+      "sha256": "5131c05f26f79e88cea69ecd876ff3f6469a5ca43e198639d2a784e089e15cb2",
       "callbacks": 45,
       "frameEvents": 6,
       "devices": 18,
@@ -821,7 +821,7 @@
       "palette": "none"
     },
     "zaxxon": {
-      "sha256": "b2b4c70fc66c45d4e8105f4fb0eeb836be5219992687f2e656ae5b40649a72c5",
+      "sha256": "9043c06932949f26903fe9647c1f2974861d23500c0c61ad86b6220f3fede30c",
       "callbacks": 19,
       "frameEvents": 2,
       "devices": 9,
@@ -830,7 +830,7 @@
       "palette": "none"
     },
     "zigzagb": {
-      "sha256": "87b6df980699b796f9ba38fa2b6249818087b58a9f14030cc3d1be0c28efd704",
+      "sha256": "878c217bcc923c54055883d1737beaae723a61e80f8dc1e48c3191e436fd6df7",
       "callbacks": 3,
       "frameEvents": 2,
       "devices": 7,

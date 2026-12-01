@@ -1276,7 +1276,10 @@ ${narrowed}${hoisted}${hoisted ? '\n' : ''}${body}${returned}
           const read = p.source[p.offset];
           if (read !== undefined && read !== null) return read;
         }
-      } else if (!Array.isArray(p) && !ArrayBuffer.isView(p)) {
+      } else if (ArrayBuffer.isView(p)) {
+        // A share finder is its memory, and dereferenced is its first element.
+        return ${context.typescript ? '(p as any)' : 'p'}[0] ?? 0;
+      } else if (!Array.isArray(p)) {
         return p;
       }
     }
@@ -2056,6 +2059,15 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
       // a `mark_tile_dirty(offset / 2)` index arrives as 1.5.
       if (isFloatingExpression(expression.left) || isFloatingExpression(expression.right)) {
         return `((${left}) / (${right}))`;
+      }
+      // A declared integer local over a whole, non-zero literal is always the
+      // integer division: the local was wrapped to its width when it was
+      // assigned. Tutankham's screen update reads `m_videoram[effy * 128 +
+      // effx / 2]` for each of its 172,032 pixels.
+      if (expression.left.kind === 'identifier' && context.locals.has(expression.left.name) &&
+          /^(?:const\s+)?(?:(?:u|s|uint|int)(?:8|16|32)(?:_t)?|int|unsigned|offs_t)(?:\s+const)?$/.test((leftType ?? '').trim()) &&
+          expression.right.kind === 'number' && Number.isInteger(expression.right.value) && expression.right.value !== 0) {
+        return `Math.trunc((${left}) / (${right}))`;
       }
       return `runtime.divide(${left}, ${right})`;
     }
@@ -3240,6 +3252,15 @@ function emitAssignment(
       : operator === '='
       ? right
       : (operator === '>>=' ? `runtime.shiftRight(${current}, ${right})` : `((${current}) ${operator.slice(0, -1)} (${right}))`);
+    // Through a pointer local whose memory is known (`dbase[0] = color`): a
+    // number goes where runtime.writeIndex would put it, in the array or
+    // typed array itself. Anything else (a struct, an lvalue) keeps the host.
+    if (operator === '=' && expression.object.kind === 'identifier' && context.fixedPointers?.has(expression.object.name)) {
+      const name = localName(expression.object.name);
+      const held = methodTemp(context);
+      return `((${held} = ${right}), ${name}$s !== undefined && typeof ${held} === 'number' ` +
+        `? (${name}$s[${name}$o + (${index})] = ${held}) : runtime.writeIndex(${object}, ${index}, ${held}))`;
+    }
     if (operator === '=' && ownedArrayMember(expression.object, context)) {
       const held = methodTemp(context);
       return `((${held} = members.${(expression.object as { name: string }).name}) && ArrayBuffer.isView(${held}) ` +

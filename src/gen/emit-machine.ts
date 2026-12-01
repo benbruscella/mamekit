@@ -245,6 +245,7 @@ export function lowerGeneratedMachine(
       if (props.periodHz !== undefined) callback.periodHz = Number(props.periodHz);
       if (props.periodExpr) callback.periodExpr = String(props.periodExpr);
       if (props.periodAttoseconds) callback.periodAttoseconds = String(props.periodAttoseconds);
+      if (props.startDelayAttoseconds !== undefined) callback.startDelayAttoseconds = String(props.startDelayAttoseconds);
       if (Array.isArray(props.scanlines)) callback.scanlines = props.scanlines.map(Number);
       if (props.scanlineStart !== undefined) callback.scanlineStart = Number(props.scanlineStart);
       if (props.scanlineIncrement !== undefined) {
@@ -786,6 +787,16 @@ export function lowerGeneratedMachine(
   // whole base chain, while a device's own device_add_mconfig is a
   // MachineConfig node too and its members belong to that device's state, not
   // the board's.
+  // The state class's optional_shared_ptr finders no address map of this
+  // machine gives a share: found() is false for them.
+  const mappedShares = new Set(graph.nodes
+    .filter(node => node.label === 'AddressRange' && typeof node.props.share === 'string')
+    .map(node => String(node.props.share)));
+  const unmappedShareFinders = ((byId.get(rootMachineId)?.props.optionalShares as string[] | undefined) ?? [])
+    .map(entry => entry.split('='))
+    .filter(([member, tag]) => member && tag && !mappedShares.has(tag) &&
+      !shareBindings.some(binding => binding.member === member))
+    .map(([member]) => member!);
   const rootStateMembers = byId.get(rootMachineId)?.props.stateMembers;
   const stateMembers: GeneratedStateMember[] = (
     Array.isArray(rootStateMembers) ? rootStateMembers : []
@@ -903,6 +914,7 @@ export function lowerGeneratedMachine(
         }
       : {}),
     ...(shareBindings.length ? { shareBindings } : {}),
+    ...(unmappedShareFinders.length ? { unmappedShareFinders } : {}),
     ...(startHandlers.length ? { startHandlers } : {}),
     ...(initDelegates.length ? { initDelegates } : {}),
     ...(unplannedBanks.length ? { memoryBanks: unplannedBanks } : {}),
@@ -1901,6 +1913,25 @@ function lowerFrameEvents(
           ...(callback.source ? { source: callback.source } : {}),
         });
       }
+      continue;
+    }
+    if (callback.signal === 'configure_periodic' && !(callback.periodHz && callback.periodAttoseconds)) {
+      throw new Error(`${callback.source?.file ?? 'unknown'}: periodic TIMER "${callback.ownerTag}" has a period that did not evaluate: ${callback.periodExpr ?? ''}`);
+    }
+    if (callback.signal === 'configure_periodic' && callback.periodHz && callback.periodAttoseconds) {
+      // timer_device, TIMER_TYPE_PERIODIC: `adjust(start delay, param, period)`
+      // at reset. Its callback takes the timer's param, which is zero.
+      events.push({
+        callbackId: callback.id,
+        ownerTag: callback.ownerTag,
+        signal: callback.signal,
+        line: 0,
+        state: 0,
+        frequency: callback.periodHz,
+        periodAttoseconds: callback.periodAttoseconds,
+        firstAttoseconds: callback.startDelayAttoseconds ?? '0',
+        ...(callback.source ? { source: callback.source } : {}),
+      });
       continue;
     }
     if (callback.signal !== 'set_periodic_int' || !callback.periodHz) continue;

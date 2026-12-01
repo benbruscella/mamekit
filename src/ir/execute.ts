@@ -5317,6 +5317,10 @@ export function generatedContainerAccessor(value: unknown, method: string): unkn
     if (answered !== undefined) return answered;
   }
   const pointer = isGeneratedPointer(held);
+  // A share or region finder holding its memory: `m_scroll.found()` on
+  // Tutankham's optional_shared_ptr. One with nothing behind it is null, and
+  // its caller has answered 0 already.
+  if (method === 'found' && (pointer || isIndexableMemory(held))) return 1;
   if (!pointer && !isIndexableMemory(held)) {
     // Not a memory container: a device accessor handing back a reference to
     // one of its own members. `atari_motion_objects_device::bitmap()` returns
