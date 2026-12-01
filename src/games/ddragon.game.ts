@@ -30,7 +30,7 @@ export const ddragon = sourceTarget({
     audio: {
       writes: 1002700,
       nonzeroWrites: 712298,
-      writeHash: '23440078',
+      writeHash: '12d1d280',
       pcmHash: '079ad846',
       rms: 0.045886,
     },
