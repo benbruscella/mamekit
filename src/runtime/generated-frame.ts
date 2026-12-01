@@ -105,6 +105,12 @@ export interface GeneratedFrameRunnerOptions {
    */
   perfectRounds?: boolean;
   /**
+   * The soonest device timer, in attoseconds from the round grid's base
+   * (gridLockstep), given each processor's local time from that base.
+   * Infinity when none is armed.
+   */
+  gridTimer?: (sinceGrid: (tag: string) => number) => number;
+  /**
    * Seconds from the round's base, which stands on line `baseLine`, to the
    * soonest timer, a device's or the driver's: MAME ends the round there.
    */
@@ -139,6 +145,9 @@ export interface GeneratedFrameRunnerOptions {
  * callback configuration. Device cores remain reusable runtime primitives;
  * the generated machine owns when they run and when source callbacks fire.
  */
+/** Under this a device timer's time from the grid's base is rounding: the base stands on it. */
+const GRID_TIMER_REACHED_ATTOS = 1e6;
+
 export class GeneratedFrameRunner {
   private readonly machine: BoardIr;
   private readonly processors: {
@@ -156,6 +165,14 @@ export class GeneratedFrameRunner {
   private readonly onSynchronize?: GeneratedFrameRunnerOptions['onSynchronize'];
   private readonly onRound?: () => void;
   private readonly perfectInterleave?: () => number | undefined;
+  private readonly gridTimer?: (sinceGrid: (tag: string) => number) => number;
+  /** MAME's scheduler base under a permanent perfect quantum (gridLockstep). */
+  private readonly grid = new Attotime();
+  private gridStarted = false;
+  private gridQuantum = 0;
+  private readonly gridRound = new Attotime();
+  private readonly gridByTag = new Map<string, GeneratedFrameRunner['processors'][number]>();
+  private readonly sinceGrid = (tag: string): number => this.gridByTag.get(tag)?.local.since(this.grid) ?? 0;
   private readonly nextTimerSeconds?: (baseLine: number) => number;
   private readonly onRoundEnd?: (line: number) => void;
   /** The open window's round length in attoseconds, from perfectInterleave. */
@@ -365,6 +382,9 @@ export class GeneratedFrameRunner {
       ? perfectProcessor.cycle.total * perfectMinCycles
       : undefined;
     this.perfectRounds = options.perfectRounds === true && perfectQuantumAttos !== undefined && this.processors.length > 1;
+    this.gridTimer = options.gridTimer;
+    this.gridQuantum = perfectQuantumAttos ?? 0;
+    for (const entry of this.processors) this.gridByTag.set(entry.processor.tag, entry);
     // A lone processor is in lockstep too where another device executes (the
     // C64's VIC-II and CIAs, which run on device time): MAME's rounds are a
     // cycle long for them as well. Run in longer slices, the 6510 took a
@@ -963,7 +983,12 @@ export class GeneratedFrameRunner {
       const untilPeriodic = periodic ? this.firePeriodic() : Infinity;
       this.onRound?.();
       if (this.permanentLockstep) {
-        this.lockstep(periodic ? this.periodicEnd(end, untilPeriodic) : end);
+        const until = periodic ? this.periodicEnd(end, untilPeriodic) : end;
+        if (this.gridTimer && this.gridQuantum > 0 && this.processors.length > 1) {
+          this.gridLockstep(until, endsAtTimer || until !== end);
+        } else {
+          this.lockstep(until);
+        }
         continue;
       }
       // A perfect_quantum window is rounds of the perfect interleave, run by
@@ -1413,6 +1438,89 @@ export class GeneratedFrameRunner {
       }
       this.running = undefined;
       this.synchronizeRequested = false;
+      this.onSynchronize?.();
+    }
+    base.set(end);
+    this.timerFired = true;
+    if (this.windowOpen && !base.before(this.windowExpire)) this.windowOpen = false;
+  }
+
+  /**
+   * A permanent perfect quantum of several processors, by MAME's own rounds
+   * (schedule.cpp timeslice), as its round log shows them (`mamekit diverge
+   * --rounds`). The base moves on a quantum at a time; the soonest timer
+   * cuts a round short. In a round each processor, in order, runs the whole
+   * cycles that end by the target -- and one that then stands short of the
+   * target pulls the target back to where it stands, though not before the
+   * base (`target = max(m_localtime, m_basetime)`). The processors after it
+   * run only that far, and the next round starts there.
+   *
+   * So which processor goes first where two cycles overlap is a matter of
+   * the rounds, not of which is further behind. With a 1541 beside a C64,
+   * every other round runs nothing, and in the ones between the 6510's cycle
+   * always comes before the drive's: the drive read its serial port a third
+   * of a microsecond before the C64 wrote it in machine time, and MAME ran
+   * the write first.
+   *
+   * `endsAtTimer`: the end given is a timer of MAME's, which ends the round
+   * there; otherwise it is only where this call stops, and the round in
+   * progress is finished past it.
+   */
+  private gridLockstep(until: Attotime, endsAtTimer: boolean): void {
+    const processors = this.processors;
+    const base = this.base;
+    const end = this.target.set(until);
+    if (!base.before(end)) {
+      this.windowOpen = false;
+      return;
+    }
+    const grid = this.grid;
+    if (!this.gridStarted || grid.before(base)) {
+      grid.set(base);
+      this.gridStarted = true;
+    }
+    const round = this.gridRound;
+    const quantum = this.gridQuantum;
+    while (grid.before(end)) {
+      this.onRound?.();
+      round.set(grid).add(quantum);
+      // A timer the base has already reached fires as its processor's next
+      // cycle begins; one ahead of it ends this round.
+      const timer = this.gridTimer!(this.sinceGrid);
+      if (timer > GRID_TIMER_REACHED_ATTOS && timer < quantum) round.set(grid).add(Math.round(timer));
+      if (endsAtTimer && end.before(round)) round.set(end);
+      const order = this.roundOrder();
+      for (let position = 0; position < order.length; position++) {
+        const scheduled = processors[order[position]!]!;
+        const cycles = scheduled.cycle.within(scheduled.local, round);
+        if (cycles === 0) continue;
+        if (scheduled.processor.enabled && !scheduled.processor.enabled()) {
+          scheduled.local.addPeriods(cycles, scheduled.cycle);
+          scheduled.processor.eat?.(cycles);
+        } else if (scheduled.processor.suspended?.() === 'waiting') {
+          continue;
+        } else {
+          for (let cycle = 0; cycle < cycles && !this.synchronizeRequested; cycle++) {
+            this.running = scheduled;
+            this.runStartLines = scheduled.local.since(this.roundStart) / this.linePeriod.total;
+            this.lockstepping = true;
+            try {
+              scheduled.local.addPeriods(scheduled.processor.run(1), scheduled.cycle);
+            } finally {
+              this.lockstepping = false;
+            }
+            this.running = undefined;
+          }
+          this.synchronizeRequested = false;
+        }
+        // Short of the target (a cycle that does not fit, a synchronize): the
+        // target comes back to it, never to before the base.
+        if (scheduled.local.before(round)) {
+          if (grid.before(scheduled.local)) round.set(scheduled.local);
+          else round.set(grid);
+        }
+      }
+      grid.set(round);
       this.onSynchronize?.();
     }
     base.set(end);

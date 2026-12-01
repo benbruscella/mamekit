@@ -1,0 +1,397 @@
+diff --git a/src/emu/diexec.cpp b/src/emu/diexec.cpp
+index 9a349d12bcd..722a87e28c7 100644
+--- a/src/emu/diexec.cpp
++++ b/src/emu/diexec.cpp
+@@ -10,6 +10,7 @@
+ 
+ #include "emu.h"
+ #include "debugger.h"
++#include "mktrace.h"
+ #include "screen.h"
+ 
+ #include <cstdio>
+@@ -102,6 +103,8 @@ void device_execute_interface::abort_timeslice() noexcept
+ 	// swallow the remaining cycles
+ 	if (m_icountptr != nullptr && *m_icountptr > 0)
+ 	{
++		if (mktrace::on(mktrace::ROUND, device().machine().time()))
++			mktrace::put("B %s %s %d\n", mktrace::at(device().machine().time()).c_str(), device().tag(), int(*m_icountptr));
+ 		m_cycles_stolen += *m_icountptr;
+ 		m_cycles_running -= *m_icountptr;
+ 		*m_icountptr = 0;
+@@ -130,6 +133,8 @@ void device_execute_interface::suspend_resume_changed()
+ void device_execute_interface::suspend(u32 reason, bool eatcycles)
+ {
+ 	if (TEMPLOG) printf("suspend %s (%X)\n", device().tag(), reason);
++	if (mktrace::on(mktrace::SUSPEND, device().machine().time()))
++		mktrace::put("H %s %s suspend %x\n", mktrace::at(device().machine().time()).c_str(), device().tag(), unsigned(reason));
+ 
+ 	// set the suspend reason and eat cycles flag
+ 	m_nextsuspend |= reason;
+@@ -146,6 +151,8 @@ void device_execute_interface::suspend(u32 reason, bool eatcycles)
+ void device_execute_interface::resume(u32 reason)
+ {
+ 	if (TEMPLOG) printf("resume %s (%X)\n", device().tag(), reason);
++	if (mktrace::on(mktrace::SUSPEND, device().machine().time()))
++		mktrace::put("H %s %s resume %x\n", mktrace::at(device().machine().time()).c_str(), device().tag(), unsigned(reason));
+ 
+ 	// clear the suspend reason and eat cycles flag
+ 	m_nextsuspend &= ~reason;
+@@ -509,6 +516,8 @@ int device_execute_interface::standard_irq_callback(int irqline, offs_t pc)
+ 	int vector = m_input[irqline].default_irq_callback();
+ 
+ 	if (VERBOSE) device().logerror("standard_irq_callback('%s', %d) $%04x\n", device().tag(), irqline, vector);
++	if (mktrace::on(mktrace::LINE, device().machine().time()))
++		mktrace::put("K %s %s %d %x %x\n", mktrace::at(device().machine().time()).c_str(), device().tag(), irqline, unsigned(vector), unsigned(pc));
+ 
+ 	// if there's a driver callback, run it to get the vector
+ 	if (!m_driver_irq.isnull())
+@@ -667,6 +676,8 @@ void device_execute_interface::device_input::set_state_synced(int state, int vec
+ 	LOG(("set_state_synced('%s',%d,%d,%02x)\n", m_execute->device().tag(), m_linenum, state, vector));
+ 
+ 	if (TEMPLOG) printf("setline(%s,%d,%d,%d)\n", m_execute->device().tag(), m_linenum, state, (vector == USE_STORED_VECTOR) ? 0 : vector);
++	if (mktrace::on(mktrace::LINE, m_execute->device().machine().time()))
++		mktrace::put("Q %s %s %d %d %x\n", mktrace::at(m_execute->device().machine().time()).c_str(), m_execute->device().tag(), m_linenum, state, unsigned((vector == USE_STORED_VECTOR) ? m_stored_vector : vector));
+ 	assert(state == ASSERT_LINE || state == HOLD_LINE || state == CLEAR_LINE);
+ 
+ 	// if we're full of events, flush the queue and log a message
+@@ -710,6 +721,8 @@ TIMER_CALLBACK_MEMBER(device_execute_interface::device_input::empty_event_queue)
+ 		m_curstate = input_event & 0xff;
+ 		m_curvector = input_event >> 8;
+ 		if (TEMPLOG) printf(" (%d,%d)\n", m_curstate, m_curvector);
++		if (mktrace::on(mktrace::LINE, m_execute->device().machine().time()))
++			mktrace::put("L %s %s %d %d %x\n", mktrace::at(m_execute->device().machine().time()).c_str(), m_execute->device().tag(), m_linenum, int(m_curstate), unsigned(m_curvector));
+ 
+ 		assert(m_curstate == ASSERT_LINE || m_curstate == HOLD_LINE || m_curstate == CLEAR_LINE);
+ 
+diff --git a/src/emu/ioport.cpp b/src/emu/ioport.cpp
+index 68248081e46..beee40bf556 100644
+--- a/src/emu/ioport.cpp
++++ b/src/emu/ioport.cpp
+@@ -9,6 +9,7 @@
+ ***************************************************************************/
+ 
+ #include "emu.h"
++#include "mktrace.h"
+ 
+ #include "config.h"
+ #include "emuopts.h"
+@@ -1597,6 +1598,9 @@ ioport_value ioport_port::read()
+ 	for (analog_field &analog : m_live->analoglist)
+ 		analog.read(result);
+ 
++	if (mktrace::on(mktrace::PORT, machine().time()))
++		mktrace::put("P %s %s %x\n", mktrace::at(machine().time()).c_str(), tag(), unsigned(result));
++
+ 	return result;
+ }
+ 
+@@ -2162,6 +2166,8 @@ void ioport_manager::frame_update()
+ 
+ 	// record/playback information about the current frame
+ 	attotime curtime = machine().time();
++	if (mktrace::on(mktrace::PORT | mktrace::SCREEN, curtime))
++		mktrace::put("F %s\n", mktrace::at(curtime).c_str());
+ 	playback_frame(curtime);
+ 	record_frame(curtime);
+ 
+diff --git a/src/emu/mktrace.h b/src/emu/mktrace.h
+new file mode 100644
+index 00000000000..d30a49a5424
+--- /dev/null
++++ b/src/emu/mktrace.h
+@@ -0,0 +1,154 @@
++// license:BSD-3-Clause
++/***************************************************************************
++
++    mktrace.h
++
++    MAMEKIT's trace of what the core did and when: scheduler rounds, timers,
++    input lines, the screen and the input ports. Not part of MAME; applied
++    as a patch (mamekit: tools/mame-patches) to a build used for diagnosis
++    only. Silent unless the environment asks for it:
++
++      MAMEKIT_TRACE       the file to write
++      MAMEKIT_TRACE_FROM  machine time to start at, in seconds (default 0)
++      MAMEKIT_TRACE_TO    machine time to stop at, in seconds (default never)
++      MAMEKIT_TRACE_WHAT  comma list of round,timer,arm,line,screen,port,
++                          suspend (default: all but port)
++
++    One event a line, the kind first. Times are seconds with all eighteen
++    attosecond digits, so two events can be ordered exactly.
++
++      R base target why            a round begins (why: quantum | timer)
++      X tag ran local total        a device ran `ran` cycles and stands at local
++      M target                     a device stopped short and the round's target moved to it
++      E tag local                  a device with no clock was brought to the target
++      T expire name param          a timer's callback is about to run
++      A now expire period name     a timer was armed (adjust)
++      Y now expire name            a temporary timer was made (synchronize, timer_set)
++      N now name enabled           a timer was enabled or disabled
++      B now tag stolen             the running device's slice was aborted
++      Q now tag line state vector  an input line change was queued (set_input_line)
++      L now tag line state vector  an input line change reached the device
++      K now tag line vector pc     the device acknowledged an interrupt
++      H now tag suspend|resume reason
++      V now tag begin|end frame    VBLANK began or ended (frame: frame_number after it)
++      U now tag scanline           update_partial
++      O now tag beamy beamx        reset_origin
++      F now                        the input ports' frame update
++      P now tag value              an input port was read
++
++***************************************************************************/
++
++#ifndef MAME_EMU_MKTRACE_H
++#define MAME_EMU_MKTRACE_H
++
++#pragma once
++
++#include <cstdarg>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <string>
++
++namespace mktrace {
++
++enum : unsigned
++{
++	ROUND   = 1U << 0,
++	TIMER   = 1U << 1,
++	ARM     = 1U << 2,
++	LINE    = 1U << 3,
++	SCREEN  = 1U << 4,
++	PORT    = 1U << 5,
++	SUSPEND = 1U << 6
++};
++
++struct state
++{
++	std::FILE *file = nullptr;
++	unsigned what = 0;
++	double from = 0.0;
++	double to = 1.0e300;
++	bool ready = false;
++};
++
++inline state &get()
++{
++	static state s;
++	if (!s.ready)
++	{
++		s.ready = true;
++		char const *const path = std::getenv("MAMEKIT_TRACE");
++		if (path && *path)
++		{
++			s.file = std::fopen(path, "w");
++			if (char const *const from = std::getenv("MAMEKIT_TRACE_FROM"))
++				s.from = std::atof(from);
++			if (char const *const to = std::getenv("MAMEKIT_TRACE_TO"))
++				s.to = std::atof(to);
++			char const *const what = std::getenv("MAMEKIT_TRACE_WHAT");
++			if (!what || !*what)
++				s.what = ROUND | TIMER | ARM | LINE | SCREEN | SUSPEND;
++			else
++			{
++				static const struct { char const *name; unsigned bit; } names[] = {
++					{ "round", ROUND }, { "timer", TIMER }, { "arm", ARM }, { "line", LINE },
++					{ "screen", SCREEN }, { "port", PORT }, { "suspend", SUSPEND } };
++				for (auto const &entry : names)
++					if (std::strstr(what, entry.name))
++						s.what |= entry.bit;
++			}
++		}
++	}
++	return s;
++}
++
++// whether events of this kind are wanted at this machine time
++inline bool on(unsigned kind, attotime const &now)
++{
++	state const &s = get();
++	if (!s.file || !(s.what & kind))
++		return false;
++	double const t = now.as_double();
++	return t >= s.from && t < s.to;
++}
++
++// a time with every attosecond digit
++inline std::string at(attotime const &time)
++{
++	if (time.is_never())
++		return "never";
++	char buffer[48];
++	std::snprintf(buffer, sizeof(buffer), "%d.%018lld", int(time.seconds()), (long long)(time.attoseconds()));
++	return buffer;
++}
++
++inline char const *name(char const *text)
++{
++	return (text && *text) ? text : "-";
++}
++
++#if defined(__GNUC__)
++__attribute__((format(printf, 1, 2)))
++#endif
++inline void put(char const *format, ...)
++{
++	state const &s = get();
++	if (!s.file)
++		return;
++	va_list arguments;
++	va_start(arguments, format);
++	std::vfprintf(s.file, format, arguments);
++	va_end(arguments);
++}
++
++// MAME can end in a way that never closes the file
++inline void flush()
++{
++	state const &s = get();
++	if (s.file)
++		std::fflush(s.file);
++}
++
++} // namespace mktrace
++
++#endif // MAME_EMU_MKTRACE_H
+diff --git a/src/emu/schedule.cpp b/src/emu/schedule.cpp
+index a475fd9b515..dd6ff3cf30d 100644
+--- a/src/emu/schedule.cpp
++++ b/src/emu/schedule.cpp
+@@ -10,6 +10,7 @@
+ 
+ #include "emu.h"
+ #include "debugger.h"
++#include "mktrace.h"
+ 
+ //**************************************************************************
+ //  DEBUGGING
+@@ -98,6 +99,8 @@ inline emu_timer &emu_timer::init(
+ 
+ 	// insert into the list
+ 	m_scheduler->timer_list_insert(*this);
++	if (m_temporary && mktrace::on(mktrace::ARM, m_start))
++		mktrace::put("Y %s %s %s\n", mktrace::at(m_start).c_str(), mktrace::at(m_expire).c_str(), mktrace::name(m_callback.name()));
+ 	if (this == m_scheduler->first_timer())
+ 		m_scheduler->abort_timeslice();
+ 
+@@ -119,6 +122,8 @@ bool emu_timer::enable(bool enable) noexcept
+ 	{
+ 		// set the enable flag
+ 		m_enabled = enable;
++		if (mktrace::on(mktrace::ARM, m_scheduler->time()))
++			mktrace::put("N %s %s %d\n", mktrace::at(m_scheduler->time()).c_str(), mktrace::name(m_callback.name()), enable ? 1 : 0);
+ 
+ 		// remove the timer and insert back into the list
+ 		m_scheduler->timer_list_remove(*this);
+@@ -154,6 +159,8 @@ void emu_timer::adjust(attotime start_delay, s32 param, const attotime &period)
+ 	m_start = m_scheduler->time();
+ 	m_expire = m_start + start_delay;
+ 	m_period = period;
++	if (mktrace::on(mktrace::ARM, m_start))
++		mktrace::put("A %s %s %s %s\n", mktrace::at(m_start).c_str(), mktrace::at(m_expire).c_str(), mktrace::at(m_period).c_str(), mktrace::name(m_callback.name()));
+ 
+ 	// remove and re-insert the timer in its new order
+ 	m_scheduler->timer_list_remove(*this);
+@@ -414,6 +421,9 @@ void device_scheduler::timeslice()
+ 
+ 		LOG("------------------\n");
+ 		LOG("cpu_timeslice: target = %s\n", target.as_string(PRECISION));
++		const bool tracing = mktrace::on(mktrace::ROUND, m_basetime);
++		if (tracing)
++			mktrace::put("R %s %s %s\n", mktrace::at(m_basetime).c_str(), mktrace::at(target).c_str(), (target == m_timer_list->m_expire) ? "timer" : "quantum");
+ 
+ 		// do we have pending suspension changes?
+ 		if (m_suspend_changes_pending)
+@@ -435,6 +445,8 @@ void device_scheduler::timeslice()
+ 				if (exec->m_attoseconds_per_cycle == 0)
+ 				{
+ 					exec->m_localtime = target;
++					if (tracing)
++						mktrace::put("E %s %s\n", exec->device().tag(), mktrace::at(exec->m_localtime).c_str());
+ 				}
+ 				// if we have enough for at least 1 cycle, do the math
+ 				else if (delta >= exec->m_attoseconds_per_cycle)
+@@ -485,12 +497,16 @@ void device_scheduler::timeslice()
+ 					assert(deltatime >= attotime::zero);
+ 					exec->m_localtime += deltatime;
+ 					LOG("         %d ran, %d total, time = %s\n", ran, s32(exec->m_totalcycles), exec->m_localtime.as_string(PRECISION));
++					if (tracing)
++						mktrace::put("X %s %d %s %llu%s\n", exec->device().tag(), ran, mktrace::at(exec->m_localtime).c_str(), (unsigned long long)(exec->m_totalcycles), (exec->m_suspend != 0) ? " eaten" : "");
+ 
+ 					// if the new local CPU time is less than our target, move the target up, but not before the base
+ 					if (exec->m_localtime < target)
+ 					{
+ 						target = std::max(exec->m_localtime, m_basetime);
+ 						LOG("         (new target)\n");
++						if (tracing)
++							mktrace::put("M %s\n", mktrace::at(target).c_str());
+ 					}
+ 				}
+ 			}
+@@ -956,6 +972,8 @@ inline void device_scheduler::execute_timers()
+ 			if (!timer.m_callback.isnull())
+ 			{
+ 				LOG("execute_timers: timer callback %s\n", timer.m_callback.name());
++				if (mktrace::on(mktrace::TIMER, m_basetime))
++					mktrace::put("T %s %s %d\n", mktrace::at(timer.m_expire).c_str(), mktrace::name(timer.m_callback.name()), int(timer.m_param));
+ 				timer.m_callback(timer.m_param);
+ 			}
+ 		}
+@@ -979,6 +997,7 @@ inline void device_scheduler::execute_timers()
+ 
+ 	// clear the callback timer global
+ 	m_callback_timer = nullptr;
++	mktrace::flush();
+ }
+ 
+ 
+diff --git a/src/emu/screen.cpp b/src/emu/screen.cpp
+index e82e65facc1..6096818e2ef 100644
+--- a/src/emu/screen.cpp
++++ b/src/emu/screen.cpp
+@@ -10,6 +10,7 @@
+ 
+ #include "emu.h"
+ #include "screen.h"
++#include "mktrace.h"
+ 
+ #include "emuopts.h"
+ #include "fileio.h"
+@@ -1041,6 +1042,8 @@ void screen_device::reset_origin(int beamy, int beamx)
+ {
+ 	// compute the effective VBLANK start/end times
+ 	attotime curtime = machine().time();
++	if (mktrace::on(mktrace::SCREEN, curtime))
++		mktrace::put("O %s %s %d %d\n", mktrace::at(curtime).c_str(), tag(), beamy, beamx);
+ 	m_vblank_end_time = curtime - attotime(0, beamy * m_scantime + beamx * m_pixeltime);
+ 	m_vblank_start_time = m_vblank_end_time - attotime(0, m_vblank_period);
+ 
+@@ -1147,6 +1150,8 @@ void screen_device::set_visible_area(int min_x, int max_x, int min_y, int max_y)
+ bool screen_device::update_partial(int scanline)
+ {
+ 	LOG_PARTIAL_UPDATES(("Partial: update_partial(%s, %d): ", tag(), scanline));
++	if (mktrace::on(mktrace::SCREEN, machine().time()))
++		mktrace::put("U %s %s %d\n", mktrace::at(machine().time()).c_str(), tag(), scanline);
+ 
+ 	// these two checks only apply if we're allowed to skip frames
+ 	if (!(m_video_attributes & VIDEO_ALWAYS_UPDATE))
+@@ -1676,6 +1681,8 @@ TIMER_CALLBACK_MEMBER(screen_device::vblank_begin)
+ 	// reset the starting VBLANK time
+ 	m_vblank_start_time = machine().time();
+ 	m_vblank_end_time = m_vblank_start_time + attotime(0, m_vblank_period);
++	if (mktrace::on(mktrace::SCREEN, machine().time()))
++		mktrace::put("V %s %s begin %llu\n", mktrace::at(machine().time()).c_str(), tag(), (unsigned long long)(m_frame_number));
+ 
+ 	// if this is the primary screen and we need to update now
+ 	if (m_is_primary_screen && !(m_video_attributes & VIDEO_UPDATE_AFTER_VBLANK))
+@@ -1715,6 +1722,8 @@ TIMER_CALLBACK_MEMBER(screen_device::vblank_end)
+ 
+ 	// increment the frame number counter
+ 	m_frame_number++;
++	if (mktrace::on(mktrace::SCREEN, machine().time()))
++		mktrace::put("V %s %s end %llu\n", mktrace::at(machine().time()).c_str(), tag(), (unsigned long long)(m_frame_number));
+ }
+ 
+ 

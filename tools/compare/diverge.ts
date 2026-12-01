@@ -21,6 +21,20 @@
  *                        where it stood when another processor touched the bus,
  *                        which tells MAME's rounds apart. MAME runs again for it
  *                        (oracle-watch.lua; the cached plain runs are kept)
+ *   --rounds             run MAME's side on the instrumented build (`mamekit
+ *                        trace <target>` makes it) and print what MAME's core
+ *                        did around the first difference: each scheduler
+ *                        round with its base and target, the cycles every
+ *                        device ran in it, the timers that fired and were
+ *                        armed, synchronizes, input lines, interrupt
+ *                        acknowledges and the screen's VBLANK. The whole
+ *                        window's trace is kept as mame-trace.txt
+ *   --rounds-before US, --rounds-after US
+ *                        how much of it to print, in microseconds of machine
+ *                        time (default: back to the last access both sides
+ *                        agree on, at most 200; and 5 after)
+ *   --trace-what list    what the trace records: round,timer,arm,line,screen,
+ *                        suspend,port (default: all but port)
  *
  * Both sides' access logs are kept in .cache/compare/diverge/<target>/
  * (mame-io.txt, ours-io.txt: `frame kind tap address data seconds [tag=pc ...]`).
@@ -54,10 +68,13 @@ import { compareByCpu, divergeRanges, earliest, pairAccesses, TIME_TOLERANCE_CYC
 import { projectRoot } from './mame-side.ts';
 import { parseIoTap } from './plan.ts';
 import { cliEntry, reportRoot } from './paths.ts';
+import { loadGenerationGameContracts } from '../../src/games/contracts.ts';
+import { mameSourceDir } from '../../src/paths.ts';
+import { describeTraceEvent, parseTrace, sourceVersion, traceAround, traceBinary } from './mame-trace.ts';
 import type { RunReport } from './report.ts';
 
 const argv = process.argv.slice(2);
-const valued = new Set(['--frames', '--until', '--input', '--scenario', '--io', '--watch', '--context', '--list', '--around', '--dist']);
+const valued = new Set(['--frames', '--until', '--input', '--scenario', '--io', '--watch', '--context', '--list', '--around', '--dist', '--rounds-before', '--rounds-after', '--trace-what']);
 const positional: string[] = [];
 const options = new Map<string, string[]>();
 for (let index = 0; index < argv.length; index++) {
@@ -109,12 +126,27 @@ const shared = [
   ...(option('--dist') ? ['--dist', option('--dist')!] : []),
 ];
 
-function against(args: string[], name: string): Promise<RunReport> {
+// The instrumented MAME, for --rounds: built by `mamekit trace`, never the
+// oracle a baseline is recorded with, and never cached as one.
+const tracePath = join(scratch, 'mame-trace.txt');
+let traceMame: string | undefined;
+if (options.has('--rounds')) {
+  const contract = (await loadGenerationGameContracts()).find(candidate => candidate.game === target);
+  const driver = (contract as { driver?: string } | undefined)?.driver;
+  if (!driver) throw new Error(`${target} has no acceptance contract naming its driver`);
+  traceMame = traceBinary(sourceVersion(mameSourceDir(projectRoot)), driver);
+  if (!existsSync(traceMame)) {
+    console.error(`--rounds needs the instrumented MAME for ${driver}; build it with: mamekit trace ${target}`);
+    process.exit(2);
+  }
+}
+
+function against(args: string[], name: string, environment: Record<string, string> = {}): Promise<RunReport> {
   const out = join(scratch, `${name}.json`);
   rmSync(out, { force: true });
   return new Promise((done, fail) => {
     const child = spawn(process.execPath, [cliEntry, 'against', target!, ...shared, ...args, '--out', out],
-      { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'] });
+      { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...environment } });
     let output = '';
     child.stdout.on('data', chunk => { output += chunk; });
     child.stderr.on('data', chunk => { output += chunk; });
@@ -164,8 +196,17 @@ const ioArgs = [
 ];
 
 async function tapWindow(from: number, to: number, offset: number): Promise<{ result: CpuDivergence[]; mame: IoAccess[]; ours: IoAccess[] }> {
+  // The trace covers the tapped frames and one either side, in machine time.
+  const refresh = config.board.screen.refresh;
+  rmSync(tracePath, { force: true });
+  const traced: Record<string, string> = traceMame ? {
+    MAMEKIT_TRACE: tracePath,
+    MAMEKIT_TRACE_FROM: String(Math.max(0, (from + offset - 2) / refresh)),
+    MAMEKIT_TRACE_TO: String((to + offset + 1) / refresh),
+    ...(option('--trace-what') ? { MAMEKIT_TRACE_WHAT: option('--trace-what')! } : {}),
+  } : {};
   const run = await against([...ioArgs, '--io-frames', `${from}-${to}`, ...(offset ? ['--io-offset', String(offset)] : []),
-    '--frames', String(to), '--keep'], `io-${from}-${to}`);
+    '--frames', String(to), '--keep', ...(traceMame ? ['--mame', traceMame, '--no-mame-cache'] : [])], `io-${from}-${to}`, traced);
   if (failure(run)) throw new Error(failure(run));
   if (!run.workDir) throw new Error('mamekit against kept no captures');
   const mame = readAccesses(join(run.workDir, 'mame-io.txt'));
@@ -241,6 +282,23 @@ if (listing) {
 }
 console.log(`\naccess logs: ${relative(projectRoot, scratch)}/mame-io.txt, ours-io.txt`);
 const lead = earliest(tapped.result);
+if (traceMame) {
+  if (!existsSync(tracePath)) {
+    console.log('\nMAME wrote no trace: is the binary built from the current tools/mame-patches?');
+  } else {
+    const events = parseTrace(readFileSync(tracePath, 'utf8'));
+    const at = lead?.first?.mame?.time ?? lead?.first?.ours?.time;
+    console.log(`\nMAME's trace of the window: ${relative(projectRoot, tracePath)} (${events.length} events)`);
+    if (at !== undefined) {
+      const agreed = lead!.first!.before.at(-1)?.time;
+      const before = option('--rounds-before') !== undefined ? Number(option('--rounds-before')) * 1e-6
+        : Math.min(200e-6, Math.max(20e-6, agreed === undefined ? 0 : at - agreed + 2e-6));
+      const after = Number(option('--rounds-after') ?? 5) * 1e-6;
+      console.log(`what MAME did around the first difference (${(at * 1e6).toFixed(3)} us):`);
+      for (const event of traceAround(events, at, before, after)) console.log(`  ${describeTraceEvent(event)}`);
+    }
+  }
+}
 console.log(lead
   ? `\n${lead.tag} leaves MAME first: ${access(lead.first!.mame ?? lead.first!.ours)}`
   : '\nno processor\'s tapped traffic differs from MAME\'s in this window');

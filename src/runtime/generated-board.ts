@@ -3904,6 +3904,28 @@ class IrBoard implements Board {
       origin: 'vbstart',
       perfectInterleave,
       perfectRounds,
+      // Where the perfect quantum's executing devices run on device time
+      // (no rounds of the board's own), the frame runner still follows
+      // MAME's rounds between the processors, and they end at device timers.
+      ...(executesOnDeviceTime && timerClockCpu ? {
+        gridTimer: (sinceGrid: (tag: string) => number) => {
+          let main = Infinity;
+          for (let index = 0; index < timedDevices.length; index++) {
+            const until = timedDevices[index]!.untilNextTimer?.() ?? Infinity;
+            if (until < main) main = until;
+          }
+          let soonest = main < Infinity ? sinceGrid(timerClockCpu.tag) + main * 1e18 : Infinity;
+          for (const [tag, devices] of cardClockDevices) {
+            let card = Infinity;
+            for (let index = 0; index < devices.length; index++) {
+              const until = devices[index]!.untilNextTimer?.() ?? Infinity;
+              if (until < card) card = until;
+            }
+            if (card < Infinity) soonest = Math.min(soonest, sinceGrid(tag) + card * 1e18);
+          }
+          return soonest;
+        },
+      } : {}),
       ...(roundQuantum && machine.execution.maximumQuantum !== undefined
         ? { maximumQuantum: machine.execution.maximumQuantum }
         : {}),

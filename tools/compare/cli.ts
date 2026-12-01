@@ -10,6 +10,7 @@
  *   mamekit diverge <target> [<title>]   the first bus access that differs from MAME, per processor
  *   mamekit sweep [<target> ...]         run the acceptance contracts and classify what moved
  *   mamekit levels <target> [<title>]    each sound chip's level over time, beside another commit's
+ *   mamekit trace <target>               build the instrumented MAME that diverge --rounds runs
  *
  * `mamekit help <command>` prints a command's options. MAME_SRC and MAME_BIN
  * come from the repository's .env (see .env.example), or the environment.
@@ -26,6 +27,7 @@ export const COMPARISON_COMMANDS: Record<string, { module: string; summary: stri
   show: { module: './baseline-command.ts', summary: 'print a baseline (--markdown for an issue)' },
   levels: { module: './levels.ts', summary: 'each sound chip\'s level per 300 frames: ours, another commit\'s, and MAME\'s mix' },
   sweep: { module: './sweep.ts', summary: 'run the acceptance contracts and classify what moved in each (video, state, audio, stamps, failed)' },
+  trace: { module: './trace.ts', summary: 'build the instrumented MAME for a target\'s driver (scheduler rounds, timers, lines), for diverge --rounds' },
   diverge: { module: './diverge.ts', summary: 'the first bus access that differs from MAME, per processor, ranges from the board\'s maps' },
 };
 

@@ -8,6 +8,7 @@
 - [gen:all at the end](gen-all-at-end.md) · [CI local checks](ci-local-checks.md) · [Frugal blast radius](frugal-blast-radius.md) — single-target while iterating; `test:current`; derive impacted games
 - [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — #247 closed 2026-12-01; new findings get their own issue (#309 accuracy, #310 speed, #311 tooling); PRs and commits never name #247, sub-issues stay attached
 - [Attribution from release notes](attribution-from-release-notes.md) — MAMEDEV notes + copyright-holders, never git log
+- [Instrumented MAME is a patch](instrumented-mame-patch.md) — round-log patch kept in mamekit, built in a disposable worktree at the tag; MAME_SRC never touched; stock MAME_BIN stays the oracle; release-bump steps
 - [Worktree PR hooks](worktree-pr-hooks.md) · [No stash in scripts](stash-in-scripts.md)
 
 ## Tooling, environment, pitfalls

@@ -883,6 +883,8 @@ together "the oracle").
 
 **Setup, once.** Copy `.env.example` to `.env` and set `MAME_SRC` (the source
 checkout, at the release tag) and `MAME_BIN` (a binary of the *same* release).
+[MAME.md](MAME.md) covers the three copies of MAME in use, the instrumented
+build behind `mamekit diverge --rounds`, and moving to a new MAME release.
 No command takes a path on the command line. A binary of another release is
 refused, and a missing or wrong variable is named in the error with what it
 should point at. The target must be generated in `dist` (`npm run gen:all`).
@@ -1528,13 +1530,15 @@ The current documentation set is intentionally minimal:
 - `docs/ARCHITECTURE.md`;
 - `docs/ENGINEERING.md`;
 - `docs/TESTING.md`;
-- `docs/CONTRIBUTING.md`, which holds the candidate workflow for adding a machine.
+- `docs/CONTRIBUTING.md`, which holds the candidate workflow for adding a machine;
+- `docs/MAME.md`, which holds how MAME itself is used: the source checkout, the
+  stock binary, the instrumented build and its patch, and the release bump.
 
 Documentation filenames use `UPPERCASE_WITH_UNDERSCORES.md`, and every file
 in the set, the root `README.md` and `CLAUDE.md` included, follows it.
 
 Do not add another README or a narrow document that duplicates an existing
-section. Extend one of the four documents under `docs/`. Generated per-machine
+section. Extend one of the five documents under `docs/`. Generated per-machine
 archival text is named `DOSSIER.md`.
 
 ## 11. DEPLOYMENT
