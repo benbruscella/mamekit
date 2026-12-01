@@ -29,6 +29,14 @@ export interface GeneratedFrameProcessor {
    * its input lines changes. See runProcessors' stopped rounds.
    */
   stopped?: () => boolean;
+  /**
+   * A device MAME runs in the round with no program of its own (a POKEY, a
+   * DMA controller). Where this schedule ends a round that MAME's would run
+   * on through (a line's end no timer of MAME's falls on), it is not run:
+   * inside the processor's next slice it then stands where MAME's last
+   * timeslice left it, which is what a read of it returns.
+   */
+  standalone?: true;
 }
 
 /**
@@ -1015,6 +1023,13 @@ export class GeneratedFrameRunner {
           if (periodic) this.lowerTarget(untilPeriodic - skipped);
         }
       }
+      // Whether the round ends where MAME's timeslice does: at a timer, a
+      // periodic timer or the quantum, as against a line's end this schedule
+      // stops at. Asked before any processor runs: one that stops a fraction
+      // of a cycle short pulls the target in, which is no bound of MAME's.
+      const mameRoundEnd = endsAtTimer || target.before(end) ||
+        (timerAttos !== undefined && target.since(base) >= timerAttos - TIMER_SLOP) ||
+        (periodic && target.since(base) >= untilPeriodic);
       let synchronized = false;
       for (let position = 0; position < order.length; position++) {
         const scheduled = processors[order[position]!]!;
@@ -1022,6 +1037,12 @@ export class GeneratedFrameRunner {
         // A stopped processor's end: the round's, or past a cut, the end of
         // MAME's quantum the cut falls in.
         const runTo = position >= stoppedFrom ? this.stoppedTarget(target) : target;
+        // A round ended only by this schedule's line (no timer, quantum or
+        // synchronize of MAME's) is the middle of MAME's timeslice, which has
+        // not reached its standalone devices yet. Missile Command's POKEY,
+        // run to every line's end, answered RANDOM and its pot counters up to
+        // 31 lines fresher than MAME's, whose rounds there end at the 32V timer.
+        if (scheduled.processor.standalone && !synchronized && !mameRoundEnd) continue;
         const cycles = scheduled.cycle.within(local, runTo, slop);
         // Less than a cycle to the target: MAME neither runs it nor moves on.
         if (cycles === 0) continue;
@@ -1269,6 +1290,22 @@ export class GeneratedFrameRunner {
     const running = this.running;
     if (!running) return undefined;
     return running.local.exact + BigInt(Math.max(0, Math.trunc(elapsedCycles))) * BigInt(running.cycle.total);
+  }
+
+  /**
+   * A timer of MAME's fires here that the round was not bounded by (a
+   * driver's own emu_timer, fired at the boundary it falls on): MAME's
+   * timeslice ended at it, so its standalone devices have run that far.
+   * Missile Command's 32V timer is one, and its POKEY stood at the sound
+   * manager's update 1.1 ms before it where MAME's stood at the timer.
+   */
+  catchUpStandalone(): void {
+    if (this.running) return;
+    for (const scheduled of this.processors) {
+      if (!scheduled.processor.standalone) continue;
+      const cycles = scheduled.cycle.within(scheduled.local, this.base, 0);
+      if (cycles > 0) scheduled.local.addPeriods(scheduled.processor.run(cycles), scheduled.cycle);
+    }
   }
 
   /**

@@ -183,6 +183,36 @@ assert.deepEqual(periodicAt, [84, 108], 'a re-armed timer counts from where it w
   timerRunner.frame(new Uint32Array(1));
   assert.deepEqual(at, [0, 24, 48], 'and from its start delay again after a reset');
 }
+// A standalone round device (a POKEY) runs where MAME's timeslice ends, not at
+// every line this schedule ends a round on: a driver's own timers make the
+// rounds a line long, and between two of MAME's timers the device stands
+// where the last one left it until something catches it up.
+{
+  let cpuRuns = 0;
+  let chipRuns = 0;
+  let chipCycles = 0;
+  const lined = new GeneratedFrameRunner({
+    machine: {
+      ...machine,
+      execution: {
+        ...machine.execution,
+        screen: { ...machine.execution.screen, vtotal: 12, vbstart: 11 },
+        frameEvents: [],
+        genericTimers: [{ tag: 'irq_timer', member: 'm_irq_timer', handler: 'state.clock_irq', driver: true }],
+      },
+    } as typeof machine,
+    processors: [
+      { tag: 'maincpu', run: budget => { cpuRuns++; return budget; } },
+      { tag: 'pokey', clock: 3600, standalone: true, run: budget => { chipRuns++; chipCycles += budget; return budget; } },
+    ],
+  });
+  lined.frame(new Uint32Array(1));
+  assert.ok(cpuRuns > chipRuns, `the processor runs every line (${cpuRuns}), the standalone device only at MAME's round ends (${chipRuns})`);
+  const before = chipCycles;
+  lined.catchUpStandalone();
+  lined.catchUpStandalone();
+  assert.ok(chipCycles >= before, 'a timer the round was not bounded by catches it up, once');
+}
 periodicRunner.rearmPeriodic('othercpu');
 periodicAt.length = 0;
 periodicRunner.frame(new Uint32Array(1));

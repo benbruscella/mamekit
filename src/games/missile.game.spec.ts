@@ -16,5 +16,7 @@ const machine = graph.nodes.find(node => node.label === 'MachineConfig' && node.
 const armed = (machine?.props.armedTimers as string[] | undefined) ?? [];
 assert.ok(armed.includes('m_irq_timer=missile_state.clock_irq@missile_state.machine_start'));
 assert.ok(armed.includes('m_cpu_timer=missile_state.adjust_cpu_speed@missile_state.machine_start'));
+// The video RAM is a share the driver makes itself, sized by its constructor.
+assert.deepEqual(machine?.props.createdShares, ['m_videoram=videoram=65536=8']);
 
 console.log('missile.game.spec: bank device map and armed driver timers passed');

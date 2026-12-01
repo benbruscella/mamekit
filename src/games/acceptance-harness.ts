@@ -1168,6 +1168,9 @@ export function verifyInputBindings(
     assert.equal(pressed, expected, `${contract.game}: ${code} did not reach ${binding.port}`);
     key(target, 'keyup', code);
     input.latch();
+    // A PORT_IMPULSE(n) press shows for n frames whatever the key does:
+    // settle the frames it still has to run before reading the release.
+    for (let frame = 1; frame < (binding.impulse ?? 0); frame++) input.latch();
     if (binding.toggle) {
       assert.equal(input.read(binding.port), expected);
       key(target, 'keydown', code);

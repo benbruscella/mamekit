@@ -12,6 +12,7 @@
 
 ## Tooling, environment, pitfalls
 - [mamekit compare commands](mamekit-compare-commands.md) · [MAME oracle tool](mame-oracle-tool.md) · [MAME baseline #204](mame-baseline-204.md) · [Oracle input mirroring #198](oracle-input-mirroring-198.md) — `mamekit against|record|compare|show`
+- [Diverge tap addressing](diverge-tap-addressing.md) — TMS34010 taps are bit address / 8; C64 CPU is `u7`; ours logs no internal I/O registers; a dummy read can be the first difference
 - [Compare coverage limits](compare-coverage-limits.md) — since #309: RAM on both runs to the last frame, by member name behind handlers; a by-name difference can be representation
 - [MAME reference capture](mame-reference-capture.md) · [MAME window and cursor](mame-window-flag.md) · [MAME frame-diff rotation](mame-frame-diff-rotation.md) · [Oracle MAME-side drift](oracle-mame-side-drift.md) · [Cold nvram boot divergence](cold-nvram-boot-divergence.md)
 - [listxml fact oracle](listxml-fact-oracle.md) · [MAME listxml port audit](mame-listxml-port-audit.md) — -listxml is ground truth

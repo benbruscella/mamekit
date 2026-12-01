@@ -171,7 +171,8 @@ export function compileMameVideo(
   // valid only when one of those source bodies proves the memory geometry.
   // A packed, palette-RAM framebuffer is not one of these: Tutankham's update
   // also draws a star field, scrolls and takes partial updates, so it runs as
-  // the handler it is.
+  // the handler it is. Nor is a CRTC's row callback: Qix writes behind the
+  // beam and takes a partial update on each write, so the MC6845 draws it.
   const bitmapCandidates = screen
     ? [
         screen,
@@ -184,7 +185,7 @@ export function compileMameVideo(
     .map(candidate =>
       compileDirectBitmap(graph, candidate.className, candidate.name, candidate))
     .find((candidate): candidate is NonNullable<GeneratedVideoPlan['bitmap']> =>
-      Boolean(candidate)) ?? compileCrtcPackedBitmap(graph, ast, source, constants);
+      Boolean(candidate));
   if (bitmap) {
     const scale = Number(constants.GALAXIAN_XSCALE ?? 1);
 
@@ -247,7 +248,9 @@ export function compileMameVideo(
   const decodes = effectiveGfxDecodeBindings(graph, machineId);
   // A device-drawn screen may have no GFXDECODE at all: the T-Unit blits
   // from ROM into VRAM and its screen update copies VRAM through the palette.
-  const deviceDrawnScreen = !start && !screen && Boolean(screenCallback?.props.targetTag);
+  // The driver may still have a video_start of its own: Qix allocates its
+  // video RAM there and the MC6845 draws the screen from it.
+  const deviceDrawnScreen = !screen && Boolean(screenCallback?.props.targetTag);
   // A screen update that draws every pixel itself needs no GFXDECODE: Sega's
   // Vic Dual reads its character RAM straight into the bitmap.
   if (!decodes.length && !deviceDrawnScreen && !screen) {
@@ -320,7 +323,7 @@ export function compileMameVideo(
   // with no tilemap is therefore still a valid source-derived video plan when
   // the selected screen handler exists; the generated runtime supplies the
   // temporary bitmap and copy primitives used by that handler.
-  if (start && !tilemaps.length && !configuredTilemaps.length && !screen) {
+  if (start && !tilemaps.length && !configuredTilemaps.length && !screen && !deviceDrawnScreen) {
     return fail(`video_start emitted no tilemaps`);
   }
   // FUNC() in an inherited video_start often names the selected derived
@@ -836,194 +839,6 @@ export function sourceRegionBindings(source: string): Record<string, string> {
     });
   }
   return bindings;
-}
-
-/**
- * Lower the common MC6845 pattern where an update-row callback reads a packed
- * framebuffer and selects a page of palette RAM. The geometry checks prove
- * that MAME's MA/RA wiring is a contiguous 256-byte row before the simpler
- * browser bitmap plan is emitted.
- */
-function compileCrtcPackedBitmap(
-  graph: KnowledgeGraph,
-  ast: MameAstIndex,
-  source: string,
-  constants: Record<string, number>,
-): NonNullable<GeneratedVideoPlan['bitmap']> | undefined {
-  const crtc = graph.nodes.find(node =>
-    node.label === 'Device' && node.props.type === 'MC6845');
-  const config = ((crtc?.props.config as string[] | undefined) ?? []).join('\n');
-  const callback = /set_update_row_callback\s*\(\s*FUNC\s*\(\s*(\w+)::(\w+)\s*\)\s*\)/
-    .exec(config);
-  if (!callback) return undefined;
-  const declaration = new RegExp(
-    `MC6845_UPDATE_ROW\\s*\\(\\s*${callback[1]}::${callback[2]}\\s*\\)\\s*\\{`,
-  ).exec(source);
-  if (!declaration) return undefined;
-  const open = source.indexOf('{', declaration.index);
-  const close = matchingSourceBrace(source, open);
-  if (open < 0 || close < 0) return undefined;
-  const body = source.slice(open + 1, close);
-  const member = /\bpens\s*\[\s*(m_\w+)\s*\[\s*\([^;\]]*\boffs\b[^;\]]*\]\s*\]\s*\]/.exec(body)?.[1]
-    ?? /\bpens\s*\[\s*(m_\w+)\s*\[/.exec(body)?.[1];
-  const paletteBank = /pens\s*\(\s*\)\s*\[\s*(m_\w+)\s*<<\s*8\s*\]/.exec(body)?.[1];
-  const contiguousAddress =
-    /\(\s*\(\s*ma\s*<<\s*6\s*\)\s*&\s*0xf800\s*\)\s*\|\s*\(\s*\(\s*ra\s*<<\s*8\s*\)\s*&\s*0x0700\s*\)/i
-      .test(body);
-  const bytePixels = /x\s*<\s*x_count\s*\*\s*8/.test(body);
-  const charWidth = /set_char_width\s*\(\s*8\s*\)/.test(config);
-  if (!member || !paletteBank || !contiguousAddress || !bytePixels || !charWidth) {
-    return undefined;
-  }
-  const paletteRam =
-    compileRawRamPalette(graph, ast, source, constants) ??
-    compileLookupRamPalette(graph, ast);
-  if (!paletteRam || paletteRam.entries < 0x400) return undefined;
-  return {
-    member,
-    rowStart: 0,
-    rows: 256,
-    bytesPerRow: 256,
-    xOffset: 0,
-    lsbFirst: true,
-    bitsPerPixel: 8,
-    paletteRam,
-    paletteBankMember: paletteBank,
-    ...(/\boffs_xor\s*=\s*m_(\w+)\s*\?\s*0xffff/.test(body)
-      ? {
-          flipXMember: `m_${/\boffs_xor\s*=\s*(m_\w+)/.exec(body)?.[1]?.replace(/^m_/, '')}`,
-          flipYMember: `m_${/\boffs_xor\s*=\s*(m_\w+)/.exec(body)?.[1]?.replace(/^m_/, '')}`,
-        }
-      : {}),
-    black: 0xff000000,
-    white: 0xffffffff,
-    source: {
-      file: String(crtc?.props.sourceFile ?? graph.meta.driverFile),
-      line: Number(crtc?.props.sourceLine ?? 1),
-      column: 1,
-    },
-  };
-}
-
-function matchingSourceBrace(source: string, open: number): number {
-  let depth = 0;
-  let quote = '';
-  let escaped = false;
-  for (let index = open; index < source.length; index++) {
-    const char = source[index]!;
-    if (quote) {
-      if (escaped) escaped = false;
-      else if (char === '\\') escaped = true;
-      else if (char === quote) quote = '';
-      continue;
-    }
-    if (char === '"' || char === '\'') quote = char;
-    else if (char === '{') depth++;
-    else if (char === '}' && --depth === 0) return index;
-  }
-  return -1;
-}
-
-function compileLookupRamPalette(
-  graph: KnowledgeGraph,
-  ast: MameAstIndex,
-): NonNullable<NonNullable<GeneratedVideoPlan['bitmap']>['paletteRam']> | undefined {
-  const palette = graph.nodes.find(node =>
-    node.label === 'Device' && node.props.type === 'PALETTE');
-  const config = ((palette?.props.config as string[] | undefined) ?? []).join('\n');
-  const declaration =
-    /PALETTE\s*\(\s*config\s*,\s*(m_\w+)(?:\s*,[^)]*)?\)[^;]*?set_format\s*\(([\s\S]+)\)/
-      .exec(config);
-  const callback = declaration && /(\w+)::(\w+)/.exec(declaration[2]!);
-  const entries = Number(declaration && splitMameArgs(declaration[2]!).at(-1));
-  if (!declaration || !callback || !Number.isInteger(entries) || entries <= 0) {
-    return undefined;
-  }
-  const fn = ast.findFunctionInHierarchy(callback[1]!, callback[2]!);
-  if (!fn) return undefined;
-  const table = /static\s+const\s+uint8_t\s+\w+\s*\[[^\]]+\]\s*=\s*\{([\s\S]*?)\}/
-    .exec(fn.body)?.[1]
-    ?.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
-    .split(',')
-    .map(value => Number(value.trim()))
-    .filter(Number.isFinite);
-  const intensity =
-    /\bint(?:\s+const)?\s+intensity\s*=\s*\(\s*raw\s*>>\s*(\d+)\s*\)\s*&\s*(0x[\da-f]+|\d+)/i
-      .exec(fn.body);
-  if (!table?.length || !intensity) return undefined;
-  const channels: {
-    channel: 'r' | 'g' | 'b';
-    valueShift: number;
-    valueMask: number;
-    valueTableShift: number;
-  }[] = [];
-  let cursor = 0;
-  for (const channel of ['r', 'g', 'b'] as const) {
-    const segment = fn.body.slice(cursor);
-    const result = new RegExp(
-      `\\bbits\\s*=\\s*\\(\\s*raw\\s*>>\\s*(\\d+)\\s*\\)\\s*&\\s*(0x[\\da-f]+|\\d+)` +
-      `[\\s\\S]*?\\b${channel}\\s*=\\s*\\w+\\s*\\[\\s*\\(\\s*bits\\s*<<\\s*(\\d+)\\s*\\)\\s*\\|\\s*intensity\\s*\\]`,
-      'i',
-    ).exec(segment);
-    if (!result) return undefined;
-    channels.push({
-      channel,
-      valueShift: Number(result[1]),
-      valueMask: Number(result[2]),
-      valueTableShift: Number(result[3]),
-    });
-    cursor += result.index + result[0].length;
-  }
-  return {
-    member: declaration[1]!,
-    entries,
-    min: 0,
-    max: 255,
-    scaler: 1,
-    channels: [],
-    lookup: {
-      values: table,
-      intensityShift: Number(intensity[1]),
-      intensityMask: Number(intensity[2]),
-      channels,
-    },
-  };
-}
-
-function compileRawRamPalette(
-  graph: KnowledgeGraph,
-  ast: MameAstIndex,
-  source: string,
-  constants: Record<string, number>,
-): NonNullable<NonNullable<GeneratedVideoPlan['bitmap']>['paletteRam']> | undefined {
-  const fail = (reason: string): undefined => {
-    if (process.env.MAMEKIT_DEBUG_VIDEO === '1') {
-      console.error(`video RAM palette: ${reason}`);
-    }
-    return undefined;
-  };
-  const palette = graph.nodes.find(node =>
-    node.label === 'Device' && node.props.type === 'PALETTE');
-  const config = ((palette?.props.config as string[] | undefined) ?? []).join('\n');
-  const declaration = /PALETTE\s*\(\s*config\s*,\s*(m_\w+)(?:\s*,[^)]*)?\)[^;]*?set_format\s*\(([\s\S]+)\)/.exec(config);
-  const callback = declaration && /(\w+)::(\w+)/.exec(declaration[2]!);
-  const entries = Number(declaration && splitMameArgs(declaration[2]!).at(-1));
-  if (!declaration || !callback || !Number.isInteger(entries) || entries <= 0) {
-    return fail('set_format declaration did not lower');
-  }
-  const fn = ast.findFunctionInHierarchy(callback[1]!, callback[2]!);
-  if (!fn) return fail(`missing ${callback[1]}::${callback[2]}`);
-  // The converter itself runs, as palette_device::write8 runs it for each
-  // entry written: MAME's own resnet.cpp computes its weights.
-  return {
-    member: declaration[1]!,
-    entries,
-    min: 0,
-    max: 255,
-    scaler: 1,
-    channels: [],
-    converter: `${fn.className}.${fn.name}`,
-  };
 }
 
 function compileDirectBitmap(

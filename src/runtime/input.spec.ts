@@ -622,3 +622,22 @@ console.log('input.spec: Cmd and Ctrl shortcuts stay the browser\'s');
   coins.setCoinLockout(0);
   assert.equal(coins.read('IN0'), 0x04, 'the held press counts once unlocked');
 }
+
+// MAME's PORT_IMPULSE(n): a press shows for exactly n frames, however long the
+// switch stays closed, and a new one starts only after a release.
+{
+  const coin = { port: 'IN0', mask: 0x10, keys: ['Digit5'], label: 'IPT_COIN1', type: 'IPT_COIN1', impulse: 2 };
+  const slot = new KeyboardInput([coin], [], [{ tag: 'IN0', init: 0xff }]);
+  slot.press(coin, true);
+  assert.equal(settle(slot).read('IN0'), 0xef, 'the press shows');
+  assert.equal(settle(slot).read('IN0'), 0xef, 'for its second frame');
+  assert.equal(settle(slot).read('IN0'), 0xff, 'and no longer, still held');
+  assert.equal(settle(slot).read('IN0'), 0xff);
+  slot.press(coin, false);
+  assert.equal(settle(slot).read('IN0'), 0xff);
+  slot.press(coin, true);
+  slot.press(coin, false);
+  assert.equal(settle(slot).read('IN0'), 0xef, 'a tap shows');
+  assert.equal(settle(slot).read('IN0'), 0xef, 'for both frames, released or not');
+  assert.equal(settle(slot).read('IN0'), 0xff);
+}

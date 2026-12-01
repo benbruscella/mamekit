@@ -797,6 +797,17 @@ export function lowerGeneratedMachine(
     .filter(([member, tag]) => member && tag && !mappedShares.has(tag) &&
       !shareBindings.some(binding => binding.member === member))
     .map(([member]) => member!);
+  const createdShares = ((byId.get(rootMachineId)?.props.createdShares as string[] | undefined) ?? [])
+    .map(entry => entry.split('='))
+    .map(([member, share, bytes, bits]) => ({
+      share: share!, member: member!, bytes: Number(bytes), bits: Number(bits) as 8 | 16 | 32,
+    }));
+  // The member is the share: bound as any share finder is.
+  for (const created of createdShares) {
+    if (!shareBindings.some(binding => binding.member === created.member)) {
+      shareBindings.push({ share: created.share, member: created.member, ...(created.bits === 16 ? { bits: 16 as const } : {}) });
+    }
+  }
   const rootStateMembers = byId.get(rootMachineId)?.props.stateMembers;
   const stateMembers: GeneratedStateMember[] = (
     Array.isArray(rootStateMembers) ? rootStateMembers : []
@@ -915,6 +926,7 @@ export function lowerGeneratedMachine(
       : {}),
     ...(shareBindings.length ? { shareBindings } : {}),
     ...(unmappedShareFinders.length ? { unmappedShareFinders } : {}),
+    ...(createdShares.length ? { createdShares } : {}),
     ...(startHandlers.length ? { startHandlers } : {}),
     ...(initDelegates.length ? { initDelegates } : {}),
     ...(unplannedBanks.length ? { memoryBanks: unplannedBanks } : {}),

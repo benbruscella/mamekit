@@ -980,6 +980,11 @@ class GeneratedRamPalette implements GeneratedPaletteDevice {
     for (let index = 0; index < count; index++) this.update(base + index);
   }
 
+  /** palette_device::read8 / read8_ext: the byte the device holds. */
+  read8(offset: number, ext = false): number {
+    return (ext ? this.ext : this.ram)?.[offset] ?? 0;
+  }
+
   /** palette_device::read_entry, honoring the configured device byte order. */
   private entry(pen: number): number {
     let raw = 0;
@@ -3123,6 +3128,19 @@ export class GeneratedMameVideoPrimitives implements GeneratedVideoPrimitives, R
     // (Tutankham's, 172,032 times a frame).
     for (const [member, palette] of [...this.palettes, ...(this.palette ? [['m_palette', this.palette] as const] : [])]) {
       calls[`${member}.pen_color`] ??= pen => palette.pen_color!(pen);
+      // device_palette_interface::pens(): the row callback of a CRTC-drawn
+      // screen indexes it (`&m_palette->pens()[m_palette_bank << 8]`, Qix).
+      const pens = (palette as { pens?: () => Uint32Array }).pens;
+      if (pens) calls[`${member}.pens`] ??= () => pens.call(palette);
+      // palette_device::read8 / write8 called by a driver handler that does
+      // its own work around the store (Qix's paletteram_w takes a partial
+      // update first).
+      if (palette instanceof GeneratedRamPalette) {
+        calls[`${member}.read8`] ??= offset => palette.read8(Number(offset));
+        calls[`${member}.write8`] ??= (offset, data) => (palette.write(Number(offset), Number(data)), 0);
+        calls[`${member}.read8_ext`] ??= offset => palette.read8(Number(offset), true);
+        calls[`${member}.write8_ext`] ??= (offset, data) => (palette.write(Number(offset), Number(data), true), 0);
+      }
     }
     // screen_device::width() and height() are the whole raster (m_width,
     // m_height), not the visible window. Answered with the window, Double

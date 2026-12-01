@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { GeneratedExpression, GeneratedHandlerOperation } from '../ir/board.ts';
-import { markAttotimeFactoryProducts, markExactAttotime } from './exact-attotime-marking.ts';
+import { markAttotimeComparisons, markAttotimeFactoryProducts, markExactAttotime } from './exact-attotime-marking.ts';
 import { attotimeBinary, ExactAttotime, exactAttotimeFromHz } from '../ir/exact-attotime.ts';
 import { markWidePrecision } from './wide-precision.ts';
 
@@ -95,4 +95,21 @@ assert.equal(untouched.attotime, undefined);
   const exact = attotimeBinary('*', exactAttotimeFromHz(1512000), 3) as ExactAttotime;
   assert.ok(exact instanceof ExactAttotime);
   assert.equal(BigInt(exact.as_attoseconds()), 661375661375n * 3n);
+}
+
+// A comparison of two attotimes is attotime's operator in any device:
+// ymfm's `machine().time() < m_busy_end`.
+{
+  const busy: GeneratedExpression = { kind: 'binary', operator: '<', left: time, right: id('m_busy_end') };
+  const plain: GeneratedExpression = { kind: 'binary', operator: '<', left: id('m_count'), right: { kind: 'number', value: 3 } };
+  const chip = {
+    members: [{ name: 'm_busy_end', valueType: 'attotime' }, { name: 'm_count', valueType: 'int' }],
+    methods: [{ parameters: '', program: { operations: [
+      { op: 'return', value: busy },
+      { op: 'return', value: plain },
+    ] as GeneratedHandlerOperation[] } }],
+  } as Parameters<typeof markAttotimeComparisons>[0];
+  assert.equal(markAttotimeComparisons(chip), 1);
+  assert.equal((busy as { attotime?: true }).attotime, true);
+  assert.equal((plain as { attotime?: true }).attotime, undefined);
 }

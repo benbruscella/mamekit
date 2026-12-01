@@ -38,9 +38,9 @@ export const qix = sourceTarget({
       60: { video: '52eb2598', state: '11678ac2' },
       180: { video: 'ce536518', state: '1edc3eec' },
       300: { video: '7b0b7216', state: '78fb0def' },
-      480: { video: '8dbed344', state: '1383d626' },
-      600: { video: '6c5538e9', state: 'cf69b79e' },
-      900: { video: 'bb94aeeb', state: '7d3e176b' },
+      480: { video: 'e4a8a0bd', state: '1383d626' },
+      600: { video: '931ced67', state: 'cf69b79e' },
+      900: { video: '451e3779', state: '7d3e176b' },
     },
     audio: {
       writes: 1031494,

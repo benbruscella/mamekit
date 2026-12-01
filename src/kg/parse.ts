@@ -1370,6 +1370,11 @@ export interface InstalledHandlerDef {
   /** `install_ram` installs storage, with no handler (className/method empty). */
   kind: 'read' | 'write' | 'ram';
   /**
+   * The storage an `install_ram` hands the space: a RAM device's bytes from an
+   * offset on (`m_ram->pointer() + 0x1b00`).
+   */
+  storage?: { member: string; offset: number };
+  /**
    * The expression the space was taken from, when it names one
    * (`m_adpcm_sound->get_cpu()` in `m_adpcm_sound->get_cpu()->space(AS_PROGRAM)`).
    */
@@ -1497,6 +1502,8 @@ export function parseInstalledHandlers(
     // delegate). Preserve the mirror so dynamically installed board I/O is
     // decoded over the same address window as MAME.
     const mirror = args.length >= 6 ? evalExpr(args[3]!, consts) : null;
+    const pointer = ram ? /^(m_\w+)\s*->\s*pointer\s*\(\s*\)\s*(?:\+\s*(.+))?$/.exec((args.at(-1) ?? '').trim()) : null;
+    const pointerOffset = pointer ? (pointer[2] === undefined ? 0 : evalExpr(pointer[2], consts)) : null;
     installed.push({
       space,
       kind: ram ? 'ram' : match[5] === 'read_handler' ? 'read' : 'write',
@@ -1504,6 +1511,7 @@ export function parseInstalledHandlers(
       start,
       end,
       ...(!ram && mirror !== null && mirror !== 0 ? { mirror } : {}),
+      ...(pointer && pointerOffset !== null ? { storage: { member: pointer[1]!, offset: pointerOffset } } : {}),
       ...(viewTag ? { viewTag, viewEntry: Number(match[3]) } : {}),
       className: callback?.[1] ?? '',
       method: callback?.[2] ?? '',

@@ -14,7 +14,7 @@ import {
 import { normalizeMameExecutionSource } from './execution-source.ts';
 import { braceBody, initializerItems, objectMacros, stripCppComments } from './initializer.ts';
 import { isWideType, markWidePrecision } from './wide-precision.ts';
-import { markAttotimeFactoryProducts, markExactAttotime } from './exact-attotime-marking.ts';
+import { markAttotimeComparisons, markAttotimeFactoryProducts, markExactAttotime } from './exact-attotime-marking.ts';
 import { monomorphizeClassTemplate } from './function-template.ts';
 import { compileMameHandler } from './handler-ir.ts';
 import { walkExpressions, walkOperations } from '../ir/walk.ts';
@@ -535,6 +535,7 @@ export function compileMameDevice(
     // (attoseconds_t, an s64) as 64-bit once it is marked.
     markExactAttotime(device);
     markAttotimeFactoryProducts(device);
+    markAttotimeComparisons(device);
     markDeviceWidePrecision(mameSrc, device);
     if (device.sourceFiles.some(file => /\.h$/.test(file) && existsSync(join(mameSrc, file)) &&
       /^\s*(?:int|u\d+|uint\d+_t)\s+(?:\w+\s*,\s*)*m_inst_substate\b/m.test(readFileSync(join(mameSrc, file), 'utf8')))) {
@@ -5927,7 +5928,15 @@ export function memberDeclarations(
  * emitter's name-addressed slow path on each of the chip's cycles.
  */
 function arrayBound(bound: string, constants: Record<string, number> = {}): number {
-  return Number(evalExpr(bound.trim(), constants) ?? Number.NaN);
+  // A bound may be written in bytes of a fixed-width type: the TMS34010's
+  // `uint16_t m_shiftreg[(8 * 512 * sizeof(uint16_t))/2]`. Unevaluated, the
+  // member was one word, and the VRAM rows Mortal Kombat clears its sky
+  // through the shift register with were never copied.
+  const sized = bound.replace(
+    /\bsizeof\s*\(\s*(?:u?int(8|16|32|64)_t|[us](8|16|32|64))\s*\)/g,
+    (_text, standard: string | undefined, short: string | undefined) => String(Number(standard ?? short) / 8),
+  );
+  return Number(evalExpr(sized.trim(), constants) ?? Number.NaN);
 }
 
 // A named struct is masked too: its fields are its own, and the slapstic's

@@ -50,6 +50,8 @@ export function lowerTopology(game: KGNode, g: Graph, machine: KGNode, opts: Gen
     viewEntry?: number;
     /** The device whose space the install names, when it is not the main CPU's. */
     cpu?: string;
+    /** `install_ram`'s storage: a RAM device's bytes from an offset on. */
+    storage?: { member: string; offset: number };
   }> = [];
   // Numeric members the game's state class fixes in its own constructor. A
   // machine config shared with a sibling game -- a2600 and a2600p share
@@ -473,6 +475,11 @@ export function lowerTopology(game: KGNode, g: Graph, machine: KGNode, opts: Gen
           : []),
         ...machineInstalledHandlers,
       ].filter(handler => handler.cpu === tag && handler.space === 'AS_PROGRAM');
+      // The RAM device an install_ram's `m_ram->pointer()` names, by its tag.
+      const installedStorage = (storage: { member: string; offset: number } | undefined) => {
+        const owner = storage && devices.find(node => node.props.member === storage.member);
+        return owner && storage ? { deviceStorage: { tag: String(owner.props.tag), offset: storage.offset } } : {};
+      };
       return [{
         tag,
         ...(device.props.member ? { member: String(device.props.member) } : {}),
@@ -490,7 +497,7 @@ export function lowerTopology(game: KGNode, g: Graph, machine: KGNode, opts: Gen
               : {}),
           })),
           ...installs.map(handler => (handler.kind as string) === 'ram'
-            ? { start: handler.start, end: handler.end, kind: 'ram' as const }
+            ? { start: handler.start, end: handler.end, kind: 'ram' as const, ...installedStorage(handler.storage) }
             : {
                 start: handler.start,
                 end: handler.end,

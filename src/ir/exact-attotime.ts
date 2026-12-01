@@ -329,14 +329,22 @@ function secondsBinary(operator: string, left: number, right: number): number {
     case '-': return left - right;
     case '*': return left * right;
     case '/': return left / right;
-    case '==': return left === right ? 1 : 0;
-    case '!=': return left !== right ? 1 : 0;
-    case '<': return left < right ? 1 : 0;
-    case '<=': return left <= right ? 1 : 0;
-    case '>': return left > right ? 1 : 0;
-    case '>=': return left >= right ? 1 : 0;
+    // Two times in doubles that MAME holds equal come out a few femtoseconds
+    // apart (a sum against a count of cycles), so a comparison is taken to
+    // the picosecond: nothing a machine schedules is that close and distinct.
+    case '==': return secondsTie(left, right) ? 1 : 0;
+    case '!=': return secondsTie(left, right) ? 0 : 1;
+    case '<': return left < right && !secondsTie(left, right) ? 1 : 0;
+    case '<=': return left <= right || secondsTie(left, right) ? 1 : 0;
+    case '>': return left > right && !secondsTie(left, right) ? 1 : 0;
+    case '>=': return left >= right || secondsTie(left, right) ? 1 : 0;
     default: throw new Error(`attotime has no operator ${operator}`);
   }
+}
+
+/** Whether two times in seconds are one attotime, to the picosecond. */
+function secondsTie(left: number, right: number): boolean {
+  return left === right || Math.abs(left - right) <= 1e-12;
 }
 
 /** attotime's public fields, `m_seconds` and `m_attoseconds`. */

@@ -879,6 +879,10 @@ class IrBoard implements Board {
         this.shares[range.share] ??= new Uint8Array(range.end - range.start + 1);
       }
     }
+    // A share the driver makes itself has the size its constructor gave it.
+    for (const created of machine.execution.createdShares ?? []) {
+      this.shares[created.share] ??= new Uint8Array(created.bytes);
+    }
     for (const initializer of machine.execution.initialShares ?? []) {
       const share = this.shares[initializer.share];
       if (!share) {
@@ -1971,7 +1975,13 @@ class IrBoard implements Board {
         // scheduler's base.
         const beam = this.expiryBeam === undefined && this.schedulerSeconds !== undefined && this.runningCpu === undefined
           ? this.frameRunner.baseBeam()
-          : this.beamPosition();
+          // Before the first line boundary the beam is at line 0, not the
+          // line the device clock is credited with (powerOnCreditLines), as
+          // the device screen's own answer already has it. Missile Command's
+          // machine_reset arms its 32V interrupt for line 0; measured from
+          // the credited line it came 255 lines on instead of a frame, and
+          // every interrupt after it a line early.
+          : this.beamPosition() - (this.expiryBeam === undefined ? this.powerOnCreditLines : 0);
         let lines = target - beam;
         lines -= Math.floor(lines / vtotal) * vtotal;
         if (lines <= halfPixel) lines += vtotal;
@@ -2004,6 +2014,9 @@ class IrBoard implements Board {
         // expiry, and a round's timer once the processors have run to it,
         // the first of them usually an instruction past; MAME's callback
         // sees the expiry itself.
+        // The timeslice MAME ended at this timer has run its standalone
+        // devices up to it (catchUpStandalone).
+        if (timer.driver) this.frameRunner?.catchUpStandalone();
         if (timer.driver || this.roundTimers) this.atTimerExpiry(pending.at, run);
         else run();
       };
@@ -2342,7 +2355,15 @@ class IrBoard implements Board {
     // reached through the driver's calls on it. `m_offset` is bank * stride,
     // and every access is masked to the space's width and global_mask.
     for (const bank of machine.execution.bankDevices ?? []) {
-      const bus = new Bus(bank.ranges, new Uint8Array(), registry, this.shares,
+      // A range an init installed over a RAM device's storage is that storage:
+      // the 48K Spectrum's 0x5b00-0xffff is `m_ram->pointer() + 0x1b00`.
+      const ranges = bank.ranges.map(range => {
+        const memory = range.deviceStorage ? this.deviceAllocations.get(range.deviceStorage.tag) : undefined;
+        const size = range.end - range.start + 1;
+        if (!memory || range.deviceStorage!.offset + size > memory.length) return range;
+        return { ...range, bytes: memory.subarray(range.deviceStorage!.offset, range.deviceStorage!.offset + size) };
+      });
+      const bus = new Bus(ranges, new Uint8Array(), registry, this.shares,
         bank.dataWidth === 16 ? 16 : 8, regions, 'little', bank.unmapHigh === true);
       // Its RAM is machine state like a processor bus's: the 48K's
       // 0x5b00-0xffff is the bank device's own.
@@ -3228,6 +3249,7 @@ class IrBoard implements Board {
       device: Device,
       runner: ReturnType<typeof processorRunner>,
       suspended: (() => 'eating' | 'waiting' | undefined) | undefined,
+      standalone?: true,
     ) => {
       const round = this.roundDevices.get(tag) ?? { cycles: 0, running: undefined };
       this.roundDevices.set(tag, round);
@@ -3235,6 +3257,7 @@ class IrBoard implements Board {
         tag,
         clock: device.cycleClock(),
         ...(suspended ? { suspended } : {}),
+        ...(standalone ? { standalone } : {}),
         ...(device.abortTimeslice ? { abort: () => device.abortTimeslice!() } : {}),
         run: (cycles: number) => {
           const outer = this.runningRoundDevice;
@@ -3256,7 +3279,7 @@ class IrBoard implements Board {
       const device = this.devices.get(specification.tag);
       if (!device?.methodNames().includes('execute_run')) return [];
       return [roundProcessor(specification.tag, device, processorRunner(device),
-        device.suspended ? () => device.suspended!() : undefined)];
+        device.suspended ? () => device.suspended!() : undefined, true)];
     });
     // A hosted MCU or DSP is an execute device like any other, and MAME runs
     // it in the round beside its host. Held in reset it eats its slice, as
@@ -4127,6 +4150,7 @@ class IrBoard implements Board {
       ...this.roundProcessors.map(processor => ({
         tag: processor.tag, clock: processor.clock, run: processor.run,
         ...(processor.suspended ? { suspended: processor.suspended } : {}),
+        ...(processor.standalone ? { standalone: processor.standalone } : {}),
         ...(processor.abort ? { abort: processor.abort } : {}),
       }))]
         // MAME's round runs devices in configuration order: Donkey Kong's
@@ -4236,8 +4260,14 @@ class IrBoard implements Board {
           // V30 overran line 192 of frame 328 by 875 ns, and its YM2151's
           // timer, 706 ns past the line, raised the sound Z80's IRQ there, an
           // instruction early.
+          // So does a settle that catches the devices up from behind: every
+          // processor has to stand at a timer before it fires, and the one
+          // that drives this clock is only one of them. NBA Jam's sound 6809
+          // stood five cycles short of its YM2151's timer A at a line's end;
+          // the timer fired there, the 6809's mode write then cleared the
+          // flag it had just set, and the FIRQ MAME's took was never raised.
           const pay = -owed - reached;
-          const room = this.roundTimers && owed < 0 ? Math.max(0, soonestTimer() - 1e-9) : Infinity;
+          const room = this.roundTimers ? Math.max(0, soonestTimer() - 1e-9) : Infinity;
           if (pay > 0) advanceTimedHardware(Math.min(pay, room));
           // Settled to where the processor stands, its last overrun included:
           // nothing is still carried for a catch-up to pay, and paying it again
@@ -4319,6 +4349,7 @@ class IrBoard implements Board {
     clock: number;
     run(cycles: number): number;
     suspended?: () => 'eating' | 'waiting' | undefined;
+    standalone?: true;
     abort?: () => void;
   }[] = [];
   /** The round device whose slice is executing, if any. */
@@ -5179,8 +5210,13 @@ class IrBoard implements Board {
   /** The whole beam line a read sees now: MAME's `screen_device::vpos()`. */
   private beamLine(): number {
     const vtotal = this.rasterHeight();
+    // The running processor's own position, in a one-line round too: its
+    // last instruction can stand on the next line's start, or past it.
+    // Defender's 6809 read the video counter on the very cycle line 152
+    // began; answered with the line the round was paying, it read 0x94 where
+    // MAME's read 0x98, and the game's random numbers parted there.
     const running = this.runningCpu
-      ? this.frameRunner?.runningBeam(this.runningCycles())
+      ? this.frameRunner?.runningBeam(this.runningCycles(), true)
       : undefined;
     const line = this.expiryBeam !== undefined
       ? Math.floor(this.rasterLabel(this.expiryBeam) + this.halfPixelLines())

@@ -34,6 +34,11 @@ export interface RangeSpec {
   /** shared RAM tag; ranges with the same share alias the same bytes */
   share?: string;
   /**
+   * RAM that is a device's own storage from an offset on: an `install_ram`
+   * handed a RAM device's `pointer()` (the 48K Spectrum's 0x5b00-0xffff).
+   */
+  deviceStorage?: { tag: string; offset: number };
+  /**
    * MAME `.bankr()/.bankw()`: the memory bank this range is a window on.
    *
    * A bank is byte-addressed storage, not a device handler. On a 16-bit bus
@@ -804,6 +809,11 @@ export interface GeneratedExecutionPlan {
    * this machine declares: `found()` answers false for each.
    */
   unmappedShareFinders?: string[];
+  /**
+   * Shares the driver state class makes itself (`memory_share_creator`):
+   * sized by their constructor, mapped by no address map.
+   */
+  createdShares?: { share: string; member: string; bytes: number; bits: 8 | 16 | 32 }[];
   /** Driver lifecycle handlers executed in source-derived base-first order. */
   startHandlers?: string[];
   resetHandlers?: string[];

@@ -25,4 +25,15 @@ assert.deepEqual(installs.map(install => [install.kind, install.cpu, install.sta
   ['ram', 'adpcm:cpu', 0xfb9c, 0xfbc6],
 ]);
 
+// The protection table is a file-scope `static const uint8_t mk_prot_values[]`
+// folded into each handler that indexes it; `sizeof(mk_prot_values)` bounds
+// the write's search and the read's wrap, and is the table's 57 bytes.
+for (const method of ['mk_prot_r', 'mk_prot_w']) {
+  const handler = graph.nodes.find(node => node.id === `handler:midtunit_adpcm_state.${method}`);
+  const body = String(handler?.props.executableBody ?? handler?.props.sourceBody ?? '');
+  assert.match(body, /TABLE\(/, `${method} indexes the folded table`);
+  assert.doesNotMatch(body, /sizeof\s*\(\s*mk_prot_values\s*\)/, `${method}: the folded table keeps its size`);
+  assert.match(body, /\b57\b/);
+}
+
 console.log('mk.game.spec: T-Unit devices, typed sound-board finder and init installs passed');

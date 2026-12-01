@@ -99,6 +99,38 @@ export function markAttotimeFactoryProducts(device: AttotimeDevice): number {
   return marked;
 }
 
+const COMPARISONS = new Set(['==', '!=', '<', '<=', '>', '>=']);
+
+/**
+ * In every device, exact or not: a comparison of two attotimes. Marked
+ * `attotime: true`, it is attotime's operator (attotimeBinary), which on
+ * seconds held in doubles compares to the picosecond instead of to the last
+ * bit. MAME's times are integers and a tie is a tie: the YM2610's busy flag
+ * (`machine().time() < m_busy_end`) ends 24 us after a write, and Metal
+ * Slug's Z80 read the status on that very cycle; in doubles the two times
+ * came out a few femtoseconds apart, the chip read busy where MAME's was
+ * free, and the sound program took the other branch. Answers how many it marked.
+ */
+export function markAttotimeComparisons(device: AttotimeDevice): number {
+  let marked = 0;
+  const memberTypes = new Map(device.members.map(member => [member.name, member.valueType]));
+  for (const method of device.methods) {
+    const types = methodTypes(method, memberTypes);
+    walkOperations(method.program.operations, operation => {
+      for (const root of operationExpressions(operation)) {
+        walkExpression(root, node => {
+          if (node.kind !== 'binary' || !COMPARISONS.has(node.operator)) return;
+          if ((node as { attotime?: true }).attotime) return;
+          if (!typed(node.left, types) || !typed(node.right, types)) return;
+          (node as { attotime?: true }).attotime = true;
+          marked++;
+        });
+      }
+    });
+  }
+  return marked;
+}
+
 /** Every name's declared type in one method: members, then parameters and locals over them. */
 function methodTypes(method: AttotimeMethod, memberTypes: ReadonlyMap<string, string | undefined>): Map<string, string | undefined> {
   const types = new Map(memberTypes);
