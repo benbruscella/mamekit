@@ -1,0 +1,36 @@
+---
+name: exact-ties-309
+description: "#309 (2026-12-02): the scheduler and wiring rules behind the last RAM differences on the C64/Spectrum tapes, The Simpsons, Pole Position; what c64/disk still needs (MAME's round log)"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: a413689f-3730-4ca0-a7e1-0c32b10f9557
+  modified: 2026-12-01T22:48:38.592Z
+---
+
+#309, 2026-12-02. Each was found with `mamekit diverge` plus a scratch probe of our side; each is exact against MAME afterwards (pictures and RAM over the whole contract).
+
+**MAME rules confirmed in schedule.cpp / screen.cpp**
+- `timeslice` runs a cycle only when `delta >= m_attoseconds_per_cycle` (no `+ 1`). So a timer at T fires **before** cycle `floor(T)` of every executing device, and after every cycle that ends by T. A bus access stamped cycle R sees every timer with expiry < R+1.
+- Under a perfect quantum our 6502 runs one cycle a slice (`elapsedCycles()` is always 0 at an access, so `catchUpDeviceTime(lag)` does nothing there). The fix is `leadTimers`: the cycle's device time goes to the timers first with hosted processors held, then the cycle runs, then the hosted processors run theirs (`timerLeadSeconds`, `hostedProcessorsHeld`, `releaseHostedProcessors`).
+- That delivery must not use `TIMER_NOW_TOLERANCE_SECONDS` (1e-10): the real ties are 7 ps and 62 ps. `withPreciseTimerDelivery` (1e-13, strictly inside the cycle).
+- `preFire(overshoot)` with a negative overshoot (a timer fired early within tolerance) gave hosted processors more than the lump and never took it back: 67 ps every third of a second on the C64's CIAs.
+- `time_until_pos` measures from a VBLANK start and time zero is one: the first `vblank_begin` is a frame after power-on, and `vblank_end` is armed from it. So the first pass of the vbend line ends nothing, and `frame_number()` is frames run minus one (Spectrum FLASH).
+- `vblank_end` calls registered VBLANK delegates before `frame_update` on an `UPDATE_AFTER_VBLANK` screen (K052109 `update_scroll`).
+- Between frames `machine().time()` is the scheduler base, not the CPU's overrun position: a host action there (tape Play) otherwise starts a cycle late.
+
+**Silent mis-wirings**
+- A driver's `m_exp->get_card_device()` was unbound and read 0 (`hostedSurface.get_card_device` now answers it). Symptom: Spectrum odd ports floated instead of reaching the default kempjoy card.
+- `configureHostedProcessor` bound a hosted MCU's port callbacks that `wireGeneratedDevice` had already bound; a devcb runs every listener, so the host method ran twice per access. Harmless for latches, fatal for a read with side effects (Pole Position `steering_changed_r`). Check `device.listening(signal, slot)` first.
+
+**Diagnosis notes**
+- A `--watch` PC of a *hosted MCU* differs from MAME's by an instruction or two all the time (round structure); it is not evidence the MCU is out of step.
+- Z80 boards: MAME's tap logs every opcode byte fetch, ours does not, so a ROM-range read tap never lines up. Tap RAM the program does not execute (the stack).
+- `maincpu:io:a-b` taps an I/O space.
+- The harness presses a relative control's key as an instant `relativeDelta` plus the frame's ramp, and reads interpolate inside the frame; MAME is given the end-of-frame value as an override. That did **not** cause a RAM difference once the MCU was right.
+- Audio rows with level 0.1 dB and bands 0.5 dB but different onsets: the onset measure (`tools/compare-audio.mjs`) counts crossings of 1.4x the mean magnitude, and MAME's resampler leaves aliased AY tones in the gaps that our averaging does not. Not chased further.
+- "Attract sound under the silence floor" (1942, frogger, scramble): MAME's wav has a one-sample power-on click and a 50 ms filter settle, then exact zeros.
+
+**Still open: c64/disk and c64p/disk RAM from frame 267/274.** Where the C64's and the 1541's cycles overlap, MAME's round grid (base + n quantum from the last timer or synchronize) decides which runs first; `lockstep()` runs furthest-behind-first. A grid lockstep fed by device timers fixed the first instance and not the second (the grid there is on the C64's cycle boundaries, source unknown). Needs MAME's round log: the VERBOSE schedule.cpp build of [[mame-round-rules-275]], which needs the user's OK. The experiment was backed out.
+
+Related: [[ram-and-pictures-303]], [[perfect-quantum-device-access]], [[mid-instruction-timer-order]], [[diverge-tap-addressing]], [[codegen-silent-zero]].

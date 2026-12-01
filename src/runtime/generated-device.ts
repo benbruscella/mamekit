@@ -541,6 +541,8 @@ export interface Device {
   parameters(name: string): readonly string[];
   signalNames(): readonly string[];
   on(signal: string, listener: DeviceCallbackListener, slot?: number): Device;
+  /** Whether the signal's devcb (its whole port, or bit `slot`) already has a listener. */
+  listening?(signal: string, slot?: number): boolean;
   bindCall(
     name: string,
     listener: (...args: any[]) => unknown,
@@ -1000,6 +1002,31 @@ const SUSPEND_REASON_TRIGGER = 0x0008;
  */
 let timerDeliveryExclusive = false;
 
+/**
+ * The delivery is one whole cycle of a processor MAME steps a cycle at a
+ * time, given to the timers before the cycle runs: the ones due strictly
+ * inside it fire, and nothing is "due within the clocks' rounding". The
+ * clocks here are sums of whole-attosecond periods and agree with MAME's to
+ * well under a picosecond, and the cases that matter are that close: a C64
+ * datassette's 44.1 kHz read timer fell 7 ps after the start of a cycle, was
+ * taken as due at it, and the tape's interrupt came an instruction early.
+ */
+let timerDeliveryPrecise = false;
+
+/** What is left of a timer below which a precise delivery calls it due exactly at its end. */
+const PRECISE_TIMER_TOLERANCE_SECONDS = 1e-13;
+
+/** Run `run` as the delivery of a cycle about to run (see timerDeliveryPrecise). */
+export function withPreciseTimerDelivery<T>(run: () => T): T {
+  const outer = timerDeliveryPrecise;
+  timerDeliveryPrecise = true;
+  try {
+    return run();
+  } finally {
+    timerDeliveryPrecise = outer;
+  }
+}
+
 /** Run `run` as a catch-up's delivery (see timerDeliveryExclusive). */
 export function withExclusiveTimerDelivery<T>(run: () => T): T {
   const outer = timerDeliveryExclusive;
@@ -1426,7 +1453,8 @@ class IrTimer {
     if (this.creditedDelivery !== timerDelivery) this.remainingSeconds -= seconds;
     // Every armed timer comes through here once per round, and on a board with
     // a per-cycle timer that is tens of thousands of times a frame.
-    const tolerance = this.exactExpiry ? EXACT_TIMER_TOLERANCE_SECONDS : TIMER_NOW_TOLERANCE_SECONDS;
+    const tolerance = this.exactExpiry ? EXACT_TIMER_TOLERANCE_SECONDS
+      : timerDeliveryPrecise ? PRECISE_TIMER_TOLERANCE_SECONDS : TIMER_NOW_TOLERANCE_SECONDS;
     if (this.remainingSeconds > tolerance - timerHeadroomSeconds) return;
     let firings = 0;
     // Due within the clocks' rounding is due: MAME fires a timer whose expiry
@@ -1436,7 +1464,7 @@ class IrTimer {
     // A catch-up's delivery ends at the processor's access, and a timer due
     // exactly there fires after it (City Fighter IV's VRC4 IRQ counter ticks
     // on whole cycles and was taken an instruction early, #184).
-    const due = (timerDeliveryExclusive ? -tolerance : tolerance) - timerHeadroomSeconds;
+    const due = (timerDeliveryExclusive || timerDeliveryPrecise ? -tolerance : tolerance) - timerHeadroomSeconds;
     while (this.remainingSeconds <= due) {
       if (++firings > 65_536) throw new Error('generated device timer exceeded 65536 firings');
       const overshoot = -this.remainingSeconds;
@@ -2800,6 +2828,12 @@ class IrDevice implements Device {
         this.members[definition.slot.member] = 0;
         this.bindings.calls!.get_card_device = () => 0;
       }
+      // device_slot_interface::get_card_device() is asked from outside too:
+      // the Spectrum's driver sends an odd port to the expansion card only
+      // `if (m_exp->get_card_device())`. Unanswered there it read as no card,
+      // every such port floated, and Manic Miner's probe of port 0x1f found
+      // no Kempston interface where MAME's default card answers.
+      this.hostedSurface.get_card_device = (() => this.bindings.calls!.get_card_device!()) as (...args: never[]) => unknown;
     }
 
     // Devices this one is built out of, as its device_add_mconfig declares.
@@ -3538,6 +3572,16 @@ class IrDevice implements Device {
 
   signalNames(): readonly string[] {
     return [...this.listeners.keys()];
+  }
+
+  listening(signal: string, slot?: number): boolean {
+    const group = this.listeners.get(signal);
+    if (!group?.length) return false;
+    const channels = slot === undefined
+      ? group.find(candidate => candidate.length === 1) ?? group[0]!
+      : group.find(candidate => candidate.length > 1 && slot < candidate.length)
+        ?? group[0]!;
+    return (channels[slot ?? 0]?.length ?? 0) > 0;
   }
 
   on(signal: string, listener: DeviceCallbackListener, slot?: number): Device {

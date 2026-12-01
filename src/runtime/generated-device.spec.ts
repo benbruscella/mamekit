@@ -214,6 +214,16 @@ assert.throws(() => device.on('q_out_cb', () => {}, 2), /has no slot 2/);
     14,
     'an appended devcb read chain must OR, not overwrite',
   );
+  // Every listener of a chain runs, so a binding that is not an append must
+  // not be made twice: whether a devcb is bound already is asked first
+  // (configureHostedProcessor). The Namco 53xx's port read reached Pole
+  // Position's steering handler twice, and it steps a counter on each read.
+  const once = createDevice('FIXTURE', { clock: 1 });
+  assert.equal(once.listening?.('q_out_cb', 0), false, 'an unbound devcb has no listener');
+  once.on('q_out_cb', () => 1, 0);
+  assert.equal(once.listening?.('q_out_cb', 0), true, 'a bound one does');
+  assert.equal(once.listening?.('q_out_cb', 1), false, 'and its other bits are their own');
+  assert.equal(once.listening?.('missing'), false, 'a signal the device does not have is not bound');
   // An unbound chain still reports the source's initial value, which is how
   // MAME's devcb::isunset() paths keep reading high.
   const unbound = createDevice('FIXTURE', { clock: 1 });

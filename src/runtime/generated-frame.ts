@@ -113,6 +113,11 @@ export interface GeneratedFrameRunnerOptions {
   onRoundEnd?: (line: number) => void;
   /** The frame has just been presented (see `awaitingPresent`). */
   onPresented?: () => void;
+  /**
+   * The screen's VBLANK began (`true`) or ended: the delegates devices gave
+   * `screen_device::register_vblank_callback`, at the line's events.
+   */
+  onVblankEdge?: (state: boolean) => void;
   /** Present the frame: `render` draws it, at the instant the board sets up. */
   aroundPresent?: (render: () => void) => void;
 
@@ -156,6 +161,7 @@ export class GeneratedFrameRunner {
   /** The open window's round length in attoseconds, from perfectInterleave. */
   private windowQuantum?: number;
   private readonly onPresented?: () => void;
+  private readonly onVblankEdge?: (state: boolean) => void;
   private readonly aroundPresent?: (render: () => void) => void;
 
   /** MAME `m_frame_period` and `m_scantime`. */
@@ -325,6 +331,7 @@ export class GeneratedFrameRunner {
     this.nextTimerSeconds = options.nextTimerSeconds;
     this.onRoundEnd = options.onRoundEnd;
     this.onPresented = options.onPresented;
+    this.onVblankEdge = options.onVblankEdge;
     this.aroundPresent = options.aroundPresent;
     this.origin = options.origin ?? 'line0';
 
@@ -1419,9 +1426,22 @@ export class GeneratedFrameRunner {
     // 0-310) starts it on line 0 of the next frame, as MAME's raster wraps.
     const screen = this.machine.execution.screen;
     const vtotal = Math.max(1, screen.vtotal);
-    if (line === screen.vbstart % vtotal) this.video?.vblank();
-    // MAME's vblank_end timer is first armed from time zero, so a screen whose
-    // vblank ends on line 0 counts its first frame a whole frame later.
-    if (line === (screen.vbend ?? 0) % vtotal && (line > 0 || this.frameCount > 0)) this.video?.vblankEnd?.();
+    // The delegates a device registered with the screen run with the line's
+    // events: vblank_end calls them before its frame_update, so an
+    // UPDATE_AFTER_VBLANK screen is drawn with what they did. The K052109
+    // latches its scroll there (update_scroll); run after the picture, The
+    // Simpsons' clouds were drawn a frame behind its sprites.
+    // MAME arms vblank_end from vblank_begin, and its first vblank_begin is a
+    // frame after time zero (time_until_vblank_start measures from a VBLANK
+    // start, which is where time zero stands): the first time the beam
+    // passes VBLANK's last line nothing ends. Counted there, a screen whose
+    // VBLANK ends past line 0 had its frame number one ahead of MAME's, and
+    // the Spectrum's FLASH, `frame_number() / 16`, swapped a frame early.
+    const begins = line === screen.vbstart % vtotal;
+    const ends = line === (screen.vbend ?? 0) % vtotal &&
+      (this.origin === 'vbstart' ? this.frameCount > 0 : line > 0 || this.frameCount > 0);
+    if (this.onVblankEdge && (begins || ends)) this.onVblankEdge(begins);
+    if (begins) this.video?.vblank();
+    if (ends) this.video?.vblankEnd?.();
   }
 }

@@ -30,6 +30,7 @@ import {
   memoryRegionObject,
   slotCardForImage,
   withExclusiveTimerDelivery,
+  withPreciseTimerDelivery,
   withGeneratedPresentTime,
   type Device,
   type GeneratedMemoryBank,
@@ -760,6 +761,16 @@ class IrBoard implements Board {
    * overrun comes off the next slice. Always zero between slices.
    */
   private deviceTimeAheadOfSlice = 0;
+  /** Device time is reaching the timers alone: the executing devices keep it owed (timerLeadSeconds). */
+  private hostedProcessorsHeld = false;
+  /**
+   * Device time the timers have had ahead of the processor's cycle that is
+   * about to earn it. MAME runs a cycle only once the round's target has
+   * reached its end (`delta >= m_attoseconds_per_cycle`, schedule.cpp), and a
+   * timer cuts the round short at its expiry: a timer due inside a cycle
+   * fires before that cycle, of the processor and of every executing device.
+   */
+  private timerLeadSeconds = 0;
   private deliveringDeviceTime = false;
   /**
    * Cycles the timer-clock processor's last slice ran past its target that
@@ -1605,6 +1616,21 @@ class IrBoard implements Board {
       }
     };
     let tickHostedProcessors = (_seconds: number): void => {};
+    let releaseHostedProcessors = (): void => {};
+    // The cycle the timer-clock processor is about to run, given to the
+    // timers first (timerLeadSeconds). A turbo tape loader polls the C64's
+    // CIA every seven cycles, and read the datassette's edge one poll late
+    // whenever the 44.1 kHz read timer fell inside the cycle of the read.
+    const leadTimers = (seconds: number): void => {
+      if (this.timerLeadSeconds > 0) return;
+      this.hostedProcessorsHeld = true;
+      try {
+        withPreciseTimerDelivery(() => advanceTimedHardware(seconds));
+      } finally {
+        this.hostedProcessorsHeld = false;
+      }
+      this.timerLeadSeconds = seconds;
+    };
     let hostsProcessors = false;
     // The lump being delivered and how much of it the hosted processors have
     // already run, for the one pre-fire hook (allocated once: it is installed
@@ -1612,7 +1638,13 @@ class IrBoard implements Board {
     let lumpSeconds = 0;
     let lumpHosted = 0;
     const preFire = (overshoot: number): void => {
-      const step = lumpSeconds - overshoot - lumpHosted;
+      // A timer due within the clocks' rounding after the lump fires in it
+      // (IrTimer.tick), and its overshoot is then negative: the processors
+      // get the lump and no more. Given the hair beyond it, never taken back,
+      // the C64's CIAs gained 67 ps on the processor every third of a second,
+      // and after seven seconds a datassette edge 62 ps before a cycle fell
+      // after it: the tape's interrupt came an instruction late.
+      const step = lumpSeconds - Math.max(0, overshoot) - lumpHosted;
       if (step > 0) {
         tickHostedProcessors(step);
         lumpHosted += step;
@@ -1620,6 +1652,23 @@ class IrBoard implements Board {
     };
     const advanceTimedHardware = (seconds: number): void => {
       if (!(seconds > 0)) return;
+      // The timers already stand this far on (timerLeadSeconds): the cycle
+      // that earned it has run, and the executing devices now run theirs.
+      if (this.timerLeadSeconds > 0 && !this.hostedProcessorsHeld) {
+        const led = Math.min(seconds, this.timerLeadSeconds);
+        this.timerLeadSeconds -= led;
+        seconds -= led;
+        // Their time was delivered with the timers': they run inside that
+        // delivery, where a device asking the time is answered from it.
+        const outer = this.deliveringDeviceTime;
+        this.deliveringDeviceTime = true;
+        try {
+          releaseHostedProcessors();
+        } finally {
+          this.deliveringDeviceTime = outer;
+        }
+        if (!(seconds > 1e-15)) return;
+      }
       // Until the frame is presented, device time stops just short of the
       // start of line vbstart and the rest is held for after it: MAME takes
       // its snapshot there before any device timer due at that instant. The
@@ -3348,6 +3397,13 @@ class IrBoard implements Board {
     hostsProcessors = synchronizedProcessors.length > 0 || this.syncNestedProcessors !== undefined;
     tickHostedProcessors = seconds => {
       if (!(seconds > 0)) return;
+      if (this.hostedProcessorsHeld) {
+        for (let index = 0; index < synchronizedProcessors.length; index++) {
+          const processor = synchronizedProcessors[index]!;
+          if (!processor.enabled || processor.enabled()) carries[index] = carries[index]! + seconds * cycleRates[index]!;
+        }
+        return;
+      }
       this.syncNestedProcessors?.();
       for (let index = 0; index < synchronizedProcessors.length; index++) {
         const processor = synchronizedProcessors[index]!;
@@ -3362,6 +3418,20 @@ class IrBoard implements Board {
           continue;
         }
         carries[index] = carry - (processor.direct
+          ? processor.direct.runCycles(target)
+          : processor.run(target));
+      }
+    };
+    releaseHostedProcessors = () => {
+      for (let index = 0; index < synchronizedProcessors.length; index++) {
+        const target = Math.floor(carries[index]! + CYCLE_ROUNDING);
+        if (target <= 0) continue;
+        const processor = synchronizedProcessors[index]!;
+        if (processor.enabled && !processor.enabled()) {
+          carries[index] = 0;
+          continue;
+        }
+        carries[index] = carries[index]! - (processor.direct
           ? processor.direct.runCycles(target)
           : processor.run(target));
       }
@@ -4046,6 +4116,10 @@ class IrBoard implements Board {
         // Resolved once for the processor rather than looked up per slice.
         const activity = this.cpuActivity(specification.tag);
         let core: Cpu & { device?: { spaceReads?: number } } | undefined;
+        // A core that stops between an instruction's cycles runs one cycle
+        // a slice under a perfect quantum: the timers go first (leadTimers).
+        const leadsTimers = specification.tag === timerClockCpu?.tag &&
+          machine.execution.perfectQuantum === true && this.suspendsMidInstruction(specification);
         const spaceReads = (): number => (core ??= this.cpus.get(specification.tag) as typeof core)?.device?.spaceReads ?? 0;
         return {
         tag: specification.tag,
@@ -4087,6 +4161,9 @@ class IrBoard implements Board {
               advanceTimedHardware(stalled * timerSecondsPerCycle());
             }
             if (stalled > 0) tickCardDevices(specification.tag, stalled);
+            if (leadsTimers && cycles === 1 && stalled === 0 && this.frameRunner.lockstepping) {
+              leadTimers(timerSecondsPerCycle());
+            }
             this.coreExecuting = true;
             const watched = machine.execution.perfectQuantum === true;
             const readsBefore = watched ? activity.reads + spaceReads() : 0;
@@ -4181,6 +4258,12 @@ class IrBoard implements Board {
       // may be a little short of it (held, or behind the processors), so the
       // presentation reads its timers from that instant.
       aroundPresent: render => this.atSchedulerTime(() => withGeneratedPresentTime(this.secondsToPresent(), render)),
+      // The screen's VBLANK edges, to every delegate a device registered
+      // (`register_vblank_callback`): the K051960/K052109's IRQ and scroll
+      // latch, the watchdog's counter.
+      onVblankEdge: state => {
+        for (const callback of this.vblankCallbacks.values()) callback(0, Number(state));
+      },
       onPresented: () => {
         const held = this.heldDeviceSeconds;
         this.heldDeviceSeconds = 0;
@@ -4204,16 +4287,6 @@ class IrBoard implements Board {
         if (phase === 'before-processors') activeFramebuffer = framebuffer;
         this.currentLine = line;
         this.currentLineFraction = 0;
-        if (phase === 'before-processors') {
-          // The screen's VBLANK edges, to every delegate a device registered
-          // (`register_vblank_callback`): the K051960/K052109's IRQ, the
-          // watchdog's counter.
-          const { vbstart, vbend = 0 } = machine.execution.screen;
-          if ((line === vbstart || line === vbend) && !this.frameRunner.atOrigin) {
-            const state = Number(line === vbstart);
-            for (const callback of this.vblankCallbacks.values()) callback(0, state);
-          }
-        }
         // onLine is invoked at both boundaries of the CPU interval. Advance
         // hardware timers once at its leading edge; doing it at both phases
         // runs every device clock at 2x (Neo Geo's per-line sprite parser then
@@ -4657,6 +4730,14 @@ class IrBoard implements Board {
     for (const callback of this.machine.callbacks.filter(candidate =>
       candidate.ownerTag === tag && candidate.targetMethod)) {
       if (!host.methodNames().includes(callback.targetMethod!)) continue;
+      // Bound already, with every other device's callbacks (wireGeneratedDevice,
+      // whose handler resolver sends a hosted processor's port callback to its
+      // host). A devcb calls every listener it holds, so bound again here the
+      // host's method ran twice for each port access. A latch does not mind;
+      // Pole Position's steering does: the 53xx clocks `steering_changed_r`,
+      // which steps a counter on every read, and with two steps a read the
+      // MCU saw the clock line stand still and counted one step a frame.
+      if (device.listening?.(callback.signal, callback.slot)) continue;
       device.on(
         callback.signal,
         (...args) => {
@@ -5924,6 +6005,16 @@ class IrBoard implements Board {
     }
     // A device running in the round stands at its own local time.
     if (this.runningRoundDevice) return this.roundDeviceSeconds(this.runningRoundDevice) ?? 0;
+    // Between frames nothing executes, and MAME's scheduler stands at its
+    // base: the frame's boundary, not the instruction the processor finished
+    // past it. What the host does there -- pressing Play on a tape -- reads
+    // that time. A Spectrum's tape, started a T-state late because the Z80
+    // had run one over, gave every edge to the ROM loader's sampling loop a
+    // T-state late, and one edge in a few hundred fell in the next sample.
+    if (!this.inFrame && this.runningCpu === undefined && this.frameRunner) {
+      const first = this.machine.execution.cpus[0];
+      if (first) return Math.max(0, this.cpuSeconds(first) - this.frameRunner.secondsAhead(first.tag));
+    }
     this.catchUpDeviceTime?.();
     // The scheduler stands where the processor it is running stands, so the
     // clock comes from that core -- not from the first one declared, which on

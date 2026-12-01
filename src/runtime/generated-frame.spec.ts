@@ -874,3 +874,59 @@ for (const beside of [true, false]) {
   assert.deepEqual([...budgets], [beside ? 1 : 20],
     beside ? 'a lone processor beside an executing device runs cycle by cycle' : 'and alone it runs whole lines');
 }
+
+// A device's VBLANK delegate (screen_device::register_vblank_callback) runs
+// with the line's events. vblank_end calls it before frame_update, so an
+// UPDATE_AFTER_VBLANK screen is drawn with what it did: the K052109 latches
+// its scroll there, and The Simpsons' clouds were a frame behind (#309). The
+// first time the beam passes VBLANK's last line nothing ends: MAME arms
+// vblank_end from vblank_begin, whose first is a frame after time zero. So a
+// screen's frame number is one behind the frames run, as the Spectrum's FLASH
+// counts them.
+{
+  const after: BoardIr = {
+    ...machine,
+    callbacks: [],
+    execution: {
+      ...machine.execution,
+      screen: { width: 1, height: 1, refresh: 60, vtotal: 10, vbstart: 8, vbend: 2, rotate: 0, updateAfterVblank: true },
+      frameEvents: [],
+    },
+  };
+  const seen: string[] = [];
+  const runner = new GeneratedFrameRunner({
+    machine: after,
+    origin: 'vbstart',
+    processors: [{ tag: 'maincpu', run: (budget: number) => budget }],
+    onVblankEdge: state => { seen.push(state ? 'begin' : 'end'); },
+    video: { width: 1, height: 1, render() { seen.push('render'); }, vblank() {}, vblankEnd() { seen.push('counted'); } },
+  });
+  runner.frame(new Uint32Array(1));
+  assert.deepEqual(seen, ['begin', 'end', 'counted', 'render'],
+    'the first frame runs to the second VBLANK end, whose delegates and count come before the picture');
+  seen.length = 0;
+  runner.frame(new Uint32Array(1));
+  assert.deepEqual(seen, ['begin', 'end', 'counted', 'render'], 'and every frame after it the same');
+}
+{
+  const plain: BoardIr = {
+    ...machine,
+    callbacks: [],
+    execution: {
+      ...machine.execution,
+      screen: { width: 1, height: 1, refresh: 60, vtotal: 10, vbstart: 8, vbend: 2, rotate: 0 },
+      frameEvents: [],
+    },
+  };
+  let ends = 0;
+  const runner = new GeneratedFrameRunner({
+    machine: plain,
+    origin: 'vbstart',
+    processors: [{ tag: 'maincpu', run: (budget: number) => budget }],
+    video: { width: 1, height: 1, render() {}, vblank() {}, vblankEnd() { ends++; } },
+  });
+  runner.frame(new Uint32Array(1));
+  assert.equal(ends, 0, 'no VBLANK ends in the first frame: none has begun since time zero');
+  runner.frame(new Uint32Array(1));
+  assert.equal(ends, 1, 'the second frame\'s is the first');
+}
