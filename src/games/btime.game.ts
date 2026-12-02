@@ -40,10 +40,10 @@ export const btime = sourceTarget({
     },
     audio: {
       writes: 1002700,
-      nonzeroWrites: 1002700,
-      writeHash: '90aa278a',
-      pcmHash: '66152c68',
-      rms: 0.119997,
+      nonzeroWrites: 1002698,
+      writeHash: '4b62cb46',
+      pcmHash: '1659f06b',
+      rms: 0.119195,
     },
   },
 });

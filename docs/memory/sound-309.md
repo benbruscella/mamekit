@@ -22,13 +22,15 @@ metadata:
    - Reset: `update_param` on every device; a resistor's is `change_state`, so every group's first solve is MIN_TS_TS (1 ns) in, not maxStep in. That solve is 1942's power-on sample (0.2477). `maxStep` is `floor` to ticks.
    - Lesson: when two fits disagree, stop fitting and read the device.
 
+6. **kungfum's AYs were not a sound bug.** Two AY outputs differed from 11.3 s with RAM identical. `diverge kungfum --input contract --frames 0-2 --io irem_audio:iremsound:800-fffc --events` showed MAME's 6803 acknowledging an IRQ at 4.7 ms that ours never had: `irem_audio_device::device_reset` asserts the line, and a board-level device (methods run as board handlers) had its `device_start` lowered but never its `device_reset`. Now `resetHandler` on such devices (`src/kg/build.ts`), run by `runDeviceResets` before machine_reset. All six AY outputs the same samples. A chip stream that differs with RAM identical means the sound CPU's own state (not in compared RAM) left MAME: bisect with `--events` from frame 0.
+
 **MAME's default resampler is lofi** (`sound.cpp default_resampler_type`), which `resampleChannel` already implements.
 
 **Results:** timeplt 1.60/1.60, tutankhm 4.85/4.85, qix 2.34/2.34, 1942 6.37/6.36, btime 3.21/3.16, travrusa 4.16/4.00 (onsets ours/MAME).
 
 **Still open:**
 - Frogger/Scramble/Popeye power-on: the first 1 to 3 netlist samples still differ (frogger sample 0 MAME -0.00034, ours 0.053; swing -3.758 vs -3.881), then within 2e-6. It is the reset order of the CD4066 gates, TTL proxies and UA741 model at the 1 ns first solve. Reading the source did not settle it; the tool for it would be a netlist-solve event in the MAME patch (node voltages per solve). Not done.
-- kungfum: two AY streams (`ay_45l`/`ay_45m` outputs 0,1) differ from 11.3 s / 17.5 s: upstream of the netlist, not investigated. mario `snd_nl` is -6 dB residual (dynamic timestep netlist), untouched by the rule below.
+- mario `snd_nl` is -6 dB residual (dynamic timestep netlist), untouched by the netlist I/O rule above. kungfum `snd_nl` -28.6 dB (first samples, as frogger).
 - junglek: `dac` stream differs (-7 dB residual, ours starts at -1/256), and `dacvol` runs at 1,536,000 Hz in MAME, 48,000 in ours.
 - Our per-chip rows in the levels table (the `<tag>.stream` soundWrites) are level-change logs, not samples; trust the sample comparison, not those rows.
 - MAME's stream ids are in the file name (`_snd_nl.9.0.f32`): device, stream id, output.

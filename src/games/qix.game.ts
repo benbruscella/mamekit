@@ -43,11 +43,11 @@ export const qix = sourceTarget({
       900: { video: '451e3779', state: '7d3e176b' },
     },
     audio: {
-      writes: 1031494,
-      nonzeroWrites: 902330,
-      writeHash: 'a4c3e4a8',
-      pcmHash: 'f8ba3fa1',
-      rms: 0.090981,
+      writes: 902577,
+      nonzeroWrites: 902331,
+      writeHash: '9cd8a8da',
+      pcmHash: 'cb9875b6',
+      rms: 0.091857,
     },
   },
 });

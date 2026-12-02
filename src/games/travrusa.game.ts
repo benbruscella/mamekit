@@ -27,9 +27,9 @@ export const travrusa = sourceTarget({
     },
     checkpoints: {
       1: { video: '07673647', state: 'bf4a2c83' },
-      120: { video: '3758d352', state: 'cffaa86c' },
-      300: { video: '9657c3e0', state: 'b3e80bc1' },
-      600: { video: '52108858', state: '914f328a' },
+      120: { video: '3758d352', state: '94aec17c' },
+      300: { video: '9657c3e0', state: '27b97147' },
+      600: { video: '52108858', state: '051e480c' },
       900: { video: '9dae3c3b', state: '0cc5fcf0' },
       1200: { video: '08a7c7f1', state: '3f9a4cf1' },
       1500: { video: '3dfd17da', state: '306dd74f' },
@@ -38,9 +38,9 @@ export const travrusa = sourceTarget({
     audio: {
       writes: 1522799,
       nonzeroWrites: 1522799,
-      writeHash: '6ff99709',
-      pcmHash: 'efe830d2',
-      rms: 0.082892,
+      writeHash: '0217a605',
+      pcmHash: '21e03743',
+      rms: 0.082183,
     },
   },
 });

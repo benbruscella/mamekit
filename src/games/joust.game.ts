@@ -61,11 +61,11 @@ export const joust = sourceTarget({
       2100: { video: '5aa31b15', state: 'e6d2fea2' },
     },
     audio: {
-      writes: 5335448,
-      nonzeroWrites: 5330690,
-      writeHash: '79066c30',
-      pcmHash: '4b410092',
-      rms: 0.215374,
+      writes: 4345036,
+      nonzeroWrites: 4340282,
+      writeHash: '5f1f5205',
+      pcmHash: '34fb00b4',
+      rms: 0.215261,
     },
   },
 });

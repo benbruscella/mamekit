@@ -31,10 +31,10 @@ export const tutankhm = sourceTarget({
     },
     audio: {
       writes: 950400,
-      nonzeroWrites: 950399,
-      writeHash: 'eeebcfef',
-      pcmHash: '2b299b08',
-      rms: 0.426032,
+      nonzeroWrites: 950397,
+      writeHash: 'd1625af1',
+      pcmHash: 'd2b89216',
+      rms: 0.426026,
     },
   },
 });

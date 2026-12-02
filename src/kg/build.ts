@@ -817,6 +817,7 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
   // to lower it at all depends on what else the class contributes. See the
   // post-pass below.
   const pendingDeviceStarts: { devId: string; fn: MameFunction }[] = [];
+  const pendingDeviceResets: { devId: string; fn: MameFunction }[] = [];
   for (const cfg of machineConfigs) {
     const cfgId = `machine:${cfg.cls}.${cfg.name}`;
     const cfgFunction = ast.findFunction(cfg.cls, cfg.name);
@@ -1589,6 +1590,8 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
         const sub = deviceMachineConfig(devCls);
         if (sub) g.edge(devId, `machine:${sub.cls}.${sub.name}`, 'CALLS');
         if (deviceStart) pendingDeviceStarts.push({ devId, fn: deviceStart });
+        const deviceReset = ast.findFunctionInHierarchy(devCls, 'device_reset');
+        if (deviceReset) pendingDeviceResets.push({ devId, fn: deviceReset });
       }
       for (const [space, mapName] of Object.entries(dev.addrMaps)) {
         // resolve by map NAME: set_addrmap may reference the map through a
@@ -1652,6 +1655,22 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
       consts,
       fn.span,
     ), 'CALLS_HANDLER');
+  }
+
+  // --- device reset ---
+  // The same devices reset, for the same reason: MAME resets every device
+  // before the driver's machine_reset, and a board-level device whose methods
+  // are the board's handlers has nothing else to run its device_reset. Irem's
+  // sound board asserts its 6803's IRQ there (`m_cpu->set_input_line(0,
+  // ASSERT_LINE)`): without it the sound program took no interrupt for its
+  // first 31 ms and Kung-Fu Master's two AYs came to play out of phase with
+  // MAME's from the eleventh second (#309, `mamekit diverge --events`).
+  for (const { devId, fn } of pendingDeviceResets) {
+    if (!classesWithHandlers.has(fn.className)) continue;
+    const device = g.nodes.get(devId);
+    if (!device) continue;
+    device.props.resetHandler = `${fn.className}.device_reset`;
+    g.edge(devId, emitSourceHandlerClosure(g, ast, fn.className, 'device_reset', consts, fn.span), 'CALLS_HANDLER');
   }
 
   // A composed slot card is reached by its bus through the interface it

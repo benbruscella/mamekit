@@ -41,10 +41,10 @@ export const junofrst = sourceTarget({
     },
     audio: {
       writes: 1900798,
-      nonzeroWrites: 1900796,
-      writeHash: 'c52b8af8',
-      pcmHash: '705900c7',
-      rms: 0.324552,
+      nonzeroWrites: 1900794,
+      writeHash: '505924f5',
+      pcmHash: '09e176f2',
+      rms: 0.324541,
     },
   },
 });

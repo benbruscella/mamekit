@@ -5409,6 +5409,7 @@ class IrBoard implements Board {
 
   /** Execute MAME's selected MACHINE_RESET_MEMBER chain, base first. */
   private runMachineReset(): void {
+    this.runDeviceResets();
     this.runMachineLifecycle('resetHandlers');
   }
 
@@ -7143,6 +7144,28 @@ class IrBoard implements Board {
     for (const specification of this.machine.devices ?? []) {
       const key = specification.startHandler;
       if (!key || this.devices.has(specification.tag)) continue;
+      const handler = this.machine.handlers?.find(candidate =>
+        `${candidate.ownerClass}.${candidate.method}` === key);
+      if (!handler?.program || handler.program.diagnostics.length) continue;
+      executeGeneratedMachineHandler(
+        this.machine,
+        handler,
+        this.deviceHandlerBindings(handler),
+        {},
+      );
+    }
+  }
+
+  /**
+   * MAME resets every device before the driver's machine_reset. A device with
+   * a generated core resets itself and a composed card with its slot; this is
+   * the board-level device whose methods are the board's handlers (Irem's
+   * sound board asserts its 6803's IRQ in device_reset).
+   */
+  private runDeviceResets(): void {
+    for (const specification of this.machine.devices ?? []) {
+      const key = specification.resetHandler;
+      if (!key || this.devices.has(specification.tag) || specification.cardMembers || specification.interfaceHandlers) continue;
       const handler = this.machine.handlers?.find(candidate =>
         `${candidate.ownerClass}.${candidate.method}` === key);
       if (!handler?.program || handler.program.diagnostics.length) continue;
