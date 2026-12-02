@@ -751,7 +751,12 @@ export class GeneratedFrameRunner {
 
   /** Save-state roots (machine-state.ts): the times and counters, never the schedule. */
   stateKeys(): readonly string[] {
-    return ['processors', 'frameBase', 'base', 'periodicEvents', 'windowOpen', 'windowExpire', 'quantumBoosts', 'frames', 'fromOrigin', 'screenRaster'];
+    // `grid`: where MAME's rounds stand under a permanent perfect quantum
+    // (gridLockstep). It is a frame's end only by chance, and restarted from
+    // the base after a load, the C64 and its drive ran their cycles in another
+    // order from there on.
+    return ['processors', 'frameBase', 'base', 'periodicEvents', 'windowOpen', 'windowExpire', 'quantumBoosts', 'frames', 'fromOrigin', 'screenRaster',
+      'grid', 'gridStarted'];
   }
 
   /**
