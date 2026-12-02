@@ -113,6 +113,19 @@ export interface OraclePlan {
   scenario?: string;
   ram?: RamPlan;
   io?: IoPlan;
+  /**
+   * Every member of the machine written out at these frames of ours, on both
+   * sides (`--state-frames`): ours-state-<frame>.txt, and MAME's
+   * state-<frame + offset>.txt from the instrumented build.
+   */
+  state?: { from: number; to: number; offset?: number };
+  /**
+   * What our core did in these frames of ours, as the instrumented MAME
+   * writes its own (`--events-frames`): ours-events.txt, for `diverge --events`.
+   */
+  events?: { from: number; to: number };
+  /** Every gfx and tilemap draw of these frames of ours (`--draws-frames`): ours-draws.txt, for `diverge --draws`. */
+  draws?: { from: number; to: number };
   /** Grade the run for a survey: drawing and animating, every 30 frames. */
   grade?: boolean;
   /** Each sound chip's RMS per this many frames (`mamekit levels`), written as ours-levels.json. */

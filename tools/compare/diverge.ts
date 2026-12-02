@@ -33,6 +33,26 @@
  *                        how much of it to print, in microseconds of machine
  *                        time (default: back to the last access both sides
  *                        agree on, at most 200; and 5 after)
+ *   --events             also on the instrumented build: what MAME's core
+ *                        did against what ours did, event by event -- each
+ *                        timer's firings, each input line reaching a
+ *                        processor, each interrupt acknowledged, each VBLANK
+ *                        edge -- and the first that differs, with its time on
+ *                        both sides. Use it for "why did this happen an
+ *                        instruction late"
+ *   --draws              also on the instrumented build: every gfx element
+ *                        and tilemap drawn in each frame of the window,
+ *                        MAME's against ours in drawing order, and the first
+ *                        that differs (its code, colour, flip, position, zoom
+ *                        or scroll). Use it where pictures differ and RAM
+ *                        does not
+ *   --state              also on the instrumented build: every member of the
+ *                        machine, MAME's beside ours by device tag and member
+ *                        name, at each frame of the window. Prints the
+ *                        members that come to differ and the frame they do,
+ *                        which names the chip a difference is in. What
+ *                        already differs at the window's first frame is
+ *                        counted, not listed (--state-all lists it)
  *   --trace-what list    what the trace records: round,timer,arm,line,screen,
  *                        suspend,port (default: all but port)
  *
@@ -71,6 +91,9 @@ import { cliEntry, reportRoot } from './paths.ts';
 import { loadGenerationGameContracts } from '../../src/games/contracts.ts';
 import { mameSourceDir } from '../../src/paths.ts';
 import { describeTraceEvent, parseTrace, sourceVersion, traceAround, traceBinary } from './mame-trace.ts';
+import { compareDraws, parseDraws } from './draw-diff.ts';
+import { compareEvents, coreEvents } from './event-diff.ts';
+import { compareState, newDifferences, parseMameState, parseOurState, type StateComparison } from './state-diff.ts';
 import type { RunReport } from './report.ts';
 
 const argv = process.argv.slice(2);
@@ -130,13 +153,13 @@ const shared = [
 // oracle a baseline is recorded with, and never cached as one.
 const tracePath = join(scratch, 'mame-trace.txt');
 let traceMame: string | undefined;
-if (options.has('--rounds')) {
+if (options.has('--rounds') || options.has('--draws') || options.has('--events') || options.has('--state') || options.has('--state-all')) {
   const contract = (await loadGenerationGameContracts()).find(candidate => candidate.game === target);
   const driver = (contract as { driver?: string } | undefined)?.driver;
   if (!driver) throw new Error(`${target} has no acceptance contract naming its driver`);
   traceMame = traceBinary(sourceVersion(mameSourceDir(projectRoot)), driver);
   if (!existsSync(traceMame)) {
-    console.error(`--rounds needs the instrumented MAME for ${driver}; build it with: mamekit trace ${target}`);
+    console.error(`--rounds, --events, --draws and --state need the instrumented MAME for ${driver}; build it with: mamekit trace ${target}`);
     process.exit(2);
   }
 }
@@ -195,6 +218,9 @@ const ioArgs = [
   ...(options.get('--watch') ?? []).flatMap(watch => ['--io-watch', watch]),
 ];
 
+const wantsState = options.has('--state') || options.has('--state-all');
+let stateFrames: { frame: number; comparison: StateComparison }[] = [];
+
 async function tapWindow(from: number, to: number, offset: number): Promise<{ result: CpuDivergence[]; mame: IoAccess[]; ours: IoAccess[] }> {
   // The trace covers the tapped frames and one either side, in machine time.
   const refresh = config.board.screen.refresh;
@@ -203,16 +229,34 @@ async function tapWindow(from: number, to: number, offset: number): Promise<{ re
     MAMEKIT_TRACE: tracePath,
     MAMEKIT_TRACE_FROM: String(Math.max(0, (from + offset - 2) / refresh)),
     MAMEKIT_TRACE_TO: String((to + offset + 1) / refresh),
-    ...(option('--trace-what') ? { MAMEKIT_TRACE_WHAT: option('--trace-what')! } : {}),
+    ...(option('--trace-what') ? { MAMEKIT_TRACE_WHAT: option('--trace-what')! }
+      : options.has('--draws') ? { MAMEKIT_TRACE_WHAT: 'round,timer,arm,line,screen,suspend,draw' } : {}),
   } : {};
   const run = await against([...ioArgs, '--io-frames', `${from}-${to}`, ...(offset ? ['--io-offset', String(offset)] : []),
-    '--frames', String(to), '--keep', ...(traceMame ? ['--mame', traceMame, '--no-mame-cache'] : [])], `io-${from}-${to}`, traced);
+    '--frames', String(to), '--keep', ...(traceMame ? ['--mame', traceMame, '--no-mame-cache'] : []),
+    ...(wantsState ? ['--state-frames', `${from}-${to}`] : []),
+    ...(options.has('--events') ? ['--events-frames', `${from}-${to}`] : []),
+    ...(options.has('--draws') ? ['--draws-frames', `${from}-${to}`] : [])], `io-${from}-${to}`, traced);
   if (failure(run)) throw new Error(failure(run));
   if (!run.workDir) throw new Error('mamekit against kept no captures');
   const mame = readAccesses(join(run.workDir, 'mame-io.txt'));
   const ours = readAccesses(join(run.workDir, 'ours-io.txt'));
   for (const name of ['mame-io.txt', 'ours-io.txt']) {
     if (existsSync(join(run.workDir, name))) copyFileSync(join(run.workDir, name), join(scratch, name));
+  }
+  for (const name of ['ours-events.txt', 'ours-draws.txt']) {
+    if (existsSync(join(run.workDir, name))) copyFileSync(join(run.workDir, name), join(scratch, name));
+  }
+  stateFrames = [];
+  if (wantsState) {
+    for (let frame = from; frame <= to; frame++) {
+      const theirs = join(run.workDir, `state-${frame + offset}.txt`);
+      const mine = join(run.workDir, `ours-state-${frame}.txt`);
+      if (!existsSync(theirs) || !existsSync(mine)) continue;
+      copyFileSync(theirs, join(scratch, `mame-state-${frame}.txt`));
+      copyFileSync(mine, join(scratch, `ours-state-${frame}.txt`));
+      stateFrames.push({ frame, comparison: compareState(parseMameState(readFileSync(theirs, 'utf8')), parseOurState(readFileSync(mine, 'utf8'))) });
+    }
   }
   rmSync(run.workDir, { recursive: true, force: true });
   return { result: compareByCpu(mame, ours, taps, clocks, Number(option('--context') ?? 6)), mame, ours };
@@ -282,7 +326,75 @@ if (listing) {
 }
 console.log(`\naccess logs: ${relative(projectRoot, scratch)}/mame-io.txt, ours-io.txt`);
 const lead = earliest(tapped.result);
-if (traceMame) {
+if (wantsState) {
+  if (!stateFrames.length) {
+    console.log('\nno state was written: is the instrumented MAME built from the current tools/mame-patches?');
+  } else {
+    const { standing, news } = newDifferences(stateFrames);
+    const first = stateFrames[0]!;
+    const show = (difference: StateComparison['differences'][number]) =>
+      `    ${difference.tag || '(driver)'} ${difference.name}${difference.count > 1 || difference.index ? `[${difference.index}]` : ''}: ` +
+      `MAME ${difference.mame}  ours ${difference.ours}${difference.count > 1 ? `  (${difference.count} values differ)` : ''}`;
+    console.log(`\nstate, member by member: ${first.comparison.compared} members compared at each of ${stateFrames.length} frames ` +
+      `(${first.comparison.unmatched} of MAME's have no counterpart of ours)`);
+    console.log(`  frame ${first.frame}: ${standing.length} already differ${options.has('--state-all') || !standing.length ? '' : ' (--state-all lists them)'}`);
+    if (options.has('--state-all')) for (const difference of standing) console.log(show(difference));
+    if (!news.length) console.log('  no member comes to differ in the window');
+    for (const entry of news) {
+      console.log(`  frame ${entry.frame}: ${entry.differences.length} come to differ`);
+      for (const difference of entry.differences.slice(0, 40)) console.log(show(difference));
+      if (entry.differences.length > 40) console.log(`    ... and ${entry.differences.length - 40} more`);
+    }
+    console.log(`  both sides' files: ${relative(projectRoot, scratch)}/mame-state-<frame>.txt, ours-state-<frame>.txt`);
+  }
+}
+if (options.has('--draws')) {
+  const oursPath = join(scratch, 'ours-draws.txt');
+  if (!existsSync(tracePath) || !existsSync(oursPath)) {
+    console.log('\nno draws to compare: MAME or our side wrote none');
+  } else {
+    // A frame's draws are numbered by the frames finished before it.
+    const result = compareDraws(parseDraws(readFileSync(tracePath, 'utf8')), parseDraws(readFileSync(oursPath, 'utf8')), window.offset);
+    console.log(`\ndraw calls, MAME's against ours: ${result.identical} of ${result.frames} frames draw the same things in the same order`);
+    for (const difference of result.differences.slice(0, 6)) {
+      console.log(`  frame ${difference.frame + 1}: draw ${difference.index + 1} differs (MAME made ${difference.counts[0]} draws, ours ${difference.counts[1]})`);
+      console.log(`    MAME ${difference.mame ?? '(no more draws)'}`);
+      console.log(`    ours ${difference.ours ?? '(no more draws)'}`);
+    }
+    if (!result.frames) console.log('  no frame of the window has draws on both sides (a screen drawn pixel by pixel makes none)');
+    console.log(`  both sides: ${relative(projectRoot, tracePath)}, ${relative(projectRoot, oursPath)}`);
+  }
+}
+if (options.has('--events')) {
+  const oursPath = join(scratch, 'ours-events.txt');
+  if (!existsSync(tracePath) || !existsSync(oursPath)) {
+    console.log('\nno events to compare: MAME or our side wrote none');
+  } else {
+    // MAME's trace covers a frame either side of the window; ours is the window.
+    const mine = coreEvents(parseTrace(readFileSync(oursPath, 'utf8')));
+    const from = Math.min(...mine.map(event => event.time));
+    const to = Math.max(...mine.map(event => event.time));
+    const theirs = coreEvents(parseTrace(readFileSync(tracePath, 'utf8'))).filter(event => event.time >= from - 1e-9 && event.time <= to + 1e-9);
+    const result = compareEvents(theirs, mine);
+    const micros = (seconds: number) => `${(seconds * 1e6).toFixed(3)} us`;
+    console.log(`\ncore events, MAME's against ours: ${result.compared} agree in ${result.streams} streams` +
+      (result.differences.length ? `; ${result.differences.length} streams differ, earliest first` : '; none differs'));
+    for (const difference of result.differences.slice(0, 8)) {
+      const { mame: a, ours: b } = difference;
+      const what = difference.reason === 'missing' ? (a ? 'ours has no such event' : 'MAME has no such event')
+        : difference.reason === 'time' ? `ours is ${((b!.time - a!.time) * 1e6).toFixed(3)} us ${b!.time > a!.time ? 'late' : 'early'}`
+          : `MAME ${a!.detail}, ours ${b!.detail}`;
+      console.log(`  ${difference.stream}, occurrence ${difference.index + 1}: ${what}`);
+      if (a) console.log(`    MAME ${micros(a.time)} ${a.detail}`);
+      if (b) console.log(`    ours ${micros(b.time)} ${b.detail}`);
+      for (const before of difference.before) console.log(`      agreed before: ${micros(before.time)} ${before.detail}`);
+    }
+    if (result.onlyMame.length) console.log(`  only MAME writes: ${result.onlyMame.join(', ')}`);
+    if (result.onlyOurs.length) console.log(`  only ours writes: ${result.onlyOurs.join(', ')}`);
+    console.log(`  both sides: ${relative(projectRoot, tracePath)}, ${relative(projectRoot, oursPath)}`);
+  }
+}
+if (traceMame && options.has('--rounds')) {
   if (!existsSync(tracePath)) {
     console.log('\nMAME wrote no trace: is the binary built from the current tools/mame-patches?');
   } else {

@@ -2557,6 +2557,51 @@ export function generatedScrollBand(
  * Nothing here knows what the colours are: the Game Boy's four greens come
  * from `gb_state::gb_palette`, and another machine's from its own routine.
  */
+/** The draws of a gfx element MAME's drawgfx.cpp has by the same names. */
+const GFX_DRAWS = ['opaque', 'transpen', 'transpen_raw', 'transmask', 'transtable', 'prio_transpen', 'prio_transmask',
+  'prio_transtable', 'zoom_transtable', 'prio_zoom_transtable'] as const;
+
+const untracedDraws = new Map<object, Map<string, unknown>>();
+
+/**
+ * Write every gfx element and tilemap draw as the instrumented MAME writes
+ * its own (docs/MAME.md, mktrace.h): `D frame name w h code color flipx
+ * flipy x y [scalex scaley]` and `G frame - w h rows cols scrollx scrolly
+ * flags priority`, for `mamekit diverge --draws`. The draw methods are
+ * wrapped only while a sink is set, so an untraced run pays nothing.
+ */
+export function setGeneratedDrawTrace(sink?: (line: string) => void, frame: () => number = () => 0): void {
+  for (const [prototype, originals] of untracedDraws) {
+    for (const [name, original] of originals) (prototype as Record<string, unknown>)[name] = original;
+  }
+  untracedDraws.clear();
+  if (!sink) return;
+  const hex = (value: unknown) => (Number(value) >>> 0).toString(16);
+  const gfx = GeneratedGfxElement.prototype as unknown as Record<string, (...args: unknown[]) => unknown>;
+  const gfxOriginals = new Map<string, unknown>();
+  for (const name of GFX_DRAWS) {
+    const original = gfx[name];
+    if (typeof original !== 'function') continue;
+    gfxOriginals.set(name, original);
+    gfx[name] = function (this: GeneratedGfxElement, ...args: unknown[]) {
+      const [, , code, color, flipX, flipY, x, y, scaleX, scaleY] = args;
+      sink(`D ${frame()} ${name} ${this.width()} ${this.height()} ${hex(code)} ${hex(color)} ${Number(flipX) ? 1 : 0} ${Number(flipY) ? 1 : 0} ` +
+        `${Number(x) | 0} ${Number(y) | 0}${name.includes('zoom') ? ` ${hex(scaleX)} ${hex(scaleY)}` : ''}`);
+      return original.apply(this, args);
+    };
+  }
+  untracedDraws.set(gfx, gfxOriginals);
+  const tilemap = GeneratedTilemap.prototype as unknown as Record<string, (...args: unknown[]) => unknown>;
+  const original = tilemap.draw!;
+  untracedDraws.set(tilemap, new Map([['draw', original]]));
+  tilemap.draw = function (this: GeneratedTilemap, ...args: unknown[]) {
+    const self = this as unknown as { scrollX: number[]; scrollY: number[]; pixmapBitmap: { width?: number; height?: number } };
+    sink(`G ${frame()} - ${self.pixmapBitmap.width ?? 0} ${self.pixmapBitmap.height ?? 0} ${self.scrollX.length} ${self.scrollY.length} ` +
+      `${(self.scrollX[0] ?? 0) | 0} ${(self.scrollY[0] ?? 0) | 0} ${hex(args[3])} ${hex(args[4] ?? 0)}`);
+    return original.apply(this, args);
+  };
+}
+
 class GeneratedInitialisedPalette implements GeneratedPaletteDevice {
   /** Save-state roots (machine-state.ts). */
   stateKeys(): readonly string[] {

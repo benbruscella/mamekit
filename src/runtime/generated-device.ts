@@ -486,6 +486,12 @@ export interface Device {
   runCycles?(cycles: number): number;
   /** device_execute_interface::total_cycles(), mid-slice included. */
   totalCyclesNow?(): number;
+  /**
+   * Every numeric member of this device and the devices inside it, each
+   * under its own tag: what MAME registers as save items by the same names
+   * (`mamekit diverge --state`).
+   */
+  namedMembers?(tag: string): { tag: string; name: string; values: ArrayLike<number> }[];
   /** The processors inside the card a slot mounted (IrDevice.nestedProcessors). */
   nestedProcessors?(): { tag: string; device: Device }[];
   /** MAME `apply_suspend_changes` for this device, at the start of a round. */
@@ -1025,6 +1031,17 @@ export function withPreciseTimerDelivery<T>(run: () => T): T {
   } finally {
     timerDeliveryPrecise = outer;
   }
+}
+
+/**
+ * Told of every device timer as its callback is about to run: the device's
+ * tag, the callback's name and its parameter. Set while a run is traced
+ * (GeneratedBoard.traceCore) and never otherwise.
+ */
+let timerTrace: ((tag: string, callback: string, parameter: number) => void) | undefined;
+
+export function setGeneratedTimerTrace(trace: typeof timerTrace): void {
+  timerTrace = trace;
 }
 
 /** Run `run` as a catch-up's delivery (see timerDeliveryExclusive). */
@@ -3118,7 +3135,13 @@ class IrDevice implements Device {
         entry.fire = fire;
       }
       try {
-        timer.tick(seconds, fire);
+        if (timerTrace && entry.callback) {
+          const traced = fire;
+          const name = entry.callback;
+          timer.tick(seconds, parameter => { timerTrace?.(this.ownTag, name, parameter); traced(parameter); });
+        } else {
+          timer.tick(seconds, fire);
+        }
       } catch (error) {
         if (error instanceof Error && error.message.includes('firings')) {
           throw new Error(`${this.definition.type} timer ${entry.name}: ${error.message}`, { cause: error });
@@ -3180,6 +3203,18 @@ class IrDevice implements Device {
 
   soonestTimer(): IrTimer | undefined {
     return this.soonestFound;
+  }
+
+  namedMembers(tag: string): { tag: string; name: string; values: ArrayLike<number> }[] {
+    const own = this.ownTag || tag;
+    const found: { tag: string; name: string; values: ArrayLike<number> }[] = [];
+    for (const [name, value] of Object.entries(this.members)) {
+      const values = namedMemberValues(value);
+      if (values) found.push({ tag: own, name, values });
+    }
+    for (const child of this.children) found.push(...child.namedMembers(child.ownTag));
+    if (this.slotChild) found.push(...this.slotChild.namedMembers(this.slotChild.ownTag));
+    return found;
   }
 
   untilNextTimer(): number {
@@ -6323,5 +6358,20 @@ function parameterNarrowing(parameter: string): ((value: number) => number) | un
   if (type === 's8' || type === 'int8_t') return value => value << 24 >> 24;
   if (type === 'u16' || type === 'uint16_t' || type === 'unsigned short') return value => value & 0xffff;
   if (type === 's16' || type === 'int16_t' || type === 'short') return value => value << 16 >> 16;
+  return undefined;
+}
+
+/**
+ * A member as numbers, when it is some: a scalar, a flag, a typed array or an
+ * array of numbers. Objects, delegates and the like have no counterpart in a
+ * MAME save item and are left out.
+ */
+export function namedMemberValues(value: unknown): ArrayLike<number> | undefined {
+  if (typeof value === 'number') return [value];
+  if (typeof value === 'boolean') return [value ? 1 : 0];
+  if (ArrayBuffer.isView(value) && !(value instanceof DataView)) return value as unknown as ArrayLike<number>;
+  if (Array.isArray(value) && value.length > 0 && value.every(item => typeof item === 'number' || typeof item === 'boolean')) {
+    return value.map(Number);
+  }
   return undefined;
 }

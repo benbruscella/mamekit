@@ -50,15 +50,30 @@ We cannot get this into MAME, so we carry it.
 ### What it is
 
 A patch, kept in this repository: `tools/mame-patches/core-trace.patch`. It adds
-one header (`src/emu/mktrace.h`) and one-line hooks in four files of MAME's core
-(`schedule.cpp`, `diexec.cpp`, `screen.cpp`, `ioport.cpp`). It changes no
-behaviour: every hook only writes a line, and only when the environment asks.
+one header (`src/emu/mktrace.h`) and short hooks in eight files of MAME's core
+(`schedule.cpp`, `diexec.cpp`, `screen.cpp`, `ioport.cpp`, `video.cpp`,
+`sound.cpp`, `drawgfx.cpp`, `tilemap.cpp`). It changes no behaviour: every hook
+only writes, and only when the environment asks.
+
+Those files are BSD-3-Clause in MAME, and a patch carries a few of their lines
+as context. The header is ours.
+
+It answers four questions:
+
+| Question | Asked with | What MAME writes |
+|---|---|---|
+| In what order, and when, did the core do things? | `diverge --rounds`, `--events` | the trace (`MAMEKIT_TRACE`) |
+| Which chip's state differs, and from which frame? | `diverge --state` | every save item, per frame (`MAMEKIT_STATE`) |
+| Which sprite or layer is drawn differently? | `diverge --draws` | every gfx and tilemap draw, in the trace |
+| Which sound chip differs? | `levels --chips` | each stream's own output (`MAMEKIT_STREAMS`) |
 
 | Variable | Meaning |
 |---|---|
 | `MAMEKIT_TRACE` | the file to write; unset, the build is silent |
 | `MAMEKIT_TRACE_FROM`, `MAMEKIT_TRACE_TO` | the window, in seconds of machine time |
-| `MAMEKIT_TRACE_WHAT` | comma list of `round,timer,arm,line,screen,suspend,port` (default: all but `port`) |
+| `MAMEKIT_TRACE_WHAT` | comma list of `round,timer,arm,line,screen,suspend,port,draw` (default: all but `port` and `draw`) |
+| `MAMEKIT_STATE`, `MAMEKIT_STATE_FRAMES` | a directory and `a-b`: every save item of the machine is written as `state-<frame>.txt` for those frames, counted as the frame notifier counts them |
+| `MAMEKIT_STREAMS` | a directory: every sound stream's output before mixing or resampling, as `<device>.<stream>.<channel>.f32` with its rate in a `.rate` file |
 
 One event a line. Times are seconds with all eighteen attosecond digits, so two
 events can be ordered exactly.
@@ -83,6 +98,13 @@ events can be ordered exactly.
 | `O now tag beamy beamx` | `reset_origin` |
 | `F now` | the input ports' frame update |
 | `P now tag value` | an input port was read |
+| `D frame name w h code color flipx flipy x y [scalex scaley]` | a gfx element was drawn (`name` is drawgfx.cpp's: `transpen`, `prio_zoom_transpen`, ...) |
+| `G frame tag w h rows cols scrollx scrolly flags priority` | a tilemap was drawn |
+
+A state file has one line an item, `name valsize count hex`, where `name` is
+MAME's own (`MOS 6526 CIA/:u1/0/m_icr`); an item over 64 KB is `crc32:<hex>`.
+Our devices are compiled from MAME's source, so the same member has the same
+name on our side, which is what makes the two comparable member by member.
 
 ### Why a patch and not a branch
 
@@ -118,6 +140,13 @@ This:
 The first build takes about ten minutes. The worktree keeps its object files, so
 a second driver, or a changed patch, takes about a minute.
 
+```sh
+npm run mamekit -- trace --all         # one binary holding every contract's driver
+```
+
+Do this once per MAME release (the best part of an hour). With it built, no
+machine needs a build of its own: every command below finds it.
+
 The worktree is **disposable**: the release and the patch make it again. It is
 kept only for speed. Its one trace in the MAME clone is an entry in
 `.git/worktrees`, which `mamekit trace --clean` removes with it.
@@ -129,10 +158,31 @@ npm run mamekit -- diverge c64 --scenario disk --frames 267-267 \
   --io u7:dd00-dd0f --io iec8:c1541:ucd5:1800-180f --rounds
 ```
 
-`--rounds` runs MAME's side on the instrumented binary, with the trace window
-set to the tapped frames, and prints what MAME did around the first difference.
-The whole window's trace is kept as
-`.cache/compare/diverge/<target>/mame-trace.txt`.
+`diverge` takes four options that run MAME's side on the instrumented binary.
+They can be combined, and each keeps both sides' files in
+`.cache/compare/diverge/<target>/`.
+
+| Option | Use it when | What it prints |
+|---|---|---|
+| `--state` | RAM or pictures differ and you do not know which chip | Every member of every device, MAME's beside ours, at each frame of the window: the members that come to differ and the frame they do. What already differs at the first frame is counted, not listed |
+| `--events` | Something happens early or late | Each timer's firings, each input line reaching a processor, each interrupt acknowledge and each VBLANK edge, MAME's against ours, and the first that differs with both times |
+| `--rounds` | You need to see why MAME ordered things as it did | MAME's scheduler rounds around the first difference: base, target, the cycles each device ran, timers fired and armed, synchronizes |
+| `--draws` | Pictures differ and RAM does not | Every gfx element and tilemap draw of each frame, in order, and the first that differs |
+
+Start with `--state` and `--events`: they name the chip and the event without
+anything being read by eye. `--rounds` is for understanding a rule of MAME's
+once the event is known.
+
+Our side of `--events`, `--draws` and `--state` comes from the runtime itself
+(`GeneratedBoard.traceCore`, `traceDraws`, `namedState`), written in MAME's own
+line formats, and costs nothing when no run is being traced.
+
+```sh
+npm run mamekit -- levels 1942 --input contract --chips
+```
+
+`levels --chips` adds a row for each of MAME's sound streams under ours, so a
+difference in the mix can be laid at one chip.
 
 The instrumented binary is never an oracle. Only `diverge --rounds` runs it, it
 is passed `--no-mame-cache`, and its results go into no baseline.

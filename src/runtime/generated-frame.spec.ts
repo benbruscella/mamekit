@@ -930,3 +930,56 @@ for (const beside of [true, false]) {
   runner.frame(new Uint32Array(1));
   assert.equal(ends, 1, 'the second frame\'s is the first');
 }
+
+// Two processors under a permanent perfect quantum run by MAME's rounds, as
+// its round log shows them (`mamekit diverge --rounds`): each, in order, runs
+// the cycles that end by the round's target, and one that then stands short
+// of the target pulls it back to where it stands. So the second processor
+// never runs a cycle that ends after where the first stands -- where the two
+// overlap the first's cycle comes first -- which furthest-behind-first did
+// not keep: a 1541 read its serial port before the C64's write a third of a
+// microsecond earlier in machine time, and MAME ran the write first (#309).
+{
+  const pair: BoardIr = {
+    ...machine,
+    callbacks: [],
+    execution: {
+      ...machine.execution,
+      perfectQuantum: true,
+      perfectQuantumTag: 'main',
+      cpus: [
+        { tag: 'main', type: 'm6510', clock: 1_022_727, region: 'main' },
+        { tag: 'drive', type: 'm6502', clock: 1_000_000, region: 'drive' },
+      ],
+      screen: { width: 1, height: 1, refresh: 60, vtotal: 262, vbstart: 240, rotate: 0 },
+      frameEvents: [],
+    },
+  };
+  const ran = { main: 0, drive: 0 };
+  const order: string[] = [];
+  let ahead = 0;
+  const runner = new GeneratedFrameRunner({
+    machine: pair,
+    origin: 'vbstart',
+    gridTimer: () => Infinity,
+    processors: [
+      { tag: 'main', run: (budget: number) => { ran.main += budget; order.push('m'); return budget; } },
+      { tag: 'drive', run: (budget: number) => {
+        ran.drive += budget;
+        order.push('d');
+        // The cycle about to run ends here; the main processor must already stand there.
+        const driveEnd = ran.drive / 1_000_000;
+        const mainAt = ran.main * (Math.floor(1e18 / 1_022_727) * 1e-18);
+        if (driveEnd > mainAt + 1e-12) ahead++;
+        return budget;
+      } },
+    ],
+  });
+  runner.frame(new Uint32Array(1));
+  assert.ok(ran.main > 17_000 && ran.drive > 16_600, `a frame of both: ${ran.main} and ${ran.drive} cycles`);
+  assert.equal(ahead, 0, 'the drive never runs a cycle that ends after where the main processor stands');
+  assert.equal(order.join('').includes('dd'), false, 'the slower processor never runs twice running');
+  assert.ok(order.join('').includes('mm'), 'and the faster one laps it now and then');
+  assert.ok(Math.abs(runner.secondsAhead('main')) < 2e-6 && Math.abs(runner.secondsAhead('drive')) < 2e-6,
+    'both stand within a cycle of the frame\'s end');
+}

@@ -9,6 +9,7 @@
  * which compares against no golden.
  */
 
+import { formatOurState } from './state-diff.ts';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runGameAcceptance } from '../../src/games/acceptance-harness.ts';
@@ -50,6 +51,8 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
   if (plan.io) writeFileSync(ioFile, '');
   let liveBoard: { fbWidth: number; fbHeight: number } | undefined;
   let framesRun = 0;
+  let flushEvents = (): void => {};
+  let flushDraws = (): void => {};
   /** Per chip, per window of `plan.levels` frames: the sum of its stream's squared samples and their count. */
   const levelSums: Record<string, { squares: number; count: number }[]> = {};
   let dumping = false;
@@ -430,6 +433,36 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
       // slots, the media slots left empty, the title and the input timeline.
       onBoard: ({ board, boardConfig, config, input }) => {
         liveBoard = board;
+        if (plan.draws) {
+          const window = plan.draws;
+          const file = join(plan.dir, 'ours-draws.txt');
+          writeFileSync(file, '');
+          let pending = '';
+          flushDraws = () => { if (pending) appendFileSync(file, pending); pending = ''; };
+          (board as unknown as { traceDraws?(sink: (line: string) => void): void }).traceDraws?.(line => {
+            const frame = framesRun + 1;
+            if (frame < window.from || frame > window.to) return;
+            // Numbered as MAME numbers its own: by the pictures finished before
+            // this one. The board's own frame count moves on before the picture
+            // on a screen drawn after VBLANK.
+            pending += `${line.replace(/^([DG]) \d+/, `$1 ${framesRun}`)}\n`;
+            if (pending.length > 1 << 16) flushDraws();
+          });
+        }
+        if (plan.events) {
+          const window = plan.events;
+          const file = join(plan.dir, 'ours-events.txt');
+          writeFileSync(file, '');
+          let pending = '';
+          flushEvents = () => { if (pending) appendFileSync(file, pending); pending = ''; };
+          (board as unknown as { traceCore?(sink: (line: string) => void): void }).traceCore?.(line => {
+            // The frame being run is the one after the last that finished.
+            const frame = framesRun + 1;
+            if (frame < window.from || frame > window.to) return;
+            pending += `${line}\n`;
+            if (pending.length > 1 << 16) flushEvents();
+          });
+        }
         // The title's shelf, whether the title was named on the command line
         // or is the scenario's own: left to a named title alone, a contract's
         // tape was mounted in MAME and never typed or played.
@@ -485,6 +518,12 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
           // Its own size: a screen a device reconfigures changes shape (the
           // SNES shows 240 lines once a game turns overscan on).
           if (liveBoard) writeFileSync(join(plan.dir, `ours-${number}.size`), `${liveBoard.fbWidth} ${liveBoard.fbHeight}\n`);
+        }
+        flushEvents();
+        flushDraws();
+        if (plan.state && number >= plan.state.from && number <= plan.state.to) {
+          const named = (liveBoard as unknown as { namedState?(): Parameters<typeof formatOurState>[0] } | undefined)?.namedState?.();
+          if (named) writeFileSync(join(plan.dir, `ours-state-${number}.txt`), formatOurState(named));
         }
         if (dumpFrames.has(number)) {
           appendFileSync(ramFile, presented ?? readRam(frame.buses));

@@ -72,6 +72,8 @@ export interface Cpu {
    * charges them per bus access. MAME's `total_cycles()` includes these.
    */
   elapsedCycles?(): number;
+  /** The core's numeric members by name, as MAME's save items name them (Device.namedMembers). */
+  namedMembers?(tag: string): { tag: string; name: string; values: ArrayLike<number> }[];
   setIrqLine(active: boolean, dataBus?: number | (() => number), hold?: boolean): void;
   /** Drive a generated CPU's numbered input line (RP2A03 keeps APU IRQ separate). */
   setInputLine(inputnum: number, state: number): void;

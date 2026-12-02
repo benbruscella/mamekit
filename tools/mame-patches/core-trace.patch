@@ -64,6 +64,402 @@ index 9a349d12bcd..722a87e28c7 100644
  
  		assert(m_curstate == ASSERT_LINE || m_curstate == HOLD_LINE || m_curstate == CLEAR_LINE);
  
+diff --git a/src/emu/drawgfx.cpp b/src/emu/drawgfx.cpp
+index d7648483f21..d67d14bba9f 100644
+--- a/src/emu/drawgfx.cpp
++++ b/src/emu/drawgfx.cpp
+@@ -9,6 +9,7 @@
+ *********************************************************************/
+ 
+ #include "emu.h"
++#include "mktrace.h"
+ #include "drawgfxt.ipp"
+ 
+ 
+@@ -350,6 +351,7 @@ void gfx_element::decode(u32 code)
+ void gfx_element::opaque(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty)
+ {
++	mktrace::draw("opaque", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	color = colorbase() + granularity() * (color % colors());
+ 	code %= elements();
+ 	drawgfx_core(dest, cliprect, code, flipx, flipy, destx, desty, [color](u16 &destp, const u8 &srcp) { PIXEL_OP_REBASE_OPAQUE(destp, srcp); });
+@@ -358,6 +360,7 @@ void gfx_element::opaque(bitmap_ind16 &dest, const rectangle &cliprect,
+ void gfx_element::opaque(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty)
+ {
++	mktrace::draw("opaque", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	const pen_t *paldata = m_palette->pens() + colorbase() + granularity() * (color % colors());
+ 	code %= elements();
+ 	drawgfx_core(dest, cliprect, code, flipx, flipy, destx, desty, [paldata](u32 &destp, const u8 &srcp) { PIXEL_OP_REMAP_OPAQUE(destp, srcp); });
+@@ -373,6 +376,7 @@ void gfx_element::transpen(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 trans_pen)
+ {
++	mktrace::draw("transpen", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// special case invalid pens to opaque
+ 	if (trans_pen > 0xff)
+ 		return opaque(dest, cliprect, code, color, flipx, flipy, destx, desty);
+@@ -400,6 +404,7 @@ void gfx_element::transpen(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 trans_pen)
+ {
++	mktrace::draw("transpen", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// special case invalid pens to opaque
+ 	if (trans_pen > 0xff)
+ 		return opaque(dest, cliprect, code, color, flipx, flipy, destx, desty);
+@@ -434,6 +439,7 @@ void gfx_element::transpen_raw(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 trans_pen)
+ {
++	mktrace::draw("transpen_raw", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// early out if completely transparent
+ 	code %= elements();
+ 	if (has_pen_usage() && (pen_usage(code) & ~(1 << trans_pen)) == 0)
+@@ -447,6 +453,7 @@ void gfx_element::transpen_raw(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 trans_pen)
+ {
++	mktrace::draw("transpen_raw", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// early out if completely transparent
+ 	code %= elements();
+ 	if (has_pen_usage() && (pen_usage(code) & ~(1 << trans_pen)) == 0)
+@@ -467,6 +474,7 @@ void gfx_element::transmask(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 trans_mask)
+ {
++	mktrace::draw("transmask", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// special case 0 mask to opaque
+ 	if (trans_mask == 0)
+ 		return opaque(dest, cliprect, code, color, flipx, flipy, destx, desty);
+@@ -494,6 +502,7 @@ void gfx_element::transmask(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 trans_mask)
+ {
++	mktrace::draw("transmask", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// special case 0 mask to opaque
+ 	if (trans_mask == 0)
+ 		return opaque(dest, cliprect, code, color, flipx, flipy, destx, desty);
+@@ -528,6 +537,7 @@ void gfx_element::transtable(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		const u8 *pentable)
+ {
++	mktrace::draw("transtable", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	assert(pentable != nullptr);
+ 
+ 	// render
+@@ -541,6 +551,7 @@ void gfx_element::transtable(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		const u8 *pentable)
+ {
++	mktrace::draw("transtable", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	assert(pentable != nullptr);
+ 
+ 	// render
+@@ -561,6 +572,7 @@ void gfx_element::alpha(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 trans_pen, u8 alpha_val)
+ {
++	mktrace::draw("alpha", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// special case alpha = 0xff
+ 	if (alpha_val == 0xff)
+ 		return transpen(dest, cliprect, code, color, flipx, flipy, destx, desty, trans_pen);
+@@ -590,6 +602,7 @@ void gfx_element::zoom_opaque(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley)
+ {
++	mktrace::draw("zoom_opaque", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return opaque(dest, cliprect, code, color, flipx, flipy, destx, desty);
+@@ -604,6 +617,7 @@ void gfx_element::zoom_opaque(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley)
+ {
++	mktrace::draw("zoom_opaque", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return opaque(dest, cliprect, code, color, flipx, flipy, destx, desty);
+@@ -624,6 +638,7 @@ void gfx_element::zoom_transpen(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley, u32 trans_pen)
+ {
++	mktrace::draw("zoom_transpen", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return transpen(dest, cliprect, code, color, flipx, flipy, destx, desty, trans_pen);
+@@ -655,6 +670,7 @@ void gfx_element::zoom_transpen(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley, u32 trans_pen)
+ {
++	mktrace::draw("zoom_transpen", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return transpen(dest, cliprect, code, color, flipx, flipy, destx, desty, trans_pen);
+@@ -693,6 +709,7 @@ void gfx_element::zoom_transpen_raw(bitmap_ind16 &dest, const rectangle &cliprec
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley, u32 trans_pen)
+ {
++	mktrace::draw("zoom_transpen_raw", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return transpen_raw(dest, cliprect, code, color, flipx, flipy, destx, desty, trans_pen);
+@@ -710,6 +727,7 @@ void gfx_element::zoom_transpen_raw(bitmap_rgb32 &dest, const rectangle &cliprec
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley, u32 trans_pen)
+ {
++	mktrace::draw("zoom_transpen_raw", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return transpen_raw(dest, cliprect, code, color, flipx, flipy, destx, desty, trans_pen);
+@@ -734,6 +752,7 @@ void gfx_element::zoom_transmask(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley, u32 trans_mask)
+ {
++	mktrace::draw("zoom_transmask", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return transmask(dest, cliprect, code, color, flipx, flipy, destx, desty, trans_mask);
+@@ -765,6 +784,7 @@ void gfx_element::zoom_transmask(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley, u32 trans_mask)
+ {
++	mktrace::draw("zoom_transmask", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return transmask(dest, cliprect, code, color, flipx, flipy, destx, desty, trans_mask);
+@@ -803,6 +823,7 @@ void gfx_element::zoom_transtable(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley, const u8 *pentable)
+ {
++	mktrace::draw("zoom_transtable", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	assert(pentable != nullptr);
+ 
+ 	// non-zoom case
+@@ -820,6 +841,7 @@ void gfx_element::zoom_transtable(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley, const u8 *pentable)
+ {
++	mktrace::draw("zoom_transtable", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	assert(pentable != nullptr);
+ 
+ 	// non-zoom case
+@@ -844,6 +866,7 @@ void gfx_element::zoom_alpha(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley, u32 trans_pen, u8 alpha_val)
+ {
++	mktrace::draw("zoom_alpha", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return alpha(dest, cliprect, code, color, flipx, flipy, destx, desty, trans_pen, alpha_val);
+@@ -878,6 +901,7 @@ void gfx_element::prio_opaque(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask)
+ {
++	mktrace::draw("prio_opaque", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// high bit of the mask is implicitly on
+ 	pmask |= 1 << 31;
+ 
+@@ -891,6 +915,7 @@ void gfx_element::prio_opaque(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask)
+ {
++	mktrace::draw("prio_opaque", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// high bit of the mask is implicitly on
+ 	pmask |= 1 << 31;
+ 
+@@ -911,6 +936,7 @@ void gfx_element::prio_transpen(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask, u32 trans_pen)
+ {
++	mktrace::draw("prio_transpen", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// special case invalid pens to opaque
+ 	if (trans_pen > 0xff)
+ 		return prio_opaque(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask);
+@@ -941,6 +967,7 @@ void gfx_element::prio_transpen(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask, u32 trans_pen)
+ {
++	mktrace::draw("prio_transpen", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// special case invalid pens to opaque
+ 	if (trans_pen > 0xff)
+ 		return prio_opaque(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask);
+@@ -978,6 +1005,7 @@ void gfx_element::prio_transpen_raw(bitmap_ind16 &dest, const rectangle &cliprec
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask, u32 trans_pen)
+ {
++	mktrace::draw("prio_transpen_raw", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// early out if completely transparent
+ 	code %= elements();
+ 	if (has_pen_usage() && (pen_usage(code) & ~(1 << trans_pen)) == 0)
+@@ -994,6 +1022,7 @@ void gfx_element::prio_transpen_raw(bitmap_rgb32 &dest, const rectangle &cliprec
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask, u32 trans_pen)
+ {
++	mktrace::draw("prio_transpen_raw", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// early out if completely transparent
+ 	code %= elements();
+ 	if (has_pen_usage() && (pen_usage(code) & ~(1 << trans_pen)) == 0)
+@@ -1017,6 +1046,7 @@ void gfx_element::prio_transmask(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask, u32 trans_mask)
+ {
++	mktrace::draw("prio_transmask", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// special case 0 mask to opaque
+ 	if (trans_mask == 0)
+ 		return prio_opaque(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask);
+@@ -1047,6 +1077,7 @@ void gfx_element::prio_transmask(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask, u32 trans_mask)
+ {
++	mktrace::draw("prio_transmask", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// special case 0 mask to opaque
+ 	if (trans_mask == 0)
+ 		return prio_opaque(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask);
+@@ -1085,6 +1116,7 @@ void gfx_element::prio_transtable(bitmap_ind16 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask, const u8 *pentable)
+ {
++	mktrace::draw("prio_transtable", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	assert(pentable != nullptr);
+ 
+ 	// high bit of the mask is implicitly on
+@@ -1101,6 +1133,7 @@ void gfx_element::prio_transtable(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask, const u8 *pentable)
+ {
++	mktrace::draw("prio_transtable", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	assert(pentable != nullptr);
+ 
+ 	// high bit of the mask is implicitly on
+@@ -1125,6 +1158,7 @@ void gfx_element::prio_alpha(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask, u32 trans_pen, u8 alpha_val)
+ {
++	mktrace::draw("prio_alpha", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	// special case alpha = 0xff
+ 	if (alpha_val == 0xff)
+ 		return prio_transpen(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask, trans_pen);
+@@ -1158,6 +1192,7 @@ void gfx_element::prio_zoom_opaque(bitmap_ind16 &dest, const rectangle &cliprect
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask)
+ {
++	mktrace::draw("prio_zoom_opaque", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return prio_opaque(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask);
+@@ -1175,6 +1210,7 @@ void gfx_element::prio_zoom_opaque(bitmap_rgb32 &dest, const rectangle &cliprect
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask)
+ {
++	mktrace::draw("prio_zoom_opaque", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return prio_opaque(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask);
+@@ -1200,6 +1236,7 @@ void gfx_element::prio_zoom_transpen(bitmap_ind16 &dest, const rectangle &clipre
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask,
+ 		u32 trans_pen)
+ {
++	mktrace::draw("prio_zoom_transpen", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return prio_transpen(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask, trans_pen);
+@@ -1235,6 +1272,7 @@ void gfx_element::prio_zoom_transpen(bitmap_rgb32 &dest, const rectangle &clipre
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask,
+ 		u32 trans_pen)
+ {
++	mktrace::draw("prio_zoom_transpen", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return prio_transpen(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask, trans_pen);
+@@ -1278,6 +1316,7 @@ void gfx_element::prio_zoom_transpen_raw(bitmap_ind16 &dest, const rectangle &cl
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask,
+ 		u32 trans_pen)
+ {
++	mktrace::draw("prio_zoom_transpen_raw", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return prio_transpen_raw(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask, trans_pen);
+@@ -1299,6 +1338,7 @@ void gfx_element::prio_zoom_transpen_raw(bitmap_rgb32 &dest, const rectangle &cl
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask,
+ 		u32 trans_pen)
+ {
++	mktrace::draw("prio_zoom_transpen_raw", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return prio_transpen_raw(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask, trans_pen);
+@@ -1328,6 +1368,7 @@ void gfx_element::prio_zoom_transmask(bitmap_ind16 &dest, const rectangle &clipr
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask,
+ 		u32 trans_mask)
+ {
++	mktrace::draw("prio_zoom_transmask", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return prio_transmask(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask, trans_mask);
+@@ -1363,6 +1404,7 @@ void gfx_element::prio_zoom_transmask(bitmap_rgb32 &dest, const rectangle &clipr
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask,
+ 		u32 trans_mask)
+ {
++	mktrace::draw("prio_zoom_transmask", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return prio_transmask(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask, trans_mask);
+@@ -1406,6 +1448,7 @@ void gfx_element::prio_zoom_transtable(bitmap_ind16 &dest, const rectangle &clip
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask,
+ 		const u8 *pentable)
+ {
++	mktrace::draw("prio_zoom_transtable", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	assert(pentable != nullptr);
+ 
+ 	// non-zoom case
+@@ -1427,6 +1470,7 @@ void gfx_element::prio_zoom_transtable(bitmap_rgb32 &dest, const rectangle &clip
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask,
+ 		const u8 *pentable)
+ {
++	mktrace::draw("prio_zoom_transtable", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	assert(pentable != nullptr);
+ 
+ 	// non-zoom case
+@@ -1457,6 +1501,7 @@ void gfx_element::prio_zoom_alpha(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask,
+ 		u32 trans_pen, u8 alpha_val)
+ {
++	mktrace::draw("prio_zoom_alpha", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	// non-zoom case
+ 	if (scalex == 0x10000 && scaley == 0x10000)
+ 		return prio_alpha(dest, cliprect, code, color, flipx, flipy, destx, desty, priority, pmask, trans_pen, alpha_val);
+@@ -1496,6 +1541,7 @@ void gfx_element::prio_transpen_additive(bitmap_rgb32 &dest, const rectangle &cl
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		bitmap_ind8 &priority, u32 pmask, u32 trans_pen)
+ {
++	mktrace::draw("prio_transpen_additive", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	const pen_t *paldata;
+ 
+ 	assert(dest.valid());
+@@ -1529,6 +1575,7 @@ void gfx_element::prio_zoom_transpen_additive(bitmap_rgb32 &dest, const rectangl
+ 		u32 scalex, u32 scaley, bitmap_ind8 &priority, u32 pmask,
+ 		u32 trans_pen)
+ {
++	mktrace::draw("prio_zoom_transpen_additive", width(), height(), code, color, flipx, flipy, destx, desty, scalex, scaley);
+ 	const pen_t *paldata;
+ 
+ 	/* non-zoom case */
+@@ -1603,6 +1650,7 @@ void gfx_element::alphastore(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		int fixedalpha, u8 *alphatable)
+ {
++	mktrace::draw("alphastore", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	const pen_t *paldata;
+ 
+ 	assert(alphatable != nullptr);
+@@ -1638,6 +1686,7 @@ void gfx_element::alphatable(bitmap_rgb32 &dest, const rectangle &cliprect,
+ 		u32 code, u32 color, int flipx, int flipy, s32 destx, s32 desty,
+ 		int fixedalpha, u8 *alphatable)
+ {
++	mktrace::draw("alphatable", width(), height(), code, color, flipx, flipy, destx, desty);
+ 	const pen_t *paldata;
+ 
+ 	/* if we have a fixed alpha, call the standard drawgfx_alpha */
 diff --git a/src/emu/ioport.cpp b/src/emu/ioport.cpp
 index 68248081e46..beee40bf556 100644
 --- a/src/emu/ioport.cpp
@@ -97,10 +493,10 @@ index 68248081e46..beee40bf556 100644
  
 diff --git a/src/emu/mktrace.h b/src/emu/mktrace.h
 new file mode 100644
-index 00000000000..d30a49a5424
+index 00000000000..5ad22fde33e
 --- /dev/null
 +++ b/src/emu/mktrace.h
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,270 @@
 +// license:BSD-3-Clause
 +/***************************************************************************
 +
@@ -115,7 +511,13 @@ index 00000000000..d30a49a5424
 +      MAMEKIT_TRACE_FROM  machine time to start at, in seconds (default 0)
 +      MAMEKIT_TRACE_TO    machine time to stop at, in seconds (default never)
 +      MAMEKIT_TRACE_WHAT  comma list of round,timer,arm,line,screen,port,
-+                          suspend (default: all but port)
++                          suspend,draw (default: all but port and draw)
++      MAMEKIT_STATE       a directory: every save item of the machine is
++                          written there as state-<frame>.txt for the frames of
++      MAMEKIT_STATE_FRAMES  a-b, counted as the frame notifier counts them
++      MAMEKIT_STREAMS     a directory: every sound stream's output, before
++                          it is mixed or resampled, as <device>.<stream>.<channel>.f32
++                          (float32) with its rate in a .rate file beside it
 +
 +    One event a line, the kind first. Times are seconds with all eighteen
 +    attosecond digits, so two events can be ordered exactly.
@@ -138,6 +540,13 @@ index 00000000000..d30a49a5424
 +      O now tag beamy beamx        reset_origin
 +      F now                        the input ports' frame update
 +      P now tag value              an input port was read
++      D frame name w h code color flipx flipy x y [scalex scaley]
++                                   a gfx element was drawn (drawgfx.cpp)
++      G frame tag w h rows cols scrollx scrolly flags priority
++                                   a tilemap was drawn
++
++    A state file has one line an item: `name valsize count hex`, or
++    `name valsize count crc32:<hex>` for an item over 64 KB.
 +
 +***************************************************************************/
 +
@@ -162,7 +571,8 @@ index 00000000000..d30a49a5424
 +	LINE    = 1U << 3,
 +	SCREEN  = 1U << 4,
 +	PORT    = 1U << 5,
-+	SUSPEND = 1U << 6
++	SUSPEND = 1U << 6,
++	DRAW    = 1U << 7
 +};
 +
 +struct state
@@ -172,6 +582,15 @@ index 00000000000..d30a49a5424
 +	double from = 0.0;
 +	double to = 1.0e300;
 +	bool ready = false;
++	// where the machine stands, for the hooks that have no machine to ask
++	double clock = 0.0;
++	unsigned long long frame = 0;
++	// MAMEKIT_STATE
++	std::string state_dir;
++	unsigned long long state_from = 0;
++	unsigned long long state_to = 0;
++	// MAMEKIT_STREAMS
++	std::string streams_dir;
 +};
 +
 +inline state &get()
@@ -195,12 +614,24 @@ index 00000000000..d30a49a5424
 +			{
 +				static const struct { char const *name; unsigned bit; } names[] = {
 +					{ "round", ROUND }, { "timer", TIMER }, { "arm", ARM }, { "line", LINE },
-+					{ "screen", SCREEN }, { "port", PORT }, { "suspend", SUSPEND } };
++					{ "screen", SCREEN }, { "port", PORT }, { "suspend", SUSPEND }, { "draw", DRAW } };
 +				for (auto const &entry : names)
 +					if (std::strstr(what, entry.name))
 +						s.what |= entry.bit;
 +			}
 +		}
++		if (char const *const dir = std::getenv("MAMEKIT_STATE"))
++		{
++			s.state_dir = dir;
++			if (char const *const frames = std::getenv("MAMEKIT_STATE_FRAMES"))
++			{
++				s.state_from = std::strtoull(frames, nullptr, 10);
++				char const *const dash = std::strchr(frames, '-');
++				s.state_to = dash ? std::strtoull(dash + 1, nullptr, 10) : s.state_from;
++			}
++		}
++		if (char const *const dir = std::getenv("MAMEKIT_STREAMS"))
++			s.streams_dir = dir;
 +	}
 +	return s;
 +}
@@ -213,6 +644,13 @@ index 00000000000..d30a49a5424
 +		return false;
 +	double const t = now.as_double();
 +	return t >= s.from && t < s.to;
++}
++
++// the same for a hook with no machine to ask: by where the scheduler last stood
++inline bool on_now(unsigned kind)
++{
++	state const &s = get();
++	return s.file && (s.what & kind) && s.clock >= s.from && s.clock < s.to;
 +}
 +
 +// a time with every attosecond digit
@@ -252,11 +690,85 @@ index 00000000000..d30a49a5424
 +		std::fflush(s.file);
 +}
 +
++// a tag as a file name
++inline std::string filename(char const *tag)
++{
++	std::string name(tag);
++	for (char &c : name)
++		if (c == ':' || c == '/' || c == ' ')
++			c = '_';
++	return name;
++}
++
++inline u32 crc(u8 const *data, size_t length)
++{
++	u32 value = 0xffffffffU;
++	for (size_t i = 0; i < length; i++)
++	{
++		value ^= data[i];
++		for (int bit = 0; bit < 8; bit++)
++			value = (value >> 1) ^ (0xedb88320U & (0U - (value & 1)));
++	}
++	return ~value;
++}
++
++// the frame notifier has just run: count it, and write the machine's state if asked
++inline void frame_done(running_machine &machine)
++{
++	state &s = get();
++	s.frame++;
++	if (s.state_dir.empty() || s.frame < s.state_from || s.frame > s.state_to)
++		return;
++	std::string const path = s.state_dir + "/state-" + std::to_string(s.frame) + ".txt";
++	std::FILE *const out = std::fopen(path.c_str(), "w");
++	if (!out)
++		return;
++	std::fprintf(out, "# frame %llu time %s\n", s.frame, at(machine.time()).c_str());
++	for (int index = 0; ; index++)
++	{
++		void *base;
++		u32 valsize, valcount, blockcount, stride;
++		char const *const item = machine.save().indexed_item(index, base, valsize, valcount, blockcount, stride);
++		if (!item)
++			break;
++		size_t const block = size_t(valsize) * valcount;
++		size_t const total = block * blockcount;
++		std::fprintf(out, "%s %u %u ", item, unsigned(valsize), unsigned(valcount * blockcount));
++		if (total > 65536)
++		{
++			u32 value = 0;
++			for (u32 b = 0; b < blockcount; b++)
++				value ^= crc(reinterpret_cast<u8 const *>(base) + size_t(b) * stride, block) + b;
++			std::fprintf(out, "crc32:%08x\n", unsigned(value));
++			continue;
++		}
++		for (u32 b = 0; b < blockcount; b++)
++		{
++			u8 const *const bytes = reinterpret_cast<u8 const *>(base) + size_t(b) * stride;
++			for (size_t i = 0; i < block; i++)
++				std::fprintf(out, "%02x", bytes[i]);
++		}
++		std::fputc('\n', out);
++	}
++	std::fclose(out);
++}
++
++// one gfx element drawn
++inline void draw(char const *what, unsigned width, unsigned height, u32 code, u32 color, int flipx, int flipy, s32 x, s32 y, u32 scalex = 0, u32 scaley = 0)
++{
++	if (!on_now(DRAW))
++		return;
++	if (scalex || scaley)
++		put("D %llu %s %u %u %x %x %d %d %d %d %x %x\n", get().frame, what, width, height, unsigned(code), unsigned(color), flipx, flipy, int(x), int(y), unsigned(scalex), unsigned(scaley));
++	else
++		put("D %llu %s %u %u %x %x %d %d %d %d\n", get().frame, what, width, height, unsigned(code), unsigned(color), flipx, flipy, int(x), int(y));
++}
++
 +} // namespace mktrace
 +
 +#endif // MAME_EMU_MKTRACE_H
 diff --git a/src/emu/schedule.cpp b/src/emu/schedule.cpp
-index a475fd9b515..dd6ff3cf30d 100644
+index a475fd9b515..e7b9480d515 100644
 --- a/src/emu/schedule.cpp
 +++ b/src/emu/schedule.cpp
 @@ -10,6 +10,7 @@
@@ -294,17 +806,18 @@ index a475fd9b515..dd6ff3cf30d 100644
  
  	// remove and re-insert the timer in its new order
  	m_scheduler->timer_list_remove(*this);
-@@ -414,6 +421,9 @@ void device_scheduler::timeslice()
+@@ -414,6 +421,10 @@ void device_scheduler::timeslice()
  
  		LOG("------------------\n");
  		LOG("cpu_timeslice: target = %s\n", target.as_string(PRECISION));
++		mktrace::get().clock = m_basetime.as_double();
 +		const bool tracing = mktrace::on(mktrace::ROUND, m_basetime);
 +		if (tracing)
 +			mktrace::put("R %s %s %s\n", mktrace::at(m_basetime).c_str(), mktrace::at(target).c_str(), (target == m_timer_list->m_expire) ? "timer" : "quantum");
  
  		// do we have pending suspension changes?
  		if (m_suspend_changes_pending)
-@@ -435,6 +445,8 @@ void device_scheduler::timeslice()
+@@ -435,6 +446,8 @@ void device_scheduler::timeslice()
  				if (exec->m_attoseconds_per_cycle == 0)
  				{
  					exec->m_localtime = target;
@@ -313,7 +826,7 @@ index a475fd9b515..dd6ff3cf30d 100644
  				}
  				// if we have enough for at least 1 cycle, do the math
  				else if (delta >= exec->m_attoseconds_per_cycle)
-@@ -485,12 +497,16 @@ void device_scheduler::timeslice()
+@@ -485,12 +498,16 @@ void device_scheduler::timeslice()
  					assert(deltatime >= attotime::zero);
  					exec->m_localtime += deltatime;
  					LOG("         %d ran, %d total, time = %s\n", ran, s32(exec->m_totalcycles), exec->m_localtime.as_string(PRECISION));
@@ -330,7 +843,7 @@ index a475fd9b515..dd6ff3cf30d 100644
  					}
  				}
  			}
-@@ -956,6 +972,8 @@ inline void device_scheduler::execute_timers()
+@@ -956,6 +973,8 @@ inline void device_scheduler::execute_timers()
  			if (!timer.m_callback.isnull())
  			{
  				LOG("execute_timers: timer callback %s\n", timer.m_callback.name());
@@ -339,7 +852,7 @@ index a475fd9b515..dd6ff3cf30d 100644
  				timer.m_callback(timer.m_param);
  			}
  		}
-@@ -979,6 +997,7 @@ inline void device_scheduler::execute_timers()
+@@ -979,6 +998,7 @@ inline void device_scheduler::execute_timers()
  
  	// clear the callback timer global
  	m_callback_timer = nullptr;
@@ -395,3 +908,99 @@ index e82e65facc1..6096818e2ef 100644
  }
  
  
+diff --git a/src/emu/sound.cpp b/src/emu/sound.cpp
+index 30f1909542e..9f7c4952245 100644
+--- a/src/emu/sound.cpp
++++ b/src/emu/sound.cpp
+@@ -9,6 +9,8 @@
+ ***************************************************************************/
+ 
+ #include "emu.h"
++#include "mktrace.h"
++#include <map>
+ 
+ #include "audio_effects/aeffect.h"
+ #include "resampler.h"
+@@ -694,6 +696,28 @@ void sound_stream::do_update()
+ 	// Call the callback
+ 	m_callback(*this);
+ 
++	// MAMEKIT: what this stream made, before anything mixes or resamples it
++	if (!mktrace::get().streams_dir.empty() && m_samples_to_update > 0 && m_output_buffer.channels())
++	{
++		static std::map<sound_stream const *, std::vector<std::FILE *>> files;
++		auto &outputs = files[this];
++		if (outputs.empty())
++		{
++			std::string const stem = mktrace::get().streams_dir + "/" + mktrace::filename(m_device.tag()) + "." + mktrace::filename(m_state_tag.c_str());
++			for (u32 channel = 0; channel < m_output_buffer.channels(); channel++)
++				outputs.push_back(std::fopen((stem + "." + std::to_string(channel) + ".f32").c_str(), "wb"));
++			if (std::FILE *const rate = std::fopen((stem + ".rate").c_str(), "w"))
++			{
++				std::fprintf(rate, "%u\n", unsigned(m_sample_rate));
++				std::fclose(rate);
++			}
++		}
++		for (u32 channel = 0; channel < m_output_buffer.channels(); channel++)
++			if (outputs[channel])
++				for (u32 index = 0; index < m_samples_to_update; index++)
++					std::fwrite(m_output_buffer.ptrw(channel, index), sizeof(sample_t), 1, outputs[channel]);
++	}
++
+ 	// Update the indexes
+ 	m_output_buffer.commit(m_samples_to_update);
+ }
+diff --git a/src/emu/tilemap.cpp b/src/emu/tilemap.cpp
+index 39575ed5bc8..c788707d338 100644
+--- a/src/emu/tilemap.cpp
++++ b/src/emu/tilemap.cpp
+@@ -9,6 +9,7 @@
+ ***************************************************************************/
+ 
+ #include "emu.h"
++#include "mktrace.h"
+ #include "tilemap.h"
+ 
+ #include "screen.h"
+@@ -1184,10 +1185,18 @@ void tilemap_t::draw_common(screen_device &screen, _BitmapClass &dest, const rec
+ }
+ 
+ void tilemap_t::draw(screen_device &screen, bitmap_ind16 &dest, const rectangle &cliprect, u32 flags, u8 priority, u8 priority_mask)
+-{ draw_common(screen, dest, cliprect, flags, priority, priority_mask); }
++{
++	if (mktrace::on_now(mktrace::DRAW))
++		mktrace::put("G %llu %s %u %u %u %u %d %d %x %x\n", mktrace::get().frame, m_device ? m_device->tag() : "-", unsigned(m_width), unsigned(m_height), unsigned(m_scrollrows), unsigned(m_scrollcols), int(scrollx(0)), int(scrolly(0)), unsigned(flags), unsigned(priority));
++	draw_common(screen, dest, cliprect, flags, priority, priority_mask);
++}
+ 
+ void tilemap_t::draw(screen_device &screen, bitmap_rgb32 &dest, const rectangle &cliprect, u32 flags, u8 priority, u8 priority_mask)
+-{ draw_common(screen, dest, cliprect, flags, priority, priority_mask); }
++{
++	if (mktrace::on_now(mktrace::DRAW))
++		mktrace::put("G %llu %s %u %u %u %u %d %d %x %x\n", mktrace::get().frame, m_device ? m_device->tag() : "-", unsigned(m_width), unsigned(m_height), unsigned(m_scrollrows), unsigned(m_scrollcols), int(scrollx(0)), int(scrolly(0)), unsigned(flags), unsigned(priority));
++	draw_common(screen, dest, cliprect, flags, priority, priority_mask);
++}
+ 
+ 
+ //-------------------------------------------------
+diff --git a/src/emu/video.cpp b/src/emu/video.cpp
+index f93ea6d41f6..c54943f6208 100644
+--- a/src/emu/video.cpp
++++ b/src/emu/video.cpp
+@@ -9,6 +9,7 @@
+ ***************************************************************************/
+ 
+ #include "emu.h"
++#include "mktrace.h"
+ 
+ #include "crsshair.h"
+ #include "debugger.h"
+@@ -256,6 +257,8 @@ void video_manager::frame_update(bool from_debugger)
+ 	{
+ 		// perform tasks for this frame
+ 		machine().call_notifiers(MACHINE_NOTIFY_FRAME);
++		if (phase == machine_phase::RUNNING)
++			mktrace::frame_done(machine());
+ 
+ 		// update frameskipping
+ 		if (phase > machine_phase::INIT)

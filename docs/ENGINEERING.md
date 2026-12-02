@@ -884,7 +884,15 @@ together "the oracle").
 **Setup, once.** Copy `.env.example` to `.env` and set `MAME_SRC` (the source
 checkout, at the release tag) and `MAME_BIN` (a binary of the *same* release).
 [MAME.md](MAME.md) covers the three copies of MAME in use, the instrumented
-build behind `mamekit diverge --rounds`, and moving to a new MAME release.
+build behind `mamekit diverge --state`, `--events`, `--rounds` and `--draws`
+and `levels --chips`, and moving to a new MAME release.
+
+**Long runs read a snapshot of `dist`.** `mamekit record`, `mamekit compare` and
+`npm run test:games:matrix` clone `dist` when they start (an APFS clone under
+`.cache/dist-snapshot/`, removed when the run ends) and run every machine from
+the clone. So `mamekit build` and regeneration are safe while one is running,
+and the run measures the tree it started with. `--live-dist` reads `dist`
+itself.
 No command takes a path on the command line. A binary of another release is
 refused, and a missing or wrong variable is named in the error with what it
 should point at. The target must be generated in `dist` (`npm run gen:all`).

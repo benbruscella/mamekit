@@ -45,9 +45,9 @@ export const digdug = sourceTarget({
     },
     audio: {
       writes: 1900799,
-      nonzeroWrites: 342633,
-      writeHash: '71862b70',
-      pcmHash: '540da42a',
+      nonzeroWrites: 342639,
+      writeHash: 'ec76055f',
+      pcmHash: 'ae77b887',
       rms: 0.043742,
     },
   },

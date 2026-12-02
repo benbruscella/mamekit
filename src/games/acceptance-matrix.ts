@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCandidateGameContracts, loadGameContracts } from './contracts.ts';
+import { snapshotDist } from '../gen/dist-snapshot.ts';
 import { shardContracts, type ContractDurations } from './acceptance-shards.ts';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -147,6 +148,13 @@ function shardOf(targets: string[], spec: string | undefined): string[] {
 
 // `--candidates` runs the candidate contracts instead, which no gate requires:
 // it is how a candidate that stops working is seen (issue #208).
+// Every contract runs from one frozen clone of dist (src/gen/dist-snapshot.ts):
+// the run is an hour, and a rebuild in the middle of it would otherwise give
+// its later contracts another runtime. MAMEKIT_OUT_ROOT names a tree to run
+// instead; `--live-dist` runs dist itself.
+if (!process.env.MAMEKIT_OUT_ROOT && !process.argv.includes('--live-dist')) {
+  process.env.MAMEKIT_OUT_ROOT = snapshotDist(projectRoot, 'acceptance');
+}
 const candidates = process.argv.includes('--candidates');
 const kind = candidates ? 'candidate' : 'accepted';
 const allTargets = (await (candidates ? loadCandidateGameContracts() : loadGameContracts())).map(contractKey);

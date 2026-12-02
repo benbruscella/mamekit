@@ -29,6 +29,8 @@ import {
   loadSlotCard,
   memoryRegionObject,
   slotCardForImage,
+  namedMemberValues,
+  setGeneratedTimerTrace,
   withExclusiveTimerDelivery,
   withPreciseTimerDelivery,
   withGeneratedPresentTime,
@@ -45,6 +47,7 @@ import {
   GeneratedMameVideoPrimitives,
   GeneratedVideoRenderer,
   type DeviceScreenUpdate,
+  setGeneratedDrawTrace,
 } from './generated-video.ts';
 import {
   compileGeneratedMachineHandler,
@@ -761,6 +764,10 @@ class IrBoard implements Board {
    * overrun comes off the next slice. Always zero between slices.
    */
   private deviceTimeAheadOfSlice = 0;
+  /** VBLANKs ended since power-on: MAME's `frame_number()`, for a traced run's `V` events. */
+  private vblankEnds = 0;
+  /** Where a traced run's core events go (traceCore); unset otherwise. */
+  private coreTrace?: (line: string) => void;
   /** Device time is reaching the timers alone: the executing devices keep it owed (timerLeadSeconds). */
   private hostedProcessorsHeld = false;
   /**
@@ -4285,6 +4292,10 @@ class IrBoard implements Board {
       // latch, the watchdog's counter.
       onVblankEdge: state => {
         for (const callback of this.vblankCallbacks.values()) callback(0, Number(state));
+        // frame_number() as MAME's reads once the edge has passed: it counts VBLANK's ends.
+        if (!state) this.vblankEnds++;
+        // At the scheduler's base, where a screen timer fires: the processor stands up to a cycle short of it.
+        if (this.coreTrace) this.coreTrace(`V ${this.atSchedulerTime(() => this.traceTime())} screen ${state ? 'begin' : 'end'} ${this.vblankEnds}`);
       },
       onPresented: () => {
         const held = this.heldDeviceSeconds;
@@ -4714,6 +4725,7 @@ class IrBoard implements Board {
     // interrupt pending.
     const deliver = (): number => {
       this.deviceLineStates.set(`${tag}:${line}`, state);
+      this.coreTrace?.(`L ${this.traceTime()} ${tag} ${line} ${state === HOLD_LINE ? HOLD_LINE : state} 0`);
       return Number(device.call('execute_set_input', line, state === HOLD_LINE ? ASSERT_LINE : state)) || 0;
     };
     // As every line (see cpuInputLine): driven from another processor, the
@@ -4731,6 +4743,7 @@ class IrBoard implements Board {
    * the 6805 called it 54,000 times a contract into a silent 0 (#178).
    */
   private deviceIrqAcknowledge(tag: string, device: Device, line: number): number {
+    this.coreTrace?.(`K ${this.traceTime()} ${tag} ${line} 0 ${(this.processorPc(tag) ?? 0).toString(16)}`);
     const key = `${tag}:${line}`;
     if (this.deviceLineStates.get(key) === HOLD_LINE) {
       device.call('execute_set_input', line, CLEAR_LINE);
@@ -5550,6 +5563,63 @@ class IrBoard implements Board {
     };
     for (const [name, value] of Object.entries(this.state)) add('', name, value);
     for (const [tag, memory] of this.deviceAllocations) add(tag, 'm_pointer', memory);
+    return found;
+  }
+
+  /**
+   * Every numeric member of the machine by device tag and member name: the
+   * driver's own state under the root tag, each device's and processor's
+   * under theirs. MAME registers the same members as save items under the
+   * same names, so the two can be set side by side member by member
+   * (`mamekit diverge --state`), which names the chip a difference is in.
+   */
+  /**
+   * Write what the core does, as MAME's instrumented build writes it
+   * (docs/MAME.md, mktrace.h): `T` a device timer's callback, `L` an input
+   * line reaching a processor, `K` an interrupt acknowledged, `V` a VBLANK
+   * edge. `mamekit diverge --events` sets the two side by side and names the
+   * first event that differs. Pass nothing to stop.
+   */
+  traceCore(sink?: (line: string) => void): void {
+    this.coreTrace = sink;
+    setGeneratedTimerTrace(sink
+      ? (tag, callback, parameter) => {
+          sink(`T ${(generatedTimerExpiry() ?? this.machineSeconds()).toFixed(15)} ${tag}/${callback} ${parameter}`);
+        }
+      : undefined);
+  }
+
+  /**
+   * Write every gfx element and tilemap draw (`D` and `G` lines, as the
+   * instrumented MAME writes them), numbered by the frame being drawn as the
+   * frame notifier counts them. Pass nothing to stop.
+   */
+  traceDraws(sink?: (line: string) => void): void {
+    setGeneratedDrawTrace(sink, () => (this.frameRunner?.frameCount ?? 0));
+  }
+
+  /** Machine time for a traced event, in seconds. */
+  private traceTime(): string {
+    return this.machineSeconds().toFixed(15);
+  }
+
+  namedState(): { tag: string; name: string; values: ArrayLike<number> }[] {
+    const found: { tag: string; name: string; values: ArrayLike<number> }[] = [];
+    for (const [name, value] of Object.entries(this.state)) {
+      const values = namedMemberValues(value);
+      if (values) found.push({ tag: '', name, values });
+    }
+    const seen = new Set<string>();
+    const add = (entries: { tag: string; name: string; values: ArrayLike<number> }[]) => {
+      for (const entry of entries) {
+        const key = `${entry.tag}/${entry.name}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        found.push(entry);
+      }
+    };
+    for (const [tag, device] of this.devices) add(device.namedMembers?.(tag) ?? []);
+    for (const [tag, cpu] of this.cpus) add(cpu.namedMembers?.(tag) ?? []);
     return found;
   }
 

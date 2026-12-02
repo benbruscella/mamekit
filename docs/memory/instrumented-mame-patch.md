@@ -17,6 +17,17 @@ Decided with the user on 2026-12-02 (during #309, for the C64 disk row). We cann
 - **Use it first** when a difference is about order or timing. The c64/disk row took hours of inference from bus logs and its first trace showed the rule in one screen: each device that stops short of the round's target pulls the target back to where it stands (`target = max(m_localtime, m_basetime)`), so with two clocks every other round runs nothing and the first device in the list always goes first.
 - The user's brief: "make the patch so good it solves all of our slow problems trying to work out wtf MAME is doing". When a new kind of question comes up that the trace cannot answer, add an event kind to the patch rather than inferring.
 
+**Extended the same day (the user: "do all of them now"). What to reach for, in this order:**
+1. `diverge <t> --frames a-b --io ... --state`: every device member, MAME's save items beside our `board.namedState()`, per frame; prints the members that *come to differ* in the window (what differs at its first frame is "standing": earlier or representation). Names the chip.
+2. `--events`: our runtime writes MAME's event lines itself (`board.traceCore`: T timer, L line, K irq ack, V vblank) and the tool pairs the n-th of each stream; prints the first that differs with both times. Tolerance 20 ns (card timers sit a few ns off).
+3. `--rounds`: MAME's rounds, to understand a rule once the event is known.
+4. `--draws`: gfx/tilemap draw calls per frame, first that differs (ours: `board.traceDraws`, wraps `GeneratedGfxElement`/`GeneratedTilemap` prototypes only while tracing).
+5. `levels <t> --chips`: MAME's per-stream output (`MAMEKIT_STREAMS`) as rows.
+- `trace --all` builds one binary for every contract driver (`mkall`); `traceBinary()` prefers it.
+- A callback-dispatch trace was **not** done: MAME's devcb is header-only and keeps no names at run time; `--state` catches the same bugs (a handler run twice shows as the member it steps).
+- `record`/`compare`/`test:games:matrix` now run from an APFS clone of dist (`src/gen/dist-snapshot.ts`), so building during one is safe. For my own testing during a long run: `cp -Rc dist .cache/dist-dev; node bin/mamekit.js build --out .cache/dist-dev; mamekit against ... --dist .cache/dist-dev`.
+- First use, c64/disk: `--rounds` gave the target-pull rule (first difference 267 -> 339 with `gridLockstep`); `--events` then named the next one in one run: the 64H156's `update_tick` fires at 5633010.938 us in MAME and 2.247 us later in ours (6th in frame 338), with the SO line 0 vs 1. Not yet fixed.
+
 **The decision**
 - The instrumentation is a **patch file kept in this repo** (`tools/mame-patches/`). It is the source of truth.
 - The user considered a branch from the tag (`mame0289-mamekit`, rebased to `mame0290`) and chose the patch instead. My reasons, which the user accepted: one repo to keep right, present on a fresh clone and in CI, nothing persistent in the MAME clone, same effort at a release bump, cannot be mistaken for a MAME variant. Revisit only if the instrumentation grows to many commits over many files (`git am` turns the patches into a branch).

@@ -28,6 +28,15 @@
  *   --ram-frames a-b[/n] which frames to dump (default 1 to the last compared frame)
  *   --io cpu:a-b[:r|w|rw]  tap bus accesses in a range on both sides (repeatable, hex)
  *   --io-frames a-b      the frames to tap (required with --io)
+ *   --events-frames a-b  write what our core did in these frames (timers, input
+ *                        lines, interrupt acknowledges, VBLANK) as the
+ *                        instrumented MAME writes its own, for `diverge --events`
+ *   --draws-frames a-b   write every gfx element and tilemap draw of these
+ *                        frames, for `diverge --draws`
+ *   --state-frames a-b   write every member of the machine at these frames, on
+ *                        both sides, for `mamekit diverge --state`. MAME's side
+ *                        needs the instrumented build (--mame, docs/MAME.md);
+ *                        its frames are these plus --io-offset
  *   --io-watch cpu[,cpu] log each named processor's PC with every tapped access (repeatable)
  *   --io-offset K        tap MAME's frames a+K..b+K (a board that boots out of step)
  *   --audio              record MAME's sound too (-wavwrite) and compare it with
@@ -104,7 +113,7 @@ if (childAt >= 0) {
 // --- options ---------------------------------------------------------------
 const argv = process.argv.slice(2);
 const valued = new Set(['--titles', '--frames', '--search', '--offset', '--settled-offset', '--input', '--scenario', '--ram-frames',
-  '--io', '--io-frames', '--io-offset', '--io-watch', '--jobs', '--limit', '--dist', '--runtime', '--levels', '--mame', '--mame-src', '--timeout', '--out']);
+  '--io', '--io-frames', '--io-offset', '--io-watch', '--state-frames', '--events-frames', '--draws-frames', '--jobs', '--limit', '--dist', '--runtime', '--levels', '--mame', '--mame-src', '--timeout', '--out']);
 const positional: string[] = [];
 const options = new Map<string, string[]>();
 for (let index = 0; index < argv.length; index++) {
@@ -185,6 +194,9 @@ interface RunRequest {
   scenario?: string;
   ram?: RamPlan;
   io?: OraclePlan['io'];
+  state?: OraclePlan['state'];
+  events?: OraclePlan['events'];
+  draws?: OraclePlan['draws'];
   grade?: boolean;
   audio?: boolean;
 }
@@ -217,7 +229,7 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
   const dir = join(reportRoot, 'work', `${target}-${safeKey}-${process.pid}`);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  const last = Math.max(...request.frames, request.ram?.to ?? 0, request.io?.to ?? 0);
+  const last = Math.max(...request.frames, request.ram?.to ?? 0, request.io?.to ?? 0, request.state?.to ?? 0, request.events?.to ?? 0, request.draws?.to ?? 0);
   const plan: OraclePlan = {
     target: target!,
     ...(request.title ? { title: request.title } : {}),
@@ -227,6 +239,9 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
     input: request.input,
     ...(request.ram ? { ram: request.ram } : {}),
     ...(request.io ? { io: request.io } : {}),
+    ...(request.state ? { state: request.state } : {}),
+    ...(request.events ? { events: request.events } : {}),
+    ...(request.draws ? { draws: request.draws } : {}),
     ...(request.grade ? { grade: true } : {}),
     ...(option('--levels') ? { levels: Number(option('--levels')) } : {}),
     last,
@@ -300,6 +315,11 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
     shown.push(args[index] === '' ? '""' : /[\s;]/.test(args[index]!) ? `'${args[index]}'` : args[index]!);
   }
   report.mameCommand = `$MAME_BIN ${shown.join(' ')}`;
+  // The instrumented build writes its state files where it is told (docs/MAME.md).
+  if (request.state) {
+    process.env.MAMEKIT_STATE = dir;
+    process.env.MAMEKIT_STATE_FRAMES = `${request.state.from + (request.state.offset ?? 0)}-${request.state.to + (request.state.offset ?? 0)}`;
+  }
   const ran = await mameSide(args, dir, boot);
   if (ran.cached) report.mameCached = ran.cached;
   const mameError = readText(join(dir, 'mame-error.txt')) ??
@@ -555,6 +575,22 @@ function ramRequest(): RamPlan | undefined {
   };
 }
 
+function framesOf(name: string): { from: number; to: number } {
+  const [from, to] = option(name)!.split('-').map(Number);
+  return { from: from!, to: to ?? from! };
+}
+
+function eventsRequest(): NonNullable<OraclePlan['events']> {
+  const [from, to] = option('--events-frames')!.split('-').map(Number);
+  return { from: from!, to: to ?? from! };
+}
+
+function stateRequest(): NonNullable<OraclePlan['state']> {
+  const [from, to] = option('--state-frames')!.split('-').map(Number);
+  const offset = Number(option('--io-offset') ?? 0);
+  return { from: from!, to: to ?? from!, ...(offset ? { offset } : {}) };
+}
+
 function ioRequest(): OraclePlan['io'] {
   const specs = options.get('--io');
   if (!specs) return undefined;
@@ -644,6 +680,9 @@ if (flag('--survey')) {
       ...(option('--scenario') ? { scenario: option('--scenario')! } : {}),
       ...(flag('--ram') ? { ram: ramRequest()! } : {}),
       ...(options.has('--io') ? { io: ioRequest()! } : {}),
+      ...(option('--state-frames') ? { state: stateRequest() } : {}),
+      ...(option('--events-frames') ? { events: eventsRequest() } : {}),
+      ...(option('--draws-frames') ? { draws: framesOf('--draws-frames') } : {}),
       ...(flag('--audio') ? { audio: true } : {}),
     });
     report.runs[titleKey(title)] = run;

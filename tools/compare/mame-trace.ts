@@ -33,9 +33,16 @@ export function traceSubtarget(driver: string): string {
 
 export const traceWorktree = (version: string): string => join(diagRoot, version, 'src');
 
-/** Where the instrumented binary for a driver is, built or not. */
+/** The SUBTARGET of the one build that holds every contract's driver (`mamekit trace --all`). */
+export const TRACE_ALL = 'mkall';
+
+/**
+ * Where the instrumented binary for a driver is, built or not: the build of
+ * every driver when there is one, else the driver's own.
+ */
 export function traceBinary(version: string, driver: string): string {
-  return join(traceWorktree(version), traceSubtarget(driver));
+  const all = join(traceWorktree(version), TRACE_ALL);
+  return existsSync(all) ? all : join(traceWorktree(version), traceSubtarget(driver));
 }
 
 export const patchFiles = (): string[] => existsSync(patchDir)

@@ -19,6 +19,8 @@
  *                        with record, a baseline to finish from a later commit of the same src
  *   --measures list      compare only these: pixels, ram, audio, or any of
  *                        pixels:none pixels:contract ram ram:contract audio:none audio:contract
+ *   --live-dist          read dist itself, not a snapshot of it taken at the start (a build
+ *                        during the run then changes what is measured)
  *   --allow-dirty        record from a tree with local changes (marked dirty; not a baseline to quote)
  *   --redo list          with record and named targets: take these measures again, replacing
  *                        what was recorded (MAME's reference changed: a sample set was added).
@@ -64,6 +66,7 @@
  * exits 1 when any measure is worse.
  */
 
+import { snapshotDist } from '../../src/gen/dist-snapshot.ts';
 import { spawn, spawnSync } from 'node:child_process';
 import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -107,7 +110,12 @@ if (options.get('--mame')) process.env.MAME_BIN = resolve(options.get('--mame')!
 // A comparison mostly runs our side alone (MAME's comes from the cache), so it
 // takes half the cores unless told otherwise; recording runs MAME, one target at a time.
 const jobs = Math.max(1, Number(options.get('--jobs') ?? (command === 'compare' ? Math.floor(availableParallelism() / 2) : 1)));
-const dist = join(projectRoot, 'dist');
+// A run of hours reads a frozen clone of dist (src/gen/dist-snapshot.ts), so a
+// rebuild meanwhile neither waits for it nor reaches it. `--live-dist` reads
+// dist itself, as before; `show` runs nothing.
+const dist = command === 'show' || options.has('--live-dist')
+  ? join(projectRoot, 'dist')
+  : snapshotDist(projectRoot, command);
 
 // --- identity --------------------------------------------------------------
 
@@ -248,7 +256,7 @@ async function oracleRun(plan: StepPlan, scratch: string, extra: readonly string
     for (let attempt = 0; attempt < 2; attempt++) {
       const out = `${scratch}.json`;
       rmSync(out, { force: true });
-      const ran = await runTool([cliEntry, ...cliArguments(plan), ...extra, ...cacheFlags, '--out', out], `${scratch}.log`);
+      const ran = await runTool([cliEntry, ...cliArguments(plan), ...extra, ...cacheFlags, '--dist', dist, '--out', out], `${scratch}.log`);
       const runs = existsSync(out) ? Object.values(readJson<Record<string, RunReport>>(out)) : [];
       if (runs[0]) {
         if (runs[0].mameCached) mameTally.cached++;

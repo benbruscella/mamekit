@@ -10,6 +10,12 @@
  *                        the run's input, as `mamekit against` takes them
  *   --against <commit>   the run set beside ours (default: the newest baseline's commit)
  *   --alone              ours and MAME only
+ *   --chips              MAME's chips one by one as well: run MAME's side on
+ *                        the instrumented build (`mamekit trace <target>`,
+ *                        docs/MAME.md), which writes every sound stream's own
+ *                        output before it is mixed or resampled. Each is a
+ *                        row under ours, by device tag; their files are kept
+ *                        in the run's folder as mame-streams/
  *
  * Ours: every chip's stream as it reaches the speaker
  * (MAMEKIT_OBSERVE_STREAMS), its RMS per window, from `mamekit against
@@ -29,6 +35,9 @@ import type { ShellConfig } from '../../src/runtime/shell.ts';
 import { levelsTable, readPcm16Wav, windowRms, type LevelSeries } from './levels-plan.ts';
 import { readMameWavForListener } from './mame-wav.ts';
 import { projectRoot } from './mame-side.ts';
+import { loadGenerationGameContracts } from '../../src/games/contracts.ts';
+import { mameSourceDir } from '../../src/paths.ts';
+import { sourceVersion, traceBinary } from './mame-trace.ts';
 import { baselineRoot, cliEntry, reportRoot } from './paths.ts';
 import type { RunReport } from './report.ts';
 
@@ -77,12 +86,31 @@ const shared = [
   '--audio', '--levels', String(window), '--frames', String(frames), '--keep',
 ];
 
+// MAME's own chips (--chips): the instrumented build writes each stream to a folder.
+const streamsDir = join(scratch, 'mame-streams');
+let chipsMame: string | undefined;
+if (options.has('--chips')) {
+  const contract = (await loadGenerationGameContracts()).find(candidate => candidate.game === target);
+  const driver = (contract as { driver?: string } | undefined)?.driver;
+  if (!driver) throw new Error(`${target} has no acceptance contract naming its driver`);
+  chipsMame = traceBinary(sourceVersion(mameSourceDir(projectRoot)), driver);
+  if (!existsSync(chipsMame)) {
+    console.error(`--chips needs the instrumented MAME for ${driver}; build it with: mamekit trace ${target}`);
+    process.exit(2);
+  }
+  rmSync(streamsDir, { recursive: true, force: true });
+  mkdirSync(streamsDir, { recursive: true });
+}
+
 function against(extra: string[], name: string): Promise<RunReport> {
   const out = join(scratch, `${name}.json`);
   rmSync(out, { force: true });
+  const instrumented = chipsMame && name === 'ours';
   return new Promise((done, fail) => {
-    const child = spawn(process.execPath, [cliEntry, 'against', target!, ...shared, ...extra, '--out', out],
-      { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, [cliEntry, 'against', target!, ...shared, ...extra,
+      ...(instrumented ? ['--mame', chipsMame!, '--no-mame-cache'] : []), '--out', out],
+      { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'],
+        env: instrumented ? { ...process.env, MAMEKIT_STREAMS: streamsDir } : process.env });
     let output = '';
     child.stdout.on('data', chunk => { output += chunk; });
     child.stderr.on('data', chunk => { output += chunk; });
@@ -147,6 +175,21 @@ if (ours.mix) {
   series.push({ label: 'mix', rms: ours.mix });
   if (theirs?.mix) series.push({ label: `  ${short}`, rms: theirs.mix, against: ours.mix });
   if (ours.mame) series.push({ label: '  MAME', rms: ours.mame, against: ours.mix });
+}
+if (chipsMame) {
+  // One row a stream channel, named as MAME names the device. A stream's own
+  // scale is the device's, not the mix's, so these say when a chip plays and
+  // how its level moves, not how loud it is in the mix.
+  const windows = Math.ceil(frames / window);
+  for (const file of readdirSync(streamsDir).filter(name => name.endsWith('.f32')).sort()) {
+    const stem = file.replace(/\.\d+\.f32$/, '');
+    const rate = Number(readFileSync(join(streamsDir, `${stem}.rate`), 'utf8'));
+    const bytes = readFileSync(join(streamsDir, file));
+    const samples = new Float32Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 4));
+    if (!(rate > 0) || !samples.length) continue;
+    const label = `MAME ${file.replace(/^_/, '').replace(/\.f32$/, '').replace(/_/g, ':')}`;
+    series.push({ label, rms: windowRms(samples, rate, window / refresh).slice(0, windows) });
+  }
 }
 console.log(`\n${levelsTable(series, window, refresh)}`);
 console.log(`\nruns in ${relative(projectRoot, scratch)}`);

@@ -6,6 +6,9 @@
  *
  *   mamekit trace <target>      build it for the target's driver (about ten
  *                               minutes the first time, a minute after that)
+ *   mamekit trace --all         build one binary holding every contract's driver,
+ *                               once per MAME release (the best part of an hour);
+ *                               `diverge --rounds` then needs no build per machine
  *   mamekit trace --export      write the worktree's changes back to
  *                               tools/mame-patches (after fixing a patch by hand)
  *   mamekit trace --clean       remove this release's worktree and binaries
@@ -22,11 +25,11 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { cpus } from 'node:os';
-import { relative } from 'node:path';
+import { join, relative } from 'node:path';
 import { loadGenerationGameContracts } from '../../src/games/contracts.ts';
 import { mameSourceDir } from '../../src/paths.ts';
 import { projectRoot } from './mame-side.ts';
-import { cleanTrace, exportTracePatch, prepareTraceWorktree, sourceVersion, traceBinary, traceSubtarget } from './mame-trace.ts';
+import { cleanTrace, exportTracePatch, prepareTraceWorktree, sourceVersion, TRACE_ALL, traceSubtarget } from './mame-trace.ts';
 
 const argv = process.argv.slice(2);
 const flag = (name: string) => argv.includes(name);
@@ -43,26 +46,30 @@ if (flag('--export')) {
   console.log(`wrote ${relative(projectRoot, exportTracePatch(mameSrc))}`);
   process.exit(0);
 }
-if (!target) {
-  console.error('usage: mamekit trace <target> | --export | --clean | --clean-all');
+const everything = flag('--all');
+if (!target && !everything) {
+  console.error('usage: mamekit trace <target> | --all | --export | --clean | --clean-all');
   process.exit(2);
 }
 
-const contract = (await loadGenerationGameContracts()).find(candidate => candidate.game === target);
-const driver = (contract as { driver?: string } | undefined)?.driver;
-if (!driver) throw new Error(`${target} has no acceptance contract naming its driver`);
+const contracts = await loadGenerationGameContracts() as { game: string; driver?: string }[];
+const drivers = everything
+  ? [...new Set(contracts.flatMap(contract => contract.driver ? [contract.driver] : []))].sort()
+  : contracts.filter(candidate => candidate.game === target).flatMap(contract => contract.driver ? [contract.driver] : []).slice(0, 1);
+if (!drivers.length) throw new Error(`${target} has no acceptance contract naming its driver`);
+const driver = drivers.join(',');
 
 const version = sourceVersion(mameSrc);
 const worktree = prepareTraceWorktree(mameSrc, line => console.log(line));
-const subtarget = traceSubtarget(driver);
+const subtarget = everything ? TRACE_ALL : traceSubtarget(drivers[0]!);
 const jobs = valueOf('--jobs') ?? String(Math.max(1, cpus().length - 2));
-console.log(`building MAME ${version} for ${driver} as ${subtarget} (make -j${jobs}); the log follows`);
+console.log(`building MAME ${version} for ${everything ? `${drivers.length} drivers` : driver} as ${subtarget} (make -j${jobs}); the log follows`);
 const made = spawnSync('make', [`SUBTARGET=${subtarget}`, `SOURCES=${driver}`, 'NOWERROR=1', 'REGENIE=1', `-j${jobs}`],
   { cwd: worktree, stdio: 'inherit' });
-const binary = traceBinary(version, driver);
+const binary = join(worktree, subtarget);
 if (made.status !== 0 || !existsSync(binary)) {
   console.error(`the build failed (make exited ${made.status})`);
   process.exit(1);
 }
-console.log(`\ninstrumented MAME ${version} for ${target}: ${relative(projectRoot, binary)}`);
-console.log(`use it with: mamekit diverge ${target} ... --rounds`);
+console.log(`\ninstrumented MAME ${version} for ${everything ? 'every contract' : target}: ${relative(projectRoot, binary)}`);
+console.log(`use it with: mamekit diverge ${target ?? '<target>'} ... --rounds`);
