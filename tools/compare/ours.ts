@@ -101,12 +101,22 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
     return text;
   };
   const watchProcessors = (board: Board) => {
+    type Watched = { stateInt?(index: number): number | undefined };
     const generated = board as unknown as {
-      cpus?: Map<string, { device?: { stateInt?(index: number): number | undefined } }>;
-      devices?: Map<string, { stateInt?(index: number): number | undefined }>;
+      cpus?: Map<string, { device?: Watched }>;
+      devices?: Map<string, Watched & { nestedProcessors?(): { tag: string; device: Watched }[] }>;
+    };
+    // A processor inside a mounted card (the SNES DSP cartridge's uPD7725)
+    // is the card's, by its full tag.
+    const nested = (tag: string): Watched | undefined => {
+      for (const device of generated.devices?.values() ?? []) {
+        const found = device.nestedProcessors?.().find(entry => entry.tag === tag);
+        if (found) return found.device;
+      }
+      return undefined;
     };
     watchedPcs = (plan.io?.watch ?? []).map(tag => {
-      const device = generated.cpus?.get(tag)?.device ?? generated.devices?.get(tag);
+      const device = generated.cpus?.get(tag)?.device ?? generated.devices?.get(tag) ?? nested(tag);
       if (typeof device?.stateInt !== 'function') throw new Error(`--io-watch ${tag}: the board has no processor ${tag}`);
       return { tag, pc: () => device.stateInt!(STATE_GENPC) };
     });

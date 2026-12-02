@@ -429,6 +429,32 @@ assert.equal(
   'a concrete hardware finder must not fall back to an unrelated source method',
 );
 
+// A device's own finder, reached through the device's finder from another
+// class, is the finder the board binds: m62_flipscreen_w writes Kung-Fu
+// Master's sound inhibit through `m_audio->m_audio_SINH` (#309).
+const childFinderWrites: number[] = [];
+const childFinderMachine: BoardIr = {
+  ...machine,
+  devices: [
+    { id: 'device:audio', tag: 'irem_audio', type: 'IREM_M62_AUDIO', member: 'm_audio' },
+    { id: 'device:sinh', tag: 'irem_audio:snd_nl:sinh', type: 'NETLIST_LOGIC_INPUT', hostTag: 'irem_audio', member: 'm_audio_SINH' },
+  ],
+  handlers: [{
+    id: 'handler:m62:flipscreen_w',
+    ownerClass: 'm62_state',
+    method: 'flipscreen_w',
+    parameters: 'uint8_t data',
+    program: compileMameHandler('if (m_audio->m_audio_SINH != nullptr)\n\tm_audio->m_audio_SINH->write((data >> 3) & 1);'),
+  }],
+};
+executeGeneratedMachineHandler(
+  childFinderMachine,
+  childFinderMachine.handlers![0]!,
+  { members: { m_audio_SINH: { write: (value: number) => childFinderWrites.push(value) } } },
+  { data: 0x08 },
+);
+assert.deepEqual(childFinderWrites, [1], 'a device finder reached through its host device finder is the bound finder');
+
 const frameworkSinkMachine: BoardIr = {
   ...machine,
   handlers: [{

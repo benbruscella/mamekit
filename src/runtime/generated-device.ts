@@ -1037,6 +1037,28 @@ export function withPreciseTimerDelivery<T>(run: () => T): T {
 }
 
 /**
+ * Where the delivery ends, in total attoseconds, when the board knows it
+ * exactly. A timer held exactly then counts what is left of it from there
+ * rather than from its countdown in seconds, which a cycle's delivery after
+ * another's leaves a few attoseconds off: the 1541's GCR decoder raised its
+ * byte-ready line on a drive cycle's very boundary, a countdown just below
+ * zero fired it in the cycle before, and the drive left its wait a loop
+ * early (#309).
+ */
+let timerDeliveryEndAttos: bigint | undefined;
+
+/** Run `run` as a delivery that ends exactly at `endAttos` (see timerDeliveryEndAttos). */
+export function withExactTimerDeliveryEnd<T>(endAttos: bigint | undefined, run: () => T): T {
+  const outer = timerDeliveryEndAttos;
+  timerDeliveryEndAttos = endAttos;
+  try {
+    return run();
+  } finally {
+    timerDeliveryEndAttos = outer;
+  }
+}
+
+/**
  * Told of every device timer as its callback is about to run: the device's
  * tag, the callback's name and its parameter. Set while a run is traced
  * (GeneratedBoard.traceCore) and never otherwise.
@@ -1471,6 +1493,10 @@ class IrTimer {
   tick(seconds: number, callback: (parameter: number) => void): void {
     if (!Number.isFinite(this.remainingSeconds)) return;
     if (this.creditedDelivery !== timerDelivery) this.remainingSeconds -= seconds;
+    if (timerDeliveryEndAttos !== undefined && this.exactExpiry) {
+      const due = this.exactDueAttos();
+      if (due !== undefined) this.remainingSeconds = Number(due - timerDeliveryEndAttos) * 1e-18;
+    }
     // Every armed timer comes through here once per round, and on a board with
     // a per-cycle timer that is tens of thousands of times a frame.
     const tolerance = this.exactExpiry ? EXACT_TIMER_TOLERANCE_SECONDS

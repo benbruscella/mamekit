@@ -46,8 +46,8 @@ export const _1942 = sourceTarget({
     audio: {
       writes: 965836,
       nonzeroWrites: 965834,
-      writeHash: '3a56ec83',
-      pcmHash: '58546a69',
+      writeHash: '6c6b64c4',
+      pcmHash: 'ad1185a2',
       rms: 0.053617,
     },
   },

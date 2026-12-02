@@ -44,10 +44,10 @@ export const mario = {
     },
     audio: {
       writes: 1492254,
-      nonzeroWrites: 1492230,
-      writeHash: '3a6d6a53',
-      pcmHash: 'f798c933',
-      rms: 0.062293,
+      nonzeroWrites: 1492238,
+      writeHash: '8a6ade36',
+      pcmHash: 'd456349b',
+      rms: 0.062297,
     },
   },
 };

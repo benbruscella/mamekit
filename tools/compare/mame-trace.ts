@@ -10,7 +10,7 @@
 // patch make it again -- and kept between builds for its object files.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { parseSourceVersion } from '../../src/gen/listxml.ts';
 import { projectRoot } from './mame-side.ts';
@@ -42,7 +42,12 @@ export const TRACE_ALL = 'mkall';
  */
 export function traceBinary(version: string, driver: string): string {
   const all = join(traceWorktree(version), TRACE_ALL);
-  return existsSync(all) ? all : join(traceWorktree(version), traceSubtarget(driver));
+  const one = join(traceWorktree(version), traceSubtarget(driver));
+  // The newer of the two: a driver's build made after the patches changed
+  // has what the older all-drivers build lacks (MAMEKIT_NETLIST was silent
+  // in an mkall from the day before).
+  if (!existsSync(all)) return one;
+  return existsSync(one) && statSync(one).mtimeMs > statSync(all).mtimeMs ? one : all;
 }
 
 export const patchFiles = (): string[] => existsSync(patchDir)

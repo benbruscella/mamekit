@@ -1,3 +1,35 @@
+diff --git a/src/devices/machine/netlist.cpp b/src/devices/machine/netlist.cpp
+index a3d6ae3e656..773ef81c827 100644
+--- a/src/devices/machine/netlist.cpp
++++ b/src/devices/machine/netlist.cpp
+@@ -28,6 +28,9 @@
+ #include <string>
+ #include <utility>
+ 
++// MAMEKIT: the netlist trace (nld_matrix_solver.cpp)
++namespace netlist::solver { std::FILE *mamekit_netlist_file(double now); }
++
+ #define LOG_DEV_CALLS   (1U << 1)
+ #define LOG_DEBUG       (1U << 2)
+ #define LOG_TIMING      (1U << 3)
+@@ -860,6 +863,8 @@ void netlist_mame_stream_output_device::process(netlist::netlist_time_ext tim, n
+ 	val = val * m_mult + m_offset;
+ 
+ 	int pos = (tim - m_last_buffer_time) / m_sample_time;
++	if (std::FILE *const trace = netlist::solver::mamekit_netlist_file(tim.as_double()))
++		std::fprintf(trace, "O %lld %d %.9g\n", (long long)tim.as_raw(), pos, double(val));
+ 	//if (pos > m_bufsize)
+ 	//  throw emu_fatalerror("sound %s: pos %d exceeded bufsize %d\n", name().c_str(), pos, m_bufsize);
+ 	while (m_buffer.size() < pos)
+@@ -1476,6 +1481,8 @@ void netlist_mame_sound_device::sound_stream_update(sound_stream &stream)
+ 	auto nl_target_time = nltime_from_attotime(stream.sample_to_time(stream.end_index() - 1));
+ 
+ 	auto nltime(netlist().exec().time());
++	if (std::FILE *const trace = netlist::solver::mamekit_netlist_file(nltime.as_double()))
++		std::fprintf(trace, "B %lld %lld %d %d\n", (long long)nltime.as_raw(), (long long)nl_target_time.as_raw(), int(stream.start_index()), int(stream.end_index()));
+ 	if (nltime < nl_target_time)
+ 	{
+ 		netlist().exec().process_queue(nl_target_time - nltime);
 diff --git a/src/devices/video/vector.cpp b/src/devices/video/vector.cpp
 index 8e499bf56bc..7df68850873 100644
 --- a/src/devices/video/vector.cpp
@@ -1042,3 +1074,179 @@ index f93ea6d41f6..c54943f6208 100644
  
  		// update frameskipping
  		if (phase > machine_phase::INIT)
+diff --git a/src/lib/netlist/analog/nlid_fourterm.cpp b/src/lib/netlist/analog/nlid_fourterm.cpp
+index e12a931c142..c131bb02d76 100644
+--- a/src/lib/netlist/analog/nlid_fourterm.cpp
++++ b/src/lib/netlist/analog/nlid_fourterm.cpp
+@@ -32,6 +32,7 @@ namespace netlist::analog
+ 	NETLIB_HANDLER(VCCS, terminal_handler)
+ 	{
+ 		solver::matrix_solver_t *solv = nullptr;
++		solver::mamekit_netlist_caller = this->name().c_str();
+ 		// only called if connected to a rail net ==> notify the solver to
+ 		// recalculate
+ 		// NOLINTNEXTLINE(bugprone-branch-clone)
+@@ -43,6 +44,7 @@ namespace netlist::analog
+ 			solv->solve_now();
+ 		else if ((solv = m_ON.solver()) != nullptr)
+ 			solv->solve_now();
++		solver::mamekit_netlist_caller = nullptr;
+ 	}
+ 
+ 	// -------------------------------------------------------------------------
+diff --git a/src/lib/netlist/analog/nlid_twoterm.cpp b/src/lib/netlist/analog/nlid_twoterm.cpp
+index 1a3c79e713f..49938bd478b 100644
+--- a/src/lib/netlist/analog/nlid_twoterm.cpp
++++ b/src/lib/netlist/analog/nlid_twoterm.cpp
+@@ -34,7 +34,9 @@ namespace netlist::analog
+ 		// only called if connected to a rail net ==> notify the solver to
+ 		// recalculate
+ 		// printf("%s update\n", this->name().c_str());
++		solver::mamekit_netlist_caller = this->name().c_str();
+ 		solve_now();
++		solver::mamekit_netlist_caller = nullptr;
+ 	}
+ 
+ 	// -------------------------------------------------------------------------
+diff --git a/src/lib/netlist/solver/nld_matrix_solver.cpp b/src/lib/netlist/solver/nld_matrix_solver.cpp
+index d382da0f7d5..3c28217fa76 100644
+--- a/src/lib/netlist/solver/nld_matrix_solver.cpp
++++ b/src/lib/netlist/solver/nld_matrix_solver.cpp
+@@ -16,6 +16,12 @@
+ 
+ #include "plib/putil.h"
+ 
++#include <algorithm>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <vector>
++
+ namespace netlist::solver
+ {
+ 
+@@ -575,7 +581,90 @@ namespace netlist::solver
+ 		return netlist_time::from_fp(m_params.m_max_time_step);
+ 	}
+ 
+-	netlist_time matrix_solver_t::solve(netlist_time_ext             now,
++	// MAMEKIT: every solve's time, its next step and the voltages of its
++	// nets, for comparing a netlist solve by solve (mamekit levels --solves).
++	// Silent unless the environment names a file:
++	//   MAMEKIT_NETLIST     the file to write
++	//   MAMEKIT_NETLIST_FROM  netlist time to start at, in seconds (default 0)
++	//   MAMEKIT_NETLIST_TO  netlist time to stop at, in seconds (default 0.05)
++	// One line a solve: `S now name source next v0 v1 ...`, times in 100 ps
++	// ticks (now - when the solve was skipped as up to date: next is then
++	// the step it answered). The first solve of a solver is preceded by one
++	// `N name k net terminal...` line a net. The sound device adds a line an
++	// update, `B now target start end` (netlist time, the block's target, the
++	// stream's sample indices), and a line an output change it takes,
++	// `O tim pos value` (netlist.cpp).
++	namespace
++	{
++		struct mamekit_netlist_trace
++		{
++			std::FILE *file = nullptr;
++			double from = 0.0;
++			double to = 0.05;
++			mamekit_netlist_trace()
++			{
++				char const *const path = std::getenv("MAMEKIT_NETLIST");
++				if (path && *path)
++					file = std::fopen(path, "w");
++				if (char const *const until = std::getenv("MAMEKIT_NETLIST_TO"))
++					to = std::atof(until);
++				if (char const *const since = std::getenv("MAMEKIT_NETLIST_FROM"))
++					from = std::atof(since);
++			}
++			~mamekit_netlist_trace()
++			{
++				if (file)
++					std::fclose(file);
++			}
++		};
++		mamekit_netlist_trace &mamekit_netlist()
++		{
++			static mamekit_netlist_trace trace;
++			return trace;
++		}
++	} // namespace
++
++	char const *mamekit_netlist_caller = nullptr;
++
++	std::FILE *mamekit_netlist_file(double now)
++	{
++		auto &trace = mamekit_netlist();
++		return trace.file && now >= trace.from && now < trace.to ? trace.file : nullptr;
++	}
++
++	netlist_time matrix_solver_t::solve(netlist_time_ext now, const char *source)
++	{
++		auto const last = m_last_step();
++		netlist_time const next = solve_untraced(now, source);
++		auto &trace = mamekit_netlist();
++		if (!trace.file || now.as_double() >= trace.to || now.as_double() < trace.from)
++			return next;
++		static std::vector<const matrix_solver_t *> named;
++		if (std::find(named.begin(), named.end(), this) == named.end())
++		{
++			named.push_back(this);
++			for (std::size_t k = 0; k < m_terms.size(); k++)
++			{
++				std::fprintf(trace.file, "N %s %zu %s", this->name().c_str(), k, m_terms[k].net()->name().c_str());
++				for (std::size_t i = 0; i < m_terms[k].count(); i++)
++					std::fprintf(trace.file, " %s", m_terms[k].terms()[i]->name().c_str());
++				std::fputc('\n', trace.file);
++			}
++		}
++		// solve_now names the device whose terminal asked (mamekit_netlist_caller)
++		pstring const why = mamekit_netlist_caller && std::strcmp(source, "solve_now") == 0
++			? pstring(source) + ":" + pstring(mamekit_netlist_caller) : pstring(source);
++		if (m_last_step() == last)
++			std::fprintf(trace.file, "S - %s %s %lld", this->name().c_str(), why.c_str(), (long long)next.as_raw());
++		else
++			std::fprintf(trace.file, "S %lld %s %s %lld", (long long)now.as_raw(), this->name().c_str(), why.c_str(), (long long)next.as_raw());
++		for (std::size_t k = 0; k < m_terms.size(); k++)
++			std::fprintf(trace.file, " %.17g", double(m_terms[k].getV()));
++		std::fputc('\n', trace.file);
++		return next;
++	}
++
++	netlist_time matrix_solver_t::solve_untraced(netlist_time_ext             now,
+ 										[[maybe_unused]] const char *source)
+ 	{
+ 		auto delta = static_cast<netlist_time>(now - m_last_step());
+diff --git a/src/lib/netlist/solver/nld_matrix_solver.h b/src/lib/netlist/solver/nld_matrix_solver.h
+index c0b792fd597..3e1369df9bb 100644
+--- a/src/lib/netlist/solver/nld_matrix_solver.h
++++ b/src/lib/netlist/solver/nld_matrix_solver.h
+@@ -35,6 +35,11 @@
+ 
+ namespace netlist::solver
+ {
++	// MAMEKIT: the netlist trace's file while it is wanted at `now` seconds, else null
++	std::FILE *mamekit_netlist_file(double now);
++	// MAMEKIT: the device whose terminal handler is calling solve_now, for the trace
++	extern char const *mamekit_netlist_caller;
++
+ 
+ 	enum static_compile_target
+ 	{
+@@ -246,6 +251,8 @@ namespace netlist::solver
+ 
+ 		nl_fptype getV() const noexcept { return m_net->Q_Analog(); }
+ 
++		const analog_net_t *net() const noexcept { return m_net; }
++
+ 		void setV(nl_fptype v) noexcept { m_net->set_Q_Analog(v); }
+ 
+ 		bool is_net(const analog_net_t *net) const noexcept
+@@ -304,6 +311,7 @@ namespace netlist::solver
+ 		// this can be done as well as a batch to ease parallel processing.
+ 
+ 		netlist_time solve(netlist_time_ext now, const char *source);
++		netlist_time solve_untraced(netlist_time_ext now, const char *source);
+ 		void         update_inputs();
+ 
+ 		std::size_t dynamic_device_count() const noexcept

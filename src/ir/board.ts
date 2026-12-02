@@ -463,7 +463,7 @@ export type GeneratedExpression =
    * MAME's Game Boy PPU interleaves two bit planes with
    * `plane * 0x0101010101010101U`, which is meaningless in floating point.
    */
-  | { kind: 'number'; value: number; floating?: boolean; wide?: string }
+  | { kind: 'number'; value: number; floating?: boolean; single?: true; wide?: string }
   | { kind: 'string'; value: string }
   /**
    * `floating` marks an identifier the source declared `float`/`double`. C++

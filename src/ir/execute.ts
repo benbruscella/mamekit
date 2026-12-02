@@ -383,6 +383,8 @@ export interface GeneratedHandlerBindings {
   addressSpace?: (cpuTag?: string) => unknown;
   /** Device-finder members whose calls must resolve only to concrete hardware. */
   concreteDeviceMembers?: ReadonlySet<string>;
+  /** See PreparedMachineCalls.childFinders. */
+  childFinders?: ReadonlySet<string>;
   /**
    * Widths MAME declared for the driver state class's own members.
    *
@@ -437,6 +439,15 @@ interface PreparedMachineCalls {
   referenceCalls: NonNullable<GeneratedHandlerBindings['referenceCalls']>;
   callParameters: NonNullable<GeneratedHandlerBindings['callParameters']>;
   concreteDeviceMembers: ReadonlySet<string>;
+  /**
+   * A device's own finders, as another class reaches them through the
+   * device's finder: `host.child` for each device the plan hosts in a device
+   * the driver holds by member. m62_flipscreen_w writes Kung-Fu Master's sound
+   * inhibit through `m_audio->m_audio_SINH`, the audio device's finder for a
+   * netlist input; answered as a symbolic name, the finder tested null and the
+   * write never happened (#309).
+   */
+  childFinders: ReadonlySet<string>;
   /**
    * The bindings.referenceCalls object this table was seeded from. Board
    * construction replaces bindings.referenceCalls when the video package
@@ -1089,6 +1100,7 @@ function machineHandlerBindings(
       referenceCalls: prepared.referenceCalls,
       callParameters: prepared.callParameters,
       concreteDeviceMembers: prepared.concreteDeviceMembers,
+      childFinders: prepared.childFinders,
     },
   );
   const lambdas = handler.program ? programLambdas(handler.program.operations) : [];
@@ -1274,6 +1286,7 @@ function preparedMachineCalls(
     concreteDeviceMembers: new Set(
       (machine.devices ?? []).flatMap(device => device.member ? [device.member] : []),
     ),
+    childFinders: deviceChildFinders(machine),
     seededFrom: bindings.referenceCalls,
     seededConstants: bindings.constants,
     seededCalls: bindings.calls,
@@ -2013,7 +2026,7 @@ function compileFastExpression(
     return context => {
       const raw = objectExpression(context);
       const object = memberObject(raw, expression.property);
-      if (isReference(object)) return reference(`${object.reference}.${expression.property}`);
+      if (isReference(object)) return referenceMember(object, expression.property, context);
       if (object && (typeof object === 'object' || typeof object === 'function') &&
           expression.property in object) {
         return (object as Record<string, unknown>)[expression.property];
@@ -2534,7 +2547,7 @@ function evaluate(expression: GeneratedExpression, context: ExecutionContext): u
     const rawObject = evaluate(expression.object, context);
     if (expression.attotime) return attotimeField(generatedReferent(rawObject), expression.property);
     const object = memberObject(rawObject, expression.property);
-    if (isReference(object)) return reference(`${object.reference}.${expression.property}`);
+    if (isReference(object)) return referenceMember(object, expression.property, context);
     if (
       object &&
       (typeof object === 'object' || typeof object === 'function') &&
@@ -4753,6 +4766,31 @@ function truthy(value: unknown): boolean {
     return true;
   }
   return toNumber(value) !== 0;
+}
+
+/** Each `host.child` finder pair the plan's device tree gives (PreparedMachineCalls.childFinders). */
+function deviceChildFinders(machine: BoardIr): Set<string> {
+  const devices = machine.devices ?? [];
+  const hosts = new Map(devices.flatMap(device => device.member ? [[device.tag, device.member] as const] : []));
+  return new Set(devices.flatMap(device => {
+    const host = device.hostTag === undefined ? undefined : hosts.get(device.hostTag);
+    return host && device.member ? [`${host}.${device.member}`] : [];
+  }));
+}
+
+/**
+ * A member read through a finder the runtime holds by name. A device's own
+ * finder, reached through the device (`m_audio->m_audio_SINH`), is that
+ * finder as the board binds it; anything else stays a name for a call to
+ * resolve.
+ */
+function referenceMember(object: RuntimeReference, property: string, context: ExecutionContext): unknown {
+  if (object.resolved && context.bindings.childFinders?.has(`${object.reference}.${property}`)) {
+    const value = context.bindings.members?.[property];
+    if (value !== undefined) return value;
+    return { reference: property, resolved: true };
+  }
+  return reference(`${object.reference}.${property}`);
 }
 
 function reference(name: string): RuntimeReference {

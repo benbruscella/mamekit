@@ -1414,6 +1414,16 @@ export class GeneratedFrameRunner {
     return this.target.exact;
   }
 
+  /**
+   * Where the round a processor is running in ends, in seconds; undefined
+   * between rounds. MAME fires a timer only once a round has reached it: a
+   * processor whose instruction overran the round is past the time, but the
+   * scheduler is not.
+   */
+  runningRoundEndSeconds(): number | undefined {
+    return this.running ? Number(this.target.exact) * 1e-18 : undefined;
+  }
+
   /** The longest a round outside a perfect_quantum window runs, in seconds. */
   quantumSeconds(): number {
     return this.roundQuantum * 1e-18;

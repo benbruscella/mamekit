@@ -196,8 +196,14 @@ function netlistElementPins(element: GeneratedNetlistElementData): number[] {
     case 'd': return [element.a, element.k];
     case 'q': return [element.e, element.c, element.b];
     case 'vccs': return [element.ip, element.in, element.op, element.on];
-    case 'logic': case 'gate': return [element.output];
+    case 'logic': return [element.output];
   }
+}
+
+/** Every terminal an element has on a net: a drive's RP and RN reach its supplies too. */
+function netlistElementTerminals(element: GeneratedNetlistElementData): number[] {
+  if (element.kind === 'logic') return [element.output, element.vcc, element.gnd];
+  return netlistElementPins(element);
 }
 
 /** A two-terminal element's places in its group's matrix; -1 for a rail's side. */
@@ -245,7 +251,6 @@ interface GeneratedNetlistSwitch extends GeneratedNetlistTwoTerminal {
   closed: boolean;
   group: number;
 }
-interface GeneratedNetlistGate { input: number; vdd: number; vss: number; ivl: number; ivh: number; drive: GeneratedNetlistDrive }
 /** nld_sys_dsw1: the resistor a logic net switches. */
 interface GeneratedNetlistDsw extends GeneratedNetlistTwoTerminal { ron: number; roff: number; state: number; group: number }
 interface GeneratedNetlistCurrent extends GeneratedNetlistTwoTerminal { i: number }
@@ -273,10 +278,13 @@ interface GeneratedNetlistLogicState {
 
 /** netlist_time::quantum(): config's INTERNAL_RES is 10^10 a second. */
 const NETLIST_TIME_QUANTUM = 1e-10;
+const NETLIST_TIME_RES = 1e10;
 
 /** ptime::from_fp: seconds as whole netlist ticks, rounded to the nearest. */
 function netlistTicks(seconds: number): number {
-  return Math.floor(seconds / NETLIST_TIME_QUANTUM + 0.5);
+  // floor(t * RES + 0.5): multiplied, as MAME does; divided by the tick it
+  // can land an ulp the other side of a half.
+  return Math.floor(seconds * NETLIST_TIME_RES + 0.5);
 }
 
 /**
@@ -306,7 +314,8 @@ interface GeneratedNetlistGroupState {
   drives: GeneratedNetlistDrive[];
   diodes: GeneratedNetlistDiodeStamp[];
   bjts: GeneratedNetlistBjtStamp[];
-  frontiers: { from: number; to: number }[];
+  /** The frontiers this group's solve feeds, by their index in the plan. */
+  frontiers: { from: number; to: number; index: number }[];
   dsws: GeneratedNetlistDsw[];
   currents: GeneratedNetlistCurrent[];
   dacs: GeneratedNetlistDac[];
@@ -325,9 +334,6 @@ export class GeneratedNetlistSolver {
   private readonly v: Float64Array;
   private readonly groups: GeneratedNetlistGroupState[];
   private readonly switches: GeneratedNetlistSwitch[] = [];
-  private readonly gates: GeneratedNetlistGate[] = [];
-  /** In the plan's `logicInputs` order, which is how a write names one. */
-  private readonly logics: (GeneratedNetlistDrive | undefined)[] = [];
   private readonly inputG: Float64Array;
   private readonly inputs: GeneratedNetlistPlanData['inputs'];
   private readonly output: GeneratedNetlistPlanData['output'];
@@ -363,6 +369,21 @@ export class GeneratedNetlistSolver {
   private readonly sources: (number | undefined)[] = [];
   /** Whether netlist_state_t::reset's startup pass has run. */
   private started = false;
+  /** Each `NETLIST_LOGIC_INPUT` source's parameter, as last written (its initial state at first). */
+  private readonly sourceParams: Uint8Array;
+  /** When each group's watchers next run: a quantum after it solved (Infinity: not due). */
+  private readonly watchAt: Float64Array;
+  /** Each frontier's output rail, the value its input last pushed, and when that lands. */
+  private readonly frontierTo: Int32Array;
+  private readonly frontierValue: Float64Array;
+  private readonly frontierAt: Float64Array;
+  /**
+   * When each group is next solved by a device on a pushed rail hearing of
+   * it (matrix_solver_t::solve_now): a quantum after the push. Infinity: not due.
+   */
+  private readonly nowAt: Float64Array;
+  /** Each stream input's groups when it drives an ANALOG_INPUT's rail. */
+  private readonly voltsGroups: number[][];
   /** The time handlers run at: an event's, or a solve's. */
   private time = 0;
 
@@ -380,14 +401,23 @@ export class GeneratedNetlistSolver {
 
   stateKeys(): readonly string[] {
     return [
-      'v', 'inputG', 'inputValues', 'now', 'groups', 'switches', 'gates', 'logics', 'params',
+      'v', 'inputG', 'inputValues', 'now', 'groups', 'switches', 'params',
       'logicStates', 'curQ', 'newQ', 'version', 'heapTime', 'heapNet', 'heapVersion', 'heapSeq', 'heapSize', 'seq',
-      'started', 'time',
+      'started', 'time', 'nowAt', 'frontierValue', 'frontierAt', 'watchAt', 'sourceParams',
     ];
   }
 
-  constructor(plan: GeneratedNetlistPlanData, rate: number) {
+  /** A diagnostic run's sink for every solve (`mamekit levels --solves`), and the groups it has named. */
+  private readonly solves?: { from?: number; until: number; write(line: string): void };
+  private readonly nodeNames?: readonly string[];
+  private named?: Uint8Array;
+
+  constructor(plan: GeneratedNetlistPlanData, rate: number, solves?: { from?: number; until: number; write(line: string): void }) {
     this.rate = rate;
+    if (solves) {
+      this.solves = solves;
+      if (plan.nodeNames) this.nodeNames = plan.nodeNames;
+    }
     // netlist_time::from_fp(1 / m_freq): whole quanta, cut short.
     this.maxStep = netlistTicks(1 / (plan.frequency ?? 48000)) * NETLIST_TIME_QUANTUM;
     this.inputs = plan.inputs;
@@ -398,6 +428,12 @@ export class GeneratedNetlistSolver {
     this.nrLoops = plan.nrLoops;
     if (plan.dynamic) this.dynamic = plan.dynamic;
     this.v = new Float64Array(plan.nodes);
+    this.watchAt = new Float64Array(plan.groups.length).fill(Infinity);
+    this.nowAt = new Float64Array(plan.groups.length).fill(Infinity);
+    this.sourceParams = new Uint8Array(plan.logicInputs.length);
+    this.frontierTo = Int32Array.from(plan.frontiers, frontier => frontier.to);
+    this.frontierValue = new Float64Array(plan.frontiers.length);
+    this.frontierAt = new Float64Array(plan.frontiers.length).fill(Infinity);
     const logicNets = plan.logicNets ?? 0;
     this.logic = plan.logic ?? [];
     this.curQ = new Uint8Array(logicNets);
@@ -439,7 +475,7 @@ export class GeneratedNetlistSolver {
       drives: [],
       diodes: [],
       bjts: [],
-      frontiers: plan.frontiers.filter(frontier => nodes.includes(frontier.from)),
+      frontiers: plan.frontiers.map((frontier, index) => ({ ...frontier, index })).filter(frontier => nodes.includes(frontier.from)),
       dsws: [],
       currents: [],
       dacs: [],
@@ -556,8 +592,7 @@ export class GeneratedNetlistSolver {
         }
         case 'logic': {
           const made = drive(element, state, element.vcc, element.gnd);
-          if (element.param !== undefined) this.logics[plan.logicInputs.indexOf(element.param)] = made;
-          if (element.net !== undefined) this.listeners[element.net]!.push({ kind: 'drive', drive: made });
+          this.listeners[element.net]!.push({ kind: 'drive', drive: made });
           break;
         }
         case 'dsw': {
@@ -574,9 +609,6 @@ export class GeneratedNetlistSolver {
           if (element.param !== undefined) this.params[(plan.paramInputs ?? []).indexOf(element.param)] = made;
           break;
         }
-        case 'gate':
-          this.gates.push({ input: element.input, vdd: element.vdd, vss: element.vss, ivl: element.ivl, ivh: element.ivh, drive: drive(element, state, element.vdd, element.vss) });
-          break;
       }
     }
     // A netlist's reset calls update_param on every device, and a resistor's
@@ -589,6 +621,31 @@ export class GeneratedNetlistSolver {
       const state = this.groups[group]!;
       state.next = state.capacitors.length ? NETLIST_MIN_TS_TS : NETLIST_TIME_QUANTUM;
     }
+    // Then the startup pass runs every terminal's handler once
+    // (netlist_state_t::reset, strategy 0): a two-terminal's is solve_now,
+    // which at time zero has nothing to solve but still reschedules a group
+    // that steps in time, a whole step on. And an analog output's reset push
+    // (an ANALOG_INPUT's value, an opamp's supply rails) reaches the devices
+    // on its rail a quantum later: each of their groups solves there, and is
+    // rescheduled the same way. MAME's Mario solved every group at 100 ps;
+    // ours waited for MIN_TS_TS, and the capacitors' first step was ten times
+    // as long (#309).
+    for (const state of this.groups) if (state.capacitors.length) state.next = this.solveNowStep();
+    const pushed = new Set(plan.pushedRails ?? []);
+    plan.elements.forEach((element, index) => {
+      const home = homes[index];
+      if (home !== undefined && netlistElementTerminals(element).some(pin => pushed.has(pin))) this.nowAt[home] = NETLIST_TIME_QUANTUM;
+    });
+    // A stream's ANALOG_INPUT (`volts`) is a pushed rail too, at each sample:
+    // its groups are the ones with a device on it.
+    this.voltsGroups = plan.inputs.map(input => {
+      if (input.kind !== 'volts') return [];
+      const touched = new Set<number>();
+      plan.elements.forEach((element, index) => {
+        if (homes[index] !== undefined && netlistElementTerminals(element).includes(input.node!)) touched.add(homes[index]!);
+      });
+      return [...touched].sort((a, b) => a - b);
+    });
     // Each logic device listens to the nets it reads, and to the groups its
     // analog inputs are solved in.
     const watch = (device: number, node: number): void => {
@@ -599,7 +656,10 @@ export class GeneratedNetlistSolver {
       const listen = (net: number, handler: number, edge = 3): void => { this.listeners[net]!.push({ kind: 'device', device: index, handler, edge }); };
       switch (device.kind) {
         case 'source':
-          if (device.param !== undefined) this.sources[plan.logicInputs.indexOf(device.param)] = index;
+          if (device.param !== undefined) {
+            this.sources[plan.logicInputs.indexOf(device.param)] = index;
+            this.sourceParams[plan.logicInputs.indexOf(device.param)] = device.state ? 1 : 0;
+          }
           break;
         case 'table': for (const net of device.inputs) listen(net, 0); break;
         case 'threshold': watch(index, device.node); break;
@@ -627,18 +687,30 @@ export class GeneratedNetlistSolver {
     const at = fromMachineTime(seconds);
     const state = value ? 1 : 0;
     const source = this.sources[index];
-    if (source !== undefined) {
-      // nld_logic_input::update_param: its output pushes the new value.
-      const device = this.logic[source] as Extract<GeneratedNetlistLogicData, { kind: 'source' }>;
-      this.advance(at);
-      this.time = at;
-      this.push(device.net, state, device.delay);
-      return;
-    }
-    const entry = this.logics[index];
-    if (!entry || entry.state === state) return;
+    if (source === undefined) return;
+    // nld_logic_input::update_param: its output pushes the new value.
+    const device = this.logic[source] as Extract<GeneratedNetlistLogicData, { kind: 'source' }>;
+    this.sourceParams[index] = state;
     this.advance(at);
-    this.changeState(entry.group, at, () => { entry.state = state; });
+    this.time = at;
+    this.push(device.net, state, device.delay);
+  }
+
+  /**
+   * Whether writing `value` to a `NETLIST_LOGIC_INPUT` (`param` false) or a
+   * `NETLIST_INT_INPUT` leaves its parameter as it is. MAME's write then does
+   * nothing at all (netlist_mame_logic_input_device::write): no synchronize,
+   * so no stream update and no block cut short. Mario's sound CPU rewrites
+   * its lines constantly, and a block ended at each rewrite moved which solve
+   * a sample after it held (#309).
+   */
+  writeUnchanged(index: number, value: number, param = false): boolean {
+    if (param) {
+      const dac = this.params[index];
+      return !dac || dac.value === value;
+    }
+    const state = value ? 1 : 0;
+    return this.sources[index] === undefined || this.sourceParams[index] === state;
   }
 
   /** A `NETLIST_INT_INPUT`'s value (`m_audio_dac->write(data)`), from `at` seconds. */
@@ -665,9 +737,17 @@ export class GeneratedNetlistSolver {
       if (value === inputValues[index]) continue;
       inputValues[index] = value;
       this.advance(at);
-      const apply = input.kind === 'resistor'
-        ? () => { this.inputG[index] = 1 / Math.max(value, this.gmin); }
-        : () => { this.v[input.node!] = value; };
+      if (input.kind === 'volts') {
+        // nld_analog_input::update_param: the rail takes its value now, and
+        // the devices on it hear of it a quantum later (analog_output_t::push),
+        // each group solving then. As a change_state, Kung-Fu Master's MSM5205
+        // input solved its group at the sample itself, a tick early (#309).
+        this.v[input.node!] = value;
+        const at1 = onTicks(fromMachineTime(at) + NETLIST_TIME_QUANTUM);
+        for (const group of this.voltsGroups[index]!) if (this.nowAt[group]! > at1) this.nowAt[group] = at1;
+        continue;
+      }
+      const apply = () => { this.inputG[index] = 1 / Math.max(value, this.gmin); };
       const groups = this.inputGroups[index]!;
       if (!groups.length) apply();
       for (let g = 0; g < groups.length; g++) this.changeState(groups[g]!, at, g === 0 ? apply : () => {});
@@ -709,6 +789,25 @@ export class GeneratedNetlistSolver {
         if (groups[index]!.next <= limit && (due < 0 || groups[index]!.next < groups[due]!.next)) due = index;
       }
       const event = this.heapSize ? this.heapTime[0]! : Infinity;
+      // A group's watchers, due a quantum after its solve, go before a solve
+      // due at the same time: update_inputs queued them first.
+      let watch = -1;
+      for (let index = 0; index < groups.length; index++) {
+        if (this.watchAt[index]! <= limit && (watch < 0 || this.watchAt[index]! < this.watchAt[watch]!)) watch = index;
+      }
+      if (watch >= 0 && this.watchAt[watch]! <= event && (due < 0 || this.watchAt[watch]! <= groups[due]!.next + NETLIST_QUANTUM)) {
+        this.runWatchers(watch);
+        continue;
+      }
+      // A push heard on a rail: solve_now, after whatever was due before it.
+      let now = -1;
+      for (let index = 0; index < groups.length; index++) {
+        if (this.nowAt[index]! <= limit && (now < 0 || this.nowAt[index]! < this.nowAt[now]!)) now = index;
+      }
+      if (now >= 0 && this.nowAt[now]! <= event + NETLIST_QUANTUM && (due < 0 || this.nowAt[now]! <= groups[due]!.next + NETLIST_QUANTUM)) {
+        this.solveNow(now);
+        continue;
+      }
       if (event <= limit && (due < 0 || event <= groups[due]!.next)) {
         this.deliver();
         continue;
@@ -726,6 +825,34 @@ export class GeneratedNetlistSolver {
       // The next solve is a whole number of ticks on, on netlist time's grid.
       if (this.dynamic && state.next === planned) state.next = state.capacitors.length ? onTicks(time + step) : Infinity;
     }
+  }
+
+  /** A group's watchers, at the time their inputs' push lands. */
+  private runWatchers(group: number): void {
+    const time = this.time;
+    this.time = this.watchAt[group]!;
+    this.watchAt[group] = Infinity;
+    const watchers = this.groups[group]!.watchers;
+    for (let index = 0; index < watchers.length; index++) this.watched(watchers[index]!);
+    this.time = time;
+  }
+
+  /** What solve_now reschedules a group that steps in time to: the least step under DYNAMIC_TS, else a whole one. */
+  private solveNowStep(): number {
+    return this.dynamic ? this.dynamic.minStep : this.maxStep;
+  }
+
+  /**
+   * A push landing on a rail the group has a device on: it solves now
+   * (matrix_solver_t::solve_now), and one that steps in time is rescheduled
+   * from here.
+   */
+  private solveNow(group: number): void {
+    const at = this.nowAt[group]!;
+    this.nowAt[group] = Infinity;
+    const state = this.groups[group]!;
+    this.solve(group, at);
+    if (state.capacitors.length) state.next = onTicks(at + this.solveNowStep());
   }
 
   /**
@@ -996,11 +1123,44 @@ export class GeneratedNetlistSolver {
 
   /** matrix_solver_t::solve at `at`: one backward Euler step since the group's last. */
   private solve(group: number, at: number): number {
+    if (!this.solves || at >= this.solves.until || at < (this.solves.from ?? 0)) return this.solveGroup(group, at);
+    const before = this.groups[group]!.lastStep;
+    const next = this.solveGroup(group, at);
+    this.traceSolve(group, before === this.groups[group]!.lastStep ? undefined : at, next);
+    return next;
+  }
+
+  /** A solve as MAMEKIT_NETLIST's `S` line: ticks, the group, its next step, its nets' voltages. */
+  private traceSolve(group: number, at: number | undefined, next: number): void {
+    const { nodes } = this.groups[group]!.matrix;
+    if (!this.named) this.named = new Uint8Array(this.groups.length);
+    if (!this.named[group]) {
+      this.named[group] = 1;
+      nodes.forEach((node, k) => this.solves!.write(`N g${group} ${k} ${this.nodeNames?.[node] ?? node}`));
+    }
+    let line = `S ${at === undefined ? '-' : Math.round(at / NETLIST_TIME_QUANTUM)} g${group} - ${Math.round(next / NETLIST_TIME_QUANTUM)}`;
+    for (let k = 0; k < nodes.length; k++) line += ` ${this.v[nodes[k]!]}`;
+    this.solves!.write(line);
+  }
+
+  private solveGroup(group: number, at: number): number {
     const state = this.groups[group]!;
-    const h = at - state.lastStep;
+    // The step as MAME takes it: whole ticks since the last solve, times the
+    // tick (ptime::as_fp). The difference of the two times in seconds is a
+    // few ulps off it, and at Mario's 22.8 ms that moved a dynamic step's
+    // rounding by a tick (#309).
+    const h = Math.round((at - state.lastStep) / NETLIST_TIME_QUANTUM) * NETLIST_TIME_QUANTUM;
     if (h < NETLIST_QUANTUM) return this.dynamic ? this.dynamic.minStep : this.maxStep;
     state.lastStep = at;
     const v = this.v;
+    // Every frontier output that has landed by now.
+    const frontierAt = this.frontierAt;
+    for (let f = 0; f < frontierAt.length; f++) {
+      if (frontierAt[f]! <= at + NETLIST_QUANTUM) {
+        v[this.frontierTo[f]!] = this.frontierValue[f]!;
+        frontierAt[f] = Infinity;
+      }
+    }
     // backup(): the voltages the step's error estimate differences against.
     if (state.lastV) for (let row = 0; row < state.matrix.size; row++) state.lastV[row] = v[state.matrix.nodes[row]!]!;
     const { gmin, reltol, vntol, nrLoops } = this;
@@ -1031,11 +1191,21 @@ export class GeneratedNetlistSolver {
       }
       if (!moved) break;
     }
+    // A frontier's input is an analog input on this group's net: the
+    // solver's update_inputs pushes it, its handler runs a quantum later and
+    // sets the output rail then (nld_frontier). Nothing on that rail
+    // re-solves, so a group solving at this same time still reads the old
+    // value. Copied at once, Mario's mixer took the DAC's newest level a
+    // step early (#309).
     const frontiers = state.frontiers;
-    for (let f = 0; f < frontiers.length; f++) v[frontiers[f]!.to] = v[frontiers[f]!.from]!;
-    // Controls read the nets as they now stand: nld_4066's handler, and each
-    // gate's a_to_d proxy with its family's thresholds. A change is the
-    // switched group's own change_state, at this time.
+    for (let f = 0; f < frontiers.length; f++) {
+      const frontier = frontiers[f]!;
+      if (this.frontierAt[frontier.index]! <= at) v[this.frontierTo[frontier.index]!] = this.frontierValue[frontier.index]!;
+      this.frontierValue[frontier.index] = v[frontier.from]!;
+      this.frontierAt[frontier.index] = at + NETLIST_TIME_QUANTUM;
+    }
+    // Controls read the nets as they now stand (nld_4066's handler). A change
+    // is the switched group's own change_state, at this time.
     for (let index = 0; index < this.switches.length; index++) {
       const s = this.switches[index]!;
       const supply = v[s.vdd]! - v[s.vss]!;
@@ -1043,22 +1213,11 @@ export class GeneratedNetlistSolver {
       const closed = control < 0.45 * supply ? false : control > 0.55 * supply ? true : s.closed;
       if (closed !== s.closed) this.changeState(s.group, at, () => { s.closed = closed; });
     }
-    for (let index = 0; index < this.gates.length; index++) {
-      const gate = this.gates[index]!;
-      const supply = v[gate.vdd]! - v[gate.vss]!;
-      const input = v[gate.input]! - v[gate.vss]!;
-      const drive = gate.drive;
-      const next = input > supply * gate.ivh ? 0 : input < supply * gate.ivl ? 1 : drive.state;
-      if (next !== drive.state) this.changeState(drive.group, at, () => { drive.state = next; });
-    }
-    // The logic devices reading this group's nets (matrix_solver_t::update_inputs).
-    const watchers = state.watchers;
-    if (watchers.length) {
-      const time = this.time;
-      this.time = at;
-      for (let index = 0; index < watchers.length; index++) this.watched(watchers[index]!);
-      this.time = time;
-    }
+    // The logic devices reading this group's nets hear of it a quantum on:
+    // matrix_solver_t::update_inputs pushes each analog input's proxy, and a
+    // push lands a quantum later (analog_output_t::push). Run at the solve,
+    // Mario's 74123 ended its discharge at 210 ticks where MAME's did at 211.
+    if (state.watchers.length) this.watchAt[group] = at + NETLIST_TIME_QUANTUM;
     return this.dynamic && state.capacitors.length ? this.nextStep(state, h) : this.maxStep;
   }
 

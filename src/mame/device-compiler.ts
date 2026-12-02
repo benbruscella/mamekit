@@ -15,6 +15,7 @@ import { normalizeMameExecutionSource } from './execution-source.ts';
 import { braceBody, initializerItems, objectMacros, stripCppComments } from './initializer.ts';
 import { isWideType, markWidePrecision } from './wide-precision.ts';
 import { markAttotimeComparisons, markAttotimeFactoryProducts, markExactAttotime } from './exact-attotime-marking.ts';
+import { markSinglePrecision } from './float-precision.ts';
 import { monomorphizeClassTemplate } from './function-template.ts';
 import { compileMameHandler } from './handler-ir.ts';
 import { walkExpressions, walkOperations } from '../ir/walk.ts';
@@ -537,11 +538,18 @@ export function compileMameDevice(
     resolveIntegerReferenceOverloads(device);
     attachLibraryFunctions(mameSrc, device);
     attachStateEntries(mameSrc, device);
-    // Before the 64-bit pass, which takes an attotime's `m_attoseconds`
-    // (attoseconds_t, an s64) as 64-bit once it is marked.
-    markExactAttotime(device);
-    markAttotimeFactoryProducts(device);
-    markAttotimeComparisons(device);
+  }
+  // Attotime's rules read only the compiled IR, so they hold for a device
+  // read through a source transform too: the floppy drive (floppy-compiler)
+  // steps `m_revolution_start_time += m_rev_time` a revolution at a time, and
+  // in doubles the 1541's flux drifted a bit cell from MAME's (#309).
+  // Before the 64-bit pass, which takes an attotime's `m_attoseconds`
+  // (attoseconds_t, an s64) as 64-bit once it is marked.
+  markExactAttotime(device);
+  markAttotimeFactoryProducts(device);
+  markAttotimeComparisons(device);
+  markSinglePrecision(device);
+  if (!options.transformSource) {
     markDeviceWidePrecision(mameSrc, device);
     if (device.sourceFiles.some(file => /\.h$/.test(file) && existsSync(join(mameSrc, file)) &&
       /^\s*(?:int|u\d+|uint\d+_t)\s+(?:\w+\s*,\s*)*m_inst_substate\b/m.test(readFileSync(join(mameSrc, file), 'utf8')))) {

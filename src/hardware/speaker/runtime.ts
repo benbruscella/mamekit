@@ -1253,7 +1253,8 @@ export function installStreamAudioRuntime(context: SoundRuntimeContext): SoundRu
     }
   }
   const netlist = sound.netlist && netlistTag ? {
-    solver: new GeneratedNetlistSolver(sound.netlist, sound.netlistRate && sound.netlistRate > 0 ? sound.netlistRate : STREAM_AUDIO_RATE),
+    solver: new GeneratedNetlistSolver(sound.netlist, sound.netlistRate && sound.netlistRate > 0 ? sound.netlistRate : STREAM_AUDIO_RATE,
+      context.netlistSolves),
     tag: netlistTag,
     ...(sound.netlistRate ? { rate: sound.netlistRate } : {}),
     feeds: (sound.routes ?? []).filter(route => route.target === netlistTag && tags[route.chip] !== undefined)
@@ -1267,6 +1268,7 @@ export function installStreamAudioRuntime(context: SoundRuntimeContext): SoundRu
   // live once it is bound, which is what `if (m_audio_BD)` asks.
   (sound.netlistLogicInputs ?? []).forEach((input, index) => {
     const send = (value: number): number => {
+      if (netlist?.solver.writeUnchanged(index, value)) return 0;
       const seconds = context.time?.() ?? 0;
       mixer.renderTo?.(seconds);
       netlist?.solver.writeLogic(index, value, seconds);
@@ -1289,9 +1291,11 @@ export function installStreamAudioRuntime(context: SoundRuntimeContext): SoundRu
   (sound.netlistParamInputs ?? []).forEach((input, index) => {
     const device = {
       write: (data: number): number => {
+        const value = ((data >>> input.shift) & input.mask) >>> 0;
+        if (netlist?.solver.writeUnchanged(index, value, true)) return 0;
         const seconds = context.time?.() ?? 0;
         mixer.renderTo?.(seconds);
-        netlist?.solver.writeParam(index, ((data >>> input.shift) & input.mask) >>> 0, seconds);
+        netlist?.solver.writeParam(index, value, seconds);
         return 0;
       },
     };

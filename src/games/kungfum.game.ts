@@ -59,9 +59,9 @@ export const kungfum = sourceTarget({
     audio: {
       writes: 4600797,
       nonzeroWrites: 1608479,
-      writeHash: 'bb548fc5',
-      pcmHash: 'c8614d01',
-      rms: 0.040371,
+      writeHash: '0bf345be',
+      pcmHash: 'd41a1fb8',
+      rms: 0.040374,
     },
   },
 });

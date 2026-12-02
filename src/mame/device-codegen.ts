@@ -4176,6 +4176,8 @@ function wrapType(value: string, valueType?: string): string {
   if (normalized === 's16' || normalized === 'int16_t' || normalized === 'short') return `((${value}) << 16 >> 16)`;
   if (normalized === 'u32' || normalized === 'uint32_t') return `((${value}) >>> 0)`;
   if (normalized === 'int' || normalized === 's32' || normalized === 'int32_t') return `((${value}) | 0)`;
+  // As the interpreter's valueWrapper: a float is single precision.
+  if (normalized === 'float') return `Math.fround(${value})`;
   return value;
 }
 

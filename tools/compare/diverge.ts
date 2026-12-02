@@ -372,8 +372,14 @@ if (options.has('--events')) {
   } else {
     // MAME's trace covers a frame either side of the window; ours is the window.
     const mine = coreEvents(parseTrace(readFileSync(oursPath, 'utf8')));
-    const from = Math.min(...mine.map(event => event.time));
-    const to = Math.max(...mine.map(event => event.time));
+    // A loop, not a spread: a window of tens of thousands of events
+    // overflows the stack as arguments.
+    let from = Infinity;
+    let to = -Infinity;
+    for (const event of mine) {
+      if (event.time < from) from = event.time;
+      if (event.time > to) to = event.time;
+    }
     const theirs = coreEvents(parseTrace(readFileSync(tracePath, 'utf8'))).filter(event => event.time >= from - 1e-9 && event.time <= to + 1e-9);
     const result = compareEvents(theirs, mine);
     const micros = (seconds: number) => `${(seconds * 1e6).toFixed(3)} us`;

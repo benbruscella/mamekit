@@ -36,6 +36,8 @@ export interface SoundRuntimeContext {
   observeStreams?: readonly string[];
   /** Told of every stream update: the device, its rate, and each output's samples (a diagnostic run only). */
   streamSamples?(tag: string, rate: number, outputs: readonly Float64Array[], count: number): void;
+  /** Told of every netlist solve until `until` seconds (a diagnostic run only). */
+  netlistSolves?: { from?: number; until: number; write(line: string): void };
   /** Position within the current video frame, so writes keep their timing. */
   fraction(): number;
   /** Scheduler time, including the running instruction. */

@@ -24,6 +24,12 @@
  *                        away, and the first sample that differs. A stream
  *                        that is the same samples is the same chip, so the
  *                        first that is not is where a sound difference starts
+ *   --solves [[from-]to] the netlist solve by solve (needs the instrumented
+ *                        build, as --chips): each MAME solver's solves over
+ *                        that machine time, in seconds (default 0-0.05), set beside the group of
+ *                        ours its nets are, by net name, and the first solve
+ *                        whose time, next step or voltages differ. The two
+ *                        logs are kept as mame-solves.txt and ours-solves.txt
  *
  * Ours: every chip's stream as it reaches the speaker
  * (MAMEKIT_OBSERVE_STREAMS), its RMS per window, from `mamekit against
@@ -52,11 +58,14 @@ import type { RunReport } from './report.ts';
 
 const argv = process.argv.slice(2);
 const valued = new Set(['--window', '--frames', '--input', '--scenario', '--against', '--dist']);
+/** Options whose value may be left out. */
+const optionallyValued = new Set(['--solves']);
 const positional: string[] = [];
 const options = new Map<string, string>();
 for (let index = 0; index < argv.length; index++) {
   const arg = argv[index]!;
   if (!arg.startsWith('--')) positional.push(arg);
+  else if (optionallyValued.has(arg)) options.set(arg, /^[\d.]+(?:-[\d.]+)?$/.test(argv[index + 1] ?? '') ? argv[++index]! : '');
   else options.set(arg, valued.has(arg) ? argv[++index]! : '');
 }
 const [target, title] = positional;
@@ -99,8 +108,13 @@ const shared = [
 // MAME's own chips (--chips): the instrumented build writes each stream to a folder.
 const streamsDir = join(scratch, 'mame-streams');
 const ourStreamsDir = join(scratch, 'ours-streams');
+const mameSolves = join(scratch, 'mame-solves.txt');
+const ourSolves = join(scratch, 'ours-solves.txt');
+const [solvesFrom, solvesUntil] = (options.get('--solves') || '0.05').includes('-')
+  ? options.get('--solves')!.split('-') as [string, string]
+  : ['0', options.get('--solves') || '0.05'];
 let chipsMame: string | undefined;
-if (options.has('--chips')) {
+if (options.has('--chips') || options.has('--solves')) {
   const contract = (await loadGenerationGameContracts()).find(candidate => candidate.game === target);
   const driver = (contract as { driver?: string } | undefined)?.driver;
   if (!driver) throw new Error(`${target} has no acceptance contract naming its driver`);
@@ -123,7 +137,13 @@ function against(extra: string[], name: string): Promise<RunReport> {
     const child = spawn(process.execPath, [cliEntry, 'against', target!, ...shared, ...extra,
       ...(instrumented ? ['--mame', chipsMame!, '--no-mame-cache'] : []), '--out', out],
       { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'],
-        env: instrumented ? { ...process.env, MAMEKIT_STREAMS: streamsDir, MAMEKIT_STREAM_SAMPLES: ourStreamsDir } : process.env });
+        env: !instrumented ? process.env : {
+          ...process.env, MAMEKIT_STREAMS: streamsDir, MAMEKIT_STREAM_SAMPLES: ourStreamsDir,
+          ...(options.has('--solves') ? {
+            MAMEKIT_NETLIST: mameSolves, MAMEKIT_NETLIST_SOLVES: ourSolves,
+            MAMEKIT_NETLIST_FROM: solvesFrom, MAMEKIT_NETLIST_TO: solvesUntil,
+          } : {}),
+        } });
     let output = '';
     child.stdout.on('data', chunk => { output += chunk; });
     child.stderr.on('data', chunk => { output += chunk; });

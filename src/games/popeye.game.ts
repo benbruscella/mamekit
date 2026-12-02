@@ -27,8 +27,8 @@ export const popeye = sourceTarget({
     audio: {
       writes: 960960,
       nonzeroWrites: 960960,
-      writeHash: 'fc201862',
-      pcmHash: '230624b8',
+      writeHash: 'b1490f86',
+      pcmHash: '1395beb6',
       rms: 0.249278,
     },
   },

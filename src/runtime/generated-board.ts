@@ -33,6 +33,7 @@ import {
   setGeneratedTimerTrace,
   withExclusiveTimerDelivery,
   withPreciseTimerDelivery,
+  withExactTimerDeliveryEnd,
   withGeneratedPresentTime,
   type Device,
   type GeneratedMemoryBank,
@@ -1605,8 +1606,10 @@ class IrBoard implements Board {
     // card's processor executes.
     const cardClocks = new Map([...cardClockDevices.keys()].map(tag =>
       [tag, machine.execution.cpus.find(candidate => candidate.tag === tag)!]));
-    const tickCardDevices = (cpuTag: string, cycles: number): void => {
-      if (!(cycles > 0)) return;
+    // Cycles a card's devices already have, given before the processor ran
+    // them (leadCardTimers).
+    const cardLead = new Map<string, number>();
+    const deliverCardCycles = (cpuTag: string, cycles: number): void => {
       const devices = cardClockDevices.get(cpuTag);
       if (!devices) return;
       const seconds = cycles * this.secondsPerCycleOf(cardClocks.get(cpuTag)!);
@@ -1616,6 +1619,40 @@ class IrBoard implements Board {
       } finally {
         endGeneratedTimerDelivery(outer);
       }
+    };
+    const tickCardDevices = (cpuTag: string, cycles: number): void => {
+      if (!(cycles > 0)) return;
+      const lead = cardLead.get(cpuTag) ?? 0;
+      if (lead > 0) {
+        const used = Math.min(lead, cycles);
+        cardLead.set(cpuTag, lead - used);
+        cycles -= used;
+        if (!(cycles > 0)) return;
+      }
+      deliverCardCycles(cpuTag, cycles);
+    };
+    // The cycle a card's processor is about to run, given to its devices'
+    // timers first, as leadTimers does for the board's: MAME runs a cycle
+    // only once its round reaches the cycle's end, so a timer inside it fires
+    // first. The 1541 stepped its head from a cycle that began before the GCR
+    // decoder's tick; MAME's decoder ticked, then rolled back to the step's
+    // time (the cycle's start, which machineSeconds still answers), and its
+    // next byte came 1.4 us before ours.
+    // While the cycle runs, a timer armed in it counts from the cycle's start,
+    // as MAME's from `machine().time()`, not from the devices a cycle on
+    // (setGeneratedTimerArmLead): counted from them, the 1541's VIA timer 1
+    // fired a cycle late and the drive took its IRQ an instruction late.
+    // Answers the arming hook to put back once the cycle has run.
+    const leadCardTimers = (cpuTag: string): (() => number) | undefined => {
+      if ((cardLead.get(cpuTag) ?? 0) === 0) {
+        withExactTimerDeliveryEnd(this.frameRunner?.runningLocalExact(1),
+          () => withPreciseTimerDelivery(() => deliverCardCycles(cpuTag, 1)));
+        cardLead.set(cpuTag, 1);
+      }
+      const seconds = this.secondsPerCycleOf(cardClocks.get(cpuTag)!);
+      const outer = setGeneratedTimerArmLead(() =>
+        (outer?.() ?? 0) + ((cardLead.get(cpuTag) ?? 0) > 0 ? seconds : 0));
+      return outer;
     };
     const tickGeneratedDevices = (seconds: number): void => {
       if (!(seconds > 0)) return;
@@ -3273,7 +3310,15 @@ class IrBoard implements Board {
     const nestedInRounds = machine.execution.perfectQuantum === true && machine.execution.perfectQuantumTag !== undefined &&
       machine.execution.cpus.length > 1 &&
       (machine.execution.executeDevices ?? []).every(entry => machine.execution.cpus.some(cpu => cpu.tag === entry.tag));
-    if (nested.length && leader && !nestedInRounds) {
+    // Without a perfect quantum they run in the round as a hosted MCU does
+    // (roundHosted, below): after the board's processors, so an access from
+    // the first stands where the last round left them. Super Mario Kart polls
+    // the DSP-1's status every 2.4 us; MAME's uPD7725, half a microsecond
+    // behind the 5A22 that overran the round, still read busy where ours,
+    // run up to the access, read ready, and the race's track data diverged
+    // from frame 84 (#309).
+    const nestedRounded = nestedInRounds || machine.execution.perfectQuantum !== true;
+    if (nested.length && leader && !nestedRounded) {
       // Where their cycle counts start, on the leader's clock: built with the
       // board, so a board built to load a state into starts from the same
       // point, and each device saves its own count (executedCycles).
@@ -3356,7 +3401,7 @@ class IrBoard implements Board {
       autonomousProcessors.push(roundProcessor(processor.tag, device, runner,
         () => enabled() ? undefined : 'eating'));
     }
-    if (nestedInRounds) {
+    if (nestedRounded) {
       for (const entry of nested) autonomousProcessors.push(roundProcessor(entry.tag, entry.device, entry.runner, undefined));
     }
     this.roundProcessors = autonomousProcessors;
@@ -4165,6 +4210,8 @@ class IrBoard implements Board {
         // a slice under a perfect quantum: the timers go first (leadTimers).
         const leadsTimers = specification.tag === timerClockCpu?.tag &&
           machine.execution.perfectQuantum === true && this.suspendsMidInstruction(specification);
+        const leadsCardTimers = cardClockDevices.has(specification.tag) &&
+          machine.execution.perfectQuantum === true && this.suspendsMidInstruction(specification);
         const spaceReads = (): number => (core ??= this.cpus.get(specification.tag) as typeof core)?.device?.spaceReads ?? 0;
         return {
         tag: specification.tag,
@@ -4209,12 +4256,19 @@ class IrBoard implements Board {
             if (leadsTimers && cycles === 1 && stalled === 0 && this.frameRunner.lockstepping) {
               leadTimers(timerSecondsPerCycle());
             }
+            const leadsCard = leadsCardTimers && cycles === 1 && stalled === 0 && this.frameRunner.lockstepping;
+            const armOuter = leadsCard ? leadCardTimers(specification.tag) : undefined;
             this.coreExecuting = true;
             const watched = machine.execution.perfectQuantum === true;
             const readsBefore = watched ? activity.reads + spaceReads() : 0;
-            const executed = stalled + (cycles > stalled
-              ? (core ??= this.cpus.get(specification.tag))!.run(cycles - stalled)
-              : 0);
+            let executed: number;
+            try {
+              executed = stalled + (cycles > stalled
+                ? (core ??= this.cpus.get(specification.tag))!.run(cycles - stalled)
+                : 0);
+            } finally {
+              if (leadsCard) setGeneratedTimerArmLead(armOuter);
+            }
             this.coreExecuting = outerExecuting;
             this.currentLineFraction = 0;
             this.soundRuntime?.tickCpu?.(specification.tag, executed);
@@ -5169,6 +5223,17 @@ class IrBoard implements Board {
     }
     const earliest = this.soonestPreciseAt;
     if (earliest === Infinity) return;
+    // Where rounds end at timers, never inside one: MAME fires a timer once
+    // every processor has run its round up to it, and a processor run after
+    // the one past it can still pull the round back short. Fired when the
+    // 5A22's last instruction ran past it, Super Mario Kart's OAM-reset timer
+    // no longer ended the round MAME's ends at, the rounds after stood a
+    // quarter of a microsecond off MAME's grid, and the DSP-1 left a wait two
+    // instructions early (#309). Nor at the round's end, where the beam is
+    // caught up to the processor that ran furthest: that is past the
+    // round's target, and the hblank timer fired a quarter of a microsecond
+    // before its time. The next round's start fires it.
+    if (this.roundTimers) return;
     const now = this.machineSeconds();
     if (earliest > now) return;
     const due = [...this.pendingTimers]
@@ -6903,6 +6968,7 @@ class IrBoard implements Board {
         : sinks.soundWrite(offset, data, frac, method, left, right)),
       ...(sinks.observeStreams?.length ? { observeStreams: sinks.observeStreams } : {}),
       ...(sinks.streamSamples ? { streamSamples: sinks.streamSamples } : {}),
+      ...(sinks.netlistSolves ? { netlistSolves: sinks.netlistSolves } : {}),
       fraction: () => this.soundFraction(),
       time: () => this.machineSeconds(),
       deviceTime: tag => this.roundDeviceSeconds(tag),

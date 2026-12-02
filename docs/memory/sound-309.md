@@ -1,6 +1,6 @@
 ---
 name: sound-309
-description: "#309 sound rows (2026-12-02): four mix-stage causes found with `levels --chips` sample comparison, none in a chip; the netlist device's exact I/O rule; open: frogger first 3 samples, mario netlist"
+description: "#309 sound rows (2026-12-02/03): mix-stage causes found with `levels --chips`, none in a chip; the netlist device's exact I/O and startup rules; all six netlist machines the same samples via `levels --solves`; legacy direct-gate shortcut removed"
 metadata:
   type: project
 ---
@@ -34,7 +34,17 @@ metadata:
    - `change_state`: a group with capacitors solves at now, then applies, then reschedules after MIN_TS_TS. Any other group reschedules after one quantum.
    - Machine time truncates to ticks (`nltime_from_attotime`). `from_fp` rounds to the nearest tick. The dynamic step is max(from_fp(max(sqrt(lte/|DD2|), min_ts)), 2 ticks).
    - Pitfall: the periodic block end must be `floor(blocks*rate/50)`. `floor((blocks/50)*rate)` shifted 1942 by one sample at 5.565 s.
-   - Mario is not yet the same samples. Next step: a netlist-solve event in the MAME patch.
+   - Closed 2026-12-03 with `levels --solves` (below).
+
+10. **Netlist solve by solve (2026-12-03): all six netlist machines the same samples** (1942, frogger, scramble, popeye, mario, kungfum). `levels <t> --chips --solves [from-]to` runs MAME's instrumented build, which logs every matrix solve (`N` solver nets, `S time solver source[:caller] next volts...`), `O` outputs and `B` blocks. Ours writes the same (`MAMEKIT_NETLIST_SOLVES`). There is no built-in diff yet: map groups to solvers by net name and find the first differing solve (a scratch script did it). Rules it found, all from MAME's source:
+   - Startup: strategy 0 runs every terminal handler, so a capacitor's `solve_now` at time 0 reschedules its group a whole step (maxStep, or minStep with dynamic steps). This overrides the resistors' MIN_TS_TS change_state; a group with no capacitor keeps the change_state schedule.
+   - `analog_output_t::push` sets the rail now and notifies one quantum later; the elements on it then `solve_now` their group (`nowAt`, `solveNow`). That covers opamp VREF/VH/VL (`pushedRails`) and non-zero ANALOG_INPUT rails at startup, and stream `volts` inputs.
+   - Frontier outputs, and analog inputs read by logic (watchers), land one quantum after the solve.
+   - `nld_logic_input` starts low and pushes its value 1 ns later, at reset and at each write. Inputs MAME writes only on a change (`v != param`): `writeUnchanged` skips the rest, so no block ends.
+   - The opamp's EBUF keeps RO = 1 Ω (update_param order reruns VCCS::reset with the old gain factor). BJT CJE/CJC are ordinary capacitors. Step h is whole ticks.
+   - The **legacy shortcut** (logic inputs and inverters lowered straight onto analog nets as `gate` and direct `logic` elements) is deleted. Every logic device now runs behind MAME's proxies, and Scramble's 9.194 s difference went with it.
+   - kungfum's last difference was not the netlist: `m62_flipscreen_w` writes SINH through `m_audio->m_audio_SINH`, which resolved to an unknown name and tested null. The interpreter now resolves a hosted device's finder through its host finder (`childFinders` in src/ir/execute.ts, from the plan's `hostTag` and `member`). Pattern: a solve MAME starts with `change_state` that ours lacks means an input write is missing.
+   - Pitfall: `trace <target>` resets the MAME worktree to the exported patch. Run `trace --export` after editing the patch, before building.
 
 **Speed (the user: "it's so slow"):** use `mamekit sweep --jobs 8` (18 min) to find moved goldens, never the serial matrix (68 min); `record-goldens --from-sweep <dir> <contracts>` writes them without a rerun; `test:games:matrix --jobs N` for the gate; run unit tests beside the sweep. Our stream files now pad silent updates, so `levels --chips` aligns a stream that starts late.
 
@@ -43,8 +53,7 @@ metadata:
 **Results:** timeplt 1.60/1.60, tutankhm 4.85/4.85, qix 2.34/2.34, 1942 6.37/6.36, btime 3.21/3.16, travrusa 4.16/4.00 (onsets ours/MAME).
 
 **Still open:**
-- Frogger/Scramble/Popeye power-on: the first 1 to 3 netlist samples still differ (frogger sample 0 MAME -0.00034, ours 0.053; swing -3.758 vs -3.881), then within 2e-6. It is the reset order of the CD4066 gates, TTL proxies and UA741 model at the 1 ns first solve. Reading the source did not settle it; the tool for it would be a netlist-solve event in the MAME patch (node voltages per solve). Not done.
-- mario `snd_nl` -31.8 dB (item 9). kungfum `snd_nl` -28.6 dB (first samples, as frogger).
+- Netlist rows closed (item 10). Mario's run past 27.8 s has ulp-level matrix differences (-81 dB).
 - Our per-chip rows in the levels table (the `<tag>.stream` soundWrites) are level-change logs, not samples; trust the sample comparison, not those rows.
 - MAME's stream ids are in the file name (`_snd_nl.9.0.f32`): device, stream id, output.
 

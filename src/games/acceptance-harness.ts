@@ -373,6 +373,21 @@ export async function runGameAcceptance(
     }
     files.made += count;
   };
+  // MAMEKIT_NETLIST_SOLVES=<file>: every netlist solve from MAMEKIT_NETLIST_FROM
+  // (default 0) to MAMEKIT_NETLIST_TO seconds (default 0.05), in the
+  // instrumented MAME's MAMEKIT_NETLIST form.
+  const netlistSolveFile = process.env.MAMEKIT_NETLIST_SOLVES;
+  const netlistSolves = netlistSolveFile ? (() => {
+    writeFileSync(netlistSolveFile, '');
+    const lines: string[] = [];
+    const flush = () => { if (lines.length) appendFileSync(netlistSolveFile, `${lines.join('\n')}\n`); lines.length = 0; };
+    process.on('exit', flush);
+    return {
+      from: Number(process.env.MAMEKIT_NETLIST_FROM ?? 0),
+      until: Number(process.env.MAMEKIT_NETLIST_TO ?? 0.05),
+      write: (line: string) => { lines.push(line); if (lines.length >= 4096) flush(); },
+    };
+  })() : undefined;
   /** Set while the save-state round trip replays; its writes go here instead. */
   let replayWrites: SoundWrite[] | undefined;
   const pendingMutes: { muted: boolean; frac: number }[] = [];
@@ -399,6 +414,7 @@ export async function runGameAcceptance(
         if (!replayWrites) pendingMutes.push({ muted, frac });
       },
       ...(streamSampleDir ? { streamSamples: writeStreamSamples } : {}),
+      ...(netlistSolves ? { netlistSolves } : {}),
       // A gate on one chip of the mix names its stream: `tms.stream`.
       // MAMEKIT_OBSERVE_STREAMS=1 watches every chip, so a silent board's
       // report says which of its streams rendered anything.
