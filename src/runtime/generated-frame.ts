@@ -1021,6 +1021,16 @@ export class GeneratedFrameRunner {
     this.roundStart.set(base);
     this.roundFirstLine = lastLine - lines + 1;
     this.roundLines = lines;
+    // The lines being paid start where the first of them does. A round that
+    // crossed the last line's end left the base past it, inside these lines:
+    // measured from there, every line position in them (the device clock,
+    // the timers' bounds) was that much late. Up'n Down's SN76496 READY
+    // timer bounded a round 4 us after its expiry.
+    const firstIndex = endIndex - lines;
+    if (firstIndex >= 0 && firstIndex < vtotal) {
+      const lineStart = this.lineStartScratch.setPeriodsFrom(this.frameBase, firstIndex, this.linePeriod);
+      if (lineStart.before(base)) this.roundStart.set(lineStart);
+    }
     // Work posted outside any slice (a line callback, an event) is due now.
     this.onSynchronize?.('base');
     const periodic = this.periodicEvents.length > 0;
@@ -1328,6 +1338,7 @@ export class GeneratedFrameRunner {
   }
 
   private readonly nextLineScratch = new Attotime();
+  private readonly lineStartScratch = new Attotime();
   private readonly timerLineScratch = new Attotime();
 
   private lowerTarget(attos: number): boolean {
