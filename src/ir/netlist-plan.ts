@@ -66,5 +66,6 @@ export interface GeneratedNetlistPlanData {
   paramInputs?: string[];
   logicNets?: number;
   logic?: GeneratedNetlistLogicData[];
-  output: { node: number; mult: number; offset: number };
+  /** `gain`: the route to the speaker, which MAME applies after the stream, in the mix. */
+  output: { node: number; mult: number; offset: number; gain?: number };
 }

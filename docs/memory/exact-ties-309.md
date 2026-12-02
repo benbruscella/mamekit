@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: a413689f-3730-4ca0-a7e1-0c32b10f9557
-  modified: 2026-12-01T22:48:38.592Z
+  modified: 2026-12-02T10:13:06.201Z
 ---
 
 #309, 2026-12-02. Each was found with `mamekit diverge` plus a scratch probe of our side; each is exact against MAME afterwards (pictures and RAM over the whole contract).
@@ -18,6 +18,13 @@ metadata:
 - `time_until_pos` measures from a VBLANK start and time zero is one: the first `vblank_begin` is a frame after power-on, and `vblank_end` is armed from it. So the first pass of the vbend line ends nothing, and `frame_number()` is frames run minus one (Spectrum FLASH).
 - `vblank_end` calls registered VBLANK delegates before `frame_update` on an `UPDATE_AFTER_VBLANK` screen (K052109 `update_scroll`).
 - Between frames `machine().time()` is the scheduler base, not the CPU's overrun position: a host action there (tape Play) otherwise starts a cycle late.
+
+**Round grid rules (Elevator Action, 2026-12-02; RAM-exact both runs to frame 1800 after them)**
+- Found by comparing every round's base and target to the attosecond: a temporary `R`/`X` probe in `runProcessors` against MAME's `R`/`X` trace lines. The first round that differs names the rule. A RAM difference at frame 893 started at 2.56 ms.
+- First frame: no `vblank_end` timer, so no round ends at vbend and no `screen_vblank` 0 events run (`vblankEndArmed`, `isBoundary`). This is the same rule as the `frame_number` bullet above, now also covering rounds and events.
+- A round ends only at a timer. In a quantum window our runner pays lines one at a time, but a line end with no timer is not a round end: the round runs base + quantum, up to the next timer line (`crossesLine`, `nextTimerLine`). The same applies to the round the window closes in.
+- `perfect_quantum` does not cut the running slice (add_quantum only changes the next timeslice). Taito SJ's ZLSTATUS read asks for it with no synchronize. Latch writes and input lines synchronize on their own.
+- A timer held exactly that lies 1–16 as past the base (inside `TIMER_SLOP`) still gets its own round, and the next base is its expiry (`nextTimerExact`). Example: the 50 Hz `sound_manager` timer, with a perfect-quantum grid that accumulates truncated quanta.
 
 **Silent mis-wirings**
 - A driver's `m_exp->get_card_device()` was unbound and read 0 (`hostedSurface.get_card_device` now answers it). Symptom: Spectrum odd ports floated instead of reaching the default kempjoy card.

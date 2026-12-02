@@ -174,7 +174,9 @@ export function lowerNetlistSound(
       plan: compileNetlist(mameSrc, file, {
         source: name,
         streamInputs,
-        output: { node: unquoted(outputArgs[3]), mult: mult * routeGain, offset: offset * routeGain },
+        // MAME's stream output is `v * mult + offset`; the route to the
+        // speaker scales it after, in the mix, as the route's gain.
+        output: { node: unquoted(outputArgs[3]), mult, offset, gain: routeGain },
         logicInputs: lowerNetlistLogicInputs(graph, devices, mameSrc)
           .map(input => ({ tag: input.deviceTag, param: input.param, value: 0 })),
         paramInputs: lowerNetlistParamInputs(graph, devices, mameSrc)

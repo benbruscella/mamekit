@@ -28,6 +28,14 @@ metadata:
 
 8. **Cassette stream (spectrum/tape onsets).** `cassette_image_device::sound_stream_update` reads `get_position()` at the update, so content depends on *when* it is updated: MAME does it only on the 50 Hz sound_manager timer, through sample `floor(t*rate)` inclusive. The compiler flags such devices (`streamReadsTime`: sound_stream_update reaches `machine().time()`); the board calls `streamsUpdate` from its `sound_manager.update` timer (only where `roundTimers`), and the mix plays what that made one period later. Same samples.
 
+9. **Mario netlist (-6 dB, then -24.5 to -31.8 dB).**
+   - The -6 dB was representation. The route gain had been folded into the output's mult and offset, but MAME's per-stream file is pre-route. The plan now keeps MAME's mult and offset and carries `output.gain`, which the speaker applies in the mix. This needs regeneration: a stale tree shows x5.
+   - A block also ends at every driver write, not only at the 50 Hz timer: NETLIST_LOGIC/INT_INPUT `sync_callback` calls `update_to_current_time`, which calls `stream.update`. The update runs through sample `floor(now*R)` inclusive and does nothing at time zero. After it, `process_queue` and `param->set` run (`netlistWrite`, `cut`). Feeders restart at `floor(cutTime*rate)+1`.
+   - `change_state`: a group with capacitors solves at now, then applies, then reschedules after MIN_TS_TS. Any other group reschedules after one quantum.
+   - Machine time truncates to ticks (`nltime_from_attotime`). `from_fp` rounds to the nearest tick. The dynamic step is max(from_fp(max(sqrt(lte/|DD2|), min_ts)), 2 ticks).
+   - Pitfall: the periodic block end must be `floor(blocks*rate/50)`. `floor((blocks/50)*rate)` shifted 1942 by one sample at 5.565 s.
+   - Mario is not yet the same samples. Next step: a netlist-solve event in the MAME patch.
+
 **Speed (the user: "it's so slow"):** use `mamekit sweep --jobs 8` (18 min) to find moved goldens, never the serial matrix (68 min); `record-goldens --from-sweep <dir> <contracts>` writes them without a rerun; `test:games:matrix --jobs N` for the gate; run unit tests beside the sweep. Our stream files now pad silent updates, so `levels --chips` aligns a stream that starts late.
 
 **MAME's default resampler is lofi** (`sound.cpp default_resampler_type`), which `resampleChannel` already implements.
@@ -36,7 +44,7 @@ metadata:
 
 **Still open:**
 - Frogger/Scramble/Popeye power-on: the first 1 to 3 netlist samples still differ (frogger sample 0 MAME -0.00034, ours 0.053; swing -3.758 vs -3.881), then within 2e-6. It is the reset order of the CD4066 gates, TTL proxies and UA741 model at the 1 ns first solve. Reading the source did not settle it; the tool for it would be a netlist-solve event in the MAME patch (node voltages per solve). Not done.
-- mario `snd_nl` is -6 dB residual (dynamic timestep netlist), untouched by the netlist I/O rule above. kungfum `snd_nl` -28.6 dB (first samples, as frogger).
+- mario `snd_nl` -31.8 dB (item 9). kungfum `snd_nl` -28.6 dB (first samples, as frogger).
 - Our per-chip rows in the levels table (the `<tag>.stream` soundWrites) are level-change logs, not samples; trust the sample comparison, not those rows.
 - MAME's stream ids are in the file name (`_snd_nl.9.0.f32`): device, stream id, output.
 

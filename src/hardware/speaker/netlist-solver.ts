@@ -273,6 +273,25 @@ interface GeneratedNetlistLogicState {
 
 /** netlist_time::quantum(): config's INTERNAL_RES is 10^10 a second. */
 const NETLIST_TIME_QUANTUM = 1e-10;
+
+/** ptime::from_fp: seconds as whole netlist ticks, rounded to the nearest. */
+function netlistTicks(seconds: number): number {
+  return Math.floor(seconds / NETLIST_TIME_QUANTUM + 0.5);
+}
+
+/**
+ * nltime_from_attotime (netlist.cpp): machine time as netlist time, cut down
+ * to a whole tick. A driver's write lands there, so the solves it starts stay
+ * on the tick grid.
+ */
+function fromMachineTime(seconds: number): number {
+  return Math.floor(seconds / NETLIST_TIME_QUANTUM + 1e-6) * NETLIST_TIME_QUANTUM;
+}
+
+/** A time on netlist time's 100 ps grid, as seconds. */
+function onTicks(seconds: number): number {
+  return Math.round(seconds / NETLIST_TIME_QUANTUM) * NETLIST_TIME_QUANTUM;
+}
 /** fp_constants<double>: the LTE estimate's clamps. */
 const NETLIST_TIMESTEP_MAXDIFF = 1e100;
 const NETLIST_TIMESTEP_MINDIV = 1e-60;
@@ -370,7 +389,7 @@ export class GeneratedNetlistSolver {
   constructor(plan: GeneratedNetlistPlanData, rate: number) {
     this.rate = rate;
     // netlist_time::from_fp(1 / m_freq): whole quanta, cut short.
-    this.maxStep = Math.floor(1 / (plan.frequency ?? 48000) / NETLIST_TIME_QUANTUM) * NETLIST_TIME_QUANTUM;
+    this.maxStep = netlistTicks(1 / (plan.frequency ?? 48000)) * NETLIST_TIME_QUANTUM;
     this.inputs = plan.inputs;
     this.output = plan.output;
     this.gmin = plan.gmin;
@@ -604,7 +623,8 @@ export class GeneratedNetlistSolver {
   }
 
   /** A `NETLIST_LOGIC_INPUT`'s value (`m_filter_ctl[n]->write(bit)`), from `at` seconds. */
-  writeLogic(index: number, value: number, at = this.now): void {
+  writeLogic(index: number, value: number, seconds = this.now): void {
+    const at = fromMachineTime(seconds);
     const state = value ? 1 : 0;
     const source = this.sources[index];
     if (source !== undefined) {
@@ -622,7 +642,8 @@ export class GeneratedNetlistSolver {
   }
 
   /** A `NETLIST_INT_INPUT`'s value (`m_audio_dac->write(data)`), from `at` seconds. */
-  writeParam(index: number, value: number, at = this.now): void {
+  writeParam(index: number, value: number, seconds = this.now): void {
+    const at = fromMachineTime(seconds);
     const dac = this.params[index];
     if (!dac || dac.value === value) return;
     this.advance(at);
@@ -654,6 +675,11 @@ export class GeneratedNetlistSolver {
   }
 
   /** The output as it stands at `at` seconds: every solve due by then, then the node. */
+  /** The NETLIST_SOUND's route to the speaker: the mix applies it, after the stream. */
+  get outputGain(): number {
+    return this.output.gain ?? 1;
+  }
+
   read(at: number): number {
     this.advance(at);
     this.now = at;
@@ -697,7 +723,8 @@ export class GeneratedNetlistSolver {
       const step = this.solve(due, time);
       // With DYNAMIC_TS the step is what the solve's error estimate allows,
       // and a group with no capacitor waits for a change (time_step_device_count).
-      if (this.dynamic && state.next === planned) state.next = state.capacitors.length ? time + step : Infinity;
+      // The next solve is a whole number of ticks on, on netlist time's grid.
+      if (this.dynamic && state.next === planned) state.next = state.capacitors.length ? onTicks(time + step) : Infinity;
     }
   }
 
@@ -707,9 +734,12 @@ export class GeneratedNetlistSolver {
    */
   private changeState(group: number, at: number, apply: () => void): void {
     const state = this.groups[group]!;
-    this.solve(group, at);
+    // Only a group that steps in time is brought up to `at` first, and only
+    // it waits MIN_TS_TS; any other is solved again a tick on.
+    const stepping = state.capacitors.length > 0;
+    if (stepping) this.solve(group, at);
     apply();
-    state.next = at + NETLIST_MIN_TS_TS;
+    state.next = at + (stepping ? NETLIST_MIN_TS_TS : NETLIST_TIME_QUANTUM);
   }
 
   /** netlist_state_t::reset: inputs push their values, then every handler runs once. */
@@ -1048,7 +1078,8 @@ export class GeneratedNetlistSolver {
       ddPrev[row] = dd;
       if (Math.abs(dd2) > NETLIST_TIMESTEP_MINDIV) best = Math.min(best, lte / Math.abs(0.5 * dd2));
     }
-    return Math.max(Math.sqrt(best), minStep, NETLIST_TIME_QUANTUM * 2);
+    // netlist_time::from_fp rounds to a whole tick, then at least two ticks.
+    return Math.max(netlistTicks(Math.max(Math.sqrt(best), minStep)), 2) * NETLIST_TIME_QUANTUM;
   }
 
   // set_G_V_I(g, 0, i), the rail's side of g moving to the right.

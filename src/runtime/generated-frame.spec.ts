@@ -395,15 +395,18 @@ assert.deepEqual(offscreenTimeline, ['cpu', 'render']);
   slices.length = 0;
   runner.quantumWindow(0.0001);
   runner.frame(new Uint32Array(1));
-  // 100 us is 1.584 lines: 158 single instructions, then the rest of line 1.
+  // 100 us is 1.584 lines: 158 single instructions. A line's end is no
+  // timer, so the round after the window runs on to the next one, VBLANK
+  // start at line 240, and not to the end of line 1.
   assert.deepEqual(
     slices.slice(0, 158),
     new Array(158).fill(1),
     'the window runs one instruction at a time for as long as it lasts',
   );
-  assert.ok(
-    slices[158]! >= 41 && slices[158]! <= 42 && slices[159]! >= 300,
-    `then the quantum reopens: ${slices.slice(158, 160)}`,
+  assert.deepEqual(
+    slices.slice(158),
+    [24_000 - 158, 2400],
+    `then the quantum reopens, up to the screen's next timer: ${slices.slice(158, 160)}`,
   );
   assert.equal(
     slices.reduce((total, slice) => total + slice, 0),

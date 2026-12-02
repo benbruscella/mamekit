@@ -768,6 +768,8 @@ class IrBoard implements Board {
   private vblankEnds = 0;
   /** Where a traced run's vector points go (traceDraws); unset otherwise. */
   private drawTrace?: (line: string) => void;
+  /** Whether the bound nextTimerSeconds last answered is held to the attosecond. */
+  private nextTimerExact = false;
   /** Where a traced run's core events go (traceCore); unset otherwise. */
   private coreTrace?: (line: string) => void;
   /** Device time is reaching the timers alone: the executing devices keep it owed (timerLeadSeconds). */
@@ -3758,12 +3760,18 @@ class IrBoard implements Board {
     // MAME's execute_timers for the driver's timers: every one due by `now`
     // fires, the earliest first, and so does any its callback arms for a
     // time already reached.
-    const fireRoundTimers = (now: number): void => {
+    // `exactNow`, where the scheduler's time is known to the attosecond,
+    // keeps the sound manager's timer, held on its exact grid, from firing at
+    // a base that stands short of it by less than the slop: MAME's round runs
+    // up to it first (frame runner, nextTimerExact).
+    const fireRoundTimers = (now: number, exactNow?: bigint): void => {
       if (this.soonestRoundEnding() > now + ROUND_TIMER_SLOP_SECONDS) return;
       for (let fired = 0; fired < 64; fired++) {
         let due: string | undefined;
         let earliest = now + ROUND_TIMER_SLOP_SECONDS;
         for (const [member, pending] of this.pendingTimers) {
+          if (exactNow !== undefined && member === 'sound_manager.update' && streamsPeriod !== undefined &&
+            BigInt(pending.param) * streamsPeriod > exactNow) continue;
           if (pending.at <= earliest && this.timerEndsRound(member)) {
             due = member;
             earliest = pending.at;
@@ -3940,6 +3948,7 @@ class IrBoard implements Board {
         ? { maximumQuantum: machine.execution.maximumQuantum }
         : {}),
       ...(timerRounds ? {
+        nextTimerExact: () => this.nextTimerExact,
         nextTimerSeconds: baseLine => {
           let soonest = soonestTimer();
           // A timeslice starts by firing every timer due at its base
@@ -4089,8 +4098,9 @@ class IrBoard implements Board {
               ? Number(work.exactAt - baseExact) * 1e-18
               : work.at - this.roundBaseSeconds);
           }
+          this.nextTimerExact = false;
           if (!this.pendingTimers.size) return Math.min(untilDevice, untilWork);
-          fireRoundTimers(this.roundBaseSeconds);
+          fireRoundTimers(this.roundBaseSeconds, this.exactTimeKnown ? this.frameRunner!.baseExact() : undefined);
           let untilDriver = soonestRoundTimer(this.roundBaseSeconds);
           // The sound manager's timer stands on an exact 50 Hz grid, and in
           // seconds its expiry comes back hundreds of attoseconds off, past
@@ -4101,7 +4111,10 @@ class IrBoard implements Board {
             const exact = exactStreamsUpdate();
             if (exact !== undefined && this.exactTimeKnown) {
               const seconds = Number(exact - this.frameRunner!.baseExact()) * 1e-18;
-              if (Math.abs(seconds - untilDriver) <= EXACT_ANCHOR_LIMIT_SECONDS) untilDriver = seconds;
+              if (Math.abs(seconds - untilDriver) <= EXACT_ANCHOR_LIMIT_SECONDS) {
+                untilDriver = seconds;
+                this.nextTimerExact = untilDriver <= Math.min(untilDevice, untilWork);
+              }
             }
           }
           if (untilDriver < this.roundTimerBudget) this.roundTimerBudget = Math.max(0, untilDriver - 1e-9);
@@ -4141,7 +4154,7 @@ class IrBoard implements Board {
           // Every processor stands at the round's end: the driver's timers
           // due there fire, after the devices' own.
           this.roundTimerArmed = undefined;
-          if (this.pendingTimers.size) fireRoundTimers(roundSeconds(true));
+          if (this.pendingTimers.size) fireRoundTimers(roundSeconds(true), this.exactTimeKnown ? this.frameRunner!.targetExact() : undefined);
         },
       } : {}),
       processors: [...machine.execution.cpus.map(specification => {
@@ -5775,16 +5788,17 @@ class IrBoard implements Board {
   }
 
   /**
-   * MAME `scheduler::perfect_quantum(duration)`, asked for by a handler.
-   *
-   * The window starts where the running processor stops: its slice ends
-   * after the instruction in progress, as if the request had been
-   * synchronized, which is how every driver here issues it -- straight after
-   * a latch write, or from the device that stands in for one.
+   * MAME `scheduler::perfect_quantum(duration)`, asked for by a handler:
+   * add_quantum puts the window on the list from `time()`, and the next
+   * timeslice is the first to use it. The running slice is not cut. Where a
+   * driver's request comes with a latch write or an input line, that is
+   * what ends the slice, and it synchronizes on its own. Cut here as well,
+   * Elevator Action's main Z80 stopped at every security-MCU status read
+   * (ZLSTATUS asks for the window and synchronizes nothing), and its window
+   * began 5.5 us before MAME's.
    */
   perfectQuantum(seconds: number): void {
     this.frameRunner?.quantumWindow(seconds, this.quantumWindowStart());
-    this.frameRunner?.requestSynchronize();
   }
 
   /**

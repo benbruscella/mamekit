@@ -60,7 +60,8 @@ export interface GeneratedNetlistPlan {
   /** Logic nets, numbered apart from analog nodes, and the devices on them. */
   logicNets?: number;
   logic?: NetlistLogicDevice[];
-  output: { node: number; name: string; mult: number; offset: number };
+  /** `gain`: the NETLIST_SOUND's route to the speaker, applied in the mix, not in the stream. */
+  output: { node: number; name: string; mult: number; offset: number; gain?: number };
   source: { file: string; netlist: string };
 }
 
@@ -68,7 +69,7 @@ export interface NetlistConfig {
   /** `set_source`'s netlist. */
   source: string;
   streamInputs: { channel: number; param: string; mult: number; offset: number }[];
-  output: { node: string; mult: number; offset: number };
+  output: { node: string; mult: number; offset: number; gain?: number };
   logicInputs: { tag: string; param: string; value: number }[];
   /** `NETLIST_INT_INPUT`s: a parameter the driver writes as a number. */
   paramInputs?: { tag: string; param: string }[];
@@ -806,7 +807,8 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
     logicInputs: config.logicInputs.map(input => input.param),
     ...(config.paramInputs?.length ? { paramInputs: config.paramInputs.map(input => input.param) } : {}),
     ...(logic.length ? { logicNets, logic } : {}),
-    output: { node: outputNode, name: config.output.node, mult: config.output.mult, offset: config.output.offset },
+    output: { node: outputNode, name: config.output.node, mult: config.output.mult, offset: config.output.offset,
+      ...(config.output.gain !== undefined && config.output.gain !== 1 ? { gain: config.output.gain } : {}) },
     source: { file, netlist: config.source },
   };
 }
