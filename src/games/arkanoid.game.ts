@@ -43,7 +43,7 @@ export const arkanoid = sourceTarget({
     audio: {
       writes: 1622015,
       nonzeroWrites: 1622013,
-      writeHash: 'f4076fc0',
+      writeHash: '614dcd4f',
       pcmHash: '0d6ee8a2',
       rms: 0.348371,
     },

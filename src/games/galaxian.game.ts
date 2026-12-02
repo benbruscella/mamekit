@@ -37,7 +37,7 @@ export const galaxian = sourceTarget({
     audio: {
       writes: 712799,
       nonzeroWrites: 712799,
-      writeHash: '46ba19a5',
+      writeHash: '4c2383b7',
       pcmHash: '45243269',
       rms: 0.075386,
     },

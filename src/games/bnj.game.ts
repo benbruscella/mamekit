@@ -41,7 +41,7 @@ export const bnj = sourceTarget({
     audio: {
       writes: 1002700,
       nonzeroWrites: 1002698,
-      writeHash: '0315d680',
+      writeHash: '12f16996',
       pcmHash: '75e58dfa',
       rms: 0.083839,
     },

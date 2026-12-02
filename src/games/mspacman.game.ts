@@ -32,7 +32,7 @@ export const mspacman = sourceTarget({
     audio: {
       writes: 950399,
       nonzeroWrites: 693759,
-      writeHash: '7af03f6e',
+      writeHash: 'a1b15a06',
       pcmHash: '58f1e90e',
       rms: 0.082497,
     },

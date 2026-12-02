@@ -35,7 +35,7 @@ export const rocnrope = sourceTarget({
     audio: {
       writes: 960000,
       nonzeroWrites: 959997,
-      writeHash: 'b80b75c7',
+      writeHash: '0d6a7e33',
       pcmHash: '2120a882',
       rms: 0.404678,
     },

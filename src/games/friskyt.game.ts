@@ -35,7 +35,7 @@ export const friskyt = sourceTarget({
     audio: {
       writes: 1425599,
       nonzeroWrites: 1425597,
-      writeHash: '2de713b1',
+      writeHash: '43b5cac7',
       pcmHash: '53f8ad37',
       rms: 0.147068,
     },

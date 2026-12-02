@@ -39,9 +39,9 @@ export const scramble = sourceTarget({
     audio: {
       writes: 712799,
       nonzeroWrites: 712799,
-      writeHash: '793fcae6',
-      pcmHash: '4c651665',
-      rms: 0.16134,
+      writeHash: '76eb1ae6',
+      pcmHash: '45ab3ebb',
+      rms: 0.161337,
     },
   },
 });

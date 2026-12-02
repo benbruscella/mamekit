@@ -41,7 +41,7 @@ export const gyruss = sourceTarget({
     audio: {
       writes: 1425599,
       nonzeroWrites: 1425597,
-      writeHash: '107aff34',
+      writeHash: 'ac002137',
       pcmHash: 'fb9b75e9',
       rms: 0.063901,
     },

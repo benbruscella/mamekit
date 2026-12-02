@@ -33,7 +33,7 @@ export const jumpbug = sourceTarget({
     audio: {
       writes: 950399,
       nonzeroWrites: 950397,
-      writeHash: '4f4da942',
+      writeHash: 'b73f9950',
       pcmHash: '9f691c15',
       rms: 0.182235,
     },

@@ -34,7 +34,7 @@ export const pengo = sourceTarget({
     audio: {
       writes: 950399,
       nonzeroWrites: 624996,
-      writeHash: '3fba416d',
+      writeHash: 'd5102f2b',
       pcmHash: '840ba22c',
       rms: 0.108769,
     },

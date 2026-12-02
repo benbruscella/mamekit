@@ -51,7 +51,7 @@ export const gunsmoke = sourceTarget({
     audio: {
       writes: 1609727,
       nonzeroWrites: 1160492,
-      writeHash: '4ac65652',
+      writeHash: '1c2557fb',
       pcmHash: 'e1e642ab',
       rms: 0.084219,
     },

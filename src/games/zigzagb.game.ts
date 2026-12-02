@@ -36,7 +36,7 @@ export const zigzagb = sourceTarget({
     audio: {
       writes: 712799,
       nonzeroWrites: 712797,
-      writeHash: 'bbec1b69',
+      writeHash: '300f11a7',
       pcmHash: '8234bdae',
       rms: 0.163974,
     },

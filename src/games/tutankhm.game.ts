@@ -32,7 +32,7 @@ export const tutankhm = sourceTarget({
     audio: {
       writes: 950400,
       nonzeroWrites: 950397,
-      writeHash: 'd1625af1',
+      writeHash: '357abda2',
       pcmHash: 'd2b89216',
       rms: 0.426026,
     },

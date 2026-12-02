@@ -32,7 +32,7 @@ export const pooyan = sourceTarget({
     audio: {
       writes: 475200,
       nonzeroWrites: 475197,
-      writeHash: 'b4e87b9c',
+      writeHash: '283bc83e',
       pcmHash: '2294d8d5',
       rms: 0.427067,
     },

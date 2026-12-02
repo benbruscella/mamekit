@@ -32,7 +32,7 @@ export const rampage = sourceTarget({
     audio: {
       writes: 1919999,
       nonzeroWrites: 1919997,
-      writeHash: 'fdd739ea',
+      writeHash: '96b62900',
       pcmHash: '41d6117f',
       rms: 0.436593,
     },

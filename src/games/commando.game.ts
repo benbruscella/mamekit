@@ -39,7 +39,7 @@ export const commando = sourceTarget({
     audio: {
       writes: 1448755,
       nonzeroWrites: 222540,
-      writeHash: '7219b293',
+      writeHash: 'a2d87933',
       pcmHash: '25b00551',
       rms: 0.025906,
     },

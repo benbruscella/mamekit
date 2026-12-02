@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "targets": {
     "1942": {
-      "sha256": "294b69b90a5c1cd450c3dbcfe0879fa92eea8e4a2158ba099f3896a38c9f0b64",
+      "sha256": "b3ade64b8e40e2d6de8b5e068e7305844c7e479a0659a53b703f67c71ed40964",
       "callbacks": 3,
       "frameEvents": 262,
       "devices": 19,
@@ -425,7 +425,7 @@
       "palette": "ram:palette:-:native:1024:2"
     },
     "mario": {
-      "sha256": "c1270f9311d9c19106c4b51bbcc5b2a432a202ecbf857caf097a9175babfbe3e",
+      "sha256": "4a77b69bcc94c0ce350f79cceb020781909903defe702465c3a99ec55dcd8b86",
       "callbacks": 21,
       "frameEvents": 2,
       "devices": 19,

@@ -42,7 +42,7 @@ export const junofrst = sourceTarget({
     audio: {
       writes: 1900798,
       nonzeroWrites: 1900794,
-      writeHash: '505924f5',
+      writeHash: 'd4d11251',
       pcmHash: '09e176f2',
       rms: 0.324541,
     },

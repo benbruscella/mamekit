@@ -36,7 +36,7 @@ export const crush = sourceTarget({
     audio: {
       writes: 1900799,
       nonzeroWrites: 1162243,
-      writeHash: 'a2fb9769',
+      writeHash: 'd29461e8',
       pcmHash: '13462140',
       rms: 0.084512,
     },

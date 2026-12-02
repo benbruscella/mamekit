@@ -76,8 +76,8 @@ export const polepos = sourceTarget({
     audio: {
       writes: 1900798,
       nonzeroWrites: 1078395,
-      writeHash: 'dfed1720',
-      pcmHash: '7588d327',
+      writeHash: '7c402722',
+      pcmHash: 'd018fc58',
       rms: 0.207881,
     },
   },

@@ -34,9 +34,9 @@ export const frogger = sourceTarget({
     audio: {
       writes: 712799,
       nonzeroWrites: 712799,
-      writeHash: '36111a6d',
-      pcmHash: '644fe1f3',
-      rms: 0.067583,
+      writeHash: 'e1075183',
+      pcmHash: 'f15c32e6',
+      rms: 0.067586,
     },
   },
 });

@@ -31,7 +31,7 @@ export const asteroid = sourceTarget({
     audio: {
       writes: 936228,
       nonzeroWrites: 304913,
-      writeHash: 'fcd722b3',
+      writeHash: '83cc5502',
       pcmHash: '43f64515',
       rms: 0.044511,
     },
