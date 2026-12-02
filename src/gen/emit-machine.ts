@@ -1093,6 +1093,7 @@ export function lowerGeneratedMachine(
     if (netlist.error) console.warn(`${String(graph.meta.driverFile)}: netlist left out, silent: ${netlist.error}`);
     return {
       ...(netlist.plan ? { netlist: netlist.plan, netlistTag } : {}),
+      ...(netlist.plan && Number(netlistNode.props.clock) > 0 ? { netlistRate: Number(netlistNode.props.clock) } : {}),
       ...(netlistLogicInputs.length ? { netlistLogicInputs } : {}),
       ...(netlistParamInputs.length ? { netlistParamInputs } : {}),
       ...(netlistLogicInputs.length || netlist.plan ? { netlistFinders: lowerNetlistFinders(graph, nodes, String(graph.meta.mameSrc)) } : {}),

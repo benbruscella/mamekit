@@ -63,6 +63,12 @@ export interface BoardSinks {
    */
   observeStreams?: readonly string[];
   /**
+   * Every stream update of every sound device: its tag, its own rate and
+   * each output's samples, before anything mixes or resamples them. For a
+   * diagnostic run that sets them beside MAME's (`mamekit levels --chips`).
+   */
+  streamSamples?: (tag: string, rate: number, outputs: readonly Float64Array[], count: number) => void;
+  /**
    * MAME's `sound_manager::system_mute`: the machine silences every speaker
    * (Frogger's and Scramble's "sound disable" bit). `frac` is where in the
    * frame it took effect, as for `soundWrite`.

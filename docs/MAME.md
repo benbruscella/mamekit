@@ -52,7 +52,7 @@ We cannot get this into MAME, so we carry it.
 A patch, kept in this repository: `tools/mame-patches/core-trace.patch`. It adds
 one header (`src/emu/mktrace.h`) and short hooks in eight files of MAME's core
 (`schedule.cpp`, `diexec.cpp`, `screen.cpp`, `ioport.cpp`, `video.cpp`,
-`sound.cpp`, `drawgfx.cpp`, `tilemap.cpp`). It changes no behaviour: every hook
+`sound.cpp`, `drawgfx.cpp`, `tilemap.cpp`) and one device (`vector.cpp`). It changes no behaviour: every hook
 only writes, and only when the environment asks.
 
 Those files are BSD-3-Clause in MAME, and a patch carries a few of their lines
@@ -100,6 +100,8 @@ events can be ordered exactly.
 | `P now tag value` | an input port was read |
 | `D frame name w h code color flipx flipy x y [scalex scaley]` | a gfx element was drawn (`name` is drawgfx.cpp's: `transpen`, `prio_zoom_transpen`, ...) |
 | `G frame tag w h rows cols scrollx scrolly flags priority` | a tilemap was drawn |
+| `W frame x y color intensity` | a point was added to the vector display list (vector.cpp) |
+| `C frame` | the vector display list was cleared |
 
 A state file has one line an item, `name valsize count hex`, where `name` is
 MAME's own (`MOS 6526 CIA/:u1/0/m_icr`); an item over 64 KB is `crc32:<hex>`.
@@ -181,8 +183,17 @@ line formats, and costs nothing when no run is being traced.
 npm run mamekit -- levels 1942 --input contract --chips
 ```
 
-`levels --chips` adds a row for each of MAME's sound streams under ours, so a
-difference in the mix can be laid at one chip.
+`levels --chips` adds a row for each of MAME's sound streams under ours, and
+then sets every stream beside ours **sample by sample**, at its own rate and
+before any mixing: "the same samples", or the first sample that differs and how
+far below MAME's the difference is. Chips that are the same samples are right
+whatever the mix does later, so the first stream that is not is where a sound
+difference starts. On #309 this turned "the onsets differ, probably the
+resampler" into four separate, exact causes in the mix, none of them in a chip.
+
+A vector board has no pixels of MAME's to match (MAME's picture is its own
+renderer's), so it is judged by its display list: `diverge --draws` compares
+every point added to it and every clear.
 
 The instrumented binary is never an oracle. Only `diverge --rounds` runs it, it
 is passed `--no-mame-cache`, and its results go into no baseline.

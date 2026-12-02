@@ -1902,7 +1902,10 @@ function compileFastExpression(
     const right = compileFastExpression(expression.right, bindings, locals);
     const operator = expression.operator;
     if (expression.attotime) return context => attotimeBinary(operator, left(context), right(context));
-    if (expression.precision === 64) return context => wideBinary(operator, left(context), right(context));
+    if (expression.precision === 64) {
+      const signed = expression.signed === true;
+      return context => wideBinary(operator, left(context), right(context), signed);
+    }
     if (operator === '&&') {
       return context => truthy(left(context)) && truthy(right(context)) ? 1 : 0;
     }
@@ -2464,7 +2467,7 @@ function evaluate(expression: GeneratedExpression, context: ExecutionContext): u
     }
     const rightValue = evaluate(expression.right, context);
     if (expression.attotime) return attotimeBinary(expression.operator, leftValue, rightValue);
-    if (expression.precision === 64) return wideBinary(expression.operator, leftValue, rightValue);
+    if (expression.precision === 64) return wideBinary(expression.operator, leftValue, rightValue, expression.signed === true);
     if (ORDERING.has(expression.operator)) {
       const ordered = orderedPointers(expression.operator, leftValue, rightValue);
       if (ordered !== undefined) return ordered;
@@ -4201,8 +4204,9 @@ export function generatedWideBinary(
   operator: string,
   left: unknown,
   right: unknown,
+  signed = false,
 ): unknown {
-  return wideBinary(operator, left, right);
+  return wideBinary(operator, left, right, signed);
 }
 
 /**
@@ -4237,11 +4241,45 @@ const WIDE_OPERATORS: Record<string, (a: bigint, b: bigint) => bigint | boolean>
 const WIDE_MINIMUM = BigInt(Number.MIN_SAFE_INTEGER);
 const WIDE_MAXIMUM = BigInt(Number.MAX_SAFE_INTEGER);
 
-function wideBinary(operator: string, leftValue: unknown, rightValue: unknown): unknown {
+/**
+ * The same in `int64_t`: two's complement, wrapping at 64 bits, with C's
+ * division and remainder (toward zero, which is BigInt's too) and an
+ * arithmetic right shift. avgdvg.cpp clips a vector as `s64(cx0 - x0) *
+ * s64(y1 - y0) / (x1 - x0)`; taken as unsigned, a negative product became
+ * 2^64 less it, and every clipped point of Battlezone's landed elsewhere.
+ */
+const SIGNED_WIDE_OPERATORS: Record<string, (a: bigint, b: bigint) => bigint | boolean> = {
+  '|': (a, b) => a | b,
+  '^': (a, b) => a ^ b,
+  '&': (a, b) => a & b,
+  '<': (a, b) => a < b,
+  '<=': (a, b) => a <= b,
+  '>': (a, b) => a > b,
+  '>=': (a, b) => a >= b,
+  '<<': (a, b) => BigInt.asIntN(64, a << b),
+  '>>': (a, b) => a >> b,
+  '+': (a, b) => BigInt.asIntN(64, a + b),
+  '-': (a, b) => BigInt.asIntN(64, a - b),
+  '*': (a, b) => BigInt.asIntN(64, a * b),
+  '/': (a, b) => b === 0n ? 0n : BigInt.asIntN(64, a / b),
+  '%': (a, b) => b === 0n ? 0n : a % b,
+};
+
+function signedWideBinary(operator: string, leftValue: unknown, rightValue: unknown): unknown {
+  const apply = SIGNED_WIDE_OPERATORS[operator];
+  if (!apply) return binary(operator, toNumber(leftValue), toNumber(rightValue));
+  const signed = (value: unknown): bigint => BigInt.asIntN(64, typeof value === 'bigint' ? value : BigInt(Math.trunc(toNumber(value))));
+  const result = apply(signed(leftValue), signed(rightValue));
+  if (typeof result === 'boolean') return result ? 1 : 0;
+  return result >= WIDE_MINIMUM && result <= WIDE_MAXIMUM ? Number(result) : result;
+}
+
+function wideBinary(operator: string, leftValue: unknown, rightValue: unknown, signed = false): unknown {
   if (typeof leftValue === 'number' && typeof rightValue === 'number') {
     const narrow = narrowWideBinary(operator, leftValue, rightValue);
     if (narrow !== undefined) return narrow;
   }
+  if (signed) return signedWideBinary(operator, leftValue, rightValue);
   const apply = WIDE_OPERATORS[operator];
   if (!apply) return binary(operator, toNumber(leftValue), toNumber(rightValue));
   const result = apply(toBigInt(leftValue), toBigInt(rightValue));

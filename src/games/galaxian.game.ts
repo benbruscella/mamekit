@@ -4,7 +4,7 @@ export const galaxian = sourceTarget({
   game: 'galaxian',
   driver: 'src/mame/galaxian/galaxian.cpp',
   machine: { className: 'galaxian_state', name: 'galaxian' },
-  screen: { width: 256, height: 224 },
+  screen: { width: 768, height: 224 },
   soundKind: 'stream',
   frames: 900,
   // Partial updates now draw each slice where MAME does (#254) instead of

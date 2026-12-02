@@ -224,7 +224,7 @@ export interface GeneratedDeviceExecutionContext {
   /** MAME `scheduler().synchronize(callback, parameter)`; `''` only ends the slice (execute.ts generatedSynchronize). */
   synchronize(callback: string, parameter: unknown): number;
   /** C arithmetic promoted to 64 bits by a literal too wide for a double. */
-  wide(operator: string, left: unknown, right: unknown): unknown;
+  wide(operator: string, left: unknown, right: unknown, signed?: boolean): unknown;
   /** MAME's bitswap over a value that may be 64 bits wide (execute.ts generatedBitswap). */
   bitswap(value: unknown, ...bits: unknown[]): number;
   /** The low 32 bits of a `wide` answer, before a 32-bit-or-narrower store (execute.ts generatedLow32). */
@@ -3211,6 +3211,7 @@ class IrDevice implements Device {
     for (const [name, value] of Object.entries(this.members)) {
       const values = namedMemberValues(value);
       if (values) found.push({ tag: own, name, values });
+      else for (const field of namedStructFields(name, value)) found.push({ tag: own, ...field });
     }
     for (const child of this.children) found.push(...child.namedMembers(child.ownTag));
     if (this.slotChild) found.push(...this.slotChild.namedMembers(this.slotChild.ownTag));
@@ -6374,4 +6375,41 @@ export function namedMemberValues(value: unknown): ArrayLike<number> | undefined
     return value.map(Number);
   }
   return undefined;
+}
+
+const plainObject = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+
+/**
+ * A struct member's numeric fields, named as MAME's save items name them:
+ * `cur_live.bit_counter` for a struct, and for an array of structs one item a
+ * field holding every element's value in turn (`STRUCT_MEMBER`). One level
+ * of nesting is followed; a field that is not numbers is left out.
+ */
+export function namedStructFields(name: string, value: unknown): { name: string; values: ArrayLike<number> }[] {
+  const found: { name: string; values: ArrayLike<number> }[] = [];
+  if (plainObject(value)) {
+    for (const [field, inner] of Object.entries(value)) {
+      const values = namedMemberValues(inner);
+      if (values) found.push({ name: `${name}.${field}`, values });
+      else if (plainObject(inner)) {
+        for (const [deeper, innermost] of Object.entries(inner)) {
+          const nested = namedMemberValues(innermost);
+          if (nested) found.push({ name: `${name}.${field}.${deeper}`, values: nested });
+        }
+      }
+    }
+  } else if (Array.isArray(value) && value.length > 0 && value.every(plainObject)) {
+    for (const field of Object.keys(value[0] as Record<string, unknown>)) {
+      const all: number[] = [];
+      let numeric = true;
+      for (const element of value as Record<string, unknown>[]) {
+        const values = namedMemberValues(element[field]);
+        if (!values) { numeric = false; break; }
+        for (let index = 0; index < values.length; index++) all.push(Number(values[index]));
+      }
+      if (numeric) found.push({ name: `${name}.${field}`, values: all });
+    }
+  }
+  return found;
 }

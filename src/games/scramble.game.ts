@@ -4,7 +4,7 @@ export const scramble = sourceTarget({
   game: 'scramble',
   driver: 'src/mame/galaxian/galaxian.cpp',
   machine: { className: 'galaxian_state', name: 'scramble' },
-  screen: { width: 256, height: 224 },
+  screen: { width: 768, height: 224 },
   soundKind: 'stream',
   frames: 900,
   // CPUs compiled whole from MAME (#249) run heavier than the hand cores:

@@ -2,7 +2,6 @@
 
 import type { KnowledgeGraph, KGNode } from '../kg/types.ts';
 
-import { gfxRenderScale } from '../mame/video-compiler.ts';
 
 import type { GenerateOptions } from './generate.ts';
 
@@ -106,18 +105,16 @@ export function lowerScreen(devices: KGNode[], g: Graph, machine: KGNode, graph:
     throw new Error('screen raw params missing');
   }
 
-  // the galaxian driver renders horizontally pre-scaled (GFXDECODE_SCALE
-  // xscale 3, h params scaled to match); divide back to native pixels
-  // A screen update that scales its own pixels (Tutankham's and Juno First's
-  // `bitmap.pix(y, GALAXIAN_XSCALE * x)`) runs as MAME wrote it, at the
-  // screen's full width.
-  const xscale = gfxRenderScale(graph, machine.id);
+  // The screen is the size MAME's `set_raw` gives it. The Galaxian driver
+  // draws at three sub-pixels a pixel (its gfx decoded three wide, its
+  // horizontal parameters scaled to match), and its stars are one or two of
+  // them wide; drawn at the unscaled width, every star filled a whole pixel.
 
   const monitor = String(game.props.monitor);
   const screen = {
-    width: (hbstart - hbend) / xscale,
+    width: hbstart - hbend,
     height: vbstart - vbend,
-    xOffset: hbend / xscale,
+    xOffset: hbend,
     yOffset: vbend,
     refresh: pixclock / (htotal * vtotal),
     frameAttoseconds: String(frameAttoseconds),
@@ -125,7 +122,7 @@ export function lowerScreen(devices: KGNode[], g: Graph, machine: KGNode, graph:
     // this, and a device that allocates its own bitmap from it addresses that
     // bitmap in raster coordinates -- the TIA composites its scanlines from
     // column 34, which is inside the horizontal blank.
-    htotal: htotal / xscale,
+    htotal,
     vtotal,
     vbstart,
     vbend,

@@ -10,12 +10,20 @@
  *                        the run's input, as `mamekit against` takes them
  *   --against <commit>   the run set beside ours (default: the newest baseline's commit)
  *   --alone              ours and MAME only
+ *   --dist dir           the generated tree to run (default dist): a clone to test a
+ *                        change in while a long run reads dist's snapshot
  *   --chips              MAME's chips one by one as well: run MAME's side on
  *                        the instrumented build (`mamekit trace <target>`,
  *                        docs/MAME.md), which writes every sound stream's own
  *                        output before it is mixed or resampled. Each is a
  *                        row under ours, by device tag; their files are kept
- *                        in the run's folder as mame-streams/
+ *                        in the run's folder as mame-streams/. Our side
+ *                        writes the same (ours-streams/), and each stream is
+ *                        set beside MAME's sample by sample: the gain between
+ *                        them, what is left of MAME's once ours is taken
+ *                        away, and the first sample that differs. A stream
+ *                        that is the same samples is the same chip, so the
+ *                        first that is not is where a sound difference starts
  *
  * Ours: every chip's stream as it reaches the speaker
  * (MAMEKIT_OBSERVE_STREAMS), its RMS per window, from `mamekit against
@@ -38,11 +46,12 @@ import { projectRoot } from './mame-side.ts';
 import { loadGenerationGameContracts } from '../../src/games/contracts.ts';
 import { mameSourceDir } from '../../src/paths.ts';
 import { sourceVersion, traceBinary } from './mame-trace.ts';
+import { compareStreams, parseMameStreamFile, parseOurStreamFile } from './stream-diff.ts';
 import { baselineRoot, cliEntry, reportRoot } from './paths.ts';
 import type { RunReport } from './report.ts';
 
 const argv = process.argv.slice(2);
-const valued = new Set(['--window', '--frames', '--input', '--scenario', '--against']);
+const valued = new Set(['--window', '--frames', '--input', '--scenario', '--against', '--dist']);
 const positional: string[] = [];
 const options = new Map<string, string>();
 for (let index = 0; index < argv.length; index++) {
@@ -60,7 +69,7 @@ const frames = Number(options.get('--frames') ?? 1800);
 
 function loadConfig(): ShellConfig {
   for (const category of ['arcade', 'consoles', 'computers']) {
-    const path = join(gameOutputDir(join(projectRoot, 'dist'), category as never, target!), 'config.json');
+    const path = join(gameOutputDir(join(projectRoot, options.get('--dist') ?? 'dist'), category as never, target!), 'config.json');
     if (existsSync(path)) return JSON.parse(readFileSync(path, 'utf8')) as ShellConfig;
   }
   throw new Error(`${target} is not generated in dist`);
@@ -83,11 +92,13 @@ const shared = [
   ...(title ? [title] : []),
   ...(options.get('--input') ? ['--input', options.get('--input')!] : []),
   ...(options.get('--scenario') ? ['--scenario', options.get('--scenario')!] : []),
+  ...(options.get('--dist') ? ['--dist', options.get('--dist')!] : []),
   '--audio', '--levels', String(window), '--frames', String(frames), '--keep',
 ];
 
 // MAME's own chips (--chips): the instrumented build writes each stream to a folder.
 const streamsDir = join(scratch, 'mame-streams');
+const ourStreamsDir = join(scratch, 'ours-streams');
 let chipsMame: string | undefined;
 if (options.has('--chips')) {
   const contract = (await loadGenerationGameContracts()).find(candidate => candidate.game === target);
@@ -98,8 +109,10 @@ if (options.has('--chips')) {
     console.error(`--chips needs the instrumented MAME for ${driver}; build it with: mamekit trace ${target}`);
     process.exit(2);
   }
-  rmSync(streamsDir, { recursive: true, force: true });
-  mkdirSync(streamsDir, { recursive: true });
+  for (const dir of [streamsDir, ourStreamsDir]) {
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+  }
 }
 
 function against(extra: string[], name: string): Promise<RunReport> {
@@ -110,7 +123,7 @@ function against(extra: string[], name: string): Promise<RunReport> {
     const child = spawn(process.execPath, [cliEntry, 'against', target!, ...shared, ...extra,
       ...(instrumented ? ['--mame', chipsMame!, '--no-mame-cache'] : []), '--out', out],
       { cwd: projectRoot, stdio: ['ignore', 'pipe', 'pipe'],
-        env: instrumented ? { ...process.env, MAMEKIT_STREAMS: streamsDir } : process.env });
+        env: instrumented ? { ...process.env, MAMEKIT_STREAMS: streamsDir, MAMEKIT_STREAM_SAMPLES: ourStreamsDir } : process.env });
     let output = '';
     child.stdout.on('data', chunk => { output += chunk; });
     child.stderr.on('data', chunk => { output += chunk; });
@@ -192,4 +205,33 @@ if (chipsMame) {
   }
 }
 console.log(`\n${levelsTable(series, window, refresh)}`);
+if (chipsMame) {
+  const floats = (path: string) => {
+    const bytes = readFileSync(path);
+    return new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + Math.floor(bytes.byteLength / 4) * 4));
+  };
+  const mine = new Map<string, string>();
+  for (const file of readdirSync(ourStreamsDir)) {
+    const parsed = parseOurStreamFile(file);
+    if (parsed) mine.set(`${parsed.device}.${parsed.output}`, file);
+  }
+  console.log('\neach stream, MAME\'s against ours, sample by sample (its own rate, before any mixing):');
+  let unmatched = 0;
+  for (const file of readdirSync(streamsDir).filter(name => name.endsWith('.f32')).sort()) {
+    const parsed = parseMameStreamFile(file);
+    if (!parsed) continue;
+    const ours = mine.get(`${parsed.device}.${parsed.output}`);
+    const name = `${parsed.device} output ${parsed.output}`;
+    if (!ours) { unmatched++; console.log(`  ${name.padEnd(40)} ours writes no such stream`); continue; }
+    const rate = Number(readFileSync(join(streamsDir, file.replace(/\.\d+\.f32$/, '.rate')), 'utf8'));
+    const ourRate = Number(readFileSync(join(ourStreamsDir, ours.replace(/\.\d+\.f32$/, '.rate')), 'utf8'));
+    if (rate !== ourRate) { console.log(`  ${name.padEnd(40)} rate ${rate} Hz in MAME, ${ourRate} Hz in ours`); continue; }
+    const result = compareStreams(floats(join(streamsDir, file)), floats(join(ourStreamsDir, ours)), rate);
+    const verdict = !result.first ? 'the same samples'
+      : `first differs at ${result.first.seconds.toFixed(4)} s (sample ${result.first.index}: MAME ${result.first.mame.toFixed(5)}, ours ${result.first.ours.toFixed(5)}); ` +
+        `what is left is ${result.residualDb === Infinity ? 'all of it' : `${result.residualDb.toFixed(1)} dB below MAME's`}`;
+    console.log(`  ${name.padEnd(40)} ${String(rate).padStart(6)} Hz  ${String(result.compared).padStart(9)} samples  gain ${result.gain.toFixed(4)}  ${verdict}`);
+  }
+  if (unmatched) console.log(`  ${unmatched} of MAME's streams have no stream of ours by that name`);
+}
 console.log(`\nruns in ${relative(projectRoot, scratch)}`);

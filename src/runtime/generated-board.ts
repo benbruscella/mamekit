@@ -766,6 +766,8 @@ class IrBoard implements Board {
   private deviceTimeAheadOfSlice = 0;
   /** VBLANKs ended since power-on: MAME's `frame_number()`, for a traced run's `V` events. */
   private vblankEnds = 0;
+  /** Where a traced run's vector points go (traceDraws); unset otherwise. */
+  private drawTrace?: (line: string) => void;
   /** Where a traced run's core events go (traceCore); unset otherwise. */
   private coreTrace?: (line: string) => void;
   /** Device time is reaching the timers alone: the executing devices keep it owed (timerLeadSeconds). */
@@ -5590,11 +5592,12 @@ class IrBoard implements Board {
   }
 
   /**
-   * Write every gfx element and tilemap draw (`D` and `G` lines, as the
-   * instrumented MAME writes them), numbered by the frame being drawn as the
+   * Write every gfx element and tilemap draw and every vector point (`D`, `G`,
+   * `W` and `C` lines, as the instrumented MAME writes them), numbered by the frame being drawn as the
    * frame notifier counts them. Pass nothing to stop.
    */
   traceDraws(sink?: (line: string) => void): void {
+    this.drawTrace = sink;
     setGeneratedDrawTrace(sink, () => (this.frameRunner?.frameCount ?? 0));
   }
 
@@ -6014,9 +6017,13 @@ class IrBoard implements Board {
         // point rather than growing.
         if (list.points.length >= 20000 * 4) list.points.length -= 4;
         list.points.push(x | 0, y | 0, color >>> 0, Math.max(0, Math.min(255, intensity | 0)));
+        // The list is what a vector board is judged by (`mamekit diverge
+        // --draws`): MAME's picture of it is its own renderer's.
+        this.drawTrace?.(`W 0 ${x | 0} ${y | 0} ${(color >>> 0).toString(16)} ${Math.max(0, Math.min(255, intensity | 0))}`);
         return 0;
       },
       clear_list: () => {
+        this.drawTrace?.('C 0');
         list.points.length = 0;
         return 0;
       },
@@ -6879,6 +6886,7 @@ class IrBoard implements Board {
         ? sinks.soundWrite(offset, data, frac, method)
         : sinks.soundWrite(offset, data, frac, method, left, right)),
       ...(sinks.observeStreams?.length ? { observeStreams: sinks.observeStreams } : {}),
+      ...(sinks.streamSamples ? { streamSamples: sinks.streamSamples } : {}),
       fraction: () => this.soundFraction(),
       time: () => this.machineSeconds(),
       deviceTime: tag => this.roundDeviceSeconds(tag),

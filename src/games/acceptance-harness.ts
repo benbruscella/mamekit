@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CONTRACT_BASE_TIME } from '../ir/host-config.ts';
 import { applySpeakerFilter } from './speaker-filter.ts';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gameOutputDir } from '../gen/output-layout.ts';
@@ -342,6 +342,27 @@ export async function runGameAcceptance(
       }
     });
   }
+  // MAMEKIT_STREAM_SAMPLES=<dir>: every stream's own samples at its own rate,
+  // one float32 file an output (`<tag>.<output>.f32`, its rate in `<tag>.rate`):
+  // what the instrumented MAME writes per stream (docs/MAME.md).
+  const streamSampleDir = process.env.MAMEKIT_STREAM_SAMPLES;
+  const streamSampleFiles = new Map<string, number[]>();
+  const streamSampleName = (tag: string) => tag.replace(/[:/ ]/g, '_');
+  const writeStreamSamples = (tag: string, rate: number, outputs: readonly Float64Array[], count: number): void => {
+    if (replayWrites) return;
+    outputs.forEach((samples, output) => {
+      if (!samples) return;
+      const key = `${streamSampleName(tag)}.${output}`;
+      let file = streamSampleFiles.get(key);
+      if (file === undefined) {
+        file = [];
+        streamSampleFiles.set(key, file);
+        writeFileSync(join(streamSampleDir!, `${key}.f32`), '');
+        writeFileSync(join(streamSampleDir!, `${streamSampleName(tag)}.rate`), `${rate}\n`);
+      }
+      appendFileSync(join(streamSampleDir!, `${key}.f32`), new Uint8Array(Float32Array.from(samples.subarray(0, count)).buffer));
+    });
+  };
   /** Set while the save-state round trip replays; its writes go here instead. */
   let replayWrites: SoundWrite[] | undefined;
   const pendingMutes: { muted: boolean; frac: number }[] = [];
@@ -367,6 +388,7 @@ export async function runGameAcceptance(
       mute: (muted, frac = 0) => {
         if (!replayWrites) pendingMutes.push({ muted, frac });
       },
+      ...(streamSampleDir ? { streamSamples: writeStreamSamples } : {}),
       // A gate on one chip of the mix names its stream: `tms.stream`.
       // MAMEKIT_OBSERVE_STREAMS=1 watches every chip, so a silent board's
       // report says which of its streams rendered anything.

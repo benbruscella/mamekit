@@ -445,7 +445,7 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
             // Numbered as MAME numbers its own: by the pictures finished before
             // this one. The board's own frame count moves on before the picture
             // on a screen drawn after VBLANK.
-            pending += `${line.replace(/^([DG]) \d+/, `$1 ${framesRun}`)}\n`;
+            pending += `${line.replace(/^([DGWC]) \d+/, `$1 ${framesRun}`)}\n`;
             if (pending.length > 1 << 16) flushDraws();
           });
         }

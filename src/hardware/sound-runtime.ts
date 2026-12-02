@@ -34,6 +34,8 @@ export interface SoundRuntimeContext {
   soundWrite(offset: number, data: number, frac?: number, method?: string, left?: number, right?: number): void;
   /** Stream devices whose own samples are reported as `<tag>.stream` (acceptance gates). */
   observeStreams?: readonly string[];
+  /** Told of every stream update: the device, its rate, and each output's samples (a diagnostic run only). */
+  streamSamples?(tag: string, rate: number, outputs: readonly Float64Array[], count: number): void;
   /** Position within the current video frame, so writes keep their timing. */
   fraction(): number;
   /** Scheduler time, including the running instruction. */

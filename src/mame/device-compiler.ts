@@ -6613,6 +6613,21 @@ function constantValue(expression: string, env: Record<string, number>): number 
   if (env[value] !== undefined) return env[value];
   if (/^0x[\da-f]+$/i.test(value)) return Number.parseInt(value, 16);
   if (/^-?\d+$/.test(value)) return Number(value);
+  // A duration a constructor starts a member at: the floppy drive's
+  // `m_amplifier_freakout_time(attotime::from_usec(16))`. An attotime member
+  // is held in seconds until something assigns it. Read as nothing, it
+  // stayed zero, and every flux cell of a disk counted as weak.
+  // `never` has no number a generated file can hold; the runtime's default stands.
+  if (value === 'attotime::never') return undefined;
+  const duration = /^attotime::(from_(?:seconds|msec|usec|nsec|hz|double)|zero)\b\s*(?:\(([\s\S]*)\))?$/.exec(value);
+  if (duration) {
+    if (duration[1] === 'zero') return 0;
+    const amount = duration[2] === undefined ? undefined : constantValue(duration[2], env);
+    if (amount === undefined) return undefined;
+    const seconds = duration[1] === 'from_hz' ? (amount > 0 ? 1 / amount : undefined)
+      : amount / ({ from_seconds: 1, from_double: 1, from_msec: 1e3, from_usec: 1e6, from_nsec: 1e9 } as Record<string, number>)[duration[1]!]!;
+    return seconds !== undefined && Number.isFinite(seconds) ? seconds : undefined;
+  }
   return evalExpr(value, env) ?? undefined;
 }
 

@@ -4,7 +4,7 @@ export const frogger = sourceTarget({
   game: 'frogger',
   driver: 'src/mame/galaxian/galaxian.cpp',
   machine: { className: 'galaxian_state', name: 'frogger' },
-  screen: { width: 256, height: 224 },
+  screen: { width: 768, height: 224 },
   soundKind: 'stream',
   frames: 900,
   minimumFps: 45,

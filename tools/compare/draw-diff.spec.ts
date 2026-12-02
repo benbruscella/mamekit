@@ -28,4 +28,9 @@ assert.match(result.differences[0]!.ours!, / 40 0 0 1$/, 'and ours, a frame old'
 const shifted = compareDraws(mame.map(draw => ({ ...draw, frame: draw.frame + 2 })), ours.slice(0, 2), 2);
 assert.deepEqual(shifted.differences.map(d => [d.frame, d.index, d.ours]), [[899, 2, undefined]]);
 
+// A vector board has no pixels of MAME's to match: its display list is compared, point by point.
+const beam = (intensity: number) => parseDraws(['C 10', 'W 10 6553600 13107200 ffffff 0', `W 10 9830400 13107200 ffffff ${intensity}`].join('\n'));
+assert.equal(compareDraws(beam(128), beam(128)).identical, 1);
+assert.deepEqual(compareDraws(beam(128), beam(96)).differences.map(d => d.index), [2], 'a line drawn at another brightness is a difference');
+
 console.log('draw-diff.spec: parsing, per-frame comparison and offsets passed');

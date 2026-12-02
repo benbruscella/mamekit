@@ -142,6 +142,16 @@ interface StreamChannel {
  * derives the source position from the absolute output index, two source
  * samples behind, and steps a 24-bit phase from there.
  */
+/** netlist time's resolution (nl_config.h INTERNAL_RES): ticks of 100 ps. */
+const NETLIST_TICKS = 1e10;
+/** sound_manager::STREAMS_UPDATE_FREQUENCY: how often MAME updates every stream. */
+const STREAMS_UPDATE_FREQUENCY = 50;
+/** The netlist time a sample of `rate` starts at (sound_stream::sample_to_time, in whole ticks). */
+function netlistSampleTick(sample: number, rate: number): number {
+  const part = (sample % rate) * NETLIST_TICKS;
+  return Math.floor(sample / rate) * NETLIST_TICKS + (part - part % rate) / rate;
+}
+
 function resampleChannel(channel: StreamChannel, start: number, count: number, gain: number, output: number[]): void {
   const { f0, f1 } = LOFI_INTERPOLATION;
   const fs = Math.max(1, channel.rate);
@@ -202,6 +212,10 @@ export interface StreamNetlist {
   solver: GeneratedNetlistSolver;
   /** One route into the netlist: which feeder output (-1, all), which input, at what gain. */
   feeds: readonly StreamInput[];
+  /** The netlist sound device's tag, for a run that watches every stream (streamSamples). */
+  tag?: string;
+  /** The rate its stream runs at (NETLIST_SOUND's clock); the speaker's when absent. */
+  rate?: number;
 }
 
 export function createStreamMixer(
@@ -242,7 +256,9 @@ export function createStreamMixer(
     resampled: false, channels: [] as StreamChannel[],
     // A chip rendering above the speaker's rate, kept at its own rate for
     // MAME's resampler (see render): its absolute index and recent samples.
-    lofi: { base: 0, rate: 0, history: [] as number[], sides: apart ? [[], []] as number[][] : undefined },
+    // `outputs`: the same by output, for a device that reads this one's
+    // stream, which takes each output through the resampler on its own.
+    lofi: { base: 0, rate: 0, history: [] as number[], sides: apart ? [[], []] as number[][] : undefined, outputs: [] as number[][] },
     // Native samples a write rendered past the last speaker sample (see
     // renderAhead), mixed and by output, the next speaker samples' first.
     lead: { mixed: [] as number[], lanes: [] as number[][] },
@@ -311,6 +327,10 @@ export function createStreamMixer(
       fill: (channel: number, value: number, start = 0, count = due - Number(start)) =>
         void lane(channel).fill(Number(value), Number(start), Number(start) + Number(count)),
     });
+    // Every sample a device's stream made, at its own rate and before
+    // anything mixes or resamples it: what MAME's instrumented build writes
+    // per stream, for `mamekit levels --chips` to set beside it.
+    if (context.streamSamples && due > 0) context.streamSamples(tag, rate, lanes, due);
     if (!outputGains && lanes.length <= 1) return { mixed: lanes[0] ?? new Float64Array(due), lanes };
     const samples = new Float64Array(due);
     lanes.forEach((values, channel) => {
@@ -529,8 +549,8 @@ export function createStreamMixer(
     }
     // A chip that allocated its stream at its own rate -- an NES cartridge's
     // VRC6 at its 1.79 MHz clock, stepping the chip once a sample -- renders
-    // at that rate, and each output sample is the mean of the native ones it
-    // spans. A device at machine().sample_rate() (the speaker) renders as is.
+    // at that rate and reaches the speaker, or a device reading it, through
+    // MAME's resampler. A device at machine().sample_rate() renders as is.
     const rate = context.deviceStreamRate?.(stream.tag) ?? 0;
     const native = rate > STREAM_AUDIO_RATE ? rate : 0;
     // The resampler reads absolute source indices, which hold at one rate: a
@@ -542,6 +562,7 @@ export function createStreamMixer(
       stream.lofi.rate = native;
       stream.lofi.history.length = 0;
       for (const side of stream.lofi.sides ?? []) side.length = 0;
+      for (const output of stream.lofi.outputs) output.length = 0;
     }
     while (stream.rendered < target) {
       const due = Math.min(MAX_SAMPLES_PER_UPDATE, target - stream.rendered);
@@ -559,18 +580,6 @@ export function createStreamMixer(
       const end = Math.floor((stream.rendered + due) * native / STREAM_AUDIO_RATE);
       const start = stream.native - stream.lead.mixed.length;
       const { mixed, lanes } = takeNative(stream, end, native);
-      // Each output sample is the mean of the native ones it spans.
-      const spans: [number, number][] = [];
-      for (let index = stream.rendered, at = 0; index < stream.rendered + due; index++) {
-        const stop = Math.min(mixed.length, Math.floor((index + 1) * native / STREAM_AUDIO_RATE) - start);
-        spans.push([at, Math.max(at, stop)]);
-        at = Math.max(at, stop);
-      }
-      const mean = (values: Float64Array): number[] => spans.map(([from, to]) => {
-        let sum = 0;
-        for (let at = from; at < to; at++) sum += values[at]!;
-        return to > from ? sum / (to - from) : 0;
-      });
       // To the speaker through MAME's own resampler (audio_resampler_lofi,
       // its default): blocks of 1 + fs/ft native samples averaged, then cubic
       // interpolation, which rolls the top octave off. A plain mean of each
@@ -590,12 +599,35 @@ export function createStreamMixer(
       });
       // Nothing behind the resampler's window is read again.
       const behind = end - 8 * (2 + Math.floor(native / STREAM_AUDIO_RATE)) - lofi.base;
+      // A device reading this stream takes it through the same resampler,
+      // an output at a time (sound_stream::do_update's `r.m_resampler->apply`
+      // into the reader's input buffer). Given each output's span's mean
+      // instead, Time Pilot's six RC filters heard their AYs 23 to 32 dB off
+      // MAME's from the first sample, with every chip's own stream the same
+      // (#309: `mamekit levels --chips`).
+      let fed: Float64Array[] | undefined;
+      if (stream.feeds) {
+        fed = [];
+        const count = Math.max(lanes.length, lofi.outputs.length);
+        for (let output = 0; output < count; output++) {
+          const history = lofi.outputs[output] ??= [];
+          // An output first written late starts level with the others.
+          while (history.length < lofi.history.length - mixed.length) history.push(0);
+          const values = lanes[output];
+          for (let at = 0; at < mixed.length; at++) history.push(values?.[at] ?? 0);
+          const resampled: number[] = [];
+          resampleChannel({ rate: native, outputGain: 1, written: end, base: lofi.base, history, rendered: stream.rendered, pending: resampled },
+            stream.rendered, due, 1, resampled);
+          fed[output] = Float64Array.from(resampled);
+        }
+      }
       if (behind > RATE_CHANGE_HISTORY) {
         lofi.history.splice(0, behind - RATE_CHANGE_HISTORY);
         for (const side of lofi.sides ?? []) side.splice(0, behind - RATE_CHANGE_HISTORY);
+        for (const output of lofi.outputs) output.splice(0, behind - RATE_CHANGE_HISTORY);
         lofi.base += behind - RATE_CHANGE_HISTORY;
       }
-      if (stream.feeds) keep(stream, lanes, due, mean);
+      if (fed) keep(stream, fed, due, values => values);
       stream.rendered += due;
     }
   };
@@ -603,9 +635,24 @@ export function createStreamMixer(
   // The netlist: each feeder renders at its own rate through the same stream
   // surface, every sample lands in the solver at its own time, earliest
   // first across the feeders, and the netlist is read once a speaker sample.
+  // The netlist is a stream at its own rate: sampled once a sample of that
+  // rate, and brought to the speaker through MAME's resampler like any other
+  // stream above the speaker's rate. Sampled at the speaker's rate instead,
+  // 1942's netlist (93,750 Hz) kept every level but lost the edges between
+  // its samples, and the onsets of its notes with them (#309).
+  const netlistRate = netlist?.rate && netlist.rate > 0 ? netlist.rate : STREAM_AUDIO_RATE;
   const netlistNode = netlist ? {
     pending: [] as number[],
     rendered: 0,
+    // Its own samples so far, and the recent ones the resampler reads.
+    native: 0,
+    base: 0,
+    history: [] as number[],
+    // MAME's update blocks (renderNetlist): how many have ended, the first
+    // sample of the one in progress, and the netlist time the last ended at.
+    blocks: 0,
+    first: 0,
+    since: 0,
     feeders: [...netlistFeeders].map(tag => ({
       tag,
       routes: netlist.feeds.filter(feed => feed.tag === tag),
@@ -613,53 +660,133 @@ export function createStreamMixer(
       lanes: [] as Float64Array[],
       start: 0,
       next: 0,
+      // nld_sound_in's clock: the netlist time of its next tick, how many it
+      // has had this block, and the block's first sample.
+      fire: Math.floor(NETLIST_TICKS / netlistRate),
+      pos: 0,
+      from: 0,
       observed: context.observeStreams?.includes(tag) ?? false,
       level: 0,
+      // What a write rendered past the last speaker sample (renderFeederAhead),
+      // by output: the next chunk's first samples.
+      lead: [] as number[][],
     })),
   } : undefined;
   const renderNetlist = (target: number): void => {
     if (!netlistNode || !netlist) return;
     while (netlistNode.rendered < target) {
       const count = Math.min(MAX_SAMPLES_PER_UPDATE, target - netlistNode.rendered);
-      const end = (netlistNode.rendered + count) / STREAM_AUDIO_RATE;
+      // Its own samples due by the end of these speaker samples, and the time of the last.
+      const nativeEnd = Math.floor((netlistNode.rendered + count) * netlistRate / STREAM_AUDIO_RATE);
+      const nativeDue = Math.max(0, nativeEnd - netlistNode.native);
+      const end = nativeEnd / netlistRate;
       for (const feeder of netlistNode.feeders) {
         const rate = context.deviceStreamRate?.(feeder.tag) || STREAM_AUDIO_RATE;
         const last = Math.floor(end * rate);
         const due = Math.max(0, last - feeder.native);
-        const { lanes } = update(feeder.tag, due, rate, undefined, undefined, feeder.native);
+        // What a write already rendered comes first; the rest is rendered now.
+        const ahead = Math.min(due, feeder.lead[0]?.length ?? 0);
+        const { lanes: rest } = due > ahead
+          ? update(feeder.tag, due - ahead, rate, undefined, undefined, feeder.native + (feeder.lead[0]?.length ?? 0))
+          : { lanes: [] as Float64Array[] };
+        const lanes: Float64Array[] = [];
+        for (let output = 0; output < Math.max(rest.length, feeder.lead.length); output++) {
+          const lane = lanes[output] = new Float64Array(due);
+          const led = feeder.lead[output];
+          for (let at = 0; at < ahead; at++) lane[at] = led?.[at] ?? 0;
+          if (rest[output]) lane.set(rest[output]!, ahead);
+        }
+        for (const led of feeder.lead) led.splice(0, ahead);
         feeder.lanes = lanes;
 
         feeder.start = feeder.native;
         feeder.next = feeder.native;
         feeder.native = last;
       }
-      for (let index = 0; index < count; index++) {
-        const at = (netlistNode.rendered + index + 1) / STREAM_AUDIO_RATE;
+      // MAME's netlist sound device, as it is written (netlist.cpp):
+      //  - The device is updated STREAMS_UPDATE_FREQUENCY times a second, and
+      //    each update is a block: the netlist runs to the start of the
+      //    block's last sample.
+      //  - An input's samples are handed over a block at a time and taken one
+      //    a tick of a clock in the netlist (nld_sound_in), which starts one
+      //    netlist sample in, ticks at the feeder's period from then on, and
+      //    starts each block at the block's first sample. So in the first
+      //    block a feeder's sample lands most of a netlist sample late, and
+      //    from the second at its own start; a tick with no sample left sets
+      //    nothing.
+      //  - An output sample is what the output last changed to before the
+      //    sample's end in the first block and before its start afterwards
+      //    (netlist_mame_stream_output_device::process counts from the last
+      //    block's end, zero at first); a block's last sample is the output
+      //    as the netlist stopped.
+      // Netlist time is whole ticks of 100 ps, so which of two things at the
+      // same instant comes first is MAME's own answer. Frogger's power-on
+      // swing is the first input sample landing at one netlist sample, read
+      // a nanosecond after its solve: taken at the feeder's own first sample
+      // it was a sample early, and read a period on it had decayed 2%.
+      const perSample = Math.floor(NETLIST_TICKS / netlistRate);
+      // Every tick due before `until` (or at it), earliest first.
+      const tick = (until: number, inclusive: boolean): void => {
         for (;;) {
           let earliest: typeof netlistNode.feeders[number] | undefined;
-          let earliestTime = Infinity;
           for (const feeder of netlistNode.feeders) {
-            if (feeder.next >= feeder.native) continue;
-            const rate = context.deviceStreamRate?.(feeder.tag) || STREAM_AUDIO_RATE;
-            const when = (feeder.next + 1) / rate;
-            if (when <= at && when < earliestTime) { earliest = feeder; earliestTime = when; }
+            if ((inclusive ? feeder.fire <= until : feeder.fire < until) && (!earliest || feeder.fire < earliest.fire)) earliest = feeder;
           }
-          if (!earliest) break;
-          const offset = earliest.next - earliest.start;
-          for (const route of earliest.routes) {
-            let value = 0;
-            if (route.output >= 0) value = earliest.lanes[route.output]?.[offset] ?? 0;
-            else for (const lane of earliest.lanes) value += lane?.[offset] ?? 0;
-            netlist.solver.set(route.input, value * route.gain, earliestTime);
+          if (!earliest) return;
+          const rate = context.deviceStreamRate?.(earliest.tag) || STREAM_AUDIO_RATE;
+          const taken = earliest.from + earliest.pos;
+          const offset = taken - earliest.start;
+          // Within what the block was handed, and rendered: a tick past it sets nothing.
+          if (taken <= Math.floor((netlistNode.blocks + 1) * rate / STREAMS_UPDATE_FREQUENCY) && offset >= 0 && taken < earliest.native) {
+            const when = earliest.fire / NETLIST_TICKS;
+            for (const route of earliest.routes) {
+              let value = 0;
+              if (route.output >= 0) value = earliest.lanes[route.output]?.[offset] ?? 0;
+              else for (const lane of earliest.lanes) value += lane?.[offset] ?? 0;
+              netlist.solver.set(route.input, value * route.gain, when);
+            }
+            if (earliest.observed) {
+              let value = 0;
+              for (const lane of earliest.lanes) value += lane?.[offset] ?? 0;
+              earliest.level = value;
+            }
           }
-          if (earliest.observed) {
-            let value = 0;
-            for (const lane of earliest.lanes) value += lane?.[offset] ?? 0;
-            earliest.level = value;
-          }
-          earliest.next++;
+          earliest.pos++;
+          earliest.fire += Math.floor(NETLIST_TICKS / rate);
         }
-        netlistNode.pending.push(netlist.solver.read(at));
+      };
+      const made = new Float64Array(nativeDue);
+      for (let index = 0; index < nativeDue; index++) {
+        const sample = netlistNode.native + index;
+        let last = Math.floor((netlistNode.blocks + 1) * netlistRate / STREAMS_UPDATE_FREQUENCY);
+        while (sample > last) {
+          netlistNode.since = netlistSampleTick(last, netlistRate);
+          netlistNode.first = last + 1;
+          netlistNode.blocks++;
+          for (const feeder of netlistNode.feeders) {
+            const rate = context.deviceStreamRate?.(feeder.tag) || STREAM_AUDIO_RATE;
+            feeder.from = Math.floor(netlistNode.blocks * rate / STREAMS_UPDATE_FREQUENCY) + 1;
+            feeder.pos = 0;
+          }
+          last = Math.floor((netlistNode.blocks + 1) * netlistRate / STREAMS_UPDATE_FREQUENCY);
+        }
+        const closing = sample === last;
+        // The sample holds what changed before its limit, counted in whole
+        // (cut short) sample periods from the last block's end, and nothing
+        // after the netlist stopped: the start of the block's last sample.
+        const target = netlistSampleTick(last, netlistRate);
+        const limit = Math.min(netlistNode.since + (sample - netlistNode.first + 1) * perSample, target + 1);
+        tick(limit, false);
+        // A solve's output reaches the stream a quantum after the solve
+        // (analog_output_t::push), so the sample holds the solves up to two
+        // ticks before its limit.
+        // With a tick of 1942's AY landing 11 ticks before the limit (once
+        // every 0.85 s, as the input clock's truncated period drifts round),
+        // its solve a nanosecond on is exactly that one tick too late, and
+        // MAME's block goes out on the previous input sample.
+        made[index] = netlist.solver.read((limit - 1.5) / NETLIST_TICKS);
+        // A tick up to the very end of a block is still that block's.
+        if (closing) tick(target, true);
         // A gate on a feeder (kungfum's MSM5205s into its netlist) watches
         // what it holds at each speaker sample, as a stream's is watched:
         // every native sample of a 384 kHz chip was millions of writes.
@@ -667,10 +794,43 @@ export function createStreamMixer(
           if (feeder.observed) context.soundWrite(0, feeder.level, context.fraction(), `${feeder.tag}.stream`);
         }
       }
-      // Every sample the feeders rendered is in the solver now; what is left
-      // is scratch, and a save must not carry a buffer whose length is only
-      // how far this chunk happened to reach.
-      for (const feeder of netlistNode.feeders) feeder.lanes = [];
+      for (const feeder of netlistNode.feeders) feeder.next = Math.min(feeder.native, Math.max(feeder.start, feeder.from + feeder.pos));
+      // The netlist's own output, a stream like any other to a run that watches them.
+      if (context.streamSamples && netlist.tag && nativeDue > 0) context.streamSamples(netlist.tag, netlistRate, [made], nativeDue);
+      if (netlistRate === STREAM_AUDIO_RATE) {
+        for (const sample of made) netlistNode.pending.push(sample);
+      } else {
+        if (!netlistNode.history.length) netlistNode.base = netlistNode.native;
+        for (const sample of made) netlistNode.history.push(sample);
+        resampleChannel({ rate: netlistRate, outputGain: 1, written: nativeEnd, base: netlistNode.base, history: netlistNode.history,
+          rendered: netlistNode.rendered, pending: netlistNode.pending }, netlistNode.rendered, count, 1, netlistNode.pending);
+        // Nothing behind the resampler's window is read again.
+        const behind = nativeEnd - 8 * (2 + Math.floor(netlistRate / STREAM_AUDIO_RATE)) - netlistNode.base;
+        if (behind > RATE_CHANGE_HISTORY) {
+          netlistNode.history.splice(0, behind - RATE_CHANGE_HISTORY);
+          netlistNode.base += behind - RATE_CHANGE_HISTORY;
+        }
+      }
+      netlistNode.native = nativeEnd;
+      // What a feeder rendered and the netlist has not yet taken (its last
+      // sample or two begin at or after the netlist's last) waits for the
+      // next chunk, ahead of whatever a write renders then. The rest is
+      // scratch: a save must not carry a buffer whose length is only how far
+      // this chunk happened to reach.
+      for (const feeder of netlistNode.feeders) {
+        const unread = feeder.native - feeder.next;
+        if (unread > 0) {
+          const from = feeder.next - feeder.start;
+          const outputs = Math.max(feeder.lanes.length, feeder.lead.length);
+          for (let output = 0; output < outputs; output++) {
+            const lane = feeder.lanes[output];
+            const kept = Array.from({ length: unread }, (_unused, at) => lane?.[from + at] ?? 0);
+            feeder.lead[output] = [...kept, ...(feeder.lead[output] ?? [])];
+          }
+          feeder.native = feeder.next;
+        }
+        feeder.lanes = [];
+      }
       netlistNode.rendered += count;
     }
   };
@@ -678,8 +838,27 @@ export function createStreamMixer(
   if (netlistNode && netlist) Object.assign(state, { netlist: netlistNode, solver: netlist.solver });
   for (const feeder of netlistNode?.feeders ?? []) {
     // A feeder updates its stream before every write (an AY's register), as
-    // MAME's does: the netlist catches up to now first.
-    context.bindDeviceCall(feeder.tag, 'stream.update', () => { renderNetlist(now()); return 0; });
+    // MAME's does: the netlist catches up to now first, and then the feeder
+    // itself to the sample the write falls in (sound_stream::update renders
+    // through the current sample, "hence the +1"), at its own rate. Brought
+    // only to the last speaker sample, a write took effect up to four of an
+    // AY's samples early: 1942's tones started on another phase from MAME's.
+    context.bindDeviceCall(feeder.tag, 'stream.update', () => {
+      renderNetlist(now());
+      const rate = context.deviceStreamRate?.(feeder.tag) || STREAM_AUDIO_RATE;
+      const have = feeder.native + (feeder.lead[0]?.length ?? 0);
+      const due = Math.floor(time() * rate) + 1 - have;
+      if (due > 0) {
+        const { lanes } = update(feeder.tag, due, rate, undefined, undefined, have);
+        const outputs = Math.max(lanes.length, feeder.lead.length, 1);
+        for (let output = 0; output < outputs; output++) {
+          const led = feeder.lead[output] ??= new Array<number>(have - feeder.native).fill(0);
+          const lane = lanes[output];
+          for (let at = 0; at < due; at++) led.push(lane?.[at] ?? 0);
+        }
+      }
+      return 0;
+    });
     context.bindDeviceCall(feeder.tag, 'stream.end_time', () => (netlistNode?.rendered ?? 0) / STREAM_AUDIO_RATE);
     context.bindDeviceCall(feeder.tag, 'stream.sample_rate', () => context.deviceStreamRate?.(feeder.tag) || STREAM_AUDIO_RATE);
   }
@@ -833,32 +1012,15 @@ export function createStreamMixer(
   };
   return {
     state,
+    // A soft reset resets the devices; the machine's time carries on
+    // (GeneratedBoard.reset), and so do MAME's streams, which are positions
+    // on that time. Started again from sample zero here, the next render
+    // caught up from zero to now: the whole of the machine's uptime rendered
+    // again, and everything after a reset played that much late (Qix resets
+    // 2.7 s in, and its sound was 2.7 s behind MAME's from there, #309).
     reset: () => {
-      state.emitted = 0;
       driverTick.emitted = lastTick.emitted = -1;
-      if (netlistNode) {
-        netlistNode.pending.length = 0;
-        netlistNode.rendered = 0;
-        for (const feeder of netlistNode.feeders) {
-          feeder.native = feeder.start = feeder.next = 0;
-          feeder.lanes = [];
-        }
-      }
-      for (const stream of streams) {
-        stream.outputGain = 1;
-        stream.rendered = 0;
-        stream.native = 0;
-        stream.pending.length = 0;
-        stream.raw.length = 0;
-        stream.rawBase = 0;
-        stream.resampled = false;
-        stream.channels.length = 0;
-        stream.lofi.base = 0;
-        stream.lofi.rate = 0;
-        stream.lofi.history.length = 0;
-        for (const side of stream.lofi.sides ?? []) side.length = 0;
-        for (const side of stream.sides ?? []) side.length = 0;
-      }
+      for (const stream of streams) stream.outputGain = 1;
     },
     // After the first processor's slice, and after the last one's, which is
     // where a round of several processors has all of them at its end.
@@ -922,7 +1084,9 @@ export function installStreamAudioRuntime(context: SoundRuntimeContext): SoundRu
     }
   }
   const netlist = sound.netlist && netlistTag ? {
-    solver: new GeneratedNetlistSolver(sound.netlist, STREAM_AUDIO_RATE),
+    solver: new GeneratedNetlistSolver(sound.netlist, sound.netlistRate && sound.netlistRate > 0 ? sound.netlistRate : STREAM_AUDIO_RATE),
+    tag: netlistTag,
+    ...(sound.netlistRate ? { rate: sound.netlistRate } : {}),
     feeds: (sound.routes ?? []).filter(route => route.target === netlistTag && tags[route.chip] !== undefined)
       .map(route => ({ tag: tags[route.chip]!, output: route.channel, input: route.targetInput ?? 0, gain: route.gain })),
   } : undefined;

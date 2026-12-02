@@ -1,3 +1,33 @@
+diff --git a/src/devices/video/vector.cpp b/src/devices/video/vector.cpp
+index 8e499bf56bc..7df68850873 100644
+--- a/src/devices/video/vector.cpp
++++ b/src/devices/video/vector.cpp
+@@ -22,6 +22,7 @@
+  **************************************************************************** */
+ 
+ #include "emu.h"
++#include "mktrace.h"
+ #include "vector.h"
+ 
+ #include "emuopts.h"
+@@ -133,6 +134,8 @@ void vector_device::add_point(int x, int y, rgb_t color, int intensity)
+ 	point *newpoint;
+ 
+ 	intensity = std::clamp(intensity, 0, 255);
++	if (mktrace::on_now(mktrace::DRAW))
++		mktrace::put("W %llu %d %d %x %d\n", mktrace::get().frame, x, y, unsigned(u32(color)), intensity);
+ 
+ 	m_min_intensity = intensity > 0 ? std::min(m_min_intensity, intensity) : m_min_intensity;
+ 	m_max_intensity = intensity > 0 ? std::max(m_max_intensity, intensity) : m_max_intensity;
+@@ -168,6 +171,8 @@ void vector_device::add_point(int x, int y, rgb_t color, int intensity)
+ 
+ void vector_device::clear_list()
+ {
++	if (mktrace::on_now(mktrace::DRAW))
++		mktrace::put("C %llu\n", mktrace::get().frame);
+ 	m_vector_index = 0;
+ }
+ 
 diff --git a/src/emu/diexec.cpp b/src/emu/diexec.cpp
 index 9a349d12bcd..722a87e28c7 100644
 --- a/src/emu/diexec.cpp
@@ -493,10 +523,10 @@ index 68248081e46..beee40bf556 100644
  
 diff --git a/src/emu/mktrace.h b/src/emu/mktrace.h
 new file mode 100644
-index 00000000000..5ad22fde33e
+index 00000000000..f321f3ca4d7
 --- /dev/null
 +++ b/src/emu/mktrace.h
-@@ -0,0 +1,270 @@
+@@ -0,0 +1,272 @@
 +// license:BSD-3-Clause
 +/***************************************************************************
 +
@@ -544,6 +574,8 @@ index 00000000000..5ad22fde33e
 +                                   a gfx element was drawn (drawgfx.cpp)
 +      G frame tag w h rows cols scrollx scrolly flags priority
 +                                   a tilemap was drawn
++      W frame x y color intensity  a point was added to the vector list (vector.cpp)
++      C frame                      the vector list was cleared
 +
 +    A state file has one line an item: `name valsize count hex`, or
 +    `name valsize count crc32:<hex>` for an item over 64 KB.
@@ -909,19 +941,20 @@ index e82e65facc1..6096818e2ef 100644
  
  
 diff --git a/src/emu/sound.cpp b/src/emu/sound.cpp
-index 30f1909542e..9f7c4952245 100644
+index 30f1909542e..8aca0db2bba 100644
 --- a/src/emu/sound.cpp
 +++ b/src/emu/sound.cpp
-@@ -9,6 +9,8 @@
+@@ -9,6 +9,9 @@
  ***************************************************************************/
  
  #include "emu.h"
 +#include "mktrace.h"
 +#include <map>
++#include <set>
  
  #include "audio_effects/aeffect.h"
  #include "resampler.h"
-@@ -694,6 +696,28 @@ void sound_stream::do_update()
+@@ -694,6 +697,33 @@ void sound_stream::do_update()
  	// Call the callback
  	m_callback(*this);
  
@@ -933,8 +966,13 @@ index 30f1909542e..9f7c4952245 100644
 +		if (outputs.empty())
 +		{
 +			std::string const stem = mktrace::get().streams_dir + "/" + mktrace::filename(m_device.tag()) + "." + mktrace::filename(m_state_tag.c_str());
++			// a hard reset builds the machine's streams again: the file goes on
++			static std::set<std::string> opened;
 +			for (u32 channel = 0; channel < m_output_buffer.channels(); channel++)
-+				outputs.push_back(std::fopen((stem + "." + std::to_string(channel) + ".f32").c_str(), "wb"));
++			{
++				std::string const path = stem + "." + std::to_string(channel) + ".f32";
++				outputs.push_back(std::fopen(path.c_str(), opened.insert(path).second ? "wb" : "ab"));
++			}
 +			if (std::FILE *const rate = std::fopen((stem + ".rate").c_str(), "w"))
 +			{
 +				std::fprintf(rate, "%u\n", unsigned(m_sample_rate));

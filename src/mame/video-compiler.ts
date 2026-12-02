@@ -257,7 +257,6 @@ export function compileMameVideo(
     return fail(`missing gfx decode in machine composition`);
   }
   const decodeBindings = compileDecodeBindings(graph, machineIds);
-  const renderScale = gfxRenderScale(graph, machineId);
   const numericDefaults = numericState(memberDefaults);
   const configState = machineConfigInitialState(ast, source, config, constants);
   // The target's own GAME entry, not the file's first: atarisy1.cpp lists
@@ -483,8 +482,7 @@ export function compileMameVideo(
     ramPalette?.entries ?? paletteCallbacks[0]?.entries,
   );
   const runtimeGfxLayouts = compileRuntimeGfxLayouts(source);
-  const needsClassDefaults = renderScale !== 1 ||
-    Object.keys(delegates).length > 0;
+  const needsClassDefaults = Object.keys(delegates).length > 0;
 
   return {
     plan: {
@@ -507,7 +505,6 @@ export function compileMameVideo(
         ...allocatedState,
         ...driverInitState,
       },
-      ...(renderScale !== 1 ? { renderScale: { x: renderScale, y: 1 } } : {}),
       ...(bankedBackground ? { bankedBackground } : {}),
       ...(Object.keys(delegates).length ? { delegates } : {}),
       // A device-drawn screen is sourced where the driver configured it.
@@ -1901,32 +1898,6 @@ function effectiveGfxDecodeBindings(
     }
   }
   return result;
-}
-
-/**
- * Horizontal prescale the framebuffer can be rendered back down to.
- *
- * The galaxian family decodes every gfx element at GALAXIAN_XSCALE and widens
- * the screen h params to match, so the whole frame is one uniform horizontal
- * stretch and drawing it at native width is lossless. That only holds when
- * every decode shares the same xscale and nothing is scaled vertically. Boards
- * like popeye and mcr3 scale one decode 2x2 for a 16x16 tilemap built from 8x8
- * chars while their sprites stay 1:1: the screen is genuinely 512 wide, so
- * halving it would throw away every odd sprite column.
- */
-export function gfxRenderScale(graph: KnowledgeGraph, machineId: string): number {
-  const entries = effectiveGfxDecodes(graph, machineId)
-    .flatMap(decode => graph.edges
-      .filter(edge => edge.from === decode.id && edge.rel === 'HAS_ENTRY'))
-    .map(edge => graph.nodes.find(node => node.id === edge.to))
-    .filter((node): node is KGNode => Boolean(node));
-  if (!entries.length) return 1;
-  const scales = entries.map(entry => ({
-    x: Number(entry.props.xscale ?? 1),
-    y: Number(entry.props.yscale ?? 1),
-  }));
-  if (scales.some(scale => scale.y !== 1 || scale.x !== scales[0]!.x)) return 1;
-  return scales[0]!.x;
 }
 
 function sourceNumericConstants(source: string): Record<string, number> {

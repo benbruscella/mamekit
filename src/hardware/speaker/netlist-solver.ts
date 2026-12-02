@@ -369,7 +369,8 @@ export class GeneratedNetlistSolver {
 
   constructor(plan: GeneratedNetlistPlanData, rate: number) {
     this.rate = rate;
-    this.maxStep = 1 / (plan.frequency ?? 48000);
+    // netlist_time::from_fp(1 / m_freq): whole quanta, cut short.
+    this.maxStep = Math.floor(1 / (plan.frequency ?? 48000) / NETLIST_TIME_QUANTUM) * NETLIST_TIME_QUANTUM;
     this.inputs = plan.inputs;
     this.output = plan.output;
     this.gmin = plan.gmin;
@@ -392,6 +393,14 @@ export class GeneratedNetlistSolver {
     }
     this.inputG = new Float64Array(plan.inputs.length);
     this.inputValues = new Float64Array(plan.inputs.length).fill(NaN);
+    // Until its stream's first sample a stream input is the part the netlist
+    // declares (`RES(R_AY3D_A, 1000)`), as MAME's parameter is until
+    // NETLIST_STREAM_INPUT first sets it. Started open instead, the network
+    // was already at rest when an idle AY's half a gigohm arrived, and the
+    // power-on swing MAME's Frogger, Scramble and 1942 make was missing.
+    for (const element of plan.elements) {
+      if (element.kind === 'streamR' && element.input < this.inputG.length) this.inputG[element.input] = element.g;
+    }
     const groupOf = new Map<number, number>();
     plan.groups.forEach((group, index) => group.forEach(node => groupOf.set(node, index)));
     // The matrix's shape first: every element's pins couple to one another.
@@ -471,6 +480,7 @@ export class GeneratedNetlistSolver {
       state.drives.push(made);
       return made;
     };
+    const resistive = new Set<number>();
     for (const [index, element] of plan.elements.entries()) {
       const home = homes[index];
       if (home === undefined) {
@@ -478,8 +488,8 @@ export class GeneratedNetlistSolver {
       }
       const state = this.groups[home]!;
       switch (element.kind) {
-        case 'r': resistor(state, element.a, element.b, element.g); break;
-        case 'streamR': state.streams.push({ ...place(state, element.a, element.b), input: element.input }); break;
+        case 'r': resistor(state, element.a, element.b, element.g); resistive.add(home); break;
+        case 'streamR': state.streams.push({ ...place(state, element.a, element.b), input: element.input }); resistive.add(home); break;
         // generic_capacitor_const: G = C / h + gmin, stamped each solve because
         // h is the time since the group last solved.
         case 'c':
@@ -549,6 +559,16 @@ export class GeneratedNetlistSolver {
           this.gates.push({ input: element.input, vdd: element.vdd, vss: element.vss, ivl: element.ivl, ivh: element.ivh, drive: drive(element, state, element.vdd, element.vss) });
           break;
       }
+    }
+    // A netlist's reset calls update_param on every device, and a resistor's
+    // is a change_state (nlid_twoterm.h): so each group with one is solved
+    // first not a whole step in but MIN_TS_TS in, or a quantum in when nothing
+    // in it steps in time. That first solve, a nanosecond long, is the
+    // power-on sample MAME's 1942 and Frogger begin with, and what the first
+    // real step then starts from.
+    for (const group of resistive) {
+      const state = this.groups[group]!;
+      state.next = state.capacitors.length ? NETLIST_MIN_TS_TS : NETLIST_TIME_QUANTUM;
     }
     // Each logic device listens to the nets it reads, and to the groups its
     // analog inputs are solved in.

@@ -27,6 +27,25 @@ assert.deepEqual(
   { m_first: 1, m_second: 2, m_third: 3, m_four: 4 },
   'comments between constructor initializers must not hide following member defaults',
 );
+// A duration a constructor starts a member at is its value in seconds: the
+// floppy drive's `m_amplifier_freakout_time(attotime::from_usec(16))`, and a
+// 3.5" drive's own 64 us set in its constructor's body (#309: found by
+// `mamekit diverge --state`, member by member against MAME's save items).
+assert.deepEqual(
+  constructorInitialValues('drive_device', `
+    drive_device::drive_device() :
+      m_freakout(attotime::from_usec(16)),
+      m_settle(attotime::from_msec(2 * 3)),
+      m_rate(attotime::from_hz(50)),
+      m_none(attotime::zero),
+      m_never(attotime::never)
+    {
+      m_other = attotime::from_nsec(500);
+    }
+  `),
+  { m_freakout: 16e-6, m_settle: 6e-3, m_rate: 1 / 50, m_none: 0, m_never: 0, m_other: 500e-9 },
+  'attotime factories in a constructor are durations in seconds; `never` has no number and stays at the default',
+);
 // A derived class's member of a base member's name is its own: the Irem
 // G-101's `m_prg_mask(prg_mask)`, reached through its delegating constructor,
 // sets the G-101's mask, not the cartridge interface's (#184).

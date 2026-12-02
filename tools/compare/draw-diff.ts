@@ -1,4 +1,5 @@
-// The draws of a frame, MAME's against ours: every gfx element drawn
+// The draws of a frame, MAME's against ours: every gfx element drawn, every
+// point a vector board adds to its display list,
 // (drawgfx.cpp's opaque, transpen, zoom_... by the same names) and every
 // tilemap, in the order they were drawn. For a picture that differs while RAM
 // does not, the first draw that differs says which sprite or layer it is, and
@@ -20,7 +21,9 @@ export function parseDraws(text: string): DrawCall[] {
   const draws: DrawCall[] = [];
   for (const line of text.split('\n')) {
     const fields = line.split(' ');
-    if (fields[0] === 'D') draws.push({ frame: Number(fields[1]), key: fields.slice(2).join(' '), line });
+    // A vector board's display list: each point as the game gave it, and each clear.
+    if (fields[0] === 'W' || fields[0] === 'C') draws.push({ frame: Number(fields[1]), key: `${fields[0]} ${fields.slice(2).join(' ')}`, line });
+    else if (fields[0] === 'D') draws.push({ frame: Number(fields[1]), key: fields.slice(2).join(' '), line });
     // A tilemap's owner and pixel size are named differently on the two sides.
     else if (fields[0] === 'G') draws.push({ frame: Number(fields[1]), key: `tilemap ${fields.slice(5).join(' ')}`, line });
   }

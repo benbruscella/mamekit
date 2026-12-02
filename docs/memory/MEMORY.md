@@ -8,6 +8,7 @@
 - [gen:all at the end](gen-all-at-end.md) · [CI local checks](ci-local-checks.md) · [Frugal blast radius](frugal-blast-radius.md) — single-target while iterating; `test:current`; derive impacted games
 - [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — #247 closed 2026-12-01; new findings get their own issue (#309 accuracy, #310 speed, #311 tooling); PRs and commits never name #247, sub-issues stay attached
 - [Attribution from release notes](attribution-from-release-notes.md) — MAMEDEV notes + copyright-holders, never git log
+- [Don't skim, do good](dont-skim-do-good.md) — offered thorough vs "accept as explained", the user wants the thorough fix and unproven claims proved
 - [Instrumented MAME is a patch](instrumented-mame-patch.md) — round-log patch kept in mamekit, built in a disposable worktree at the tag; MAME_SRC never touched; stock MAME_BIN stays the oracle; release-bump steps
 - [Worktree PR hooks](worktree-pr-hooks.md) · [No stash in scripts](stash-in-scripts.md)
 
@@ -51,6 +52,7 @@
 - [Interpreter share is the budget](interpreter-share-is-the-budget.md) · [Emulation hot paths](emulation-hot-paths.md) · [Runtime cost of declared types](runtime-cost-of-declared-types.md) · [Dictionary-mode call tables](dictionary-mode-call-tables.md) · [SNES speed #174](snes-speed-174.md)
 
 ## Sound
+- [Sound #309](sound-309.md) — chips were right, four mix-stage causes (resampler into a reading device, feeder write sample, netlist rate, reset keeps stream clocks); `levels --chips` sample compare; netlist device I/O rule from source (1942 netlist sample-exact); open: frogger first 3 samples, kungfum AY, junglek DAC
 - [Sound #298](sound-298.md) — -wavwrite is pre-effect, one channel per speaker input; fold tools; inliner value-param width (68000 set_8xh)
 - [Sound #242](sound-242.md) · [Sound mix #234](sound-mix-234.md) · [Sound fidelity #194](sound-fidelity-194.md) · [Board sound vs app sound](board-sound-vs-app-sound.md) · [Audio engine placement](audio-engine-placement.md) · [Worklet backlog latency](worklet-backlog-latency.md)
 - [DAC width from MAME](dac-width-from-mame.md) · [Discrete graph lowering](discrete-graph-lowering.md) · [DISCRETE compile #236](discrete-compile-236.md) · [Netlist native-rate inputs](netlist-native-rate-inputs.md) · [Samples #228](samples-228.md) · [Sample sets #206](sample-sets-206.md)

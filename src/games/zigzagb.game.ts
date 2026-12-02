@@ -4,7 +4,7 @@ export const zigzagb = sourceTarget({
   game: 'zigzagb',
   driver: 'src/mame/galaxian/galaxian.cpp',
   machine: { className: 'zigzagb_state', name: 'zigzag' },
-  screen: { width: 256, height: 224 },
+  screen: { width: 768, height: 224 },
   soundKind: 'stream',
   frames: 900,
   minimumFps: 60,

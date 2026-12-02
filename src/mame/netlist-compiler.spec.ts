@@ -39,7 +39,11 @@ const close = (actual: number, expected: number, within: number, what: string): 
   let last = 0;
   for (let step = 0; step < stepsTo; step++) last = solver.step([]);
   const keep = (c * rate) / (c * rate + 1 / r);
-  close(last, 5 * (1 - keep ** stepsTo), 1e-3, 'RC step');
+  // The first solve is MIN_TS_TS in, as a netlist's reset leaves every group
+  // with a resistor (update_param is a change_state), and each later one a
+  // whole step after it: twenty samples hold that nanosecond and nineteen steps.
+  const first = 5 * (1 - (c / 1e-9) / (c / 1e-9 + 1 / r));
+  close(last, 5 - (5 - first) * keep ** (stepsTo - 1), 1e-3, 'RC step');
 }
 
 // A diode into a resistor sits at its forward drop: Newton has to converge.

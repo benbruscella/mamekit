@@ -485,7 +485,7 @@ export type GeneratedExpression =
     }
   // `attotime`: one of attotime's operators in a device that holds attotime
   // exactly (exact-attotime.ts), or one of its two public fields.
-  | { kind: 'binary'; operator: string; left: GeneratedExpression; right: GeneratedExpression; precision?: 64; identity?: true; attotime?: true }
+  | { kind: 'binary'; operator: string; left: GeneratedExpression; right: GeneratedExpression; precision?: 64; signed?: true; identity?: true; attotime?: true }
   | {
       kind: 'assignment';
       target: GeneratedExpression;
@@ -1294,6 +1294,12 @@ export interface GeneratedSoundBinding {
    */
   netlist?: GeneratedNetlistPlanData;
   netlistTag?: string;
+  /**
+   * The rate its stream runs at: the clock NETLIST_SOUND is configured with
+   * (1942's `AUDIO_CLOCK / 8 / 2`, 93,750 Hz), which is also how often the
+   * netlist is sampled. MAME's mixer resamples it to the speaker from there.
+   */
+  netlistRate?: number;
   /**
    * Devices on the same speaker that render their own stream on the main
    * thread (sound_stream_update at machine().sample_rate()), with the gain

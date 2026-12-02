@@ -4,7 +4,7 @@ export const jumpbug = sourceTarget({
   game: 'jumpbug',
   driver: 'src/mame/galaxian/galaxian.cpp',
   machine: { className: 'galaxian_state', name: 'jumpbug' },
-  screen: { width: 256, height: 224 },
+  screen: { width: 768, height: 224 },
   soundKind: 'stream',
   frames: 1200,
   minimumFps: 45,

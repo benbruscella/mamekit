@@ -1932,7 +1932,7 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
     if (expression.precision === 64 || containsWideLiteral([expression])) {
       return `runtime.wide(${JSON.stringify(expression.operator)}, ` +
         `${emitExpression(expression.left, context)}, ` +
-        `${emitExpression(expression.right, context)})`;
+        `${emitExpression(expression.right, context)}${expression.signed ? ', true' : ''})`;
     }
     const left = emitExpression(expression.left, context);
     const right = emitExpression(expression.right, context);

@@ -1,0 +1,36 @@
+---
+name: sound-309
+description: "#309 sound rows (2026-12-02): four mix-stage causes found with `levels --chips` sample comparison, none in a chip; the netlist device's exact I/O rule; open: frogger first 3 samples, kungfum AY, junglek DAC"
+metadata:
+  type: project
+---
+
+2026-12-02, #309. I first explained the onset rows as "probably MAME's resampler" from a spectrogram. That was wrong in every case; the user said "dont skim, do good" ([[dont-skim-do-good]]). `mamekit levels <t> --input contract --alone --chips` then compared every stream sample by sample and each cause took one run.
+
+**Method:** chips first. If a chip's own stream is "the same samples", it is right; walk down the chain to the first stream that is not. The stream files are `.cache/compare/levels/<t>/{mame,ours}-streams/`; when the tool says "first differs at 0 s" with a gain far from 1, load the two `.f32` files and look for the first unit-gain difference by hand (the tool now only rescales when that is 40 dB better).
+
+**Causes (all in `src/hardware/speaker/runtime.ts`):**
+1. A stream read by another device (AY -> FILTER_RC, timeplt) was handed each span's mean; MAME uses `audio_resampler_lofi` per output there too. Now `lofi.outputs`.
+2. A netlist feeder's `stream.update` before a register write brought it only to the last 48 kHz sample; MAME renders through the write's own sample at the chip's rate. Now `feeder.lead`.
+3. NETLIST_SOUND runs at its configured clock (`sound.netlistRate`, 1942: 93,750 Hz) and is resampled to the speaker; ours solved at 48 kHz.
+4. `reset()` zeroed the streams' positions while machine time carries on (soft reset since #303), so everything after a reset played late by the uptime. Qix: 2.7 s. This is a player-visible bug on any reset.
+
+5. **The netlist sound device's own I/O rule** (netlist.cpp, nl_interface.h; `renderNetlist`). Fitting timing by experiment failed twice (each fit one board); reading the source gave it in one go and 1942's `snd_nl` became the same samples over 30 s:
+   - Blocks: the device updates 50 times a second (`STREAMS_UPDATE_FREQUENCY`); the netlist runs to the start of the block's last sample.
+   - Input: `nld_sound_in` is a clock inside the netlist. First tick one *netlist* sample in, then every feeder period **truncated to 100 ps ticks** (so it drifts 6 us/s and wraps every 0.85 s on 1942); each block restarts at sample `floor(t*rate)+1`; a tick past the block's samples sets nothing.
+   - Output: sample i of a block is the last change before `lastBlockEnd + (i+1)*floor(1e10/rate)` ticks (zero at first, so the first block is a sample "late"), never past the block's target; a solve's output lands **one tick after the solve** (`analog_output_t::push`). That one tick decided a whole block once per wrap.
+   - Reset: `update_param` on every device; a resistor's is `change_state`, so every group's first solve is MIN_TS_TS (1 ns) in, not maxStep in. That solve is 1942's power-on sample (0.2477). `maxStep` is `floor` to ticks.
+   - Lesson: when two fits disagree, stop fitting and read the device.
+
+**MAME's default resampler is lofi** (`sound.cpp default_resampler_type`), which `resampleChannel` already implements.
+
+**Results:** timeplt 1.60/1.60, tutankhm 4.85/4.85, qix 2.34/2.34, 1942 6.37/6.36, btime 3.21/3.16, travrusa 4.16/4.00 (onsets ours/MAME).
+
+**Still open:**
+- Frogger/Scramble/Popeye power-on: the first 1 to 3 netlist samples still differ (frogger sample 0 MAME -0.00034, ours 0.053; swing -3.758 vs -3.881), then within 2e-6. It is the reset order of the CD4066 gates, TTL proxies and UA741 model at the 1 ns first solve. Reading the source did not settle it; the tool for it would be a netlist-solve event in the MAME patch (node voltages per solve). Not done.
+- kungfum: two AY streams (`ay_45l`/`ay_45m` outputs 0,1) differ from 11.3 s / 17.5 s: upstream of the netlist, not investigated. mario `snd_nl` is -6 dB residual (dynamic timestep netlist), untouched by the rule below.
+- junglek: `dac` stream differs (-7 dB residual, ours starts at -1/256), and `dacvol` runs at 1,536,000 Hz in MAME, 48,000 in ours.
+- Our per-chip rows in the levels table (the `<tag>.stream` soundWrites) are level-change logs, not samples; trust the sample comparison, not those rows.
+- MAME's stream ids are in the file name (`_snd_nl.9.0.f32`): device, stream id, output.
+
+Related: [[sound-298]], [[sound-242]], [[instrumented-mame-patch]], [[exact-ties-309]].
