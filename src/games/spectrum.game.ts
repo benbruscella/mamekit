@@ -85,9 +85,9 @@ export const spectrum = {
       audio: {
         writes: 11501568,
         nonzeroWrites: 11353719,
-        writeHash: 'cc9ed899',
-        pcmHash: '0422ee6a',
-        rms: 0.041641,
+        writeHash: 'ea6c1486',
+        pcmHash: '9c2546c5',
+        rms: 0.041638,
       },
     },
   }, {

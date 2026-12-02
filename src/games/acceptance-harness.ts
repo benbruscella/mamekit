@@ -346,22 +346,32 @@ export async function runGameAcceptance(
   // one float32 file an output (`<tag>.<output>.f32`, its rate in `<tag>.rate`):
   // what the instrumented MAME writes per stream (docs/MAME.md).
   const streamSampleDir = process.env.MAMEKIT_STREAM_SAMPLES;
-  const streamSampleFiles = new Map<string, number[]>();
+  /** By stream: how many samples it has made, and how many each output's file holds. */
+  const streamSampleFiles = new Map<string, { made: number; written: number[] }>();
   const streamSampleName = (tag: string) => tag.replace(/[:/ ]/g, '_');
   const writeStreamSamples = (tag: string, rate: number, outputs: readonly Float64Array[], count: number): void => {
     if (replayWrites) return;
-    outputs.forEach((samples, output) => {
-      if (!samples) return;
-      const key = `${streamSampleName(tag)}.${output}`;
-      let file = streamSampleFiles.get(key);
-      if (file === undefined) {
-        file = [];
-        streamSampleFiles.set(key, file);
-        writeFileSync(join(streamSampleDir!, `${key}.f32`), '');
-        writeFileSync(join(streamSampleDir!, `${streamSampleName(tag)}.rate`), `${rate}\n`);
+    let files = streamSampleFiles.get(tag);
+    if (!files) {
+      streamSampleFiles.set(tag, files = { made: 0, written: [] });
+      writeFileSync(join(streamSampleDir!, `${streamSampleName(tag)}.rate`), `${rate}\n`);
+    }
+    // An update that put nothing is still that many samples of silence, as
+    // MAME's stream file has them: a stopped cassette's stream would
+    // otherwise begin where its tape did.
+    for (let output = 0; output < Math.max(1, outputs.length, files.written.length); output++) {
+      const path = join(streamSampleDir!, `${streamSampleName(tag)}.${output}.f32`);
+      if (files.written[output] === undefined) {
+        writeFileSync(path, '');
+        files.written[output] = 0;
       }
-      appendFileSync(join(streamSampleDir!, `${key}.f32`), new Uint8Array(Float32Array.from(samples.subarray(0, count)).buffer));
-    });
+      const samples = new Float32Array(files.made - files.written[output]! + count);
+      const made = outputs[output];
+      if (made) samples.set(made.subarray(0, count), samples.length - count);
+      appendFileSync(path, new Uint8Array(samples.buffer));
+      files.written[output] = files.made + count;
+    }
+    files.made += count;
   };
   /** Set while the save-state round trip replays; its writes go here instead. */
   let replayWrites: SoundWrite[] | undefined;

@@ -79,8 +79,8 @@ export const spec128 = {
       audio: {
         writes: 8636346,
         nonzeroWrites: 8636344,
-        writeHash: 'c1a30914',
-        pcmHash: 'f3826c6d',
+        writeHash: '7aaf6c56',
+        pcmHash: '9fdff66c',
         rms: 0.101998,
       },
     },

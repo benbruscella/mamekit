@@ -107,7 +107,20 @@ function property(name: string): string {
 /** Fraction of sound writes a re-record may move before it is called out. */
 const AUDIO_WRITE_SWING = 0.05;
 
-async function record(games: readonly string[], formatOnly = false): Promise<void> {
+/**
+ * What a `mamekit sweep` measured for a contract, from its folder: the sweep
+ * runs every contract in recording mode already, several at a time, so the
+ * goldens of the ones that moved need no second run.
+ */
+function sweepGolden(dir: string, key: string): GameAcceptanceGolden {
+  const path = join(resolve(dir), 'runs', `${key.replace(/[^\w.-]+/g, '_')}.json`);
+  const run = JSON.parse(readFileSync(path, 'utf8')) as { result?: GameAcceptanceGolden; error?: string };
+  if (!run.result) throw new Error(`${key}: the sweep has no result for it${run.error ? ` (${run.error})` : ''}`);
+  return run.result;
+}
+
+async function record(games: readonly string[], formatOnly = false, sweepDir?: string): Promise<void> {
+  if (sweepDir && !games.length) throw new Error('--from-sweep records the contracts it is given: name them');
   const loaded = await loadRegisteredGameContracts(['accepted', 'candidate']);
   const contracts = loaded.map(entry => entry.contract);
   const selected = games.length
@@ -121,6 +134,7 @@ async function record(games: readonly string[], formatOnly = false): Promise<voi
     const registration = loaded.find(entry => entry.contract === contract)!.registration;
     const golden = formatOnly
       ? contract.golden
+      : sweepDir ? sweepGolden(sweepDir, contractKey(contract))
       : await runGameAcceptance(contract, projectRoot, {
           recording: true,
           registerCandidate: registration.lifecycle === 'candidate',
@@ -180,5 +194,7 @@ function contractKey(contract: { game: string; scenarioId?: string }): string {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const formatOnly = args.includes('--format-only');
-  await record(args.filter(arg => arg !== '--format-only'), formatOnly);
+  const from = args.indexOf('--from-sweep');
+  const sweepDir = from >= 0 ? args.splice(from, 2)[1] : undefined;
+  await record(args.filter(arg => arg !== '--format-only'), formatOnly, sweepDir);
 }

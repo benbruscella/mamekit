@@ -302,6 +302,8 @@ export interface GeneratedDeviceDefinition {
    * `is_filetype`), as the C64's quickload reads a .prg.
    */
   imageInterface?: true;
+  /** `sound_stream_update` reads `machine().time()`: see device-compiler.ts. */
+  streamReadsTime?: true;
   allocations?: Record<string, GeneratedDeviceDefinition>;
   construct?: string;
   /**
@@ -543,6 +545,7 @@ export interface Device {
   streams?(): readonly IrSoundStream[];
   /** The rate the device passed to `stream_alloc`, once it has started. */
   streamRate?(): number | undefined;
+  streamReadsTime?(): boolean;
   arity(name: string): number;
   parameters(name: string): readonly string[];
   signalNames(): readonly string[];
@@ -3540,6 +3543,10 @@ class IrDevice implements Device {
   /** Every stream the device allocated, in `stream_alloc` order. */
   streams(): readonly IrSoundStream[] {
     return this.soundStreams;
+  }
+
+  streamReadsTime(): boolean {
+    return this.definition.streamReadsTime === true;
   }
 
   streamRate(): number | undefined {

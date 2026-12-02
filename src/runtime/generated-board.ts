@@ -3851,6 +3851,7 @@ class IrBoard implements Board {
         // Counted in periods, so the expiry stays on the 50 Hz grid.
         const next = pending.param + 1;
         this.pendingTimers.set(member, { at: next / streamsUpdateHz, param: next });
+        this.atTimerExpiry(pending.at, () => this.soundRuntime?.streamsUpdate?.(pending.param, streamsUpdateHz));
       });
       this.pendingTimers.set(member, { at: 1 / streamsUpdateHz, param: 1 });
     }
@@ -6917,6 +6918,8 @@ class IrBoard implements Board {
         return Number(device.invoke(method, ...args as GeneratedCallArgument[])) || 0;
       },
       deviceStreamRate: tag => deviceFor(tag)?.streamRate?.(),
+      deviceStreamOnUpdate: tag => this.roundTimers && machine.execution.streamsUpdateFrequency !== undefined &&
+        deviceFor(tag)?.streamReadsTime?.() === true,
       deviceStreams: tag => deviceFor(tag)?.streams?.() ?? [],
       streamDescendants: () => streamDescendants,
     });

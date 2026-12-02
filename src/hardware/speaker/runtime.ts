@@ -262,6 +262,14 @@ export function createStreamMixer(
     // Native samples a write rendered past the last speaker sample (see
     // renderAhead), mixed and by output, the next speaker samples' first.
     lead: { mixed: [] as number[], lanes: [] as number[][] },
+    // What it rendered at its own rate, by output from absolute sample
+    // `base`, for a device reading it at that same rate (see `sameRate`),
+    // kept until every such reader has passed it.
+    same: { base: 0, lanes: [] as number[][], length: 0, passed: new Map<string, number>() },
+    // A stream MAME's update timer alone brings up to date (see
+    // `streamsUpdate`): how far it has been updated, and what that made,
+    // from speaker sample `base` on.
+    late: { updated: 0, base: 0, samples: [] as number[] },
     // On a stereo board, what it gave the left and the right.
     sides: apart ? [[], []] as number[][] : undefined,
   };
@@ -272,6 +280,16 @@ export function createStreamMixer(
   const observed = streams.filter(stream => context.observeStreams?.includes(stream.tag));
   // MAME's `sound_stream` surface, one output, over `due` samples at `rate`.
   const byTag = new Map(streams.map(stream => [stream.tag, stream]));
+  const readersOf = new Map(streams.map(stream => [stream.tag,
+    streams.filter(other => other !== stream && other.inputs?.some(input => input.tag === stream.tag)).map(other => other.tag)]));
+  // A device reading a stream that runs at its own rate takes its samples
+  // as they are: sound_stream::do_update resamples only where the rates
+  // differ. Taito SJ's volume DISCRETE is clocked at dac.cpp's 1,536,000 Hz
+  // for that reason, and is the DAC's two rails sample for sample.
+  const sameRate = (feeder: string, reader: string): number => {
+    const rate = context.deviceStreamRate?.(reader) ?? 0;
+    return rate > STREAM_AUDIO_RATE && context.deviceStreamRate?.(feeder) === rate ? rate : 0;
+  };
   const update = (
     tag: string, due: number, rate: number, outputGains?: readonly number[],
     inputs?: StreamSource['inputs'], start = 0,
@@ -281,6 +299,7 @@ export function createStreamMixer(
     // Each input's routes, found once an update rather than on every sample.
     const byInput: StreamInput[][] = [];
     for (const source of inputs ?? []) (byInput[source.input] ??= []).push(source);
+    const direct = new Set((inputs ?? []).filter(source => rate > STREAM_AUDIO_RATE && sameRate(source.tag, tag) === rate).map(source => source.tag));
     const lanes: Float64Array[] = [];
     const lane = (channel: number): Float64Array => lanes[Number(channel) || 0] ??= new Float64Array(due);
     const put = (channel: number, index: number, value: number): number => {
@@ -307,6 +326,12 @@ export function createStreamMixer(
         for (const source of byInput[Number(input)] ?? []) {
           const feeder = byTag.get(source.tag);
           if (!feeder) continue;
+          if (direct.has(source.tag)) {
+            const at = start + Number(index) - feeder.same.base;
+            if (source.output >= 0) sum += (feeder.same.lanes[source.output]?.[at] ?? 0) * source.gain;
+            else for (const lane of feeder.same.lanes) sum += (lane?.[at] ?? 0) * source.gain;
+            continue;
+          }
           // The feeders' samples are kept at the speaker's rate, by output.
           const at = Math.floor((start + Number(index)) * STREAM_AUDIO_RATE / rate) - feeder.rawBase;
           if (source.output >= 0) sum += (feeder.raw[source.output]?.[at] ?? 0) * source.gain;
@@ -331,6 +356,38 @@ export function createStreamMixer(
     // anything mixes or resamples it: what MAME's instrumented build writes
     // per stream, for `mamekit levels --chips` to set beside it.
     if (context.streamSamples && due > 0) context.streamSamples(tag, rate, lanes, due);
+    // Kept at its own rate for the readers that run at it, and dropped once
+    // each has read past.
+    const self = byTag.get(tag);
+    if (self && due > 0 && readersOf.get(tag)?.some(reader => sameRate(tag, reader) === rate)) {
+      const same = self.same;
+      if (!same.length || same.base + same.length !== start) {
+        same.base = start;
+        same.length = 0;
+        same.lanes.length = 0;
+      }
+      for (let output = 0; output < Math.max(lanes.length, same.lanes.length); output++) {
+        const kept = same.lanes[output] ??= [];
+        while (kept.length < same.length) kept.push(0);
+        const values = lanes[output];
+        for (let at = 0; at < due; at++) kept.push(values?.[at] ?? 0);
+      }
+      same.length += due;
+    }
+    for (const feederTag of direct) {
+      const same = byTag.get(feederTag)!.same;
+      same.passed.set(tag, start + due);
+      let passed = Infinity;
+      for (const reader of readersOf.get(feederTag) ?? []) {
+        if (sameRate(feederTag, reader) === rate) passed = Math.min(passed, same.passed.get(reader) ?? 0);
+      }
+      const drop = Math.min(same.length, passed - same.base);
+      if (drop > 0) {
+        for (const kept of same.lanes) kept?.splice(0, drop);
+        same.base += drop;
+        same.length -= drop;
+      }
+    }
     if (!outputGains && lanes.length <= 1) return { mixed: lanes[0] ?? new Float64Array(due), lanes };
     const samples = new Float64Array(due);
     lanes.forEach((values, channel) => {
@@ -518,8 +575,9 @@ export function createStreamMixer(
    * up to 1/48000 s short. ymfm reads how far its stream has rendered when a
    * timer is loaded (timer B's `m_total_clocks & 15`), so one FM sample short
    * Bubble Bobble's YM2203 armed its timer 72 clocks long and the sound CPU
-   * took its IRQ 24 us after MAME's (#278). A chip reading its feeders, which
-   * are kept at the speaker's rate, still stops at the speaker sample.
+   * took its IRQ 24 us after MAME's (#278). A chip reading feeders kept at
+   * the speaker's rate still stops at the speaker sample; one whose feeders
+   * all run at its own rate renders them through the same sample first.
    * At time zero MAME updates nothing (`machine().time().is_zero()`): a
    * write during power-on would render a DISCRETE device before its tasks
    * are set up, and Asteroids' never finished.
@@ -532,8 +590,45 @@ export function createStreamMixer(
       return;
     }
     render(stream, now());
-    if (stream.inputs?.length || stream.lofi.rate !== rate) return;
-    renderNative(stream, Math.floor(time() * rate) + 1, rate);
+    if (stream.lofi.rate !== rate) return;
+    const end = Math.floor(time() * rate) + 1;
+    // Its feeders first, where they run at its rate and read nothing
+    // themselves; any other feeder is kept at the speaker's rate.
+    const feeders = (stream.inputs ?? []).map(input => byTag.get(input.tag));
+    if (feeders.some(feeder => !feeder || feeder.inputs?.length || feeder.lofi.rate !== rate || sameRate(feeder.tag, stream.tag) !== rate)) return;
+    for (const feeder of feeders) renderNative(feeder!, end, rate);
+    renderNative(stream, end, rate);
+  };
+  /**
+   * A stream whose content is what machine time says at the update (a
+   * cassette's tape, read from `get_position()` on), on a board whose
+   * scheduler runs MAME's sound update timer. Nothing else updates such a
+   * stream in MAME, so it is updated there and only there: each 1/50 s of it
+   * is made at that period's end, with the device as it then stands, and is
+   * heard one period on, where MAME's own mix puts it out. Rendered whenever
+   * the mix ran, the Spectrum's tape was read from wherever the tape stood at
+   * each mix, and its loading sound was not MAME's from the first sample.
+   */
+  const onUpdate = (stream: typeof streams[number]): boolean =>
+    !stream.inputs?.length && !stream.feeds && !stream.sides && context.deviceStreamOnUpdate?.(stream.tag) === true &&
+    !((context.deviceStreamRate?.(stream.tag) ?? 0) > STREAM_AUDIO_RATE) && !channelsOf(stream);
+  const streamsUpdate = (count: number, hz: number) => {
+    const period = Math.floor(STREAM_AUDIO_RATE / hz);
+    // Through the sample the update falls in, as every stream update is.
+    const end = Math.floor(count * STREAM_AUDIO_RATE / hz) + 1;
+    for (const stream of streams) {
+      if (!onUpdate(stream)) continue;
+      const late = stream.late;
+      // A loaded state, or the first update after one, starts a period back.
+      if (end - late.updated > 2 * period || end < late.updated) late.updated = end - period;
+      const due = end - late.updated;
+      if (due <= 0) continue;
+      const { mixed } = update(stream.tag, due, STREAM_AUDIO_RATE, stream.outputGains, undefined, late.updated);
+      if (!late.samples.length) late.base = Math.max(late.updated + period, stream.rendered);
+      const gain = stream.gain * stream.outputGain;
+      for (const sample of mixed) late.samples.push(sample * gain);
+      late.updated = end;
+    }
   };
   const render = (stream: typeof streams[number], target: number) => {
     if (!Number.isFinite(target)) return;
@@ -545,6 +640,18 @@ export function createStreamMixer(
     const channels = channelsOf(stream);
     if (channels) {
       if (target > stream.rendered) renderChannels(stream, channels, target);
+      return;
+    }
+    if (onUpdate(stream)) {
+      const late = stream.late;
+      for (; stream.rendered < target; stream.rendered++) {
+        if (stream.rendered < late.base || !late.samples.length) {
+          stream.pending.push(0);
+          continue;
+        }
+        stream.pending.push(late.samples.shift()!);
+        late.base++;
+      }
       return;
     }
     // A chip that allocated its stream at its own rate -- an NES cartridge's
@@ -1050,6 +1157,7 @@ export function createStreamMixer(
       if (cpu === last) lastTick.emitted = -1;
     },
     endFrame: mix,
+    streamsUpdate,
     renderTo: seconds => renderNetlist(Math.floor(seconds * STREAM_AUDIO_RATE)),
   };
 }

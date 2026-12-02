@@ -248,6 +248,12 @@ export interface GeneratedDeviceDefinition {
    * `is_filetype`), as the C64's quickload reads a .prg.
    */
   imageInterface?: true;
+  /**
+   * `sound_stream_update` reads `machine().time()`, itself or through the
+   * device's own methods (the cassette's `get_position()`): what the stream
+   * holds depends on when MAME updates it, not only on what was written.
+   */
+  streamReadsTime?: true;
   constants: Record<string, number>;
   /**
    * MAME `device_state_interface`: the registers the core publishes with
@@ -3007,6 +3013,7 @@ function compileMameDeviceSource(
     methods.sort((left, right) => Number(xtalOverloads.has(right)) - Number(xtalOverloads.has(left)));
   }
   const imageInterface = hierarchy.some(className => classes.get(className)?.bases.includes('device_image_interface'));
+  const streamReadsTime = methodReaches(methods, 'sound_stream_update', MACHINE_TIME_CALL);
   const result: GeneratedDeviceDefinition = {
     schemaVersion: 1,
     type,
@@ -3017,6 +3024,7 @@ function compileMameDeviceSource(
     ...(romInterfaceBits ? { romInterface: { addressBits: romInterfaceBits } } : {}),
     ...(inputDefaults ? { inputDefaults } : {}),
     ...(imageInterface ? { imageInterface: true as const } : {}),
+    ...(streamReadsTime ? { streamReadsTime: true as const } : {}),
     constants,
     members,
     callbacks,
@@ -4119,6 +4127,35 @@ export function lowerStructLocals(
  * own methods callable, and a scalar or array it changed keeps its new value.
  * A body that does not lower, or fails, changes nothing.
  */
+/** `machine().time()` as a lowered call. */
+const MACHINE_TIME_CALL = '"callee":{"kind":"member","object":{"kind":"call","callee":{"kind":"identifier","name":"machine"},"args":[]},"property":"time"}';
+
+/** Whether `from`, or a method of the device it calls, holds `needle` in its lowered program. */
+function methodReaches(
+  methods: readonly { name: string; program: GeneratedHandlerProgram }[], from: string, needle: string,
+): boolean {
+  const programs = new Map<string, string[]>();
+  for (const method of methods) {
+    const text = JSON.stringify(method.program);
+    const kept = programs.get(method.name);
+    if (kept) kept.push(text); else programs.set(method.name, [text]);
+  }
+  const seen = new Set<string>();
+  const pending = [from];
+  while (pending.length) {
+    const name = pending.pop()!;
+    if (seen.has(name)) continue;
+    seen.add(name);
+    for (const text of programs.get(name) ?? []) {
+      if (text.includes(needle)) return true;
+      for (const call of text.matchAll(/"callee":\{"kind":"identifier","name":"(\w+)"\}/g)) {
+        if (programs.has(call[1]!)) pending.push(call[1]!);
+      }
+    }
+  }
+  return false;
+}
+
 function runConstructorBodies(
   bodies: readonly { body: string; env: Record<string, number> }[],
   members: GeneratedDeviceMember[],

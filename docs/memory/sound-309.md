@@ -1,6 +1,6 @@
 ---
 name: sound-309
-description: "#309 sound rows (2026-12-02): four mix-stage causes found with `levels --chips` sample comparison, none in a chip; the netlist device's exact I/O rule; open: frogger first 3 samples, kungfum AY, junglek DAC"
+description: "#309 sound rows (2026-12-02): four mix-stage causes found with `levels --chips` sample comparison, none in a chip; the netlist device's exact I/O rule; open: frogger first 3 samples, mario netlist"
 metadata:
   type: project
 ---
@@ -24,6 +24,12 @@ metadata:
 
 6. **kungfum's AYs were not a sound bug.** Two AY outputs differed from 11.3 s with RAM identical. `diverge kungfum --input contract --frames 0-2 --io irem_audio:iremsound:800-fffc --events` showed MAME's 6803 acknowledging an IRQ at 4.7 ms that ours never had: `irem_audio_device::device_reset` asserts the line, and a board-level device (methods run as board handlers) had its `device_start` lowered but never its `device_reset`. Now `resetHandler` on such devices (`src/kg/build.ts`), run by `runDeviceResets` before machine_reset. All six AY outputs the same samples. A chip stream that differs with RAM identical means the sound CPU's own state (not in compared RAM) left MAME: bisect with `--events` from frame 0.
 
+7. **junglek/elevator DAC (three causes, none in the DAC).** `m_dacvol->set_clock(48000 * 32)` on a device made in the same config was dropped (`src/kg/parse.ts` handled set_clock only for patches of another config's device). `soundInputs` (get_sound_requested_inputs_mask) was emitted only for devices *made* streams by routing, and a DAC always is one, so the DAC took the "constant lo" branch. A reader at its feeder's own rate must take samples directly (`sameRate` in the speaker runtime), and `renderAhead` brings such feeders up first. Both streams the same samples.
+
+8. **Cassette stream (spectrum/tape onsets).** `cassette_image_device::sound_stream_update` reads `get_position()` at the update, so content depends on *when* it is updated: MAME does it only on the 50 Hz sound_manager timer, through sample `floor(t*rate)` inclusive. The compiler flags such devices (`streamReadsTime`: sound_stream_update reaches `machine().time()`); the board calls `streamsUpdate` from its `sound_manager.update` timer (only where `roundTimers`), and the mix plays what that made one period later. Same samples.
+
+**Speed (the user: "it's so slow"):** use `mamekit sweep --jobs 8` (18 min) to find moved goldens, never the serial matrix (68 min); `record-goldens --from-sweep <dir> <contracts>` writes them without a rerun; `test:games:matrix --jobs N` for the gate; run unit tests beside the sweep. Our stream files now pad silent updates, so `levels --chips` aligns a stream that starts late.
+
 **MAME's default resampler is lofi** (`sound.cpp default_resampler_type`), which `resampleChannel` already implements.
 
 **Results:** timeplt 1.60/1.60, tutankhm 4.85/4.85, qix 2.34/2.34, 1942 6.37/6.36, btime 3.21/3.16, travrusa 4.16/4.00 (onsets ours/MAME).
@@ -31,7 +37,6 @@ metadata:
 **Still open:**
 - Frogger/Scramble/Popeye power-on: the first 1 to 3 netlist samples still differ (frogger sample 0 MAME -0.00034, ours 0.053; swing -3.758 vs -3.881), then within 2e-6. It is the reset order of the CD4066 gates, TTL proxies and UA741 model at the 1 ns first solve. Reading the source did not settle it; the tool for it would be a netlist-solve event in the MAME patch (node voltages per solve). Not done.
 - mario `snd_nl` is -6 dB residual (dynamic timestep netlist), untouched by the netlist I/O rule above. kungfum `snd_nl` -28.6 dB (first samples, as frogger).
-- junglek: `dac` stream differs (-7 dB residual, ours starts at -1/256), and `dacvol` runs at 1,536,000 Hz in MAME, 48,000 in ours.
 - Our per-chip rows in the levels table (the `<tag>.stream` soundWrites) are level-change logs, not samples; trust the sample comparison, not those rows.
 - MAME's stream ids are in the file name (`_snd_nl.9.0.f32`): device, stream id, output.
 

@@ -37,9 +37,9 @@ export const junglek = sourceTarget({
     audio: {
       writes: 729907,
       nonzeroWrites: 720933,
-      writeHash: '435b85b6',
-      pcmHash: '00fd528a',
-      rms: 0.294309,
+      writeHash: '88458bc0',
+      pcmHash: 'c6bf12c2',
+      rms: 0.294778,
     },
   },
 });

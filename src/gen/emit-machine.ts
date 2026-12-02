@@ -331,7 +331,12 @@ export function lowerGeneratedMachine(
       id: node.id,
       tag,
       type: String(node.props.type),
-      ...(streamed.has(node.id) ? { stream: true as const, ...(soundInputs.get(String(node.props.tag)) ? { soundInputs: soundInputs.get(String(node.props.tag)) } : {}) } : {}),
+      ...(streamed.has(node.id) ? { stream: true as const } : {}),
+      // A type that always renders as a stream (a DAC among them) reads its
+      // requested inputs just as one this machine's routes made a stream.
+      ...((streamed.has(node.id) || STREAM_SOUND_TYPES.includes(String(node.props.type))) && soundInputs.get(String(node.props.tag))
+        ? { soundInputs: soundInputs.get(String(node.props.tag)) }
+        : {}),
       ...(node.props.cls ? { className: String(node.props.cls) } : {}),
       ...(Array.isArray(node.props.clsHierarchy) && node.props.clsHierarchy.length
         ? { classHierarchy: node.props.clsHierarchy.map(String) }

@@ -169,20 +169,54 @@ if (shard) console.log(`shard ${shard}: ${targets.length} of ${selected.length} 
 
 const commit = git(['rev-parse', 'HEAD']);
 
-const results: AcceptanceResult[] = [];
-for (const [index, target] of targets.entries()) {
-  const result = await runTarget(target);
-  results.push(result);
+const report = (result: AcceptanceResult, target: string): void => {
   const seconds = (result.durationMs / 1000).toFixed(1);
   console.log(`${result.status === 'passed' ? 'PASS' : 'FAIL'} ${target} (${seconds}s` +
     `${result.timedOut ? ', stopped for taking too long' : ''})`);
   if (result.detail) console.error(result.detail);
-  if (index < targets.length - 1 && !process.argv.includes('--no-gap')) {
-    await new Promise(resolveWait => setTimeout(resolveWait, 5_000));
+};
+
+/**
+ * `--jobs N` runs N contracts at once, for a developer's machine with cores
+ * to spare: the run is an hour one at a time. Contracts sharing cores can
+ * miss their fps floors for load alone (see shardOf), so whatever fails
+ * beside others is run again by itself afterwards, and that run decides. The
+ * hashes a contract asserts do not depend on load.
+ */
+const jobs = Math.max(1, Number(option('--jobs') ?? 1) || 1);
+const results: AcceptanceResult[] = [];
+if (jobs === 1) {
+  for (const [index, target] of targets.entries()) {
+    const result = await runTarget(target);
+    results.push(result);
+    report(result, target);
+    if (index < targets.length - 1 && !process.argv.includes('--no-gap')) {
+      await new Promise(resolveWait => setTimeout(resolveWait, 5_000));
+    }
+  }
+} else {
+  const beside = new Map<string, AcceptanceResult>();
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(jobs, targets.length) }, async () => {
+    while (next < targets.length) {
+      const target = targets[next++]!;
+      const result = await runOne(target, 1);
+      beside.set(target, result);
+      if (result.status === 'passed') report(result, target);
+      else console.warn(`AGAIN ${target}: failed beside ${jobs - 1} others, to run alone`);
+    }
+  }));
+  for (const target of targets) {
+    let result = beside.get(target)!;
+    if (result.status === 'failed') {
+      result = await runTarget(target);
+      report(result, target);
+    }
+    results.push(result);
   }
 }
 
-const report: AcceptanceReport = {
+const summary: AcceptanceReport = {
   schemaVersion: 1,
   commit,
   generatedAt: new Date().toISOString(),
@@ -193,8 +227,8 @@ const report: AcceptanceReport = {
 const reportPath = resolve(option('--report') ??
   (candidates ? '.cache/candidate-report.json' : '.cache/acceptance-report.json'));
 mkdirSync(dirname(reportPath), { recursive: true });
-writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
-console.log(`\n${report.passed}/${results.length} ${kind} contracts passed`);
+writeFileSync(reportPath, `${JSON.stringify(summary, null, 2)}\n`);
+console.log(`\n${summary.passed}/${results.length} ${kind} contracts passed`);
 console.log(`report: ${reportPath}`);
 
-if (report.failed) process.exitCode = 1;
+if (summary.failed) process.exitCode = 1;

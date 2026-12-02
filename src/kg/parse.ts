@@ -2419,6 +2419,14 @@ export function parseMachineConfigs(
             const close = matchParen(s, open);
             const samples = parseSampleNames(src, s.slice(open + 1, close).trim());
             if (samples) dev.samples = samples;
+          } else if (method === 'set_clock') {
+            // device_t::set_clock on a device this config made: Taito SJ's
+            // DISCRETE takes no clock where it is added and is given the
+            // DAC's rate on the next line.
+            const open = s.indexOf('(', s.indexOf(method));
+            const close = matchParen(s, open);
+            const clock = evalExpr(splitArgs(s.slice(open + 1, close))[0] ?? '', consts);
+            if (clock !== null) dev.clock = clock;
           } else if (method === 'set_raw') {
             const open = s.indexOf('(', s.indexOf(method));
             const close = matchParen(s, open);
