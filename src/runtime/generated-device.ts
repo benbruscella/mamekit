@@ -480,6 +480,8 @@ export interface Device {
   needsTick?(): boolean;
   /** Seconds until the soonest armed timer of this device or one inside it fires. */
   untilNextTimer?(): number;
+  /** untilNextTimer() without noting which timer it was (IrDevice.soonestExpiry), for a board asking every round. */
+  soonestExpiry?(): number;
   /** Gives up the exact expiries timers armed at power-on took from a board whose rounds turn out not to end at timers. */
   dropArmedExactTimes?(): void;
   /** The armed timer due soonest (IrDevice.soonestTimer): its exact expiry, and re-anchoring its countdown to it. */
@@ -863,6 +865,11 @@ export function setGeneratedTimerArmExact(exact: (() => ExactAttotime | undefine
  * (IrTimer.adjust).
  */
 let timerDelivery = 0;
+/**
+ * Moves whenever a device allocates a timer or composes a child, so every
+ * device's flattened timer list (IrDevice.allTimers) knows to be rebuilt.
+ */
+let timerTopology = 0;
 let timerDeliveryOpen = false;
 
 /** The board starts handing device time to its devices (see timerDelivery). */
@@ -2094,6 +2101,7 @@ class IrDevice implements Device {
         const timer = new IrTimer(() => this.bindings.calls?.['machine().time']?.() ?? NaN);
         this.timers.set(name, { timer, callback: specification.callback });
         this.timerEntries.push({ name, timer, callback: specification.callback });
+        timerTopology++;
         return timer;
       };
       this.members[specification.member] = specification.count
@@ -2820,6 +2828,7 @@ class IrDevice implements Device {
       const childDefinition = definition.slot.options[option];
       if (childDefinition) {
         const cartSpace = definition.slot.install?.space;
+        timerTopology++;
         const child = this.slotChild = new IrDevice(childDefinition, clock, {
           ...resourceOptions,
           owner: this.members.this,
@@ -2931,6 +2940,7 @@ class IrDevice implements Device {
           } : {}),
         });
         this.children.push(instance);
+        timerTopology++;
         this.childSpecs.push(child);
         const callable: Record<string, unknown> = Object.fromEntries(
           instance.methodNames().map(name => [
@@ -3245,6 +3255,42 @@ class IrDevice implements Device {
     for (const child of this.children) found.push(...child.namedMembers(child.ownTag));
     if (this.slotChild) found.push(...this.slotChild.namedMembers(this.slotChild.ownTag));
     return found;
+  }
+
+  /** Every timer of this device and the devices inside it, as of `timerListTopology`. */
+  private timerList: IrTimer[] = [];
+  private timerListTopology = -1;
+
+  private allTimers(): IrTimer[] {
+    if (this.timerListTopology !== timerTopology) {
+      const list: IrTimer[] = [];
+      const collect = (device: IrDevice): void => {
+        for (const entry of device.timerEntries) list.push(entry.timer);
+        for (const child of device.children) collect(child);
+        if (device.slotChild) collect(device.slotChild);
+      };
+      collect(this);
+      this.timerList = list;
+      this.timerListTopology = timerTopology;
+    }
+    return this.timerList;
+  }
+
+  /**
+   * untilNextTimer()'s answer, over a flat list of the same timers and without
+   * noting which one it was. A board on a perfect quantum asks every round:
+   * the C64 with its 1541 a million times a second, and walking the device
+   * tree for it (ports, slots and PLA among them, none with a timer) cost the
+   * C64 a fifth of its speed.
+   */
+  soonestExpiry(): number {
+    let soonest = Infinity;
+    const timers = this.allTimers();
+    for (let index = 0; index < timers.length; index++) {
+      const until = timers[index]!.untilExpiry();
+      if (until < soonest) soonest = until;
+    }
+    return soonest;
   }
 
   untilNextTimer(): number {

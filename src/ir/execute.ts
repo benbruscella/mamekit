@@ -4444,6 +4444,15 @@ function addressOf(expression: GeneratedExpression, context: ExecutionContext): 
     // `m_s_program = &space(AS_PROGRAM)` holds the space itself, which
     // `m_s_program->specific(m_r_program)` then binds the accessor to.
     if (expression.kind === 'call' && value && typeof value === 'object' && !isLValue(value) && !isReference(value)) return value;
+    // So is the object a reference parameter names: DISCRETE's
+    // `set_output_ptr(sound_stream &stream)` keeps `m_stream = &stream`, and
+    // every output sample writes through it. Wrapped as a live l-value, each
+    // of those 1.5 million writes a second (Taito SJ's volume network) walked
+    // the interpreter back to `stream` to find the same object. Memory and
+    // pointers keep their own meaning: `&array` and `&pointer` are not these.
+    if (expression.kind === 'identifier' && value && typeof value === 'object' && !Array.isArray(value) &&
+        !ArrayBuffer.isView(value) && !isLValue(value) && !isReference(value) && !isGeneratedPointer(value) &&
+        !isIndexableMemory(value)) return value;
   }
   if (expression.kind === 'member') {
     const address = generatedMemberAddress(evaluate(expression.object, context), expression.property);

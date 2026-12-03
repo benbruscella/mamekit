@@ -169,9 +169,22 @@ function resampleChannel(channel: StreamChannel, start: number, count: number, g
   }
   source -= 4 * divide;
   phase *= 0x1000;
+  // A block of `divide` source samples, averaged. A chip at 1.5 MHz reads 33
+  // of them per speaker sample, so the in-range block (all but the first few
+  // and any not yet written) is summed without a per-sample bounds check;
+  // outside the history a sample is silence, as it always was.
+  const history = channel.history;
+  const length = history.length;
   const read = (): number => {
     let sum = 0;
-    for (let index = 0; index < divide; index++, source++) sum += channel.history[source - channel.base] ?? 0;
+    let at = source - channel.base;
+    source += divide;
+    const end = at + divide;
+    if (at >= 0 && end <= length) {
+      for (; at < end; at++) sum += history[at]!;
+    } else {
+      for (; at < end; at++) if (at >= 0 && at < length) sum += history[at] ?? 0;
+    }
     return sum / divide;
   };
   let s0 = read();
@@ -300,11 +313,64 @@ export function createStreamMixer(
     const byInput: StreamInput[][] = [];
     for (const source of inputs ?? []) (byInput[source.input] ??= []).push(source);
     const direct = new Set((inputs ?? []).filter(source => rate > STREAM_AUDIO_RATE && sameRate(source.tag, tag) === rate).map(source => source.tag));
+    // An input's reader, resolved on its first sample: the feeders and their
+    // kept samples hold still while this device renders, so which lane each
+    // route reads, and from where, is the same for every sample of the update.
+    // Resolved per sample, Taito SJ's volume DISCRETE (1.5 million samples a
+    // second) spent more time finding its DAC than mixing it.
+    const readers: ((index: number) => number)[] = [];
+    const reader = (input: number): ((index: number) => number) => {
+      // Each route adds into the running sum, from zero in route order, so
+      // the sample is the same double it was when summed in one loop.
+      const reads: ((sum: number, index: number) => number)[] = [];
+      for (const source of byInput[input] ?? []) {
+        const feeder = byTag.get(source.tag);
+        if (!feeder) continue;
+        const gain = source.gain;
+        if (direct.has(source.tag)) {
+          const offset = start - feeder.same.base;
+          if (source.output >= 0) {
+            const kept = feeder.same.lanes[source.output];
+            reads.push((sum, index) => sum + (kept?.[offset + index] ?? 0) * gain);
+          } else {
+            const all = feeder.same.lanes;
+            reads.push((sum, index) => {
+              for (const kept of all) sum += (kept?.[offset + index] ?? 0) * gain;
+              return sum;
+            });
+          }
+          continue;
+        }
+        // The feeders' samples are kept at the speaker's rate, by output.
+        const at = (index: number) => Math.floor((start + index) * STREAM_AUDIO_RATE / rate) - feeder.rawBase;
+        if (source.output >= 0) {
+          const kept = feeder.raw[source.output];
+          reads.push((sum, index) => sum + (kept?.[at(index)] ?? 0) * gain);
+        } else {
+          const all = feeder.raw;
+          reads.push((sum, index) => {
+            const position = at(index);
+            for (const kept of all) sum += (kept?.[position] ?? 0) * gain;
+            return sum;
+          });
+        }
+      }
+      if (reads.length === 0) return () => 0;
+      if (reads.length === 1) {
+        const only = reads[0]!;
+        return index => only(0, index);
+      }
+      return index => {
+        let sum = 0;
+        for (const read of reads) sum = read(sum, index);
+        return sum;
+      };
+    };
     const lanes: Float64Array[] = [];
     const lane = (channel: number): Float64Array => lanes[Number(channel) || 0] ??= new Float64Array(due);
     const put = (channel: number, index: number, value: number): number => {
       const at = Number(index);
-      if (at >= 0 && at < due) lane(channel)[at] = Number(value);
+      if (at >= 0 && at < due) (lanes[Number(channel) || 0] ?? lane(channel))[at] = Number(value);
       return 0;
     };
     // sound_stream::add: the Namco WSG sums its voices into one output.
@@ -321,24 +387,7 @@ export function createStreamMixer(
       // heard the FM and none of the SSG), or as many as its routes name.
       output_count: () => surfaces(tag)[0]?.outputs ?? Math.max(1, outputGains?.length ?? 1),
       input_count: () => inputs?.length ?? 0,
-      get: (input: number, index: number) => {
-        let sum = 0;
-        for (const source of byInput[Number(input)] ?? []) {
-          const feeder = byTag.get(source.tag);
-          if (!feeder) continue;
-          if (direct.has(source.tag)) {
-            const at = start + Number(index) - feeder.same.base;
-            if (source.output >= 0) sum += (feeder.same.lanes[source.output]?.[at] ?? 0) * source.gain;
-            else for (const lane of feeder.same.lanes) sum += (lane?.[at] ?? 0) * source.gain;
-            continue;
-          }
-          // The feeders' samples are kept at the speaker's rate, by output.
-          const at = Math.floor((start + Number(index)) * STREAM_AUDIO_RATE / rate) - feeder.rawBase;
-          if (source.output >= 0) sum += (feeder.raw[source.output]?.[at] ?? 0) * source.gain;
-          else for (const lane of feeder.raw) sum += (lane?.[at] ?? 0) * source.gain;
-        }
-        return sum;
-      },
+      get: (input: number, index: number) => (readers[Number(input)] ??= reader(Number(input)))(Number(index)),
       put,
       put_clamp: (channel: number, index: number, value: number, clamp = 1) =>
         put(channel, index, Math.max(-Number(clamp), Math.min(Number(clamp), Number(value)))),
@@ -564,8 +613,17 @@ export function createStreamMixer(
     }
     renderNative(stream, end, native);
     const count = Math.max(0, end - (stream.native - lead.mixed.length));
-    const mixed = Float64Array.from(lead.mixed.splice(0, count));
-    const lanes = lead.lanes.map(kept => Float64Array.from(kept ? kept.splice(0, count) : new Array<number>(count).fill(0)));
+    // Usually all of it: copied out and cleared, rather than spliced off.
+    const take = (kept: number[] | undefined): Float64Array => {
+      if (!kept) return new Float64Array(count);
+      if (count < kept.length) return Float64Array.from(kept.splice(0, count));
+      const out = new Float64Array(kept.length);
+      for (let at = 0; at < kept.length; at++) out[at] = kept[at]!;
+      kept.length = 0;
+      return out;
+    };
+    const mixed = take(lead.mixed);
+    const lanes = lead.lanes.map(take);
     return { mixed, lanes };
   };
   /**

@@ -1135,7 +1135,9 @@ export function supportsMethod(
 function isObjectReference(valueType: string | undefined): boolean {
   if (!valueType || !/&\s*$/.test(valueType)) return false;
   const bare = valueType.replace(/&\s*$/, '').replace(/\b(?:const|volatile)\b/g, '').trim();
-  return /^(?:[\w:]*::)?(?:address_space|\w+_device|\w+_interface)$/.test(bare);
+  // sound_stream too: the stream a device's sound_stream_update is handed, and
+  // DISCRETE's output nodes keep `m_stream = &stream` from it every update.
+  return /^(?:[\w:]*::)?(?:address_space|sound_stream|\w+_device|\w+_interface)$/.test(bare);
 }
 
 function isCliprectRenderer(method: GeneratedDeviceMethod): boolean {

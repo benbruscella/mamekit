@@ -72,6 +72,14 @@ A board-level device whose methods run as the board's handlers has its `device_r
 
 Three things kept Taito SJ's sampled sound (Jungle King's roar, Elevator Action's effects) from MAME's, where its DAC and the DISCRETE that sets its volume are now the same 46.7 million samples each. `set_clock` on a device made earlier in the same configuration was dropped, so the volume network ran at 48,000 Hz and not the DAC's 1,536,000. A device whose type is always a stream was never told which of its inputs are routed (`get_sound_requested_inputs_mask`), so the DAC took its low rail as a constant. And a device reading a stream at its own rate takes the samples as they are, as `sound_stream::do_update` does; they went through the resampler at the speaker's rate.
 
+Running at MAME's rates cost speed, and CI's fps floors caught it: Jungle King ran at half its speed and the C64 with a disk drive at three-fifths. Six fixes bring it back, none of which changes a sample or a cycle:
+- A card interface handler's bindings are made once, not on every call. Each call had rebuilt the board's prepared machine calls, and the C64's IEC bus signals go through here on every edge. That was a sixth of a disk load's time on main too.
+- An exact attotime holds its attoseconds as two exact doubles, so a sum, a difference or a comparison needs no bigint. The 1541 does one per bit. A number converted to an exact attotime is cached.
+- A board on a perfect quantum finds its next timer over a flat list of every timer, not by walking the device tree each round.
+- The address of an object a reference parameter names is the object. In the compiler, a `sound_stream &` is an object reference, as an `address_space &` is. DISCRETE's `m_stream = &stream` had run the interpreter on every output sample.
+- A stream input's reader is resolved once per update, not on every sample.
+- The resampler sums its in-range blocks without a per-sample bounds check, and a native-rate lead is copied out rather than spliced.
+
 A stream whose update reads `machine().time()` (the cassette's, from `get_position()`) is updated on MAME's 50 Hz sound update timer and nowhere else, with the device as it stands then, and is heard one period on. Rendered whenever the mix ran, the Spectrum's loading sound was not MAME's from the first sample; it is now the same samples. The compiler marks such a device (`streamReadsTime`) from its lowered `sound_stream_update`.
 
 The Galaxian family's screen keeps the size MAME's `set_raw` gives it (768 sub-pixels); nothing divides it back to 256.

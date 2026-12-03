@@ -467,7 +467,12 @@ const STATE_FACTORIES = new Map<string, (data: Record<string, unknown>) => objec
   ['attotime', data => generatedAttotime(Number(data.seconds) || 0)],
   ['device-attotime', data => createGeneratedAttotime(Number(data.seconds) || 0)],
   // An exact device's attotime (src/ir/exact-attotime.ts).
-  ['exact-attotime', data => new ExactAttotime(Number(data.secs) || 0, BigInt((data.attos as bigint | number | string | undefined) ?? 0))],
+  // Saved split (hi, lo, or wide past them); a state saved before then holds `attos`.
+  ['exact-attotime', data => data.wide !== undefined && data.wide !== null
+    ? new ExactAttotime(Number(data.secs) || 0, BigInt(data.wide as bigint | number | string))
+    : data.hi !== undefined
+      ? new ExactAttotime(Number(data.secs) || 0, Number(data.hi) || 0, Number(data.lo) || 0)
+      : new ExactAttotime(Number(data.secs) || 0, BigInt((data.attos as bigint | number | string | undefined) ?? 0))],
 ]);
 
 function bytesEqual(left: Uint8Array, right: Uint8Array): boolean {
@@ -3974,14 +3979,16 @@ class IrBoard implements Board {
         gridTimer: (sinceGrid: (tag: string) => number) => {
           let main = Infinity;
           for (let index = 0; index < timedDevices.length; index++) {
-            const until = timedDevices[index]!.untilNextTimer?.() ?? Infinity;
+            const device = timedDevices[index]!;
+            const until = device.soonestExpiry?.() ?? device.untilNextTimer?.() ?? Infinity;
             if (until < main) main = until;
           }
           let soonest = main < Infinity ? sinceGrid(timerClockCpu.tag) + main * 1e18 : Infinity;
           for (const [tag, devices] of cardClockDevices) {
             let card = Infinity;
             for (let index = 0; index < devices.length; index++) {
-              const until = devices[index]!.untilNextTimer?.() ?? Infinity;
+              const device = devices[index]!;
+              const until = device.soonestExpiry?.() ?? device.untilNextTimer?.() ?? Infinity;
               if (until < card) card = until;
             }
             if (card < Infinity) soonest = Math.min(soonest, sinceGrid(tag) + card * 1e18);
@@ -7141,10 +7148,16 @@ class IrBoard implements Board {
         `${candidate.ownerClass}.${candidate.method}` === key);
       if (!handler?.program || handler.program.diagnostics.length) continue;
       const names = handlerParameterNames(handler.parameters);
+      // Its bindings are made once, on its first call, as every other handler's
+      // are. Made on every call, each was a new object, so the prepared
+      // machine calls keyed on it were rebuilt each time: the C64's IEC bus
+      // signals went through here at every edge, and that rebuilding was a
+      // sixth of the C64's time with a disk drive.
+      let handlerBindings: GeneratedHandlerBindings | undefined;
       instance[handler.method] = (...args: unknown[]) => executeGeneratedMachineHandler(
         this.machine,
         handler,
-        this.deviceHandlerBindings(handler),
+        handlerBindings ??= this.deviceHandlerBindings(handler),
         Object.fromEntries(names.map((name, index) => [name, args[index] ?? 0])),
       ) ?? 0;
     }
