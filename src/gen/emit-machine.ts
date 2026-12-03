@@ -245,6 +245,7 @@ export function lowerGeneratedMachine(
       if (props.periodHz !== undefined) callback.periodHz = Number(props.periodHz);
       if (props.periodExpr) callback.periodExpr = String(props.periodExpr);
       if (props.periodAttoseconds) callback.periodAttoseconds = String(props.periodAttoseconds);
+      if (props.startDelayAttoseconds !== undefined) callback.startDelayAttoseconds = String(props.startDelayAttoseconds);
       if (Array.isArray(props.scanlines)) callback.scanlines = props.scanlines.map(Number);
       if (props.scanlineStart !== undefined) callback.scanlineStart = Number(props.scanlineStart);
       if (props.scanlineIncrement !== undefined) {
@@ -330,7 +331,12 @@ export function lowerGeneratedMachine(
       id: node.id,
       tag,
       type: String(node.props.type),
-      ...(streamed.has(node.id) ? { stream: true as const, ...(soundInputs.get(String(node.props.tag)) ? { soundInputs: soundInputs.get(String(node.props.tag)) } : {}) } : {}),
+      ...(streamed.has(node.id) ? { stream: true as const } : {}),
+      // A type that always renders as a stream (a DAC among them) reads its
+      // requested inputs just as one this machine's routes made a stream.
+      ...((streamed.has(node.id) || STREAM_SOUND_TYPES.includes(String(node.props.type))) && soundInputs.get(String(node.props.tag))
+        ? { soundInputs: soundInputs.get(String(node.props.tag)) }
+        : {}),
       ...(node.props.cls ? { className: String(node.props.cls) } : {}),
       ...(Array.isArray(node.props.clsHierarchy) && node.props.clsHierarchy.length
         ? { classHierarchy: node.props.clsHierarchy.map(String) }
@@ -786,6 +792,27 @@ export function lowerGeneratedMachine(
   // whole base chain, while a device's own device_add_mconfig is a
   // MachineConfig node too and its members belong to that device's state, not
   // the board's.
+  // The state class's optional_shared_ptr finders no address map of this
+  // machine gives a share: found() is false for them.
+  const mappedShares = new Set(graph.nodes
+    .filter(node => node.label === 'AddressRange' && typeof node.props.share === 'string')
+    .map(node => String(node.props.share)));
+  const unmappedShareFinders = ((byId.get(rootMachineId)?.props.optionalShares as string[] | undefined) ?? [])
+    .map(entry => entry.split('='))
+    .filter(([member, tag]) => member && tag && !mappedShares.has(tag) &&
+      !shareBindings.some(binding => binding.member === member))
+    .map(([member]) => member!);
+  const createdShares = ((byId.get(rootMachineId)?.props.createdShares as string[] | undefined) ?? [])
+    .map(entry => entry.split('='))
+    .map(([member, share, bytes, bits]) => ({
+      share: share!, member: member!, bytes: Number(bytes), bits: Number(bits) as 8 | 16 | 32,
+    }));
+  // The member is the share: bound as any share finder is.
+  for (const created of createdShares) {
+    if (!shareBindings.some(binding => binding.member === created.member)) {
+      shareBindings.push({ share: created.share, member: created.member, ...(created.bits === 16 ? { bits: 16 as const } : {}) });
+    }
+  }
   const rootStateMembers = byId.get(rootMachineId)?.props.stateMembers;
   const stateMembers: GeneratedStateMember[] = (
     Array.isArray(rootStateMembers) ? rootStateMembers : []
@@ -903,6 +930,8 @@ export function lowerGeneratedMachine(
         }
       : {}),
     ...(shareBindings.length ? { shareBindings } : {}),
+    ...(unmappedShareFinders.length ? { unmappedShareFinders } : {}),
+    ...(createdShares.length ? { createdShares } : {}),
     ...(startHandlers.length ? { startHandlers } : {}),
     ...(initDelegates.length ? { initDelegates } : {}),
     ...(unplannedBanks.length ? { memoryBanks: unplannedBanks } : {}),
@@ -1069,6 +1098,7 @@ export function lowerGeneratedMachine(
     if (netlist.error) console.warn(`${String(graph.meta.driverFile)}: netlist left out, silent: ${netlist.error}`);
     return {
       ...(netlist.plan ? { netlist: netlist.plan, netlistTag } : {}),
+      ...(netlist.plan && Number(netlistNode.props.clock) > 0 ? { netlistRate: Number(netlistNode.props.clock) } : {}),
       ...(netlistLogicInputs.length ? { netlistLogicInputs } : {}),
       ...(netlistParamInputs.length ? { netlistParamInputs } : {}),
       ...(netlistLogicInputs.length || netlist.plan ? { netlistFinders: lowerNetlistFinders(graph, nodes, String(graph.meta.mameSrc)) } : {}),
@@ -1901,6 +1931,25 @@ function lowerFrameEvents(
           ...(callback.source ? { source: callback.source } : {}),
         });
       }
+      continue;
+    }
+    if (callback.signal === 'configure_periodic' && !(callback.periodHz && callback.periodAttoseconds)) {
+      throw new Error(`${callback.source?.file ?? 'unknown'}: periodic TIMER "${callback.ownerTag}" has a period that did not evaluate: ${callback.periodExpr ?? ''}`);
+    }
+    if (callback.signal === 'configure_periodic' && callback.periodHz && callback.periodAttoseconds) {
+      // timer_device, TIMER_TYPE_PERIODIC: `adjust(start delay, param, period)`
+      // at reset. Its callback takes the timer's param, which is zero.
+      events.push({
+        callbackId: callback.id,
+        ownerTag: callback.ownerTag,
+        signal: callback.signal,
+        line: 0,
+        state: 0,
+        frequency: callback.periodHz,
+        periodAttoseconds: callback.periodAttoseconds,
+        firstAttoseconds: callback.startDelayAttoseconds ?? '0',
+        ...(callback.source ? { source: callback.source } : {}),
+      });
       continue;
     }
     if (callback.signal !== 'set_periodic_int' || !callback.periodHz) continue;

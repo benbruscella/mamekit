@@ -383,6 +383,8 @@ export interface GeneratedHandlerBindings {
   addressSpace?: (cpuTag?: string) => unknown;
   /** Device-finder members whose calls must resolve only to concrete hardware. */
   concreteDeviceMembers?: ReadonlySet<string>;
+  /** See PreparedMachineCalls.childFinders. */
+  childFinders?: ReadonlySet<string>;
   /**
    * Widths MAME declared for the driver state class's own members.
    *
@@ -437,6 +439,15 @@ interface PreparedMachineCalls {
   referenceCalls: NonNullable<GeneratedHandlerBindings['referenceCalls']>;
   callParameters: NonNullable<GeneratedHandlerBindings['callParameters']>;
   concreteDeviceMembers: ReadonlySet<string>;
+  /**
+   * A device's own finders, as another class reaches them through the
+   * device's finder: `host.child` for each device the plan hosts in a device
+   * the driver holds by member. m62_flipscreen_w writes Kung-Fu Master's sound
+   * inhibit through `m_audio->m_audio_SINH`, the audio device's finder for a
+   * netlist input; answered as a symbolic name, the finder tested null and the
+   * write never happened (#309).
+   */
+  childFinders: ReadonlySet<string>;
   /**
    * The bindings.referenceCalls object this table was seeded from. Board
    * construction replaces bindings.referenceCalls when the video package
@@ -573,6 +584,12 @@ export const DEFAULT_CONSTANTS: Record<string, number> = {
   TILEMAP_FLIPX: 1,
   TILEMAP_FLIPY: 2,
   TILEMAP_DRAW_OPAQUE: 0x80,
+  // emu/drawgfx.h: which priority-bitmap values hide a prio_* draw. Unbound,
+  // Wardner's priority callback masked nothing it meant to.
+  GFX_PMASK_1: 0xaaaa,
+  GFX_PMASK_2: 0xcccc,
+  GFX_PMASK_4: 0xf0f0,
+  GFX_PMASK_8: 0xff00,
   // <numbers>: the speaker's sinc kernel steps by `std::numbers::pi / 2 / 4`.
   'std::numbers::pi': Math.PI,
   // emu/sound.h: a stream that takes the rate of what it connects to. Read as
@@ -1083,6 +1100,7 @@ function machineHandlerBindings(
       referenceCalls: prepared.referenceCalls,
       callParameters: prepared.callParameters,
       concreteDeviceMembers: prepared.concreteDeviceMembers,
+      childFinders: prepared.childFinders,
     },
   );
   const lambdas = handler.program ? programLambdas(handler.program.operations) : [];
@@ -1268,6 +1286,7 @@ function preparedMachineCalls(
     concreteDeviceMembers: new Set(
       (machine.devices ?? []).flatMap(device => device.member ? [device.member] : []),
     ),
+    childFinders: deviceChildFinders(machine),
     seededFrom: bindings.referenceCalls,
     seededConstants: bindings.constants,
     seededCalls: bindings.calls,
@@ -1896,7 +1915,10 @@ function compileFastExpression(
     const right = compileFastExpression(expression.right, bindings, locals);
     const operator = expression.operator;
     if (expression.attotime) return context => attotimeBinary(operator, left(context), right(context));
-    if (expression.precision === 64) return context => wideBinary(operator, left(context), right(context));
+    if (expression.precision === 64) {
+      const signed = expression.signed === true;
+      return context => wideBinary(operator, left(context), right(context), signed);
+    }
     if (operator === '&&') {
       return context => truthy(left(context)) && truthy(right(context)) ? 1 : 0;
     }
@@ -2004,7 +2026,7 @@ function compileFastExpression(
     return context => {
       const raw = objectExpression(context);
       const object = memberObject(raw, expression.property);
-      if (isReference(object)) return reference(`${object.reference}.${expression.property}`);
+      if (isReference(object)) return referenceMember(object, expression.property, context);
       if (object && (typeof object === 'object' || typeof object === 'function') &&
           expression.property in object) {
         return (object as Record<string, unknown>)[expression.property];
@@ -2458,7 +2480,7 @@ function evaluate(expression: GeneratedExpression, context: ExecutionContext): u
     }
     const rightValue = evaluate(expression.right, context);
     if (expression.attotime) return attotimeBinary(expression.operator, leftValue, rightValue);
-    if (expression.precision === 64) return wideBinary(expression.operator, leftValue, rightValue);
+    if (expression.precision === 64) return wideBinary(expression.operator, leftValue, rightValue, expression.signed === true);
     if (ORDERING.has(expression.operator)) {
       const ordered = orderedPointers(expression.operator, leftValue, rightValue);
       if (ordered !== undefined) return ordered;
@@ -2525,7 +2547,7 @@ function evaluate(expression: GeneratedExpression, context: ExecutionContext): u
     const rawObject = evaluate(expression.object, context);
     if (expression.attotime) return attotimeField(generatedReferent(rawObject), expression.property);
     const object = memberObject(rawObject, expression.property);
-    if (isReference(object)) return reference(`${object.reference}.${expression.property}`);
+    if (isReference(object)) return referenceMember(object, expression.property, context);
     if (
       object &&
       (typeof object === 'object' || typeof object === 'function') &&
@@ -4195,8 +4217,9 @@ export function generatedWideBinary(
   operator: string,
   left: unknown,
   right: unknown,
+  signed = false,
 ): unknown {
-  return wideBinary(operator, left, right);
+  return wideBinary(operator, left, right, signed);
 }
 
 /**
@@ -4231,11 +4254,45 @@ const WIDE_OPERATORS: Record<string, (a: bigint, b: bigint) => bigint | boolean>
 const WIDE_MINIMUM = BigInt(Number.MIN_SAFE_INTEGER);
 const WIDE_MAXIMUM = BigInt(Number.MAX_SAFE_INTEGER);
 
-function wideBinary(operator: string, leftValue: unknown, rightValue: unknown): unknown {
+/**
+ * The same in `int64_t`: two's complement, wrapping at 64 bits, with C's
+ * division and remainder (toward zero, which is BigInt's too) and an
+ * arithmetic right shift. avgdvg.cpp clips a vector as `s64(cx0 - x0) *
+ * s64(y1 - y0) / (x1 - x0)`; taken as unsigned, a negative product became
+ * 2^64 less it, and every clipped point of Battlezone's landed elsewhere.
+ */
+const SIGNED_WIDE_OPERATORS: Record<string, (a: bigint, b: bigint) => bigint | boolean> = {
+  '|': (a, b) => a | b,
+  '^': (a, b) => a ^ b,
+  '&': (a, b) => a & b,
+  '<': (a, b) => a < b,
+  '<=': (a, b) => a <= b,
+  '>': (a, b) => a > b,
+  '>=': (a, b) => a >= b,
+  '<<': (a, b) => BigInt.asIntN(64, a << b),
+  '>>': (a, b) => a >> b,
+  '+': (a, b) => BigInt.asIntN(64, a + b),
+  '-': (a, b) => BigInt.asIntN(64, a - b),
+  '*': (a, b) => BigInt.asIntN(64, a * b),
+  '/': (a, b) => b === 0n ? 0n : BigInt.asIntN(64, a / b),
+  '%': (a, b) => b === 0n ? 0n : a % b,
+};
+
+function signedWideBinary(operator: string, leftValue: unknown, rightValue: unknown): unknown {
+  const apply = SIGNED_WIDE_OPERATORS[operator];
+  if (!apply) return binary(operator, toNumber(leftValue), toNumber(rightValue));
+  const signed = (value: unknown): bigint => BigInt.asIntN(64, typeof value === 'bigint' ? value : BigInt(Math.trunc(toNumber(value))));
+  const result = apply(signed(leftValue), signed(rightValue));
+  if (typeof result === 'boolean') return result ? 1 : 0;
+  return result >= WIDE_MINIMUM && result <= WIDE_MAXIMUM ? Number(result) : result;
+}
+
+function wideBinary(operator: string, leftValue: unknown, rightValue: unknown, signed = false): unknown {
   if (typeof leftValue === 'number' && typeof rightValue === 'number') {
     const narrow = narrowWideBinary(operator, leftValue, rightValue);
     if (narrow !== undefined) return narrow;
   }
+  if (signed) return signedWideBinary(operator, leftValue, rightValue);
   const apply = WIDE_OPERATORS[operator];
   if (!apply) return binary(operator, toNumber(leftValue), toNumber(rightValue));
   const result = apply(toBigInt(leftValue), toBigInt(rightValue));
@@ -4387,6 +4444,15 @@ function addressOf(expression: GeneratedExpression, context: ExecutionContext): 
     // `m_s_program = &space(AS_PROGRAM)` holds the space itself, which
     // `m_s_program->specific(m_r_program)` then binds the accessor to.
     if (expression.kind === 'call' && value && typeof value === 'object' && !isLValue(value) && !isReference(value)) return value;
+    // So is the object a reference parameter names: DISCRETE's
+    // `set_output_ptr(sound_stream &stream)` keeps `m_stream = &stream`, and
+    // every output sample writes through it. Wrapped as a live l-value, each
+    // of those 1.5 million writes a second (Taito SJ's volume network) walked
+    // the interpreter back to `stream` to find the same object. Memory and
+    // pointers keep their own meaning: `&array` and `&pointer` are not these.
+    if (expression.kind === 'identifier' && value && typeof value === 'object' && !Array.isArray(value) &&
+        !ArrayBuffer.isView(value) && !isLValue(value) && !isReference(value) && !isGeneratedPointer(value) &&
+        !isIndexableMemory(value)) return value;
   }
   if (expression.kind === 'member') {
     const address = generatedMemberAddress(evaluate(expression.object, context), expression.property);
@@ -4709,6 +4775,31 @@ function truthy(value: unknown): boolean {
     return true;
   }
   return toNumber(value) !== 0;
+}
+
+/** Each `host.child` finder pair the plan's device tree gives (PreparedMachineCalls.childFinders). */
+function deviceChildFinders(machine: BoardIr): Set<string> {
+  const devices = machine.devices ?? [];
+  const hosts = new Map(devices.flatMap(device => device.member ? [[device.tag, device.member] as const] : []));
+  return new Set(devices.flatMap(device => {
+    const host = device.hostTag === undefined ? undefined : hosts.get(device.hostTag);
+    return host && device.member ? [`${host}.${device.member}`] : [];
+  }));
+}
+
+/**
+ * A member read through a finder the runtime holds by name. A device's own
+ * finder, reached through the device (`m_audio->m_audio_SINH`), is that
+ * finder as the board binds it; anything else stays a name for a call to
+ * resolve.
+ */
+function referenceMember(object: RuntimeReference, property: string, context: ExecutionContext): unknown {
+  if (object.resolved && context.bindings.childFinders?.has(`${object.reference}.${property}`)) {
+    const value = context.bindings.members?.[property];
+    if (value !== undefined) return value;
+    return { reference: property, resolved: true };
+  }
+  return reference(`${object.reference}.${property}`);
 }
 
 function reference(name: string): RuntimeReference {
@@ -5311,6 +5402,10 @@ export function generatedContainerAccessor(value: unknown, method: string): unkn
     if (answered !== undefined) return answered;
   }
   const pointer = isGeneratedPointer(held);
+  // A share or region finder holding its memory: `m_scroll.found()` on
+  // Tutankham's optional_shared_ptr. One with nothing behind it is null, and
+  // its caller has answered 0 already.
+  if (method === 'found' && (pointer || isIndexableMemory(held))) return 1;
   if (!pointer && !isIndexableMemory(held)) {
     // Not a memory container: a device accessor handing back a reference to
     // one of its own members. `atari_motion_objects_device::bitmap()` returns

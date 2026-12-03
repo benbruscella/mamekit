@@ -23,16 +23,63 @@ const ATTOS_PER_SECOND_SQRT = 1_000_000_000n;
 /** attotime.h `ATTOTIME_MAX_SECONDS`: `attotime::never` stands here. */
 const MAX_SECONDS = 1_000_000_000;
 
+/** The attoseconds held as `hi * ATTOS_SPLIT + lo`, two exact doubles. */
+const ATTOS_SPLIT = 1_000_000_000;
+const ATTOS_SPLIT_BIG = 1_000_000_000n;
+/** The most `hi` holds exactly; beyond it the attoseconds stay a bigint (`wide`). */
+const MAX_HI = BigInt(Number.MAX_SAFE_INTEGER);
+
 export class ExactAttotime {
   /** Restored by the board's `exact-attotime` factory (machine-state.ts). */
   readonly $factory = 'exact-attotime';
 
   readonly secs: number;
-  readonly attos: bigint;
+  /**
+   * The attoseconds as two doubles, each exact: whole billions (`hi`) and the
+   * rest below a billion (`lo`, never negative). attotime's own arithmetic --
+   * a sum, a difference, a comparison -- runs on them without a bigint: the
+   * 1541's drive logic adds and compares an attotime per bit, a quarter of a
+   * million times a second, and as bigints that was a fifth of the C64's time.
+   */
+  readonly hi: number;
+  readonly lo: number;
+  /** The attoseconds where `hi` cannot hold them (a field store far outside a second). */
+  readonly wide: bigint | undefined;
 
-  constructor(secs: number, attos: bigint) {
+  /**
+   * From whole attoseconds, or (`hi`, `lo`) already split: the arithmetic
+   * below builds its results that way, with no bigint in between.
+   */
+  constructor(secs: number, attos: bigint);
+  constructor(secs: number, hi: number, lo: number);
+  constructor(secs: number, attos: bigint | number, rest?: number) {
     this.secs = secs;
-    this.attos = attos;
+    if (typeof attos === 'number') {
+      this.hi = attos;
+      this.lo = rest ?? 0;
+      this.wide = undefined;
+      return;
+    }
+    let hi = attos / ATTOS_SPLIT_BIG;
+    let lo = attos % ATTOS_SPLIT_BIG;
+    if (lo < 0n) {
+      lo += ATTOS_SPLIT_BIG;
+      hi -= 1n;
+    }
+    if (hi > MAX_HI || hi < -MAX_HI) {
+      this.hi = 0;
+      this.lo = 0;
+      this.wide = attos;
+    } else {
+      this.hi = Number(hi);
+      this.lo = Number(lo);
+      this.wide = undefined;
+    }
+  }
+
+  /** attotime.h's `m_attoseconds`, exactly. */
+  get attos(): bigint {
+    return this.wide ?? BigInt(this.hi) * ATTOS_SPLIT_BIG + BigInt(this.lo);
   }
 
   static readonly never = new ExactAttotime(MAX_SECONDS, 0n);
@@ -95,6 +142,27 @@ function u32(value: unknown): number {
  */
 export function exactAttotime(value: unknown): ExactAttotime {
   if (value instanceof ExactAttotime) return value;
+  // A duration held in seconds is usually the same one again: the 1541's
+  // `tm + m_period`, a quarter of a million times a second. The conversion
+  // depends on the number alone, so the last few are kept (values are
+  // immutable, so sharing one is safe).
+  if (typeof value === 'number' && value !== 0) {
+    if (value === recentSeconds[0]) return recentExact[0]!;
+    if (value === recentSeconds[1]) return recentExact[1]!;
+    const converted = convertSeconds(value);
+    recentSeconds[1] = recentSeconds[0]!;
+    recentExact[1] = recentExact[0];
+    recentSeconds[0] = value;
+    recentExact[0] = converted;
+    return converted;
+  }
+  return convertSeconds(value);
+}
+
+const recentSeconds = [NaN, NaN];
+const recentExact: (ExactAttotime | undefined)[] = [undefined, undefined];
+
+function convertSeconds(value: unknown): ExactAttotime {
   let seconds = typeof value === 'number' ? value
     : typeof value === 'bigint' ? Number(value)
       : value && typeof value === 'object' && typeof (value as { as_double?: unknown }).as_double === 'function'
@@ -226,6 +294,22 @@ export function attotimeTicksFromSeconds(seconds: number, frequency: number): nu
 
 function add(left: ExactAttotime, right: ExactAttotime): ExactAttotime {
   if (left.secs >= MAX_SECONDS || right.secs >= MAX_SECONDS) return ExactAttotime.never;
+  if (narrow(left) && narrow(right)) {
+    // The same sum on the split attoseconds: a carry out of `lo`, then
+    // attotime's one normalisation (a sum of a second or more carries once).
+    let lo = left.lo + right.lo;
+    let hi = left.hi + right.hi;
+    if (lo >= ATTOS_SPLIT) {
+      lo -= ATTOS_SPLIT;
+      hi++;
+    }
+    let seconds = left.secs + right.secs;
+    if (hi >= ATTOS_SPLIT) {
+      hi -= ATTOS_SPLIT;
+      seconds++;
+    }
+    return seconds >= MAX_SECONDS ? ExactAttotime.never : new ExactAttotime(seconds, hi, lo);
+  }
   let attos = left.attos + right.attos;
   let seconds = left.secs + right.secs;
   if (attos >= ATTOS_PER_SECOND) {
@@ -237,6 +321,20 @@ function add(left: ExactAttotime, right: ExactAttotime): ExactAttotime {
 
 function subtract(left: ExactAttotime, right: ExactAttotime): ExactAttotime {
   if (left.secs >= MAX_SECONDS) return ExactAttotime.never;
+  if (narrow(left) && narrow(right)) {
+    let lo = left.lo - right.lo;
+    let hi = left.hi - right.hi;
+    if (lo < 0) {
+      lo += ATTOS_SPLIT;
+      hi--;
+    }
+    let seconds = left.secs - right.secs;
+    if (hi < 0) {
+      hi += ATTOS_SPLIT;
+      seconds--;
+    }
+    return new ExactAttotime(seconds, hi, lo);
+  }
   let attos = left.attos - right.attos;
   let seconds = left.secs - right.secs;
   if (attos < 0n) {
@@ -292,8 +390,20 @@ function divide(time: ExactAttotime, factor: number): ExactAttotime {
   return new ExactAttotime(seconds, result);
 }
 
+/**
+ * Whether the split attoseconds can be summed in doubles exactly: always,
+ * short of a field store some 4e24 attoseconds out.
+ */
+function narrow(time: ExactAttotime): boolean {
+  return time.wide === undefined && time.hi < 4e15 && time.hi > -4e15;
+}
+
 function compare(left: ExactAttotime, right: ExactAttotime): number {
   if (left.secs !== right.secs) return left.secs < right.secs ? -1 : 1;
+  if (left.wide === undefined && right.wide === undefined) {
+    if (left.hi !== right.hi) return left.hi < right.hi ? -1 : 1;
+    return left.lo === right.lo ? 0 : left.lo < right.lo ? -1 : 1;
+  }
   return left.attos === right.attos ? 0 : left.attos < right.attos ? -1 : 1;
 }
 
@@ -305,8 +415,22 @@ function compare(left: ExactAttotime, right: ExactAttotime): number {
  * attotime gets.
  */
 export function attotimeBinary(operator: string, left: unknown, right: unknown): unknown {
-  const exact = left instanceof ExactAttotime || right instanceof ExactAttotime;
-  if (!exact) return secondsBinary(operator, Number(left), Number(right));
+  const leftExact = left instanceof ExactAttotime;
+  const rightExact = right instanceof ExactAttotime;
+  if (!leftExact && !rightExact) return secondsBinary(operator, Number(left), Number(right));
+  // Both exact already, the common case inside an exact device: nothing to convert.
+  if (leftExact && rightExact) {
+    switch (operator) {
+      case '+': return add(left, right);
+      case '-': return subtract(left, right);
+      case '<': return compare(left, right) < 0 ? 1 : 0;
+      case '>': return compare(left, right) > 0 ? 1 : 0;
+      case '<=': return compare(left, right) <= 0 ? 1 : 0;
+      case '>=': return compare(left, right) >= 0 ? 1 : 0;
+      case '==': return compare(left, right) === 0 ? 1 : 0;
+      case '!=': return compare(left, right) !== 0 ? 1 : 0;
+    }
+  }
   switch (operator) {
     case '+': return add(exactAttotime(left), exactAttotime(right));
     case '-': return subtract(exactAttotime(left), exactAttotime(right));
@@ -329,14 +453,22 @@ function secondsBinary(operator: string, left: number, right: number): number {
     case '-': return left - right;
     case '*': return left * right;
     case '/': return left / right;
-    case '==': return left === right ? 1 : 0;
-    case '!=': return left !== right ? 1 : 0;
-    case '<': return left < right ? 1 : 0;
-    case '<=': return left <= right ? 1 : 0;
-    case '>': return left > right ? 1 : 0;
-    case '>=': return left >= right ? 1 : 0;
+    // Two times in doubles that MAME holds equal come out a few femtoseconds
+    // apart (a sum against a count of cycles), so a comparison is taken to
+    // the picosecond: nothing a machine schedules is that close and distinct.
+    case '==': return secondsTie(left, right) ? 1 : 0;
+    case '!=': return secondsTie(left, right) ? 0 : 1;
+    case '<': return left < right && !secondsTie(left, right) ? 1 : 0;
+    case '<=': return left <= right || secondsTie(left, right) ? 1 : 0;
+    case '>': return left > right && !secondsTie(left, right) ? 1 : 0;
+    case '>=': return left >= right || secondsTie(left, right) ? 1 : 0;
     default: throw new Error(`attotime has no operator ${operator}`);
   }
+}
+
+/** Whether two times in seconds are one attotime, to the picosecond. */
+function secondsTie(left: number, right: number): boolean {
+  return left === right || Math.abs(left - right) <= 1e-12;
 }
 
 /** attotime's public fields, `m_seconds` and `m_attoseconds`. */

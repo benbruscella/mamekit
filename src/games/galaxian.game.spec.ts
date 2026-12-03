@@ -18,7 +18,8 @@ assert.ok(machine);
 
 const video = compileMameVideo(graph, mameSrc, machine.id);
 assert.ok(video, 'Galaxian MAME video source must lower to executable video IR');
-assert.deepEqual(video.plan.renderScale, { x: 3, y: 1 });
+// Drawn at the screen's own 768 sub-pixels, as MAME draws it: nothing scales the picture back down (#309).
+assert.equal(video.plan.renderScale, undefined);
 assert.equal(video.plan.initialState.m_irq_line, -1);
 assert.deepEqual(video.plan.tilemaps.map(tilemap => ({
   mapper: tilemap.mapper,

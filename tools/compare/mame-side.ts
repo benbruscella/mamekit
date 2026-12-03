@@ -36,8 +36,14 @@ const luaScript = luaScriptPath;
  */
 export const watchScriptPath = join(here, 'oracle-watch.lua');
 /** The script a run's plan needs: the watch wrapper only when it watches. */
-export const oracleScriptPath = (plan: { io?: { watch?: string[] } }): string =>
-  plan.io?.watch?.length ? watchScriptPath : luaScriptPath;
+/**
+ * oracle.lua with RAM dumped by member name as well (oracle-items.lua, #309):
+ * a wrapper for the same reason, named only by a run whose plan lists items.
+ */
+export const itemsScriptPath = join(here, 'oracle-items.lua');
+/** The script a run's plan needs: a wrapper only when the plan uses what it adds. */
+export const oracleScriptPath = (plan: { io?: { watch?: string[] }; ram?: { items?: unknown[] } }): string =>
+  plan.ram?.items?.length ? itemsScriptPath : plan.io?.watch?.length ? watchScriptPath : luaScriptPath;
 
 export interface Politeness {
   /** Run on the efficiency cores (macOS taskpolicy -b): ~6x slower, never in the way. */
@@ -194,6 +200,8 @@ export function writeLuaPlan(
     snapshots: Object.fromEntries(frames.snapshots.map(frame => [frame, true])),
     ram: plan.ram?.cpus ?? [],
     ram_frames: Object.fromEntries(frames.ram.map(frame => [frame, true])),
+    // Read by oracle-items.lua alone; absent from every other run's plan, whose cache key it would change.
+    ...(plan.ram?.items?.length ? { ram_items: plan.ram.items } : {}),
     io: io.taps,
     // MAME's frames are ours + offset, where a board boots out of step.
     io_from: io.from + (io.offset ?? 0),

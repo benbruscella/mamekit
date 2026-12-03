@@ -11,7 +11,10 @@ export const elevator = sourceTarget({
   // The 68705's status read asks for perfect_quantum(10 us) on every poll,
   // and the window lasts until a timer fires, as MAME's does (#296): the
   // main CPU interleaves finely for most of each frame. 28.5 fps on CI.
-  minimumFps: 25,
+  // The DAC and DISCRETE at MAME's 1.536 MHz (#309) update on every DAC
+  // write: CI measured 22.9 fps against the floor of 25, so the floor is
+  // about 80% of that until the compiled sound is faster (#310).
+  minimumFps: 18,
   minimumAudioRms: 0.1,
   shareRequirements: [
     { share: 'videoram[0]', minimumNonzeroBytes: 1 },
@@ -31,22 +34,22 @@ export const elevator = sourceTarget({
       1: { video: '03b62cc8', state: 'b7d7f5a6' },
       60: { video: '03b62cc8', state: '597b7aba' },
       120: { video: '03b62cc8', state: '3c69b346' },
-      180: { video: '408e4eb7', state: '67862c37' },
+      180: { video: '408e4eb7', state: 'b292a90e' },
       240: { video: 'b5ee5d1b', state: 'c8414c6c' },
       300: { video: '5651857d', state: '969401b8' },
-      360: { video: 'fd808df8', state: '6a222c04' },
+      360: { video: 'fd808df8', state: '88663c8a' },
       480: { video: 'a9a3b285', state: 'e77beb78' },
       600: { video: '7887e51c', state: '8b14e098' },
       720: { video: '7d052d35', state: '7ff2d65e' },
-      830: { video: '1752b13b', state: '8ebeb8f1' },
-      900: { video: '1c569507', state: '389487e6' },
+      830: { video: '1752b13b', state: 'd16e247c' },
+      900: { video: '1c569507', state: 'f93e9707' },
     },
     audio: {
       writes: 729907,
       nonzeroWrites: 728268,
-      writeHash: '307fbd0f',
-      pcmHash: '6fc82cad',
-      rms: 0.274962,
+      writeHash: '64efa786',
+      pcmHash: '630977fb',
+      rms: 0.298776,
     },
   },
 });

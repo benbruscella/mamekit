@@ -54,17 +54,6 @@ export function comparedFrames(contractFrames: number): number[] {
 }
 
 /**
- * RAM is dumped every frame on both sides and read whole to compare, so a run
- * dumps at most this much a side: CPS1's 264 KB a frame stops near frame 1000,
- * and most boards dump their whole run.
- */
-export const RAM_BUDGET_BYTES = 256 * 1024 * 1024;
-
-export function ramWindow(bytesPerFrame: number, lastFrame: number): number {
-  return Math.max(1, Math.min(lastFrame, Math.floor(RAM_BUDGET_BYTES / bytesPerFrame)));
-}
-
-/**
  * A run's `mamekit` arguments, less where it writes, which each run supplies.
  * Baselines recorded before the mamekit commands start with the old script's
  * path instead of `against`; `cliArguments` reads both.
@@ -80,28 +69,54 @@ export function cliArguments(plan: StepPlan): string[] {
 
 export interface UnitPlan {
   frames: number[];
-  /** `mamekit against`, no input, with RAM unless the board maps none. */
+  /** `mamekit against`, no input, with RAM unless the board has none to dump. */
   none: StepPlan;
   ramSkipped?: string;
-  /** `mamekit against`, the contract's own actions. */
+  /** `mamekit against`, the contract's own actions, with RAM likewise (plans before #309 had none). */
   contract: StepPlan;
 }
 
-export function unitPlan(unit: BaselineUnit, ramBytesPerFrame: number): UnitPlan {
+/**
+ * Both runs dump RAM on every frame to the contract's last, whatever that
+ * comes to: the comparison reads the two dumps a frame at a time
+ * (compare.ts), so CPS-1's 264 KB a frame over 3600 frames is not held whole.
+ * Until #309 a 256 MB limit stopped it at frame 1016, short of the frames
+ * whose pictures differ.
+ */
+export function unitPlan(unit: BaselineUnit, hasRam: boolean): UnitPlan {
   const frames = comparedFrames(unit.frames);
   const oracle = (input: 'none' | 'contract') => [
     'against', unit.target, ...(unit.scenario ? ['--scenario', unit.scenario] : []),
     '--input', input, '--frames', frames.join(','), '--audio', '--timeout', '1800',
+    ...(hasRam ? ['--ram'] : []),
   ];
-  const ram = ramBytesPerFrame > 0
-    ? ['--ram', '--ram-frames', `1-${ramWindow(ramBytesPerFrame, frames.at(-1)!)}`]
-    : [];
   return {
     frames,
-    none: { args: [...oracle('none'), ...ram] },
-    ...(ramBytesPerFrame > 0 ? {} : { ramSkipped: 'the generated board maps no RAM range' }),
+    none: { args: oracle('none') },
+    ...(hasRam ? {} : { ramSkipped: 'the generated board has no RAM to dump' }),
     contract: { args: oracle('contract') },
   };
+}
+
+/** Whether a stored step dumps RAM: a plan recorded before #309 has none on its contract run. */
+export const dumpsRam = (plan: StepPlan): boolean => plan.args.includes('--ram');
+
+/**
+ * What a run found, for telling two runs of one plan apart: this Mac now and
+ * then corrupts a run (#190), so a run that differs from MAME is taken again
+ * before it is believed. Undefined when the run is MAME's in everything
+ * compared, which no fault produces by accident.
+ */
+export function runFindings(run: RunReport): string | undefined {
+  const pixels = run.pixels?.frames.some(frame => frame.pixels !== 0);
+  const ram = run.ram?.firstDivergence;
+  if (!pixels && !ram && !run.inputs?.differing) return undefined;
+  return JSON.stringify({
+    pixels: run.pixels && { offset: run.pixels.offset, frames: run.pixels.frames },
+    ram: run.ram && { offset: run.ram.offset, differing: run.ram.differing },
+    inputs: run.inputs?.differing,
+    audio: run.audio && { rms: run.audio.rms.ours, onsets: run.audio.onsets.ours },
+  });
 }
 
 // --- what is kept of each measure ------------------------------------------
@@ -139,14 +154,17 @@ export interface AudioResult {
 export interface Measure<T> {
   status: 'ok' | 'failed' | 'skipped';
   reason?: string;
-  /** A first failure the second run did not repeat. */
+  /** A first failure the second run did not repeat, or a first result another two runs did not. */
   retried?: string;
+  /** The run differed from MAME and a second run gave the same result (#190). */
+  confirmed?: true;
   /** The mamekit commit the measure was taken on. */
   measuredOn?: string;
   result?: T;
 }
 
-export const MEASURES = ['pixels:none', 'pixels:contract', 'ram', 'audio:none', 'audio:contract'] as const;
+/** `ram` is the no-input run's, the name baselines before #309 recorded it under. */
+export const MEASURES = ['pixels:none', 'pixels:contract', 'ram', 'ram:contract', 'audio:none', 'audio:contract'] as const;
 export type MeasureName = typeof MEASURES[number];
 
 export interface UnitRecord {
@@ -154,6 +172,7 @@ export interface UnitRecord {
   pixelsNone?: Measure<PixelsResult>;
   pixelsContract?: Measure<PixelsResult>;
   ram?: Measure<RamSummary>;
+  ramContract?: Measure<RamSummary>;
   audioNone?: Measure<AudioResult>;
   audioContract?: Measure<AudioResult>;
 }
@@ -193,7 +212,7 @@ export function ramMeasure(run: RunReport): Measure<RamSummary> {
   const ram: RamResult | undefined = run.ram;
   if (!ram) return { status: 'failed', reason: failure ?? 'no RAM was compared' };
   // The board's ranges were all on processors this boot does not have (a C64 tape leaves the 1541 out).
-  if (!failure && ram.bytesPerFrame === 0) return { status: 'skipped', reason: 'no RAM range the board maps is on a processor this boot has' };
+  if (!failure && ram.bytesPerFrame === 0) return { status: 'skipped', reason: 'no RAM the board maps or holds by name is on a processor this boot has, or in MAME under that name' };
   const first = ram.firstDivergence;
   const result: RamSummary = {
     compared: ram.compared,
@@ -470,6 +489,7 @@ export function compareUnit(before: UnitRecord, after: UnitRecord, measures: rea
     verdicts[measure] = measure === 'pixels:none' ? pixelsVerdict(before.pixelsNone, after.pixelsNone)
       : measure === 'pixels:contract' ? pixelsVerdict(before.pixelsContract, after.pixelsContract)
       : measure === 'ram' ? ramVerdict(before.ram, after.ram)
+      : measure === 'ram:contract' ? ramVerdict(before.ramContract, after.ramContract)
       : measure === 'audio:none' ? audioVerdict(before.audioNone, after.audioNone)
       : audioVerdict(before.audioContract, after.audioContract);
   }

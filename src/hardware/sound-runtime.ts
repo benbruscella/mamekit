@@ -34,6 +34,10 @@ export interface SoundRuntimeContext {
   soundWrite(offset: number, data: number, frac?: number, method?: string, left?: number, right?: number): void;
   /** Stream devices whose own samples are reported as `<tag>.stream` (acceptance gates). */
   observeStreams?: readonly string[];
+  /** Told of every stream update: the device, its rate, and each output's samples (a diagnostic run only). */
+  streamSamples?(tag: string, rate: number, outputs: readonly Float64Array[], count: number): void;
+  /** Told of every netlist solve until `until` seconds (a diagnostic run only). */
+  netlistSolves?: { from?: number; until: number; write(line: string): void };
   /** Position within the current video frame, so writes keep their timing. */
   fraction(): number;
   /** Scheduler time, including the running instruction. */
@@ -48,6 +52,12 @@ export interface SoundRuntimeContext {
   callDevice(tag: string, method: string, ...args: unknown[]): number | undefined;
   /** The native rate a main-thread device gave `stream_alloc`, once started. */
   deviceStreamRate?(tag: string): number | undefined;
+  /**
+   * The device's stream holds what machine time says when it is updated (a
+   * cassette's tape position), and the board calls `streamsUpdate` on MAME's
+   * sound update timer, so it can be updated when MAME's is.
+   */
+  deviceStreamOnUpdate?(tag: string): boolean;
   /** Every stream the device allocated, in `stream_alloc` order. */
   deviceStreams?(tag: string): readonly SoundStreamSurface[];
   /**
@@ -88,6 +98,11 @@ export interface SoundRuntimeHooks {
   cpuTimeMoved?(cpuTag: string): void;
   /** The board finished a frame: anything still to render for it renders now. */
   endFrame?(): void;
+  /**
+   * sound_manager::update, the `count`-th since power-on, at its own expiry:
+   * every stream no write has brought up to date is updated here in MAME.
+   */
+  streamsUpdate?(count: number, hz: number): void;
   reset?(): void;
   /** What the hooks carry between calls, so a save state can take it (machine-state.ts). */
   state?: Record<string, unknown>;

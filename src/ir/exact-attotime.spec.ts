@@ -102,3 +102,16 @@ for (const ticks of [1, 3, 49_536, 2_999_999, 6_000_001]) {
 // A value not made by them converts to the nearest attosecond.
 assert.equal(exactToAttos(exactDuration(0.5)), 500_000_000_000_000_000n);
 assert.deepEqual(parts(exactFromAttos(1_250_000_000_000_000_000n)), [1, 250_000_000_000_000_000n]);
+
+// Two times in doubles that MAME holds equal compare equal: a write at
+// 38.94022975 s plus 24 us against a read 96 Z80 cycles on.
+{
+  const end = 38.94022975 + 24e-6;
+  const read = 38.94025375;
+  assert.equal(attotimeBinary('<', read, end), 0, 'a tie is not earlier');
+  assert.equal(attotimeBinary('>=', read, end), 1);
+  assert.equal(attotimeBinary('==', read, end), 1);
+  assert.equal(attotimeBinary('<', read - 1e-9, end), 1, 'a nanosecond is');
+  assert.equal(attotimeBinary('<', 1, Infinity), 1);
+  assert.equal(attotimeBinary('==', Infinity, Infinity), 1);
+}

@@ -2203,6 +2203,8 @@ class HandlerParser {
         kind: 'number',
         value: parseNumber(token.text),
         ...(isFloatingNumberLiteral(token.text) ? { floating: true } : {}),
+        // `0.5f` is a float, `0.5` a double (float-precision.ts).
+        ...(isFloatingNumberLiteral(token.text) && /[fF]$/.test(token.text) ? { single: true } : {}),
         ...(wide ? { wide } : {}),
       };
     }

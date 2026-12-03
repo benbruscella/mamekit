@@ -21,6 +21,18 @@ import { Graph } from '../kg/query.ts';
 const RELATIVE_TYPES = new Set(['IPT_DIAL', 'IPT_DIAL_V', 'IPT_TRACKBALL_X', 'IPT_TRACKBALL_Y', 'IPT_MOUSE_X', 'IPT_MOUSE_Y']);
 
 /**
+ * MAME's PORT_IMPULSE(n): a press shows for exactly n frames, however long
+ * the switch stays closed (ioport_field::frame_update).
+ */
+function portImpulse(mods: readonly string[]): number | undefined {
+  for (const mod of mods) {
+    const match = /^PORT_IMPULSE\s*\(\s*(\d+)\s*\)$/.exec(mod.trim());
+    if (match && Number(match[1]) > 0) return Number(match[1]);
+  }
+  return undefined;
+}
+
+/**
  * Where a PORT_REVERSE relative field rests. MAME reverses a relative count
  * from one past its range (analog_field::apply_settings, `m_reverse_val`), so x
  * reads as ~x, not -x: Centipede's trackball rests at 0xff, Missile Command's
@@ -534,6 +546,7 @@ export function lowerInputs(g: Graph, inputs: KGNode, graph: KnowledgeGraph, opt
               }
             : {}),
           ...(mods.includes('PORT_TOGGLE') ? { toggle: true } : {}),
+          ...(portImpulse(mods) !== undefined ? { impulse: portImpulse(mods) } : {}),
           ...(joystickWays(mods) !== undefined ? { ways: joystickWays(mods) } : {}),
           // What MAME's natural keyboard types with this key, per shift state.
           ...(type === 'IPT_KEYBOARD' && portChars(mods) ? { chars: portChars(mods) } : {}),
@@ -590,6 +603,7 @@ export function lowerInputs(g: Graph, inputs: KGNode, graph: KnowledgeGraph, opt
             ...(player !== 1 ? { player } : {}),
             activeLow,
             ...(mods.includes('PORT_TOGGLE') ? { toggle: true } : {}),
+            ...(portImpulse(mods) !== undefined ? { impulse: portImpulse(mods) } : {}),
             ...(joystickWays(mods) !== undefined ? { ways: joystickWays(mods) } : {}),
           });
         }

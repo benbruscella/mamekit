@@ -12,12 +12,8 @@ export type GeneratedNetlistElementData =
   /** VCCS; with `ro` a VCVS or CCVS; `gfac` overrides the gain factor (a CCCS's -1/RI). */
   | { kind: 'vccs'; ip: number; in: number; op: number; on: number; g: number; ri: number; ro?: number; gfac?: number }
   | { kind: 'switch'; a: number; b: number; ctl: number; vdd: number; vss: number; baseR: number }
-  /**
-   * A logic output into an analog net (nld_d_to_a_proxy): a `NETLIST_LOGIC_INPUT`
-   * through `param`, or the logic net `net` it follows.
-   */
-  | { kind: 'logic'; output: number; vcc: number; gnd: number; param?: string; net?: number; state: number; rLow: number; rHigh: number; vLow: number; vHigh: number }
-  | { kind: 'gate'; input: number; output: number; vdd: number; vss: number; state: number; ivl: number; ivh: number; rLow: number; rHigh: number; vLow: number; vHigh: number }
+  /** A logic output into an analog net (nld_d_to_a_proxy), following the logic net `net`. */
+  | { kind: 'logic'; output: number; vcc: number; gnd: number; net: number; state: number; rLow: number; rHigh: number; vLow: number; vHigh: number }
   /** A resistor a logic net switches between RON and ROFF (nld_sys_dsw1). */
   | { kind: 'dsw'; a: number; b: number; net: number; ron: number; roff: number }
   /** A constant current source from `a` to `b` (nld_CS). */
@@ -49,7 +45,15 @@ export type GeneratedNetlistLogicData =
 
 export interface GeneratedNetlistPlanData {
   nodes: number;
+  /** Each node's net, by the terminal it is rooted at (MAMEKIT_NETLIST's `N` lines name MAME's). */
+  nodeNames?: string[];
   rails: { node: number; volts: number }[];
+  /**
+   * Rails an analog output pushes at reset (an ANALOG_INPUT, an opamp's
+   * supply-derived rails): the devices on them hear of it a quantum later,
+   * and each of their groups solves then (analog_output_t::push).
+   */
+  pushedRails?: number[];
   groups: number[][];
   elements: GeneratedNetlistElementData[];
   frontiers: { from: number; to: number }[];
@@ -66,5 +70,6 @@ export interface GeneratedNetlistPlanData {
   paramInputs?: string[];
   logicNets?: number;
   logic?: GeneratedNetlistLogicData[];
-  output: { node: number; mult: number; offset: number };
+  /** `gain`: the route to the speaker, which MAME applies after the stream, in the mix. */
+  output: { node: number; mult: number; offset: number; gain?: number };
 }

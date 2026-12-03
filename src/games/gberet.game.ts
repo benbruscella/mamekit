@@ -40,7 +40,7 @@ export const gberet = sourceTarget({
     audio: {
       writes: 950400,
       nonzeroWrites: 21672,
-      writeHash: '72ca9795',
+      writeHash: 'fa6d22f8',
       pcmHash: 'c3c78004',
       rms: 0.021145,
     },

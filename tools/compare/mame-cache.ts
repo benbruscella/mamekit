@@ -13,15 +13,18 @@
  * Only a run MAME finished is kept: a timeout or crash is worth repeating.
  * A machine whose MAME run turns out not to be repeatable (`--verify-mame`
  * finds a second run that differs) is listed in `uncacheable.json` and always
- * runs. Entries are gzipped: RAM dumps shrink tenfold or more.
+ * runs. Entries are gzipped: RAM dumps shrink tenfold or more (Final Fight's
+ * 268 MB to 3 MB). They are packed and unpacked as streams, since a whole run's
+ * RAM is near a gigabyte on CPS-1 and several runs restore at once.
  *
  * Layout: .mamekit/mame/<version>/<target>/<key>/{meta.json, <capture>.gz}.
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { gunzipSync, gzipSync } from 'node:zlib';
+import { pipeline } from 'node:stream/promises';
+import { createGunzip, createGzip, gunzipSync } from 'node:zlib';
 import { mameCacheRoot } from './paths.ts';
 
 /** What a MAME run leaves in the work directory that the comparison reads. */
@@ -119,7 +122,7 @@ export function markUncacheable(version: string, target: string, reason: string)
 }
 
 /** Copies a recorded run's captures into `dir`; undefined when there is none. */
-export function restoreMame(version: string, target: string, key: string, dir: string): CachedRun | undefined {
+export async function restoreMame(version: string, target: string, key: string, dir: string): Promise<CachedRun | undefined> {
   const from = entryDir(version, target, key);
   const metaPath = join(from, 'meta.json');
   if (!existsSync(metaPath)) return undefined;
@@ -128,18 +131,22 @@ export function restoreMame(version: string, target: string, key: string, dir: s
     const packed = join(from, `${name}.gz`);
     if (!existsSync(packed)) return undefined;
   }
-  for (const name of meta.files) writeFileSync(join(dir, name), gunzipSync(readFileSync(join(from, `${name}.gz`))));
+  for (const name of meta.files) {
+    await pipeline(createReadStream(join(from, `${name}.gz`)), createGunzip(), createWriteStream(join(dir, name)));
+  }
   return { status: meta.status, output: meta.output, recordedAt: meta.recordedAt };
 }
 
 /** Keeps a finished run's captures; written whole through a rename, so a stopped run leaves no half entry. */
-export function storeMame(version: string, target: string, key: string, dir: string, run: { status: number | null; output: string }): void {
+export async function storeMame(version: string, target: string, key: string, dir: string, run: { status: number | null; output: string }): Promise<void> {
   const to = entryDir(version, target, key);
   const staging = `${to}.tmp-${process.pid}`;
   rmSync(staging, { recursive: true, force: true });
   mkdirSync(staging, { recursive: true });
   const files = mameCaptures(dir);
-  for (const name of files) writeFileSync(join(staging, `${name}.gz`), gzipSync(readFileSync(join(dir, name)), { level: 6 }));
+  for (const name of files) {
+    await pipeline(createReadStream(join(dir, name)), createGzip({ level: 6 }), createWriteStream(join(staging, `${name}.gz`)));
+  }
   const meta = { ...run, recordedAt: new Date().toISOString(), files };
   writeFileSync(join(staging, 'meta.json'), `${JSON.stringify(meta, null, 2)}\n`);
   rmSync(to, { recursive: true, force: true });

@@ -45,10 +45,10 @@ export const _1942 = sourceTarget({
     },
     audio: {
       writes: 965836,
-      nonzeroWrites: 965836,
-      writeHash: '166eaff0',
-      pcmHash: 'be4dd579',
-      rms: 0.054172,
+      nonzeroWrites: 965834,
+      writeHash: '6c6b64c4',
+      pcmHash: 'ad1185a2',
+      rms: 0.053617,
     },
   },
 });

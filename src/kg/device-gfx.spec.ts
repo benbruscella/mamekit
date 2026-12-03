@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MameAstIndex, parseMameAst } from '../mame/ast.ts';
 import {
-  configMethodCalls, configuredGfxInfo, constructorGfxInfo, deviceGfxSource, evaluateSetInfo, ownsGfxInterface,
+  configMethodCalls, configuredGfxInfo, constructorGfxInfo, deviceGfxSource, evaluateSetInfo, ownsGfxInterface, startGfxInfo,
 } from './device-gfx.ts';
 import { parseEnumConstants, parseGfxDecodes, parseGfxLayouts, stripComments } from './parse.ts';
 
@@ -30,6 +30,18 @@ function selected(base: string, className: string, statements: string[]): string
   );
   if (!result) return 'none';
   return result.kind === 'table' ? `${result.table.scope}::${result.table.name}` : `unresolved: ${result.reason}`;
+}
+
+// --- Toaplan's sprite generator: no table until device_start decodes one --------
+{
+  const scu = device('src/mame/toaplan/toaplan_scu');
+  assert.deepEqual(constructorGfxInfo(scu.source, 'toaplan_scu_device', scu.constants),
+    { kind: 'table', table: { name: null, scope: 'toaplan_scu_device' } });
+  assert.deepEqual(startGfxInfo(scu.source, 'toaplan_scu_device', scu.constants),
+    { kind: 'table', table: { name: 'gfxinfo', scope: 'toaplan_scu_device' } });
+  // A device whose start decodes whatever was configured (`decode_gfx()`) names none.
+  const k = device('src/mame/konami/k051960');
+  assert.equal(startGfxInfo(k.source, 'k051960_device', k.constants), undefined);
 }
 
 // --- K051960: the constructor's default, then MAME's own switch ---------------

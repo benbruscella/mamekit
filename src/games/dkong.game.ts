@@ -43,7 +43,7 @@ export const dkong = sourceTarget({
     audio: {
       writes: 1425599,
       nonzeroWrites: 1425599,
-      writeHash: 'a1058d57',
+      writeHash: 'ad48b434',
       pcmHash: '636c473e',
       rms: 0.181786,
     },

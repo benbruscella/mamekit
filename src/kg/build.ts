@@ -22,7 +22,7 @@ import {
 import { deviceConfiguredScreen } from '../mame/screen-config.ts';
 import { indexMameHardware } from '../mame/hardware.ts';
 import {
-  classLineage, configuredGfxInfo, constructorGfxInfo, deviceGfxSource, ownsGfxInterface,
+  classLineage, configuredGfxInfo, constructorGfxInfo, deviceGfxSource, ownsGfxInterface, startGfxInfo,
   type DeviceGfxSource, type GfxInfoSelection,
 } from './device-gfx.ts';
 import {
@@ -40,7 +40,7 @@ import {
   parseGfxDecodes, parseIncludes, parseDeviceTypeDecls, parseDeviceDefaultClocks,
   parseInitPatches, parseInitRomTransforms, parseInstalledHandlers, parseTextMacros, parseMemoryBanks, evalExpr,
   parseEnumConstants, normalizeTemplatedMethod, matchParen, splitArgs,
-  parseConstexprFunctions, expandConstexprCalls,
+  parseConstexprFunctions, expandConstexprCalls, type ConstexprFunction,
   type InputPortsDef,
   type AddressMapDef,
   type AddressRangeDef,
@@ -817,9 +817,60 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
   // to lower it at all depends on what else the class contributes. See the
   // post-pass below.
   const pendingDeviceStarts: { devId: string; fn: MameFunction }[] = [];
+  const pendingDeviceResets: { devId: string; fn: MameFunction }[] = [];
   for (const cfg of machineConfigs) {
     const cfgId = `machine:${cfg.cls}.${cfg.name}`;
     const cfgFunction = ast.findFunction(cfg.cls, cfg.name);
+    // One configuration statement on a device (`m_x->setter(args)`) as the
+    // call the runtime applies, its arguments evaluated in this config's own
+    // class: a constant, a finder's tag, a rectangle the class computes.
+    const encodeConfigCall = (raw: string): string[] => {
+      // Device finder arrays retain their source spelling (`m_pia[0]`).
+      // Accept the subscript here so their constant machine-config setters
+      // are lowered just like setters on scalar finder members.
+      // A setter can be a function template with numeric arguments
+      // (`m_pit->set_clk<0>(SH8253_CLOCK)`); it is named as the device
+      // compiler names each instance it generates, `set_clk_0`.
+      const call = /(?:\w+|m_\w+(?:\[\d+\])?)\s*(?:->|\.)\s*(\w+)\s*(?:<([^<>()]*)>)?\s*\(([\s\S]*)\)\s*;?$/.exec(raw.trim());
+      if (!call) return [];
+      const instance = call[2] === undefined
+        ? []
+        : splitMameArgs(call[2]).map(value => evalExpr(value.replace(/\btrue\b/g, '1').replace(/\bfalse\b/g, '0'), consts));
+      if (instance.some(value => value === null || !Number.isInteger(value))) return [];
+      const method = [call[1]!, ...instance].join('_');
+      // Numbers, and the tags a setter hands another device: a string
+      // literal, or a device finder resolved to its tag (the Battlezone
+      // AVG's `set_memory(m_maincpu, AS_PROGRAM, 0x2000)`).
+      const values = splitMameArgs(call[3]!).map(value => {
+        // `.set_user_loadable(false)`: a bool is the number C++ makes of it.
+        if (/^\s*(?:true|false)\s*$/.test(value)) return value.trim() === 'true' ? '1' : '0';
+        const number = evalExpr(expandConstexprCalls(value, constexprFunctions), { ...addressSpaces, ...consts });
+        if (number !== null) return String(number);
+        const text = value.trim();
+        if (/^"[^"]*"$/.test(text)) return text;
+        const finder = /^m_\w+$/.test(text) ? memberTags[text] : undefined;
+        if (finder) return JSON.stringify(finder);
+        // A format list, which the device keeps by name (`set_formats(tzx_cassette_formats)`).
+        if (method === 'set_formats' && /^\w+$/.test(text)) return JSON.stringify(text);
+        // A Z80's daisy chain, by the tags its table names, highest
+        // priority first: `set_daisy_config(mcr_daisy_chain)`.
+        if (method === 'set_daisy_config' && /^\w+$/.test(text)) {
+          const chain = daisyConfigTags(combined, text);
+          return chain ? JSON.stringify(chain) : null;
+        }
+        // A rectangle the config computes: the Spectrum ULA's
+        // `set_screen(m_screen, get_screen_area())`.
+        const rectangle = evaluateRectangle(text, cfgFunction?.body ?? cfg.raw, cfg.cls, combined, consts);
+        if (rectangle) return JSON.stringify({ rectangle });
+        // A `static const` table the config hands over whole: the
+        // Spectrum's `set_levels(4, speaker_levels)` beeper volumes.
+        const table = /^\w+$/.test(text) ? staticTableValues(combined, text, consts) : undefined;
+        return table ? JSON.stringify(table) : null;
+      });
+      return values.every((value): value is string => value !== null)
+        ? [`${method}(${values.join(',')})`]
+        : [];
+    };
     // `clock()` in a device_add_mconfig body is the configured device's own
     // clock; a driver's machine config has no clock() to resolve.
     const configClock = cfg.name === 'device_add_mconfig'
@@ -1024,6 +1075,8 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
       ...(driverStateMembers(ast, cfg.cls).length
         ? { stateMembers: driverStateMembers(ast, cfg.cls).map(member => JSON.stringify(member)) }
         : {}),
+      ...(driverOptionalShares(ast, cfg.cls).length ? { optionalShares: driverOptionalShares(ast, cfg.cls) } : {}),
+      ...(driverCreatedShares(ast, cfg.cls).length ? { createdShares: driverCreatedShares(ast, cfg.cls) } : {}),
       ...(driverMemoryBanks(ast, cfg.cls, memberTags).length
         ? { memoryBanks: driverMemoryBanks(ast, cfg.cls, memberTags).map(bank => JSON.stringify(bank)) }
         : {}),
@@ -1046,6 +1099,11 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
           ...patch,
           config: patch.config.map(statement => statement.replace(/\b([A-Z][A-Z0-9_]{2,})\b(?!\s*\()/g, (name: string) =>
             consts[name] !== undefined && Number.isFinite(consts[name]) ? String(consts[name]) : name)),
+          // The same statements as calls, evaluated here where the patching
+          // config's class is known: the Spectrum 128 replaces the ULA and
+          // hands it `get_screen_area()`, its own override, a line higher
+          // than the 48K's the base config had given.
+          configCalls: patch.config.flatMap(encodeConfigCall),
         })) }
         : {}),
       ...(cfg.removedAddrMaps.length
@@ -1314,6 +1372,7 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
         memberTags,
         consts,
         configClock,
+        constexprFunctions,
       );
     }
     let hardwareIndex: ReturnType<typeof indexMameHardware> | undefined;
@@ -1394,53 +1453,7 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
           at = close + 1;
         }
       }
-      const configCalls = [...dev.config, ...chained].flatMap(raw => {
-        // Device finder arrays retain their source spelling (`m_pia[0]`).
-        // Accept the subscript here so their constant machine-config setters
-        // are lowered just like setters on scalar finder members.
-        // A setter can be a function template with numeric arguments
-        // (`m_pit->set_clk<0>(SH8253_CLOCK)`); it is named as the device
-        // compiler names each instance it generates, `set_clk_0`.
-        const call = /(?:\w+|m_\w+(?:\[\d+\])?)\s*(?:->|\.)\s*(\w+)\s*(?:<([^<>()]*)>)?\s*\(([\s\S]*)\)\s*;?$/.exec(raw.trim());
-        if (!call) return [];
-        const instance = call[2] === undefined
-          ? []
-          : splitMameArgs(call[2]).map(value => evalExpr(value.replace(/\btrue\b/g, '1').replace(/\bfalse\b/g, '0'), consts));
-        if (instance.some(value => value === null || !Number.isInteger(value))) return [];
-        const method = [call[1]!, ...instance].join('_');
-        // Numbers, and the tags a setter hands another device: a string
-        // literal, or a device finder resolved to its tag (the Battlezone
-        // AVG's `set_memory(m_maincpu, AS_PROGRAM, 0x2000)`).
-        const values = splitMameArgs(call[3]!).map(value => {
-          // `.set_user_loadable(false)`: a bool is the number C++ makes of it.
-          if (/^\s*(?:true|false)\s*$/.test(value)) return value.trim() === 'true' ? '1' : '0';
-          const number = evalExpr(expandConstexprCalls(value, constexprFunctions), { ...addressSpaces, ...consts });
-          if (number !== null) return String(number);
-          const text = value.trim();
-          if (/^"[^"]*"$/.test(text)) return text;
-          const finder = /^m_\w+$/.test(text) ? memberTags[text] : undefined;
-          if (finder) return JSON.stringify(finder);
-          // A format list, which the device keeps by name (`set_formats(tzx_cassette_formats)`).
-          if (method === 'set_formats' && /^\w+$/.test(text)) return JSON.stringify(text);
-          // A Z80's daisy chain, by the tags its table names, highest
-          // priority first: `set_daisy_config(mcr_daisy_chain)`.
-          if (method === 'set_daisy_config' && /^\w+$/.test(text)) {
-            const chain = daisyConfigTags(combined, text);
-            return chain ? JSON.stringify(chain) : null;
-          }
-          // A rectangle the config computes: the Spectrum ULA's
-          // `set_screen(m_screen, get_screen_area())`.
-          const rectangle = evaluateRectangle(text, cfgFunction?.body ?? cfg.raw, cfg.cls, combined, consts);
-          if (rectangle) return JSON.stringify({ rectangle });
-          // A `static const` table the config hands over whole: the
-          // Spectrum's `set_levels(4, speaker_levels)` beeper volumes.
-          const table = /^\w+$/.test(text) ? staticTableValues(combined, text, consts) : undefined;
-          return table ? JSON.stringify(table) : null;
-        });
-        return values.every((value): value is string => value !== null)
-          ? [`${method}(${values.join(',')})`]
-          : [];
-      });
+      const configCalls = [...dev.config, ...chained].flatMap(encodeConfigCall);
       // Arguments past the tag that select a constructor overload of setters.
       // A framework device (src/devices) is declared outside the family, so its
       // class comes from MAME's hardware index, read only when one is added so.
@@ -1536,6 +1549,7 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
         memberTags,
         consts,
         configClock,
+        constexprFunctions,
       );
       // Since MAME split screen_device by display type, a vector display is
       // its own video-output device and renders itself: the driver no longer
@@ -1576,6 +1590,8 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
         const sub = deviceMachineConfig(devCls);
         if (sub) g.edge(devId, `machine:${sub.cls}.${sub.name}`, 'CALLS');
         if (deviceStart) pendingDeviceStarts.push({ devId, fn: deviceStart });
+        const deviceReset = ast.findFunctionInHierarchy(devCls, 'device_reset');
+        if (deviceReset) pendingDeviceResets.push({ devId, fn: deviceReset });
       }
       for (const [space, mapName] of Object.entries(dev.addrMaps)) {
         // resolve by map NAME: set_addrmap may reference the map through a
@@ -1589,10 +1605,10 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
       } else {
         // No table in the add statement: the device's own class has it.
         const owner = gfxDevice(dev.type);
-        const selection = owner && configuredGfxInfo(
+        const selection = owner && (startGfxInfo(owner.source, owner.className, consts) ?? configuredGfxInfo(
           owner.source, owner.className, dev.config, consts,
           constructorGfxInfo(owner.source, owner.className, consts),
-        );
+        ));
         if (owner && selection) {
           deviceGfxSelections.push({
             cfgId, devId, deviceTag: dev.tag, lineage: classLineage(owner.source.ast, owner.className),
@@ -1639,6 +1655,22 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
       consts,
       fn.span,
     ), 'CALLS_HANDLER');
+  }
+
+  // --- device reset ---
+  // The same devices reset, for the same reason: MAME resets every device
+  // before the driver's machine_reset, and a board-level device whose methods
+  // are the board's handlers has nothing else to run its device_reset. Irem's
+  // sound board asserts its 6803's IRQ there (`m_cpu->set_input_line(0,
+  // ASSERT_LINE)`): without it the sound program took no interrupt for its
+  // first 31 ms and Kung-Fu Master's two AYs came to play out of phase with
+  // MAME's from the eleventh second (#309, `mamekit diverge --events`).
+  for (const { devId, fn } of pendingDeviceResets) {
+    if (!classesWithHandlers.has(fn.className)) continue;
+    const device = g.nodes.get(devId);
+    if (!device) continue;
+    device.props.resetHandler = `${fn.className}.device_reset`;
+    g.edge(devId, emitSourceHandlerClosure(g, ast, fn.className, 'device_reset', consts, fn.span), 'CALLS_HANDLER');
   }
 
   // A composed slot card is reached by its bus through the interface it
@@ -2393,6 +2425,9 @@ const CALLBACK_OPERATIONS = new Set([
   // int3_callback and int3off_callback were never compiled at all, so the
   // scanline-interrupt chain had nothing to run even once `adjust` existed.
   'configure_generic',
+  // A periodic TIMER fires its callback by itself, every period from reset:
+  // the 555 that blinks Tutankham's stars.
+  'configure_periodic',
 ]);
 
 /** Return the complete argument of attotime::from_hz, including nested parens. */
@@ -2431,6 +2466,14 @@ export function attotimeFrequency(
     : undefined;
 }
 
+/** The width of an element of a static table of a fixed-width integer type. */
+const STATIC_TABLE_ELEMENT_BYTES: Record<string, number> = {
+  uint8_t: 1, int8_t: 1, u8: 1, s8: 1, char: 1,
+  uint16_t: 2, int16_t: 2, u16: 2, s16: 2, short: 2,
+  uint32_t: 4, int32_t: 4, u32: 4, s32: 4, int: 4, unsigned: 4, offs_t: 4,
+  uint64_t: 8, int64_t: 8, u64: 8, s64: 8,
+};
+
 /**
  * The attoseconds of a period MAME builds with `attotime::from_hz` or
  * `attotime::from_ticks`, truncated where attotime.h truncates: an integral
@@ -2455,6 +2498,19 @@ export function attotimePeriodAttoseconds(
     const period = exactAttotimeFromHz(hz);
     return period.is_never() ? undefined : exactToAttos(period);
   }
+  // from_nsec / from_usec / from_msec / from_seconds take a whole count
+  // (attotime.h), so a double handed to one truncates as C++ converts it.
+  const whole = /\bfrom_(nsec|usec|msec|seconds)\s*\(/.exec(value);
+  if (whole) {
+    const open = whole.index + whole[0].length - 1;
+    const close = matchingParenthesis(value, open);
+    if (close < 0) return undefined;
+    const amount = evalExpr(value.slice(open + 1, close).replace(/\battoseconds_t\s*\(/g, '('), constants);
+    if (amount === null || !Number.isFinite(amount)) return undefined;
+    const scale = { nsec: 1_000_000_000n, usec: 1_000_000_000_000n, msec: 1_000_000_000_000_000n, seconds: 1_000_000_000_000_000_000n }[whole[1] as 'nsec'];
+    return BigInt(Math.trunc(amount)) * scale;
+  }
+  if (/\battotime::zero\b/.test(value)) return 0n;
   const ticks = /\bfrom_ticks\s*\(\s*([^,]+)\s*,\s*([^)]+)\)/.exec(value);
   if (!ticks) return undefined;
   const count = evalExpr(ticks[1]!, constants);
@@ -2486,6 +2542,58 @@ export function attotimeSeconds(
   if (amount === null) return undefined;
   const scale = unit === 'usec' ? 1e-6 : unit === 'msec' ? 1e-3 : unit === 'nsec' ? 1e-9 : 1;
   return amount * scale;
+}
+
+/**
+ * The driver state class's `optional_shared_ptr` finders with the share each
+ * names, as `member=tag`: `optional_shared_ptr<uint8_t> m_scroll` built
+ * `m_scroll(*this, "scroll")`. Tutankham maps that share and Juno First, on
+ * the same state class, does not; its `m_scroll.found()` is then false.
+ */
+export function driverOptionalShares(ast: MameAstIndex, className: string): string[] {
+  const classes = new Map(
+    ast.ast.units.flatMap(unit => unit.classes).map(entry => [entry.name, entry]),
+  );
+  const shares = new Map<string, string>();
+  for (const name of sourceClassHierarchy(ast, className).reverse()) {
+    const body = stripComments(classes.get(name)?.body ?? '');
+    for (const declared of body.matchAll(/\boptional_shared_ptr\s*<[^<>;]*>\s+(m_\w+)\s*;/g)) {
+      const tag = new RegExp(`\\b${declared[1]}\\s*\\(\\s*\\*this\\s*,\\s*"([^"]+)"\\s*\\)`).exec(body)?.[1];
+      if (tag) shares.set(declared[1]!, tag);
+    }
+  }
+  return [...shares].map(([member, tag]) => `${member}=${tag}`);
+}
+
+/**
+ * The shares the driver state class makes itself: `memory_share_creator<T>
+ * m_x` built `m_x(*this, "tag", bytes, ENDIANNESS_...)`. No address map gives
+ * such a share a size; its constructor does. Missile Command's 64 KB of video
+ * RAM is one, reached only through its handlers. Each is `member=tag=bytes=bits`.
+ */
+export function driverCreatedShares(ast: MameAstIndex, className: string): string[] {
+  const classes = new Map(
+    ast.ast.units.flatMap(unit => unit.classes).map(entry => [entry.name, entry]),
+  );
+  const shares = new Map<string, string>();
+  for (const name of sourceClassHierarchy(ast, className).reverse()) {
+    const body = stripComments(classes.get(name)?.body ?? '');
+    for (const declared of body.matchAll(/\bmemory_share_creator\s*<\s*([\w:]+)\s*>\s+(m_\w+)\s*;/g)) {
+      // Built in the class body, or by a constructor its source file defines.
+      const constructed = new RegExp(`\\b${declared[2]}\\s*\\(\\s*\\*this\\s*,\\s*"([^"]+)"\\s*,\\s*([^,()]+(?:\\([^()]*\\))?[^,()]*)\\s*,\\s*ENDIANNESS_\\w+\\s*\\)`);
+      const built = constructed.exec(body) ?? ast.ast.units
+        .filter(unit => unit.source.includes(`${name}::${name}`))
+        .map(unit => constructed.exec(stripComments(unit.source)))
+        .find(Boolean) ?? null;
+      const bytes = built ? Number(evalExpr(built[2]!.trim(), {}) ?? Number.NaN) : Number.NaN;
+      const elementBytes = STATIC_TABLE_ELEMENT_BYTES[declared[1]!.replace(/^std::/, '')];
+      if (!built || !Number.isInteger(bytes) || bytes <= 0 || elementBytes === undefined) {
+        throw new Error(`${name}::${declared[2]}: a memory_share_creator whose size did not evaluate`);
+      }
+      shares.set(declared[2]!, `${declared[2]}=${built[1]}=${bytes}=${elementBytes * 8}`);
+    }
+  }
+  return [...shares.values()];
 }
 
 /**
@@ -2751,6 +2859,8 @@ function emitCallbacks(
   constants: Record<string, number>,
   /** What `clock()` resolves to in this config: the configured device's clock. */
   configClock?: number,
+  /** One-expression constexpr helpers a period may be written in (rescap.h's PERIOD_OF_555_ASTABLE). */
+  constexprFunctions: Record<string, ConstexprFunction> = {},
 ): void {
   let callbackIndex = 0;
   const configPrefix = devId.slice(0, devId.lastIndexOf('/') + 1);
@@ -2881,6 +2991,28 @@ function emitCallbacks(
       const attos = period ? attotimePeriodAttoseconds(period, constants, configClock) : undefined;
       if (attos !== undefined) props.periodAttoseconds = attos.toString();
       if (period) props.periodExpr = period;
+    }
+    if (operation.name === 'configure_periodic') {
+      // timer_device::configure_periodic(callback, period): device_reset arms
+      // it `adjust(m_start_delay, m_param, m_period)`, so it first fires at
+      // the start delay (zero unless set_start_delay says otherwise) and then
+      // every period.
+      props.signal = 'configure_periodic';
+      const period = expandConstexprCalls(operation.args[1] ?? '', constexprFunctions);
+      const attos = attotimePeriodAttoseconds(period, constants, configClock);
+      const delay = /\.set_start_delay\s*\(([^;]*)\)/.exec(config.join('\n'))?.[1];
+      const delayAttos = delay === undefined
+        ? 0n
+        : attotimePeriodAttoseconds(expandConstexprCalls(delay, constexprFunctions), constants, configClock);
+      props.periodExpr = operation.args[1] ?? '';
+      // A config this graph holds but no machine composes (a sound board of
+      // the same source file) may be written in what is not evaluated here.
+      // The machine that does compose such a timer refuses it (emit-machine).
+      if (attos !== undefined && attos > 0n && delayAttos !== undefined) {
+        props.periodAttoseconds = attos.toString();
+        props.periodHz = 1e18 / Number(attos);
+        props.startDelayAttoseconds = delayAttos.toString();
+      }
     }
     if (operation.name === 'configure_scanline') {
       props.signal = 'configure_scanline';
@@ -3089,6 +3221,17 @@ function handlerProps(
             );
           })
         : splitMameArgs(entries).map(value => value.trim());
+      // The folded table still has a size: `sizeof(mk_prot_values)` bounds
+      // the search in Mortal Kombat's protection write, and with the array's
+      // name meaning nothing it came out 1, so the search saw one entry and
+      // the game's protection check failed in the first fight.
+      const elementBytes = STATIC_TABLE_ELEMENT_BYTES[valueType!.replace(/^std::/, '')];
+      if (elementBytes !== undefined) {
+        body = body
+          .replace(new RegExp(`\\bsizeof\\s*\\(\\s*${name}\\s*\\[[^\\]]*\\]\\s*\\)`, 'g'), String(elementBytes))
+          .replace(new RegExp(`\\bsizeof\\s*\\(\\s*${name}\\s*\\)`, 'g'), String(values.length * elementBytes));
+      }
+      body = body.replace(new RegExp(`\\b(?:std::size|ARRAY_LENGTH)\\s*\\(\\s*${name}\\s*\\)`, 'g'), String(values.length));
       if (body.includes(table[0])) body = body.replace(table[0], '');
       // An index may itself subscript (`pens[(color_prom[offs] >> 1) & 0x07]`
       // in vicdual's screen update); stopping at its first `]` cut it in two.
@@ -4036,6 +4179,7 @@ export function gameSubgraph(graph: KnowledgeGraph, game: string): KnowledgeGrap
       const patch = JSON.parse(value) as {
         tag: string;
         config: string[];
+        configCalls?: string[];
         replacementType?: string;
         clock?: number;
         slotOptions?: string;
@@ -4075,6 +4219,16 @@ export function gameSubgraph(graph: KnowledgeGraph, game: string): KnowledgeGrap
           String(node.props.tag) === patch.tag);
       if (!device) continue;
       if (patch.replacementType) device.props.type = patch.replacementType;
+      // `config.replace()` builds the device anew: what the base config set
+      // on the one it replaces is gone, and the derived config's own calls
+      // are all it has. Otherwise they follow the base's.
+      if (patch.configCalls?.length || patch.replacementType) {
+        const held = patch.replacementType || !Array.isArray(device.props.configCalls)
+          ? [] : device.props.configCalls.map(String);
+        const calls = [...held, ...(patch.configCalls ?? [])];
+        if (calls.length) device.props.configCalls = calls;
+        else delete device.props.configCalls;
+      }
       if (patch.slotOptions !== undefined) {
         device.props.slotOptions = patch.slotOptions;
         device.props.slotDefault = patch.slotDefault ?? '';

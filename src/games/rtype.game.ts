@@ -44,7 +44,7 @@ export const rtype = sourceTarget({
       tiles1: '43c7879c',
     },
     checkpoints: {
-      1: { video: '802fae47', state: '01f137b7' },
+      1: { video: '802fae47', state: '3f716cbc' },
       60: { video: '802fae47', state: 'd3832c87' },
       180: { video: '802fae47', state: '53aa378c' },
       300: { video: '802fae47', state: '8502a08c' },
@@ -58,9 +58,9 @@ export const rtype = sourceTarget({
     audio: {
       writes: 1465712,
       nonzeroWrites: 819984,
-      writeHash: '6a8e1183',
-      pcmHash: '4c9cf987',
-      rms: 0.044817,
+      writeHash: '4be9a66a',
+      pcmHash: '0c902e6f',
+      rms: 0.044818,
     },
   },
 });

@@ -4,6 +4,7 @@ import { evalExpr, parseDefines, parseEnumConstants } from '../kg/parse.ts';
 import { maskComments, parseMameSource, splitMameArgs, type MameFunction } from './ast.ts';
 import { normalizeMameExecutionSource, stripInactivePreprocessorBranches } from './execution-source.ts';
 import { compileMameHandler } from './handler-ir.ts';
+import { markSinglePrecision } from './float-precision.ts';
 import { compileMameDevice, type GeneratedDeviceDefinition, type GeneratedDeviceMember, type GeneratedStructField } from './device-compiler.ts';
 import type { MameHardwareDefinition } from './hardware.ts';
 import type { GeneratedExpression, GeneratedHandlerOperation } from '../ir/board.ts';
@@ -162,10 +163,14 @@ export function compileSid(mameSource: string, hardware: MameHardwareDefinition)
   for (const method of wrapperUnit.functions.filter(method => method.className === 'mos6581_device' && ['device_start', 'device_reset', 'device_post_load', 'sound_stream_update', 'read', 'write'].includes(method.name))) compiled.push(lower(method, true));
   compiled.find(method => method.name === 'device_start')!.program.operations.unshift(...compileMameHandler(functionTables.join('\n')).operations);
   const members = [...wrapper.members.filter(member => member.name !== 'm_token'), ...rootMembers, ...globals];
-  return { ...wrapper, sourceFiles: [...new Set([...wrapper.sourceFiles, 'src/emu/sound.h', ...units.map(unit => unit.file)])], constants,
+  // Its voices are added here, after compileMameDevice's passes: their float
+  // arithmetic is rounded as C++ rounds it here too (float-precision.ts).
+  const sid: GeneratedDeviceDefinition = { ...wrapper, sourceFiles: [...new Set([...wrapper.sourceFiles, 'src/emu/sound.h', ...units.map(unit => unit.file)])], constants,
     members: [...new Map(members.map(member => [member.name, member])).values()],
     structs: { ...wrapper.structs, SID6581_t: shape(rootMembers), sidOperator: shape(voiceMembers), sw_storage: shape(storage), sid_filter: rootMembers.find(member => member.name === 'filter')!.fields! },
     methods: compiled, hotMethods: compiled.map(method => method.name), start: 'device_start', reset: 'device_reset',
     summary: { methods: compiled.length, compiledMethods: compiled.filter(method => !method.program.diagnostics.length).length,
       diagnostics: compiled.reduce((sum, method) => sum + method.program.diagnostics.length, 0) } };
+  markSinglePrecision(sid);
+  return sid;
 }

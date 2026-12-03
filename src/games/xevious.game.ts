@@ -50,7 +50,7 @@ export const xevious = sourceTarget({
     audio: {
       writes: 2375999,
       nonzeroWrites: 2375999,
-      writeHash: 'a244176f',
+      writeHash: 'a3821fc2',
       pcmHash: 'dc2916d2',
       rms: 0.062927,
     },

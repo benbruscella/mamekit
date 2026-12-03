@@ -31,10 +31,10 @@ export const pooyan = sourceTarget({
     },
     audio: {
       writes: 475200,
-      nonzeroWrites: 475199,
-      writeHash: '5533c2b1',
-      pcmHash: 'cfe0886f',
-      rms: 0.42707,
+      nonzeroWrites: 475197,
+      writeHash: '283bc83e',
+      pcmHash: '2294d8d5',
+      rms: 0.427067,
     },
   },
 });

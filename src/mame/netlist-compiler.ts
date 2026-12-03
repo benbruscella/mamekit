@@ -37,8 +37,12 @@ export interface GeneratedNetlistPlan {
   schemaVersion: number;
   name: string;
   nodes: number;
+  /** Each node's net, by the terminal it is rooted at: a solve compared with MAME's names its nets. */
+  nodeNames: string[];
   /** Nodes tied to a voltage: a fixed value, or a stream or frontier that drives it. */
   rails: { node: number; volts: number }[];
+  /** Rails an analog output pushes at reset: the groups on them solve a quantum in. */
+  pushedRails?: number[];
   /** Solved independently, in dependency order, as MAME's solver groups are. */
   groups: number[][];
   elements: NetlistElement[];
@@ -60,7 +64,8 @@ export interface GeneratedNetlistPlan {
   /** Logic nets, numbered apart from analog nodes, and the devices on them. */
   logicNets?: number;
   logic?: NetlistLogicDevice[];
-  output: { node: number; name: string; mult: number; offset: number };
+  /** `gain`: the NETLIST_SOUND's route to the speaker, applied in the mix, not in the stream. */
+  output: { node: number; name: string; mult: number; offset: number; gain?: number };
   source: { file: string; netlist: string };
 }
 
@@ -68,7 +73,7 @@ export interface NetlistConfig {
   /** `set_source`'s netlist. */
   source: string;
   streamInputs: { channel: number; param: string; mult: number; offset: number }[];
-  output: { node: string; mult: number; offset: number };
+  output: { node: string; mult: number; offset: number; gain?: number };
   logicInputs: { tag: string; param: string; value: number }[];
   /** `NETLIST_INT_INPUT`s: a parameter the driver writes as a number. */
   paramInputs?: { tag: string; param: string }[];
@@ -269,20 +274,13 @@ function literalConditions(source: string): string {
   }).join('\n');
 }
 
-interface GateTable { invert: boolean; family: string }
 
 /** Every `NETLIST_START` of a source, by name, and every `TRUTH_TABLE`. */
-function netlistBodies(source: string, into: Map<string, string>, gates: Map<string, GateTable>, tables: Map<string, NetlistTruthTable>): void {
+function netlistBodies(source: string, into: Map<string, string>, tables: Map<string, NetlistTruthTable>): void {
   const clean = resolveLiteralConditionals(literalConditions(stripComments(source)));
   for (const table of clean.matchAll(/TRUTH_TABLE\s*\(\s*(\w+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*"([^"]*)"\s*\)\s*\{([\s\S]*?)\n\}/g)) {
     const parsed = parseTruthTable(table[1]!, Number(table[2]), Number(table[3]), table[4]!, table[5]!);
     if (parsed) tables.set(parsed.name, parsed);
-    if (table[2] !== '1' || table[3] !== '1') continue;
-    const lines = [...table[5]!.matchAll(/TT_LINE\s*\(\s*"\s*(\d)\s*\|\s*(\d)\s*\|/g)];
-    const family = /TT_FAMILY\s*\(\s*"([^"]+)"/.exec(table[5]!)?.[1];
-    if (lines.length === 2 && family) {
-      gates.set(table[1]!, { invert: lines.every(line => line[1] !== line[2]), family });
-    }
   }
   const start = /NETLIST_START\s*\(\s*(\w+)\s*\)\s*\{/g;
   let match: RegExpExecArray | null;
@@ -308,13 +306,12 @@ export function netlistNumber(text: string): number {
 
 export function compileNetlist(mameSrc: string, netlistFile: string, config: NetlistConfig): GeneratedNetlistPlan {
   const bodies = new Map<string, string>();
-  const gates = new Map<string, GateTable>();
   const tables = new Map<string, NetlistTruthTable>();
   const libraryDir = join(mameSrc, LIBRARY_DIR);
   for (const file of readdirSync(libraryDir).filter(name => name.endsWith('.cpp'))) {
-    netlistBodies(readFileSync(join(libraryDir, file), 'utf8'), bodies, gates, tables);
+    netlistBodies(readFileSync(join(libraryDir, file), 'utf8'), bodies, tables);
   }
-  netlistBodies(readFileSync(join(mameSrc, netlistFile), 'utf8'), bodies, gates, tables);
+  netlistBodies(readFileSync(join(mameSrc, netlistFile), 'utf8'), bodies, tables);
   if (!bodies.has(config.source)) throw new Error(`netlist: ${netlistFile} has no ${config.source}`);
   const impls = netlistDeviceImpls(mameSrc);
   const specs = new Map<string, string>([...impls].map(([name, impl]) => [name, impl.params]));
@@ -331,7 +328,7 @@ export function compileNetlist(mameSrc: string, netlistFile: string, config: Net
   }
   setup.devices.set('GND', { type: 'GNDA', name: 'GND', args: [] });
   setup.include(config.source);
-  const library: Library = { mameSrc, impls, tables, gates };
+  const library: Library = { mameSrc, impls, tables };
   lowerStructure(setup, library);
   return elaborate(setup, netlistFile, config, library);
 }
@@ -340,7 +337,6 @@ interface Library {
   mameSrc: string;
   impls: Map<string, NetlistDeviceImpl>;
   tables: Map<string, NetlistTruthTable>;
-  gates: Map<string, GateTable>;
 }
 
 /** Which lowered MAME class a device type is, by the source file that implements it. */
@@ -394,7 +390,7 @@ interface LogicPin { device: string; pin: string; dir: 'in' | 'out'; family: str
 const POWER_PAIRS: [string, string][] = [['VCC', 'VEE'], ['VCC', 'GND'], ['VDD', 'VSS']];
 
 function elaborate(setup: Setup, file: string, config: NetlistConfig, library: Library): GeneratedNetlistPlan {
-  const { gates, tables, impls, mameSrc } = library;
+  const { tables, impls, mameSrc } = library;
   const resolve = (name: string): string => {
     let current = name;
     for (let hops = 0; setup.aliases.has(current); hops++) {
@@ -501,22 +497,6 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
       analog: list.some(key => !pins.has(key)),
     };
   };
-  // A netlist whose only logic is inputs and inverters driving and read by
-  // analog nets keeps its direct elements: an analog-in, analog-out inverter
-  // and a logic input onto an analog net are what the proxies reduce to.
-  const legacy = new Set<string>();
-  for (const device of setup.devices.values()) {
-    if (sources.has(device.name)) {
-      const info = netInfo(find(resolve(`${device.name}.Q`)));
-      if (info.analog && info.outs.length === 1 && !info.ins.length) legacy.add(device.name);
-    } else if (gates.get(device.type)?.invert && deviceClass(device.type, library) === 'table') {
-      const input = netInfo(find(resolve(`${device.name}.A`)));
-      const output = netInfo(find(resolve(`${device.name}.Q`)));
-      if (input.analog && !input.outs.length && input.ins.length === 1 &&
-          output.analog && output.outs.length === 1 && !output.ins.length) legacy.add(device.name);
-    }
-  }
-  for (const [key, pin] of [...pins]) if (legacy.has(pin.device)) pins.delete(key);
 
   const nodeIds = new Map<string, number>();
   const node = (name: string): number => {
@@ -526,9 +506,13 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
     return id;
   };
   const fixedRails: { node: number; volts: number }[] = [];
-  const extraRail = (name: string, volts: number): number => {
+  // A rail an analog output drives (analog_output_t::push) tells the devices
+  // on it one quantum after reset, and each of their groups solves then.
+  const pushedRails = new Set<number>();
+  const extraRail = (name: string, volts: number, pushed = false): number => {
     const id = node(name);
     fixedRails.push({ node: id, volts });
+    if (pushed && volts !== 0) pushedRails.add(id);
     return id;
   };
 
@@ -575,7 +559,7 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
 
   for (const device of setup.devices.values()) {
     const name = device.name;
-    const kind = legacy.has(name) ? undefined : deviceClass(device.type, library);
+    const kind = deviceClass(device.type, library);
     if (kind === 'table') {
       const table = tables.get(device.type)!;
       logic.push({
@@ -622,7 +606,7 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
       });
       continue;
     }
-    if (sources.has(name) && !legacy.has(name)) {
+    if (sources.has(name)) {
       logic.push({
         kind: 'source', net: logicNet(`${name}.Q`), state: setup.param(`${name}.IN`, device.args[0] ?? '0') ? 1 : 0,
         delay: system.logicInputDelay, ...(logicParams.has(`${name}.IN`) ? { param: `${name}.IN` } : {}),
@@ -664,6 +648,14 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
           is: setup.value(model, 'IS'), bf: setup.value(model, 'BF'), nf: setup.value(model, 'NF'),
           br: setup.value(model, 'BR'), nr: setup.value(model, 'NR'),
         });
+        // nld_QBJT_EB's junction capacitances, ordinary capacitors B-E and
+        // B-C wherever the model gives one. A step of 100 ps makes Mario's
+        // 2SC1815 CJC a hundred ohms from base to collector: MAME's first
+        // solve had its collector at 0.45 V, ours (without them) at 5 V (#309).
+        for (const [parameter, other] of [['CJE', 'E'], ['CJC', 'C']] as const) {
+          const c = model.has(parameter) ? setup.value(model, parameter) : 0;
+          if (c > 0) elements.push({ kind: 'c', a: node(`${name}.B`), b: node(`${name}.${other}`), c });
+        }
         break;
       }
       case 'OPAMP': {
@@ -679,9 +671,10 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
         const fpf = setup.value(model, 'FPF');
         const ugf = setup.value(model, 'UGF');
         const cVd = VT_T0 * Math.log(dab / NP_IS + 1);
-        const vref = extraRail(`${name}.VREF`, (vcc + gnd) / 2);
-        const vh = extraRail(`${name}.VH`, vcc - setup.value(model, 'VLH') - cVd);
-        const vl = extraRail(`${name}.VL`, gnd + setup.value(model, 'VLL') + cVd);
+        // nld_opamp's supply handler pushes these, from the startup pass.
+        const vref = extraRail(`${name}.VREF`, (vcc + gnd) / 2, true);
+        const vh = extraRail(`${name}.VH`, vcc - setup.value(model, 'VLH') - cVd, true);
+        const vl = extraRail(`${name}.VL`, gnd + setup.value(model, 'VLL') + cVd, true);
         const cp = dab / slew;
         const rp = 0.5 / Math.PI / cp / fpf;
         const internal = node(`${name}.RP1.1`);
@@ -689,7 +682,13 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
         elements.push({ kind: 'vccs', ip: node(`${name}.PLUS`), in: node(`${name}.MINUS`), op: internal, on: vref, g: ugf / fpf / rp, ri: setup.value(model, 'RI') });
         elements.push({ kind: 'r', a: internal, b: vref, g: 1 / rp });
         elements.push({ kind: 'c', a: internal, b: vref, c: cp });
-        elements.push({ kind: 'vccs', ip: internal, in: vref, op: out, on: vref, g: 1, ri: 1e9, ro: setup.value(model, 'RO') });
+        // EBUF's RO stays the VCVS's default, 1 ohm: nld_opamp's update_param
+        // sets m_EBUF->m_RO after every device's reset, and setting it runs
+        // the VCVS's inherited update_param, VCCS::reset, which keeps the gain
+        // factor from reset (1/RO at RO=1) and never re-stamps RO itself. With
+        // the model's RO (Mario's LM3900: 100 ohms) the opamp's output gave
+        // way under its load, and MAME's first solve was 20% off ours (#309).
+        elements.push({ kind: 'vccs', ip: internal, in: vref, op: out, on: vref, g: 1, ri: 1e9, ro: 1 });
         elements.push({ kind: 'd', a: internal, k: vh, is: 1e-15, n: 1 });
         elements.push({ kind: 'd', a: vl, k: internal, is: 1e-15, n: 1 });
         break;
@@ -706,18 +705,6 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
         frontiers.push({ from: input, to: output });
         elements.push({ kind: 'r', a: input, b: node('GND'), g: 1 / netlistNumber(device.args[0]!) });
         elements.push({ kind: 'r', a: output, b: node(`${name}.Q`), g: 1 / netlistNumber(device.args[1]!) });
-        break;
-      }
-      case 'TTL_INPUT': case 'LOGIC_INPUT': {
-        const { ivl: _ivl, ivh: _ivh, ...fam } = family(device.type === 'TTL_INPUT' ? '74XX' : device.args[1] ?? '74XX');
-        const value = setup.param(`${name}.IN`, device.args[0] ?? '0');
-        const out = node(`${name}.Q`);
-        // Nothing analog on it: nothing to drive.
-        elements.push({
-          kind: 'logic', output: out, vcc: node(`${name}.VCC`), gnd: node(`${name}.GND`),
-          ...(logicParams.has(`${name}.IN`) ? { param: `${name}.IN` } : {}),
-          state: value ? 1 : 0, ...fam,
-        });
         break;
       }
       case 'R2R_DAC': {
@@ -747,15 +734,7 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
           g: setup.param(`${name}.G`, '1'), ri: setup.param(`${name}.RI`, '1'), ro: setup.param(`${name}.RO`, '1'),
         });
         break;
-      default: {
-        const gate = legacy.has(name) ? gates.get(device.type) : undefined;
-        if (!gate?.invert) { unsupported.push(`${name}: ${device.type}`); break; }
-        const { ivl, ivh, ...fam } = family(gate.family);
-        elements.push({
-          kind: 'gate', input: node(`${name}.A`), output: node(`${name}.Q`), vdd: node(`${name}.VDD`), vss: node(`${name}.VSS`),
-          state: 1, ivl, ivh, ...fam,
-        });
-      }
+      default: unsupported.push(`${name}: ${device.type}`);
     }
   }
   if (unsupported.length) throw new Error(`netlist ${config.source}: unsupported ${unsupported.join(', ')}`);
@@ -781,6 +760,9 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
     let id = nodeIds.get(root);
     if (id === undefined) { id = nodeIds.size; nodeIds.set(root, id); }
     railNodes.set(id, volts);
+    // nld_analog_input::update_param pushes its value at reset.
+    if (volts !== 0 && setup.devices.size && [...setup.devices.values()].some(device =>
+      device.type === 'ANALOG_INPUT' && find(`${device.name}.Q`) === root)) pushedRails.add(id);
   }
   for (const rail of fixedRails) railNodes.set(rail.node, rail.volts);
 
@@ -792,7 +774,9 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
     schemaVersion: 1,
     name: config.source,
     nodes: nodeIds.size,
+    nodeNames: [...nodeIds.keys()],
     rails: [...railNodes].map(([id, volts]) => ({ node: id, volts })),
+    ...(pushedRails.size ? { pushedRails: [...pushedRails].sort((a, b) => a - b) } : {}),
     groups,
     elements,
     frontiers,
@@ -806,7 +790,8 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
     logicInputs: config.logicInputs.map(input => input.param),
     ...(config.paramInputs?.length ? { paramInputs: config.paramInputs.map(input => input.param) } : {}),
     ...(logic.length ? { logicNets, logic } : {}),
-    output: { node: outputNode, name: config.output.node, mult: config.output.mult, offset: config.output.offset },
+    output: { node: outputNode, name: config.output.node, mult: config.output.mult, offset: config.output.offset,
+      ...(config.output.gain !== undefined && config.output.gain !== 1 ? { gain: config.output.gain } : {}) },
     source: { file, netlist: config.source },
   };
 }
@@ -837,7 +822,7 @@ function solverGroups(
       case 'q': join([element.b, element.c, element.e]); break;
       case 'vccs': join([element.ip, element.in, element.op, element.on]); break;
       case 'switch': join([element.a, element.b]); break;
-      case 'gate': case 'logic': break;
+      case 'logic': break;
     }
   }
   const members = new Map<number, number[]>();

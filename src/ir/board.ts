@@ -34,6 +34,11 @@ export interface RangeSpec {
   /** shared RAM tag; ranges with the same share alias the same bytes */
   share?: string;
   /**
+   * RAM that is a device's own storage from an offset on: an `install_ram`
+   * handed a RAM device's `pointer()` (the 48K Spectrum's 0x5b00-0xffff).
+   */
+  deviceStorage?: { tag: string; offset: number };
+  /**
    * MAME `.bankr()/.bankw()`: the memory bank this range is a window on.
    *
    * A bank is byte-addressed storage, not a device handler. On a 16-bit bus
@@ -107,6 +112,8 @@ export interface GeneratedCallback {
   periodHz?: number;
   /** The period in attoseconds, as attotime.h truncates it (attotimePeriodAttoseconds). */
   periodAttoseconds?: string;
+  /** A periodic TIMER device's start delay in attoseconds (`set_start_delay`, zero without). */
+  startDelayAttoseconds?: string;
   periodExpr?: string;
   scanlines?: number[];
   /** TIMER.configure_scanline start and cadence, expanded against screen vtotal. */
@@ -456,7 +463,7 @@ export type GeneratedExpression =
    * MAME's Game Boy PPU interleaves two bit planes with
    * `plane * 0x0101010101010101U`, which is meaningless in floating point.
    */
-  | { kind: 'number'; value: number; floating?: boolean; wide?: string }
+  | { kind: 'number'; value: number; floating?: boolean; single?: true; wide?: string }
   | { kind: 'string'; value: string }
   /**
    * `floating` marks an identifier the source declared `float`/`double`. C++
@@ -478,7 +485,7 @@ export type GeneratedExpression =
     }
   // `attotime`: one of attotime's operators in a device that holds attotime
   // exactly (exact-attotime.ts), or one of its two public fields.
-  | { kind: 'binary'; operator: string; left: GeneratedExpression; right: GeneratedExpression; precision?: 64; identity?: true; attotime?: true }
+  | { kind: 'binary'; operator: string; left: GeneratedExpression; right: GeneratedExpression; precision?: 64; signed?: true; identity?: true; attotime?: true }
   | {
       kind: 'assignment';
       target: GeneratedExpression;
@@ -710,6 +717,12 @@ export interface GeneratedFrameEvent {
   frequency?: number;
   /** Its period in attoseconds, as MAME's attotime holds it; 1 / frequency without. */
   periodAttoseconds?: string;
+  /**
+   * When it first fires after reset, in attoseconds: a periodic TIMER device
+   * is armed `adjust(start delay, param, period)`, so at its start delay.
+   * Without, one period (`set_periodic_int`).
+   */
+  firstAttoseconds?: string;
   source?: BoardSourceRef;
 }
 
@@ -791,6 +804,16 @@ export interface GeneratedExecutionPlan {
   initialShares?: { share: string; bytes?: number[]; fill?: number }[];
   /** Source member names that alias an address-map memory share. */
   shareBindings?: { share: string; member: string; bits?: 8 | 16 }[];
+  /**
+   * The driver's `optional_shared_ptr` finders whose share no address map of
+   * this machine declares: `found()` answers false for each.
+   */
+  unmappedShareFinders?: string[];
+  /**
+   * Shares the driver state class makes itself (`memory_share_creator`):
+   * sized by their constructor, mapped by no address map.
+   */
+  createdShares?: { share: string; member: string; bytes: number; bits: 8 | 16 | 32 }[];
   /** Driver lifecycle handlers executed in source-derived base-first order. */
   startHandlers?: string[];
   resetHandlers?: string[];
@@ -1077,6 +1100,12 @@ export interface GeneratedRamPalettePlan {
   /** inverted_rgb_decoder complements the raw value before expansion. */
   inverted?: boolean;
   /**
+   * `set_format(bytes, cls::raw_to_rgb, entries)`: the driver's own converter,
+   * as `<class>.<method>`. It runs as the board handler it is for every entry
+   * written, and `channels` is then empty.
+   */
+  converter?: string;
+  /**
    * Reset-time palette RAM writes made explicitly by the driver. Some boards
    * power up with undefined palette RAM and MAME supplies a visible POST
    * pattern in machine_reset().
@@ -1265,6 +1294,12 @@ export interface GeneratedSoundBinding {
    */
   netlist?: GeneratedNetlistPlanData;
   netlistTag?: string;
+  /**
+   * The rate its stream runs at: the clock NETLIST_SOUND is configured with
+   * (1942's `AUDIO_CLOCK / 8 / 2`, 93,750 Hz), which is also how often the
+   * netlist is sampled. MAME's mixer resamples it to the speaker from there.
+   */
+  netlistRate?: number;
   /**
    * Devices on the same speaker that render their own stream on the main
    * thread (sound_stream_update at machine().sample_rate()), with the gain

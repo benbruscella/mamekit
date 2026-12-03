@@ -148,6 +148,71 @@ periodicRunner.rearmPeriodic('maincpu');
 periodicAt.length = 0;
 periodicRunner.frame(new Uint32Array(1));
 assert.deepEqual(periodicAt, [84, 108], 'a re-armed timer counts from where it was re-armed');
+
+// A periodic TIMER device is armed `adjust(start delay, param, period)`: with
+// no start delay it fires at reset's own time and every period after, where a
+// processor's periodic interrupt waits one period first.
+{
+  let cycles = 0;
+  const at: number[] = [];
+  const timerRunner = new GeneratedFrameRunner({
+    machine: {
+      ...machine,
+      execution: {
+        ...machine.execution,
+        frameEvents: [{
+          callbackId: 'callback:timer',
+          ownerTag: 'stars',
+          signal: 'configure_periodic',
+          line: 0,
+          state: 0,
+          frequency: 150,
+          periodAttoseconds: String(10n ** 18n / 150n),
+          firstAttoseconds: '0',
+        }],
+      },
+    },
+    processors: [{ tag: 'maincpu', run: budget => { cycles += budget; return budget; } }],
+    onEvent: () => { at.push(cycles); },
+  });
+  timerRunner.frame(new Uint32Array(1));
+  assert.deepEqual(at, [0, 24, 48], 'a periodic TIMER fires at its start delay, then every period');
+  timerRunner.reset();
+  cycles = 0;
+  at.length = 0;
+  timerRunner.frame(new Uint32Array(1));
+  assert.deepEqual(at, [0, 24, 48], 'and from its start delay again after a reset');
+}
+// A standalone round device (a POKEY) runs where MAME's timeslice ends, not at
+// every line this schedule ends a round on: a driver's own timers make the
+// rounds a line long, and between two of MAME's timers the device stands
+// where the last one left it until something catches it up.
+{
+  let cpuRuns = 0;
+  let chipRuns = 0;
+  let chipCycles = 0;
+  const lined = new GeneratedFrameRunner({
+    machine: {
+      ...machine,
+      execution: {
+        ...machine.execution,
+        screen: { ...machine.execution.screen, vtotal: 12, vbstart: 11 },
+        frameEvents: [],
+        genericTimers: [{ tag: 'irq_timer', member: 'm_irq_timer', handler: 'state.clock_irq', driver: true }],
+      },
+    } as typeof machine,
+    processors: [
+      { tag: 'maincpu', run: budget => { cpuRuns++; return budget; } },
+      { tag: 'pokey', clock: 3600, standalone: true, run: budget => { chipRuns++; chipCycles += budget; return budget; } },
+    ],
+  });
+  lined.frame(new Uint32Array(1));
+  assert.ok(cpuRuns > chipRuns, `the processor runs every line (${cpuRuns}), the standalone device only at MAME's round ends (${chipRuns})`);
+  const before = chipCycles;
+  lined.catchUpStandalone();
+  lined.catchUpStandalone();
+  assert.ok(chipCycles >= before, 'a timer the round was not bounded by catches it up, once');
+}
 periodicRunner.rearmPeriodic('othercpu');
 periodicAt.length = 0;
 periodicRunner.frame(new Uint32Array(1));
@@ -330,15 +395,18 @@ assert.deepEqual(offscreenTimeline, ['cpu', 'render']);
   slices.length = 0;
   runner.quantumWindow(0.0001);
   runner.frame(new Uint32Array(1));
-  // 100 us is 1.584 lines: 158 single instructions, then the rest of line 1.
+  // 100 us is 1.584 lines: 158 single instructions. A line's end is no
+  // timer, so the round after the window runs on to the next one, VBLANK
+  // start at line 240, and not to the end of line 1.
   assert.deepEqual(
     slices.slice(0, 158),
     new Array(158).fill(1),
     'the window runs one instruction at a time for as long as it lasts',
   );
-  assert.ok(
-    slices[158]! >= 41 && slices[158]! <= 42 && slices[159]! >= 300,
-    `then the quantum reopens: ${slices.slice(158, 160)}`,
+  assert.deepEqual(
+    slices.slice(158),
+    [24_000 - 158, 2400],
+    `then the quantum reopens, up to the screen's next timer: ${slices.slice(158, 160)}`,
   );
   assert.equal(
     slices.reduce((total, slice) => total + slice, 0),
@@ -621,7 +689,7 @@ assert.deepEqual(offscreenTimeline, ['cpu', 'render']);
   ]);
 }
 
-console.log('generated-frame.spec: 21 passed');
+console.log('generated-frame.spec: 22 passed');
 
 // A processor held in RESET or HALT sits its slices out, but MAME's timeslice
 // still books them to it (eatcycles): every cycle it does not run is eaten,
@@ -808,4 +876,113 @@ for (const beside of [true, false]) {
   }).frame(new Uint32Array(1));
   assert.deepEqual([...budgets], [beside ? 1 : 20],
     beside ? 'a lone processor beside an executing device runs cycle by cycle' : 'and alone it runs whole lines');
+}
+
+// A device's VBLANK delegate (screen_device::register_vblank_callback) runs
+// with the line's events. vblank_end calls it before frame_update, so an
+// UPDATE_AFTER_VBLANK screen is drawn with what it did: the K052109 latches
+// its scroll there, and The Simpsons' clouds were a frame behind (#309). The
+// first time the beam passes VBLANK's last line nothing ends: MAME arms
+// vblank_end from vblank_begin, whose first is a frame after time zero. So a
+// screen's frame number is one behind the frames run, as the Spectrum's FLASH
+// counts them.
+{
+  const after: BoardIr = {
+    ...machine,
+    callbacks: [],
+    execution: {
+      ...machine.execution,
+      screen: { width: 1, height: 1, refresh: 60, vtotal: 10, vbstart: 8, vbend: 2, rotate: 0, updateAfterVblank: true },
+      frameEvents: [],
+    },
+  };
+  const seen: string[] = [];
+  const runner = new GeneratedFrameRunner({
+    machine: after,
+    origin: 'vbstart',
+    processors: [{ tag: 'maincpu', run: (budget: number) => budget }],
+    onVblankEdge: state => { seen.push(state ? 'begin' : 'end'); },
+    video: { width: 1, height: 1, render() { seen.push('render'); }, vblank() {}, vblankEnd() { seen.push('counted'); } },
+  });
+  runner.frame(new Uint32Array(1));
+  assert.deepEqual(seen, ['begin', 'end', 'counted', 'render'],
+    'the first frame runs to the second VBLANK end, whose delegates and count come before the picture');
+  seen.length = 0;
+  runner.frame(new Uint32Array(1));
+  assert.deepEqual(seen, ['begin', 'end', 'counted', 'render'], 'and every frame after it the same');
+}
+{
+  const plain: BoardIr = {
+    ...machine,
+    callbacks: [],
+    execution: {
+      ...machine.execution,
+      screen: { width: 1, height: 1, refresh: 60, vtotal: 10, vbstart: 8, vbend: 2, rotate: 0 },
+      frameEvents: [],
+    },
+  };
+  let ends = 0;
+  const runner = new GeneratedFrameRunner({
+    machine: plain,
+    origin: 'vbstart',
+    processors: [{ tag: 'maincpu', run: (budget: number) => budget }],
+    video: { width: 1, height: 1, render() {}, vblank() {}, vblankEnd() { ends++; } },
+  });
+  runner.frame(new Uint32Array(1));
+  assert.equal(ends, 0, 'no VBLANK ends in the first frame: none has begun since time zero');
+  runner.frame(new Uint32Array(1));
+  assert.equal(ends, 1, 'the second frame\'s is the first');
+}
+
+// Two processors under a permanent perfect quantum run by MAME's rounds, as
+// its round log shows them (`mamekit diverge --rounds`): each, in order, runs
+// the cycles that end by the round's target, and one that then stands short
+// of the target pulls it back to where it stands. So the second processor
+// never runs a cycle that ends after where the first stands -- where the two
+// overlap the first's cycle comes first -- which furthest-behind-first did
+// not keep: a 1541 read its serial port before the C64's write a third of a
+// microsecond earlier in machine time, and MAME ran the write first (#309).
+{
+  const pair: BoardIr = {
+    ...machine,
+    callbacks: [],
+    execution: {
+      ...machine.execution,
+      perfectQuantum: true,
+      perfectQuantumTag: 'main',
+      cpus: [
+        { tag: 'main', type: 'm6510', clock: 1_022_727, region: 'main' },
+        { tag: 'drive', type: 'm6502', clock: 1_000_000, region: 'drive' },
+      ],
+      screen: { width: 1, height: 1, refresh: 60, vtotal: 262, vbstart: 240, rotate: 0 },
+      frameEvents: [],
+    },
+  };
+  const ran = { main: 0, drive: 0 };
+  const order: string[] = [];
+  let ahead = 0;
+  const runner = new GeneratedFrameRunner({
+    machine: pair,
+    origin: 'vbstart',
+    gridTimer: () => Infinity,
+    processors: [
+      { tag: 'main', run: (budget: number) => { ran.main += budget; order.push('m'); return budget; } },
+      { tag: 'drive', run: (budget: number) => {
+        ran.drive += budget;
+        order.push('d');
+        // The cycle about to run ends here; the main processor must already stand there.
+        const driveEnd = ran.drive / 1_000_000;
+        const mainAt = ran.main * (Math.floor(1e18 / 1_022_727) * 1e-18);
+        if (driveEnd > mainAt + 1e-12) ahead++;
+        return budget;
+      } },
+    ],
+  });
+  runner.frame(new Uint32Array(1));
+  assert.ok(ran.main > 17_000 && ran.drive > 16_600, `a frame of both: ${ran.main} and ${ran.drive} cycles`);
+  assert.equal(ahead, 0, 'the drive never runs a cycle that ends after where the main processor stands');
+  assert.equal(order.join('').includes('dd'), false, 'the slower processor never runs twice running');
+  assert.ok(order.join('').includes('mm'), 'and the faster one laps it now and then');
+  assert.ok(Math.abs(runner.secondsAhead('main')) < 2e-6 && Math.abs(runner.secondsAhead('drive')) < 2e-6,
+    'both stand within a cycle of the frame\'s end');
 }

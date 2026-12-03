@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { CONTRACT_BASE_TIME } from '../ir/host-config.ts';
 import { applySpeakerFilter } from './speaker-filter.ts';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gameOutputDir } from '../gen/output-layout.ts';
@@ -342,6 +342,52 @@ export async function runGameAcceptance(
       }
     });
   }
+  // MAMEKIT_STREAM_SAMPLES=<dir>: every stream's own samples at its own rate,
+  // one float32 file an output (`<tag>.<output>.f32`, its rate in `<tag>.rate`):
+  // what the instrumented MAME writes per stream (docs/MAME.md).
+  const streamSampleDir = process.env.MAMEKIT_STREAM_SAMPLES;
+  /** By stream: how many samples it has made, and how many each output's file holds. */
+  const streamSampleFiles = new Map<string, { made: number; written: number[] }>();
+  const streamSampleName = (tag: string) => tag.replace(/[:/ ]/g, '_');
+  const writeStreamSamples = (tag: string, rate: number, outputs: readonly Float64Array[], count: number): void => {
+    if (replayWrites) return;
+    let files = streamSampleFiles.get(tag);
+    if (!files) {
+      streamSampleFiles.set(tag, files = { made: 0, written: [] });
+      writeFileSync(join(streamSampleDir!, `${streamSampleName(tag)}.rate`), `${rate}\n`);
+    }
+    // An update that put nothing is still that many samples of silence, as
+    // MAME's stream file has them: a stopped cassette's stream would
+    // otherwise begin where its tape did.
+    for (let output = 0; output < Math.max(1, outputs.length, files.written.length); output++) {
+      const path = join(streamSampleDir!, `${streamSampleName(tag)}.${output}.f32`);
+      if (files.written[output] === undefined) {
+        writeFileSync(path, '');
+        files.written[output] = 0;
+      }
+      const samples = new Float32Array(files.made - files.written[output]! + count);
+      const made = outputs[output];
+      if (made) samples.set(made.subarray(0, count), samples.length - count);
+      appendFileSync(path, new Uint8Array(samples.buffer));
+      files.written[output] = files.made + count;
+    }
+    files.made += count;
+  };
+  // MAMEKIT_NETLIST_SOLVES=<file>: every netlist solve from MAMEKIT_NETLIST_FROM
+  // (default 0) to MAMEKIT_NETLIST_TO seconds (default 0.05), in the
+  // instrumented MAME's MAMEKIT_NETLIST form.
+  const netlistSolveFile = process.env.MAMEKIT_NETLIST_SOLVES;
+  const netlistSolves = netlistSolveFile ? (() => {
+    writeFileSync(netlistSolveFile, '');
+    const lines: string[] = [];
+    const flush = () => { if (lines.length) appendFileSync(netlistSolveFile, `${lines.join('\n')}\n`); lines.length = 0; };
+    process.on('exit', flush);
+    return {
+      from: Number(process.env.MAMEKIT_NETLIST_FROM ?? 0),
+      until: Number(process.env.MAMEKIT_NETLIST_TO ?? 0.05),
+      write: (line: string) => { lines.push(line); if (lines.length >= 4096) flush(); },
+    };
+  })() : undefined;
   /** Set while the save-state round trip replays; its writes go here instead. */
   let replayWrites: SoundWrite[] | undefined;
   const pendingMutes: { muted: boolean; frac: number }[] = [];
@@ -367,6 +413,8 @@ export async function runGameAcceptance(
       mute: (muted, frac = 0) => {
         if (!replayWrites) pendingMutes.push({ muted, frac });
       },
+      ...(streamSampleDir ? { streamSamples: writeStreamSamples } : {}),
+      ...(netlistSolves ? { netlistSolves } : {}),
       // A gate on one chip of the mix names its stream: `tms.stream`.
       // MAMEKIT_OBSERVE_STREAMS=1 watches every chip, so a silent board's
       // report says which of its streams rendered anything.
@@ -1168,6 +1216,9 @@ export function verifyInputBindings(
     assert.equal(pressed, expected, `${contract.game}: ${code} did not reach ${binding.port}`);
     key(target, 'keyup', code);
     input.latch();
+    // A PORT_IMPULSE(n) press shows for n frames whatever the key does:
+    // settle the frames it still has to run before reading the release.
+    for (let frame = 1; frame < (binding.impulse ?? 0); frame++) input.latch();
     if (binding.toggle) {
       assert.equal(input.read(binding.port), expected);
       key(target, 'keydown', code);

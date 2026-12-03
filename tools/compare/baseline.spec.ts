@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {
-  cliArguments, audioLevelDb, audioMeasure, audioVerdict, baselineUnits, comparedFrames, compareUnit, pixelsMeasure, pixelsVerdict, ramMeasure, ramVerdict, ramWindow,
-  RAM_BUDGET_BYTES, selectUnits, TOLERANCE, unitPlan,
+  cliArguments, audioLevelDb, audioMeasure, audioVerdict, baselineUnits, comparedFrames, compareUnit, dumpsRam, pixelsMeasure, pixelsVerdict, ramMeasure, ramVerdict, runFindings,
+  selectUnits, TOLERANCE, unitPlan,
   type AudioResult, type Measure, type PixelsResult, type RamSummary,
 } from './baseline.ts';
 import type { RunReport } from './report.ts';
@@ -26,24 +26,22 @@ assert.deepEqual(comparedFrames(3600), [600, 1200, 1800, 2400, 3000, 3600]);
 assert.ok(comparedFrames(16500).length <= 8);
 assert.equal(comparedFrames(16500).at(-1), 16500);
 
-// RAM: the whole run unless a side would dump more than the budget.
-assert.equal(ramWindow(3088, 600), 600);
-assert.equal(ramWindow(264192, 3600), Math.floor(RAM_BUDGET_BYTES / 264192));
-
-// The plan: the oracle twice, with no input and with the contract's, both with audio.
-const pacman = unitPlan(units[0]!, 3088);
+// The plan: the oracle twice, with no input and with the contract's, both with audio
+// and both with RAM on every frame to the last: no limit cuts a long run short (#309).
+const pacman = unitPlan(units[0]!, true);
 assert.deepEqual(pacman.none.args,
-  ['against', 'pacman', '--input', 'none', '--frames', '300,600', '--audio', '--timeout', '1800', '--ram', '--ram-frames', '1-600']);
+  ['against', 'pacman', '--input', 'none', '--frames', '300,600', '--audio', '--timeout', '1800', '--ram']);
 // A baseline recorded before the mamekit commands names the old script; it runs as `mamekit against`.
 assert.deepEqual(cliArguments({ args: ['tools/mame-oracle.ts', 'pacman', '--input', 'none'] }), ['against', 'pacman', '--input', 'none']);
 assert.deepEqual(cliArguments(pacman.none), pacman.none.args);
 assert.deepEqual(pacman.contract.args.slice(2, 4), ['--input', 'contract']);
-assert.ok(pacman.contract.args.includes('--audio') && !pacman.contract.args.includes('--ram'));
-const smb1 = unitPlan(units[1]!, 2048);
+assert.ok(pacman.contract.args.includes('--audio') && dumpsRam(pacman.contract), 'a played run measures RAM too');
+assert.ok(!pacman.none.args.includes('--ram-frames'), 'RAM runs to the last compared frame, the oracle\'s default');
+const smb1 = unitPlan(units[1]!, true);
 assert.deepEqual(smb1.none.args.slice(2, 4), ['--scenario', 'smb1'], 'a console title is its scenario, cartridge and all');
-const tape = unitPlan(units[2]!, 0);
-assert.equal(tape.ramSkipped, 'the generated board maps no RAM range');
-assert.ok(!tape.none.args.includes('--ram'), 'no --ram for a board that maps none, or the oracle refuses the run');
+const tape = unitPlan(units[2]!, false);
+assert.equal(tape.ramSkipped, 'the generated board has no RAM to dump');
+assert.ok(!dumpsRam(tape.none) && !dumpsRam(tape.contract), 'no --ram for a board with none, or the oracle refuses the run');
 
 // --- what is kept of a run --------------------------------------------------
 
@@ -70,6 +68,13 @@ assert.deepEqual(ram.result, { compared: 3, bytesPerFrame: 16, offset: 0, total:
 assert.equal(ramMeasure(run({})).status, 'failed', 'a run without RAM has nothing to keep');
 assert.equal(ramMeasure(run({ ram: { offset: 0, bytesPerFrame: 0, compared: 0, differing: {}, nearest: {} } })).status, 'skipped',
   'a boot without the processors the board maps RAM on has none to compare');
+// A run that is MAME's in everything compared has nothing to confirm; one that differs is
+// told from another run of the same plan by what it found (#190).
+assert.equal(runFindings(run({ pixels: { offset: 0, tied: [0], frames: [{ frame: 300, mame: 300, pixels: 0 }], exact: [300], images: [] } })), undefined);
+assert.equal(runFindings(run({})), runFindings(run({ checkedAt: 'later' })), 'the same result at another time is the same result');
+assert.notEqual(runFindings(run({})), runFindings(run({
+  pixels: { offset: 0, tied: [0], frames: [{ frame: 300, mame: 300, pixels: 0 }, { frame: 600, mame: 600, pixels: 41 }], exact: [300], firstDivergence: 600, images: [] },
+})));
 assert.equal(audioMeasure(run({ audioError: 'no MAME recording' })).reason, 'no MAME recording');
 assert.deepEqual(audioMeasure(run({
   audio: { seconds: 10, rms: { ours: 0.1, ref: 0.2, ratioDb: -6 }, bands: [{ hz: 125, ours: 0.5, ref: 0.4, diffDb: 1 }], onsets: { ours: 2, ref: 2 } },
@@ -179,7 +184,7 @@ assert.equal(Math.round(audioLevelDb(silence(0.001, 0))), 20);
 assert.equal(Math.round(audioLevelDb(silence(0.01, 0.1))), -20);
 
 // A unit compares only the measures asked for.
-const record = { plan: unitPlan(units[0]!, 16), pixelsNone: pixels([300], [0]), ram: ramAt(13), audioContract: audio(0, [0], 2) };
+const record = { plan: unitPlan(units[0]!, true), pixelsNone: pixels([300], [0]), ram: ramAt(13), audioContract: audio(0, [0], 2) };
 assert.deepEqual(Object.keys(compareUnit(record, record, ['ram', 'audio:contract'])), ['ram', 'audio:contract']);
 assert.equal(compareUnit(record, record)['audio:contract']?.verdict, 'same');
 assert.equal(compareUnit(record, { plan: record.plan }, ['pixels:contract'])['pixels:contract']?.verdict, 'n/a');

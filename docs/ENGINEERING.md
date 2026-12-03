@@ -883,6 +883,16 @@ together "the oracle").
 
 **Setup, once.** Copy `.env.example` to `.env` and set `MAME_SRC` (the source
 checkout, at the release tag) and `MAME_BIN` (a binary of the *same* release).
+[MAME.md](MAME.md) covers the three copies of MAME in use, the instrumented
+build behind `mamekit diverge --state`, `--events`, `--rounds` and `--draws`
+and `levels --chips`, and moving to a new MAME release.
+
+**Long runs read a snapshot of `dist`.** `mamekit record`, `mamekit compare` and
+`npm run test:games:matrix` clone `dist` when they start (an APFS clone under
+`.cache/dist-snapshot/`, removed when the run ends) and run every machine from
+the clone. So `mamekit build` and regeneration are safe while one is running,
+and the run measures the tree it started with. `--live-dist` reads `dist`
+itself.
 No command takes a path on the command line. A binary of another release is
 refused, and a missing or wrong variable is named in the error with what it
 should point at. The target must be generated in `dist` (`npm run gen:all`).
@@ -965,7 +975,20 @@ zeroed — were found this way, not by a golden.
   when a C64 tape leaves the drive slot empty; one named is refused. A
   `writeonly()` share is dumped but not compared: MAME's side reads it through
   the address space, where nothing answers (Pac-Man's sprite coordinates at
-  0x5060). The plan, and so MAME's cache key, stays the same. The report gives
+  0x5060). The plan, and so MAME's cache key, stays the same. A bank device's
+  own space counts as the board's too: the Spectrum's RAM is mapped in
+  `specmem`, behind the processor's one handler, and MAME reads that space by
+  the same tag. Where the main processor maps no RAM range at all (a
+  Spectrum, a C64, Missile Command, Phoenix's banked video RAM), a read
+  through the address space would run the handler, so the RAM is also read
+  **by member name**: ours dumps the byte arrays the driver holds
+  (`m_videoram_pg`), each RAM device's bytes (`ram/m_pointer`) and every share
+  no range maps, and MAME dumps its save-state item or share of the same name
+  through `oracle-items.lua`. That is a wrapper around `oracle.lua`, as
+  `oracle-watch.lua` is, so no other machine's cached MAME run changes. A
+  member MAME keeps no item of that name and size for (a ROM, a view) is
+  listed as not compared. Which boards these are is read from the generated
+  map (`boardRamByName`), never a list. The report gives
   the first frame that differs and its addresses (`mame/ours`). It also gives,
   at each compared frame, MAME's RAM against the nearest of our frames, which
   is the figure the earlier RAM-only comparison reported (Green Beret: 16, 25 and 19
@@ -1068,8 +1091,19 @@ diverged at their reset. They are pixel-exact against MAME through it.
 Our frame N is set against MAME's N + offset, and the offset
 is searched (`--search 2`, or a fixed `--offset`). One offset is kept for the
 whole run, never the best per frame, because choosing per frame would hide a
-machine running at the wrong speed. Offsets that fit equally well are listed
-(`as good at -1 +0`), since a still screen fits several. MAME's pictures come
+machine running at the wrong speed. It is 0 unless another offset has more
+frames exact: fewer differing pixels alone moves nothing, since a still screen
+fits several (Arkanoid's 26,014 px at 0 against 26,000 at +1 once chose +1).
+Offsets that fit equally well are listed (`as good at -1 +0`), and an offset
+that would leave fewer pixels is said, not taken (`+1 would leave 213 over the
+run`). `--settled-offset K` reads the run at an offset already decided while
+still capturing every offset, so MAME's side is unchanged: `record` gives a
+scenario's contract run the offset its no-input run settled, because input
+cannot change the frame a machine boots on. RAM keeps its own offset, the one
+leaving the fewest differing bytes over the run, 0 on a tie: the SNES's
+pictures are a frame behind MAME's with its RAM in step. A vector screen has
+no pixels of its own, so MAME is given `-snapsize` at our picture's size
+(vector screens only) and the two are counted. MAME's pictures come
 from `video:snapshot_pixels()`, the image a `-snapshot` PNG holds, rotated as
 the driver presents it. Ours is turned to match. `screen:pixels()` in a frame
 notifier returns the frame before.
@@ -1170,11 +1204,14 @@ npm run mamekit -- show --markdown
 ```
 
 `record` runs every contract scenario (accepted and candidate; nothing is listed
-by hand) through `mamekit against` twice. The first run has no input, with `--ram` and
-`--audio`. The second has the contract's own input, with `--audio`. The frames
+by hand) through `mamekit against` twice, both with `--ram` and `--audio`: the
+first run has no input, the second the contract's own. The frames
 compared are every 300 (a wider step past 2400 frames, so there are at most
-eight) and the contract's last frame. RAM is compared every frame, up to 256 MB
-a side. It writes `.mamekit/baseline/<commit>/<target>.json`, outside `.cache`,
+eight) and the contract's last frame. RAM is compared on every frame of both
+runs, to the last: the two dumps are read a frame at a time and MAME's is
+packed as a stream, so CPS-1's 264 KB a frame over 3600 frames is no limit
+(until #309 a 256 MB limit stopped it at frame 1016, and no played run
+measured RAM). It writes `.mamekit/baseline/<commit>/<target>.json`, outside `.cache`,
 which `npm run clean:all` deletes. Nothing else writes there, so neither a
 later `against` run, a generation nor a clean can change it. It also fills the
 MAME cache, so a later `compare` runs only our side. Baselines recorded before
@@ -1195,7 +1232,11 @@ measure is replaced only when asked, by name: `record <targets> --baseline
 changed, such as a sample set added to `.data/samples`. It never runs a
 measure already recorded, so a stopped recording resumes. A failed measure is
 retried by the next `record`, and every failing step is run once more before
-it is believed (#190). A scenario either side cannot run is kept as `failed`
+it is believed (#190). So is every step that differs from MAME: this host
+corrupts a run now and then, so a difference is recorded once two runs agree
+on it (`confirmed`), a third run deciding when two disagree. MAME's side comes
+from the cache on a repeat. `compare` takes a measure that came out `worse` a
+second time for the same reason. A scenario either side cannot run is kept as `failed`
 with the reason. One that cannot be measured, such as a board that maps no
 RAM, is kept as `skipped` with the reason. `show` lists both.
 
@@ -1203,9 +1244,10 @@ RAM, is kept as `skipped` with the reason. `show` lists both.
 from the cache, so it runs our side alone, half the cores' worth of targets at
 a time (`--jobs` overrides; `record` runs one at a time). Its time is our
 side's: dkong's two runs take about 47 s, almost all of it emulation. It
-prints a verdict for each of five measures: pixels with no input, pixels with
-the contract's input, RAM, audio with no input, and audio with the contract's
-input. It exits 1 if any measure is worse.
+prints a verdict for each of six measures: pixels with no input, pixels with
+the contract's input, RAM with no input (`ram`), RAM with the contract's input
+(`ram:contract`, `n/a` against a baseline from before #309), audio with no
+input, and audio with the contract's input. It exits 1 if any measure is worse.
 
 **Verdicts.** `worse` and `better` are *material*: the measure moved past its
 tolerance. A move within the tolerance prints as `moved` and never fails a
@@ -1496,13 +1538,15 @@ The current documentation set is intentionally minimal:
 - `docs/ARCHITECTURE.md`;
 - `docs/ENGINEERING.md`;
 - `docs/TESTING.md`;
-- `docs/CONTRIBUTING.md`, which holds the candidate workflow for adding a machine.
+- `docs/CONTRIBUTING.md`, which holds the candidate workflow for adding a machine;
+- `docs/MAME.md`, which holds how MAME itself is used: the source checkout, the
+  stock binary, the instrumented build and its patch, and the release bump.
 
 Documentation filenames use `UPPERCASE_WITH_UNDERSCORES.md`, and every file
 in the set, the root `README.md` and `CLAUDE.md` included, follows it.
 
 Do not add another README or a narrow document that duplicates an existing
-section. Extend one of the four documents under `docs/`. Generated per-machine
+section. Extend one of the five documents under `docs/`. Generated per-machine
 archival text is named `DOSSIER.md`.
 
 ## 11. DEPLOYMENT

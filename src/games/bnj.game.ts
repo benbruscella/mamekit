@@ -40,10 +40,10 @@ export const bnj = sourceTarget({
     },
     audio: {
       writes: 1002700,
-      nonzeroWrites: 1002700,
-      writeHash: '3e388a1b',
-      pcmHash: 'fb869ff9',
-      rms: 0.084161,
+      nonzeroWrites: 1002698,
+      writeHash: '12f16996',
+      pcmHash: '75e58dfa',
+      rms: 0.083839,
     },
   },
 });

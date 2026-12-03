@@ -39,7 +39,10 @@ const close = (actual: number, expected: number, within: number, what: string): 
   let last = 0;
   for (let step = 0; step < stepsTo; step++) last = solver.step([]);
   const keep = (c * rate) / (c * rate + 1 / r);
-  close(last, 5 * (1 - keep ** stepsTo), 1e-3, 'RC step');
+  // The resistor's update_param asks for a solve MIN_TS_TS in, but the reset
+  // then runs every terminal's handler, and a capacitor's solve_now at time 0
+  // reschedules its group a whole step on: twenty samples hold twenty steps.
+  close(last, 5 * (1 - keep ** stepsTo), 1e-4, 'RC step');
 }
 
 // A diode into a resistor sits at its forward drop: Newton has to converge.
@@ -118,7 +121,10 @@ const kidniki = compileNetlist(mameSrc, 'src/mame/irem/nl_kidniki.cpp', {
 });
 assert.equal(kidniki.frontiers.length, 7, 'OPTIMIZE_FRONTIER splits the matrix where MAME splits it');
 assert.equal(kidniki.elements.filter(element => element.kind === 'q').length, 7);
-assert.equal(kidniki.elements.filter(element => element.kind === 'gate').length, 6);
+// Its six inverters are logic, as MAME runs them: each a truth table, read
+// through an a_to_d proxy and driving back through a d_to_a one.
+assert.equal(kidniki.logic?.filter(device => device.kind === 'table').length, 6);
+assert.equal(kidniki.logic?.filter(device => device.kind === 'threshold').length, 6);
 
 for (const [file, source, node, names] of [
   ['src/mame/capcom/nl_1942.cpp', '1942', 'R1.1', ['R_AY1_1.R']],

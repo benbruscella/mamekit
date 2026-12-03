@@ -23,6 +23,14 @@ export type OracleTitle =
 export interface RamPlan {
   /** Each processor and its RAM ranges, inclusive, in the order dumped. */
   cpus: { tag: string; ranges: [number, number][] }[];
+  /**
+   * RAM read by member name where no address range reaches it (#309): asked
+   * for with `members`, and listed as `items` once our side has booted and
+   * said which it holds. A frame's dump is every processor's ranges, then
+   * every item.
+   */
+  members?: true;
+  items?: RamItem[];
   from: number;
   to: number;
   every: number;
@@ -32,6 +40,21 @@ export interface RamPlan {
    * for a tape) is left out rather than refused.
    */
   fromBoard?: true;
+}
+
+/**
+ * A byte array both sides hold under one name: a driver member, a RAM
+ * device's `m_pointer`, or a memory share by its tag. `device` is the owning device's tag, empty for the
+ * driver itself. `parts` is how many arrays the member is (two video RAM
+ * pages), which MAME may register as one save item or as one each.
+ */
+export interface RamItem {
+  device: string;
+  name: string;
+  /** A memory share, `name` its tag: MAME's `memory.shares`, not a save item. */
+  share?: true;
+  bytes: number;
+  parts?: number;
 }
 
 export interface IoPlan {
@@ -90,6 +113,19 @@ export interface OraclePlan {
   scenario?: string;
   ram?: RamPlan;
   io?: IoPlan;
+  /**
+   * Every member of the machine written out at these frames of ours, on both
+   * sides (`--state-frames`): ours-state-<frame>.txt, and MAME's
+   * state-<frame + offset>.txt from the instrumented build.
+   */
+  state?: { from: number; to: number; offset?: number };
+  /**
+   * What our core did in these frames of ours, as the instrumented MAME
+   * writes its own (`--events-frames`): ours-events.txt, for `diverge --events`.
+   */
+  events?: { from: number; to: number };
+  /** Every gfx and tilemap draw of these frames of ours (`--draws-frames`): ours-draws.txt, for `diverge --draws`. */
+  draws?: { from: number; to: number };
   /** Grade the run for a survey: drawing and animating, every 30 frames. */
   grade?: boolean;
   /** Each sound chip's RMS per this many frames (`mamekit levels`), written as ours-levels.json. */
@@ -143,6 +179,8 @@ export interface OursBoot {
   timeline: Timeline;
   /** The processors whose RAM is dumped, when the board's set was cut to the ones this boot has. */
   ramCpus?: RamPlan['cpus'];
+  /** The members dumped by name, when the plan asked for them (`RamPlan.members`). */
+  ramItems?: RamItem[];
 }
 
 /**
@@ -325,11 +363,18 @@ export function bootFrame(boot: NonNullable<ShellConfig['software']>['shelves'][
   return Math.round(boot!.delay * refresh) + 1;
 }
 
-/** Each processor's RAM as the generated board maps it, mirrors once. */
+/**
+ * Each processor's RAM as the generated board maps it, mirrors once, and
+ * each bank device's (an ADDRESS_MAP_BANK's own space: the Spectrum's
+ * `specmem`, where its RAM is mapped behind the processor's one handler).
+ * MAME finds either by its tag and reads its program space.
+ */
 export function boardRam(config: ShellConfig): RamPlan['cpus'] {
-  return config.board.cpus.map(cpu => {
+  type Mapped = { tag: string; ranges?: { kind: string; start: number; end: number }[] };
+  const banks = (config.board as { bankDevices?: Mapped[] }).bankDevices ?? [];
+  return [...config.board.cpus as Mapped[], ...banks].map(cpu => {
     const seen = new Set<string>();
-    const ranges = ((cpu as { ranges?: { kind: string; start: number; end: number }[] }).ranges ?? [])
+    const ranges = (cpu.ranges ?? [])
       .filter(range => range.kind === 'ram' && range.end - range.start < 0x40000)
       .filter(range => {
         const key = `${range.start}-${range.end}`;
@@ -369,9 +414,25 @@ export function parseRanges(spec: string): { tag: string; ranges: [number, numbe
   return { tag: spec.slice(0, at), ranges };
 }
 
-export function ramBytesPerFrame(cpus: RamPlan['cpus']): number {
-  return cpus.reduce((sum, cpu) => sum + cpu.ranges.reduce((total, [start, end]) => total + end - start + 1, 0), 0);
+/**
+ * Whether a board's RAM has to be read by member name: its main processor
+ * maps no RAM range, so its RAM is behind a handler (a Spectrum's or a C64's
+ * whole address space, Missile Command's, Phoenix's banked video RAM). A fact
+ * of the generated map, never a list of machines.
+ */
+export function boardRamByName(config: ShellConfig): boolean {
+  const main = config.board.cpus[0] as { ranges?: { kind: string }[] } | undefined;
+  return Boolean(main) && !(main!.ranges ?? []).some(range => range.kind === 'ram');
 }
+
+export function ramBytesPerFrame(cpus: RamPlan['cpus'], items: readonly RamItem[] = []): number {
+  return cpus.reduce((sum, cpu) => sum + cpu.ranges.reduce((total, [start, end]) => total + end - start + 1, 0), 0)
+    + items.reduce((sum, item) => sum + item.bytes, 0);
+}
+
+/** An item as a divergence names it: `m_videoram`, or `ram/m_pointer` on a device. */
+export const ramItemLabel = (item: RamItem): string =>
+  item.share ? `share ${item.name}` : item.device ? `${item.device}/${item.name}` : item.name;
 
 /** The frames a RAM plan dumps, in order. */
 export function ramFrames(ram: RamPlan): number[] {

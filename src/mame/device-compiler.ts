@@ -14,7 +14,8 @@ import {
 import { normalizeMameExecutionSource } from './execution-source.ts';
 import { braceBody, initializerItems, objectMacros, stripCppComments } from './initializer.ts';
 import { isWideType, markWidePrecision } from './wide-precision.ts';
-import { markAttotimeFactoryProducts, markExactAttotime } from './exact-attotime-marking.ts';
+import { markAttotimeComparisons, markAttotimeFactoryProducts, markExactAttotime } from './exact-attotime-marking.ts';
+import { markSinglePrecision } from './float-precision.ts';
 import { monomorphizeClassTemplate } from './function-template.ts';
 import { compileMameHandler } from './handler-ir.ts';
 import { walkExpressions, walkOperations } from '../ir/walk.ts';
@@ -248,6 +249,12 @@ export interface GeneratedDeviceDefinition {
    * `is_filetype`), as the C64's quickload reads a .prg.
    */
   imageInterface?: true;
+  /**
+   * `sound_stream_update` reads `machine().time()`, itself or through the
+   * device's own methods (the cassette's `get_position()`): what the stream
+   * holds depends on when MAME updates it, not only on what was written.
+   */
+  streamReadsTime?: true;
   constants: Record<string, number>;
   /**
    * MAME `device_state_interface`: the registers the core publishes with
@@ -531,10 +538,18 @@ export function compileMameDevice(
     resolveIntegerReferenceOverloads(device);
     attachLibraryFunctions(mameSrc, device);
     attachStateEntries(mameSrc, device);
-    // Before the 64-bit pass, which takes an attotime's `m_attoseconds`
-    // (attoseconds_t, an s64) as 64-bit once it is marked.
-    markExactAttotime(device);
-    markAttotimeFactoryProducts(device);
+  }
+  // Attotime's rules read only the compiled IR, so they hold for a device
+  // read through a source transform too: the floppy drive (floppy-compiler)
+  // steps `m_revolution_start_time += m_rev_time` a revolution at a time, and
+  // in doubles the 1541's flux drifted a bit cell from MAME's (#309).
+  // Before the 64-bit pass, which takes an attotime's `m_attoseconds`
+  // (attoseconds_t, an s64) as 64-bit once it is marked.
+  markExactAttotime(device);
+  markAttotimeFactoryProducts(device);
+  markAttotimeComparisons(device);
+  markSinglePrecision(device);
+  if (!options.transformSource) {
     markDeviceWidePrecision(mameSrc, device);
     if (device.sourceFiles.some(file => /\.h$/.test(file) && existsSync(join(mameSrc, file)) &&
       /^\s*(?:int|u\d+|uint\d+_t)\s+(?:\w+\s*,\s*)*m_inst_substate\b/m.test(readFileSync(join(mameSrc, file), 'utf8')))) {
@@ -3006,6 +3021,7 @@ function compileMameDeviceSource(
     methods.sort((left, right) => Number(xtalOverloads.has(right)) - Number(xtalOverloads.has(left)));
   }
   const imageInterface = hierarchy.some(className => classes.get(className)?.bases.includes('device_image_interface'));
+  const streamReadsTime = methodReaches(methods, 'sound_stream_update', MACHINE_TIME_CALL);
   const result: GeneratedDeviceDefinition = {
     schemaVersion: 1,
     type,
@@ -3016,6 +3032,7 @@ function compileMameDeviceSource(
     ...(romInterfaceBits ? { romInterface: { addressBits: romInterfaceBits } } : {}),
     ...(inputDefaults ? { inputDefaults } : {}),
     ...(imageInterface ? { imageInterface: true as const } : {}),
+    ...(streamReadsTime ? { streamReadsTime: true as const } : {}),
     constants,
     members,
     callbacks,
@@ -4118,6 +4135,35 @@ export function lowerStructLocals(
  * own methods callable, and a scalar or array it changed keeps its new value.
  * A body that does not lower, or fails, changes nothing.
  */
+/** `machine().time()` as a lowered call. */
+const MACHINE_TIME_CALL = '"callee":{"kind":"member","object":{"kind":"call","callee":{"kind":"identifier","name":"machine"},"args":[]},"property":"time"}';
+
+/** Whether `from`, or a method of the device it calls, holds `needle` in its lowered program. */
+function methodReaches(
+  methods: readonly { name: string; program: GeneratedHandlerProgram }[], from: string, needle: string,
+): boolean {
+  const programs = new Map<string, string[]>();
+  for (const method of methods) {
+    const text = JSON.stringify(method.program);
+    const kept = programs.get(method.name);
+    if (kept) kept.push(text); else programs.set(method.name, [text]);
+  }
+  const seen = new Set<string>();
+  const pending = [from];
+  while (pending.length) {
+    const name = pending.pop()!;
+    if (seen.has(name)) continue;
+    seen.add(name);
+    for (const text of programs.get(name) ?? []) {
+      if (text.includes(needle)) return true;
+      for (const call of text.matchAll(/"callee":\{"kind":"identifier","name":"(\w+)"\}/g)) {
+        if (programs.has(call[1]!)) pending.push(call[1]!);
+      }
+    }
+  }
+  return false;
+}
+
 function runConstructorBodies(
   bodies: readonly { body: string; env: Record<string, number> }[],
   members: GeneratedDeviceMember[],
@@ -5927,7 +5973,15 @@ export function memberDeclarations(
  * emitter's name-addressed slow path on each of the chip's cycles.
  */
 function arrayBound(bound: string, constants: Record<string, number> = {}): number {
-  return Number(evalExpr(bound.trim(), constants) ?? Number.NaN);
+  // A bound may be written in bytes of a fixed-width type: the TMS34010's
+  // `uint16_t m_shiftreg[(8 * 512 * sizeof(uint16_t))/2]`. Unevaluated, the
+  // member was one word, and the VRAM rows Mortal Kombat clears its sky
+  // through the shift register with were never copied.
+  const sized = bound.replace(
+    /\bsizeof\s*\(\s*(?:u?int(8|16|32|64)_t|[us](8|16|32|64))\s*\)/g,
+    (_text, standard: string | undefined, short: string | undefined) => String(Number(standard ?? short) / 8),
+  );
+  return Number(evalExpr(sized.trim(), constants) ?? Number.NaN);
 }
 
 // A named struct is masked too: its fields are its own, and the slapstic's
@@ -6604,6 +6658,21 @@ function constantValue(expression: string, env: Record<string, number>): number 
   if (env[value] !== undefined) return env[value];
   if (/^0x[\da-f]+$/i.test(value)) return Number.parseInt(value, 16);
   if (/^-?\d+$/.test(value)) return Number(value);
+  // A duration a constructor starts a member at: the floppy drive's
+  // `m_amplifier_freakout_time(attotime::from_usec(16))`. An attotime member
+  // is held in seconds until something assigns it. Read as nothing, it
+  // stayed zero, and every flux cell of a disk counted as weak.
+  // `never` has no number a generated file can hold; the runtime's default stands.
+  if (value === 'attotime::never') return undefined;
+  const duration = /^attotime::(from_(?:seconds|msec|usec|nsec|hz|double)|zero)\b\s*(?:\(([\s\S]*)\))?$/.exec(value);
+  if (duration) {
+    if (duration[1] === 'zero') return 0;
+    const amount = duration[2] === undefined ? undefined : constantValue(duration[2], env);
+    if (amount === undefined) return undefined;
+    const seconds = duration[1] === 'from_hz' ? (amount > 0 ? 1 / amount : undefined)
+      : amount / ({ from_seconds: 1, from_double: 1, from_msec: 1e3, from_usec: 1e6, from_nsec: 1e9 } as Record<string, number>)[duration[1]!]!;
+    return seconds !== undefined && Number.isFinite(seconds) ? seconds : undefined;
+  }
   return evalExpr(value, env) ?? undefined;
 }
 

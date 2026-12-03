@@ -61,12 +61,12 @@ export const wardner = sourceTarget({
     checkpoints: {
       1: { video: '8d083400', state: '8f1149f0' },
       60: { video: '8d083400', state: '6f39de3e' },
-      600: { video: 'a2e250ee', state: '738b9385' },
-      1500: { video: '00807b11', state: 'e05de838' },
+      600: { video: 'c327c91b', state: '738b9385' },
+      1500: { video: '0e674ea0', state: 'e05de838' },
       2400: { video: '1e2adfd3', state: '1cdde438' },
       3000: { video: 'bcf4167b', state: '5297740b' },
-      3300: { video: 'b0c42843', state: 'e9a1c34f' },
-      3600: { video: '94ae16f9', state: 'e221fd41' },
+      3300: { video: '15ec730a', state: 'e9a1c34f' },
+      3600: { video: '38be02ee', state: 'e221fd41' },
     },
     audio: {
       writes: 3148674,

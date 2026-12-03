@@ -29,6 +29,14 @@ export interface GeneratedFrameProcessor {
    * its input lines changes. See runProcessors' stopped rounds.
    */
   stopped?: () => boolean;
+  /**
+   * A device MAME runs in the round with no program of its own (a POKEY, a
+   * DMA controller). Where this schedule ends a round that MAME's would run
+   * on through (a line's end no timer of MAME's falls on), it is not run:
+   * inside the processor's next slice it then stands where MAME's last
+   * timeslice left it, which is what a read of it returns.
+   */
+  standalone?: true;
 }
 
 /**
@@ -97,14 +105,30 @@ export interface GeneratedFrameRunnerOptions {
    */
   perfectRounds?: boolean;
   /**
+   * The soonest device timer, in attoseconds from the round grid's base
+   * (gridLockstep), given each processor's local time from that base.
+   * Infinity when none is armed.
+   */
+  gridTimer?: (sinceGrid: (tag: string) => number) => number;
+  /**
    * Seconds from the round's base, which stands on line `baseLine`, to the
    * soonest timer, a device's or the driver's: MAME ends the round there.
    */
   nextTimerSeconds?: (baseLine: number) => number;
+  /**
+   * Whether the timer nextTimerSeconds last answered is held to the
+   * attosecond, so a bound of a few attoseconds is real and not rounding.
+   */
+  nextTimerExact?: () => boolean;
   /** Every processor has run the round to `line`: MAME executes its timers now. */
   onRoundEnd?: (line: number) => void;
   /** The frame has just been presented (see `awaitingPresent`). */
   onPresented?: () => void;
+  /**
+   * The screen's VBLANK began (`true`) or ended: the delegates devices gave
+   * `screen_device::register_vblank_callback`, at the line's events.
+   */
+  onVblankEdge?: (state: boolean) => void;
   /** Present the frame: `render` draws it, at the instant the board sets up. */
   aroundPresent?: (render: () => void) => void;
 
@@ -126,6 +150,14 @@ export interface GeneratedFrameRunnerOptions {
  * callback configuration. Device cores remain reusable runtime primitives;
  * the generated machine owns when they run and when source callbacks fire.
  */
+/** Under this a device timer's time from the grid's base is rounding: the base stands on it. */
+const GRID_TIMER_REACHED_ATTOS = 1e6;
+
+/** The screen's VBLANK falling edge (`screen_vblank` 0): vblank_end runs it. */
+function isVblankEndEvent(event: GeneratedFrameEvent): boolean {
+  return event.signal === 'screen_vblank' && event.state === 0;
+}
+
 export class GeneratedFrameRunner {
   private readonly machine: BoardIr;
   private readonly processors: {
@@ -143,11 +175,21 @@ export class GeneratedFrameRunner {
   private readonly onSynchronize?: GeneratedFrameRunnerOptions['onSynchronize'];
   private readonly onRound?: () => void;
   private readonly perfectInterleave?: () => number | undefined;
+  private readonly gridTimer?: (sinceGrid: (tag: string) => number) => number;
+  /** MAME's scheduler base under a permanent perfect quantum (gridLockstep). */
+  private readonly grid = new Attotime();
+  private gridStarted = false;
+  private gridQuantum = 0;
+  private readonly gridRound = new Attotime();
+  private readonly gridByTag = new Map<string, GeneratedFrameRunner['processors'][number]>();
+  private readonly sinceGrid = (tag: string): number => this.gridByTag.get(tag)?.local.since(this.grid) ?? 0;
   private readonly nextTimerSeconds?: (baseLine: number) => number;
+  private readonly nextTimerExact?: () => boolean;
   private readonly onRoundEnd?: (line: number) => void;
   /** The open window's round length in attoseconds, from perfectInterleave. */
   private windowQuantum?: number;
   private readonly onPresented?: () => void;
+  private readonly onVblankEdge?: (state: boolean) => void;
   private readonly aroundPresent?: (render: () => void) => void;
 
   /** MAME `m_frame_period` and `m_scantime`. */
@@ -215,6 +257,8 @@ export class GeneratedFrameRunner {
   private readonly periodicEvents: {
     event: GeneratedFrameEvent;
     period: Attotime;
+    /** From reset to the first expiry: the period, or a TIMER device's start delay. */
+    first: Attotime;
     next: Attotime;
   }[] = [];
   /**
@@ -230,6 +274,14 @@ export class GeneratedFrameRunner {
    * main board never asked for and resets the sound board for good (#88).
    */
   private readonly boundaryLines: Set<number>;
+  /** VBLANK's last line, where the screen's vblank_end timer fires once armed. */
+  private readonly vblankEndLine: number;
+  /**
+   * Whether VBLANK's end is the only one of MAME's timers on its line: the
+   * line's other events are the screen's own falling edge, and no scanline
+   * timer, frame event, VBLANK start or scanline 0 falls there.
+   */
+  private readonly vblankEndAlone: boolean;
   /** Every line is a boundary when the board schedules work on every line. */
   private readonly perLineSchedule: boolean;
   /**
@@ -313,8 +365,10 @@ export class GeneratedFrameRunner {
     this.onRound = options.onRound;
     this.perfectInterleave = options.perfectInterleave;
     this.nextTimerSeconds = options.nextTimerSeconds;
+    this.nextTimerExact = options.nextTimerExact;
     this.onRoundEnd = options.onRoundEnd;
     this.onPresented = options.onPresented;
+    this.onVblankEdge = options.onVblankEdge;
     this.aroundPresent = options.aroundPresent;
     this.origin = options.origin ?? 'line0';
 
@@ -348,6 +402,9 @@ export class GeneratedFrameRunner {
       ? perfectProcessor.cycle.total * perfectMinCycles
       : undefined;
     this.perfectRounds = options.perfectRounds === true && perfectQuantumAttos !== undefined && this.processors.length > 1;
+    this.gridTimer = options.gridTimer;
+    this.gridQuantum = perfectQuantumAttos ?? 0;
+    for (const entry of this.processors) this.gridByTag.set(entry.processor.tag, entry);
     // A lone processor is in lockstep too where another device executes (the
     // C64's VIC-II and CIAs, which run on device time): MAME's rounds are a
     // cycle long for them as well. Run in longer slices, the 6510 took a
@@ -364,7 +421,10 @@ export class GeneratedFrameRunner {
         const period = new Attotime().setExact(event.periodAttoseconds !== undefined
           ? BigInt(event.periodAttoseconds)
           : BigInt(hzToAttoseconds(event.frequency)));
-        this.periodicEvents.push({ event, period, next: new Attotime().set(period) });
+        const first = event.firstAttoseconds !== undefined
+          ? new Attotime().setExact(BigInt(event.firstAttoseconds))
+          : period;
+        this.periodicEvents.push({ event, period, first, next: new Attotime().set(first) });
         continue;
       }
       const lineEvents = this.eventsByLine.get(event.line) ?? [];
@@ -420,13 +480,42 @@ export class GeneratedFrameRunner {
     // to the soonest timer, and no longer than the quantum (runProcessors).
     // Each fires at the start of its line (time_until_pos(line)), so a round
     // ends there and only there (runLine).
+    this.vblankEndLine = (options.machine.execution.screen.vbend ?? 0) % Math.max(1, vtotal);
     this.boundaryLines = new Set([
       ...this.eventsByLine.keys(),
       ...scanlineTimerLines,
       options.machine.execution.screen.vbstart,
-      (options.machine.execution.screen.vbend ?? 0) % Math.max(1, vtotal),
+      this.vblankEndLine,
       0,
     ]);
+    const endLine = this.vblankEndLine;
+    this.vblankEndAlone = endLine !== 0 &&
+      endLine !== options.machine.execution.screen.vbstart &&
+      !scanlineTimerLines.includes(endLine) &&
+      (this.eventsByLine.get(endLine) ?? []).every(isVblankEndEvent);
+  }
+
+  /**
+   * Whether the screen's vblank_end timer stands armed when the beam reaches
+   * VBLANK's last line. MAME arms it only from vblank_begin
+   * (screen_device::vblank_begin), and its first vblank_begin is a frame
+   * after time zero (time_until_vblank_start measures from a VBLANK start,
+   * which is where time zero stands): the first time the beam passes
+   * VBLANK's end nothing ends, no VBLANK callback runs and no round ends
+   * there. A soft reset leaves the timer as it was. Ending a round there,
+   * Elevator Action's main Z80 stood at another instruction for every round
+   * after, took a VBLANK interrupt nine cycles early in frame 344, and its
+   * security MCU took one an instruction early two frames on.
+   */
+  private vblankEndArmed(line: number): boolean {
+    if (!this.fromOrigin) return true;
+    return this.origin !== 'vbstart' && line > 0;
+  }
+
+  /** A line where MAME ends a round: one of its timers fires at the line's start. */
+  private isBoundary(line: number): boolean {
+    if (!this.boundaryLines.has(line)) return false;
+    return !(line === this.vblankEndLine && this.vblankEndAlone && !this.vblankEndArmed(line));
   }
 
   /**
@@ -672,7 +761,7 @@ export class GeneratedFrameRunner {
     for (const processor of this.processors) processor.local.clear();
     this.frameBase.clear();
     this.base.clear();
-    for (const event of this.periodicEvents) event.next.set(event.period);
+    for (const event of this.periodicEvents) event.next.set(event.first);
     this.windowOpen = false;
     this.windowExpire.clear();
     this.quantumBoosts = [];
@@ -693,7 +782,7 @@ export class GeneratedFrameRunner {
    * its contract's reset, and its scanline latch read a line early.
    */
   softReset(): void {
-    for (const scheduled of this.periodicEvents) scheduled.next.set(this.base).addTime(scheduled.period);
+    for (const scheduled of this.periodicEvents) scheduled.next.set(this.base).addTime(scheduled.first);
     this.timerFired = true;
     this.frames = 0;
     this.awaitingPresent = false;
@@ -711,7 +800,12 @@ export class GeneratedFrameRunner {
 
   /** Save-state roots (machine-state.ts): the times and counters, never the schedule. */
   stateKeys(): readonly string[] {
-    return ['processors', 'frameBase', 'base', 'periodicEvents', 'windowOpen', 'windowExpire', 'quantumBoosts', 'frames', 'fromOrigin', 'screenRaster'];
+    // `grid`: where MAME's rounds stand under a permanent perfect quantum
+    // (gridLockstep). It is a frame's end only by chance, and restarted from
+    // the base after a load, the C64 and its drive ran their cycles in another
+    // order from there on.
+    return ['processors', 'frameBase', 'base', 'periodicEvents', 'windowOpen', 'windowExpire', 'quantumBoosts', 'frames', 'fromOrigin', 'screenRaster',
+      'grid', 'gridStarted'];
   }
 
   /**
@@ -838,7 +932,7 @@ export class GeneratedFrameRunner {
     // A scheduled event ends the quantum, so what the processors owe from
     // the lines since the last one is paid before the event — and before the
     // frame this line may present — rather than after it.
-    if (this.pendingLines > 0 && this.boundaryLines.has(line)) {
+    if (this.pendingLines > 0 && this.isBoundary(line)) {
       this.runProcessors(this.pendingLines, line - 1);
       this.pendingLines = 0;
       // Re-based while paying them: this line is not where the beam is.
@@ -874,7 +968,7 @@ export class GeneratedFrameRunner {
       // line, or any line of a scanline-updated screen (screen_device's
       // m_scanline_timer fires on every one).
       const timerNext = screen.updateMode === 'scanline' ||
-        this.boundaryLines.has((line + 1) % Math.max(1, screen.vtotal));
+        this.isBoundary((line + 1) % Math.max(1, screen.vtotal));
       this.runProcessors(this.pendingLines, line, timerNext);
       this.pendingLines = 0;
       if (this.rebasedIndex !== undefined) return rendered;
@@ -921,9 +1015,22 @@ export class GeneratedFrameRunner {
       else end.setPeriodsFrom(this.frameBase, endIndex, this.linePeriod);
     };
     lineEnd();
+    // Where a round that crosses the line's end may run to (below).
+    const crossesLine = !endsAtTimer && !this.perLineSchedule;
+    const timerLine = crossesLine ? this.timerLineScratch.set(this.nextTimerLine(endIndex)) : end;
     this.roundStart.set(base);
     this.roundFirstLine = lastLine - lines + 1;
     this.roundLines = lines;
+    // The lines being paid start where the first of them does. A round that
+    // crossed the last line's end left the base past it, inside these lines:
+    // measured from there, every line position in them (the device clock,
+    // the timers' bounds) was that much late. Up'n Down's SN76496 READY
+    // timer bounded a round 4 us after its expiry.
+    const firstIndex = endIndex - lines;
+    if (firstIndex >= 0 && firstIndex < vtotal) {
+      const lineStart = this.lineStartScratch.setPeriodsFrom(this.frameBase, firstIndex, this.linePeriod);
+      if (lineStart.before(base)) this.roundStart.set(lineStart);
+    }
     // Work posted outside any slice (a line callback, an event) is due now.
     this.onSynchronize?.('base');
     const periodic = this.periodicEvents.length > 0;
@@ -936,6 +1043,7 @@ export class GeneratedFrameRunner {
       if (this.rebasedLine) {
         this.rebasedLine = false;
         lineEnd();
+        if (crossesLine) timerLine.set(this.nextTimerLine(endIndex));
       }
       if (!base.before(end)) break;
       // MAME's execute_timers at the head of a timeslice: a periodic timer
@@ -943,7 +1051,12 @@ export class GeneratedFrameRunner {
       const untilPeriodic = periodic ? this.firePeriodic() : Infinity;
       this.onRound?.();
       if (this.permanentLockstep) {
-        this.lockstep(periodic ? this.periodicEnd(end, untilPeriodic) : end);
+        const until = periodic ? this.periodicEnd(end, untilPeriodic) : end;
+        if (this.gridTimer && this.gridQuantum > 0 && this.processors.length > 1) {
+          this.gridLockstep(until, endsAtTimer || until !== end);
+        } else {
+          this.lockstep(until);
+        }
         continue;
       }
       // A perfect_quantum window is rounds of the perfect interleave, run by
@@ -955,7 +1068,15 @@ export class GeneratedFrameRunner {
         this.lockstep(periodic ? this.periodicEnd(windowEnd, untilPeriodic) : windowEnd);
         continue;
       }
-      target.set(end);
+      // Inside a quantum window the lines are paid one at a time, but a
+      // line's end is no timer of MAME's unless one falls there: the round
+      // runs its whole quantum, across the line's end (and up to the next
+      // line a timer stands on), and the next line's rounds go on from where
+      // it stopped. So does the round the window closes in. Cut at every
+      // line, Elevator Action's main and sound Z80s took turns at other
+      // points of a window MAME ran in thirds of a microsecond, and its main
+      // Z80 took a VBLANK interrupt an instruction early 344 frames on.
+      target.set(crossesLine ? timerLine : end);
       this.lowerTarget(windowed ? this.windowQuantum! : this.roundQuantum);
       // The soonest periodic timer ends the round, to the attosecond: the
       // processors run the whole cycles that fit before it and no more.
@@ -976,6 +1097,14 @@ export class GeneratedFrameRunner {
           if (attos > TIMER_SLOP) {
             timerAttos = attos;
             if (this.lowerTarget(attos)) slop = TIMER_SLOP;
+          } else if (this.nextTimerExact?.()) {
+            // Held to the attosecond, a timer a few attoseconds on is not due
+            // yet: MAME's round runs up to it, though no processor can run a
+            // cycle in it, and the rounds after start from its expiry. Its
+            // 50 Hz sound timer stood an attosecond past Elevator Action's
+            // base, whose perfect rounds then ran an attosecond off MAME's.
+            timerAttos = attos;
+            this.lowerTarget(attos);
           }
         }
       }
@@ -1010,6 +1139,13 @@ export class GeneratedFrameRunner {
           if (periodic) this.lowerTarget(untilPeriodic - skipped);
         }
       }
+      // Whether the round ends where MAME's timeslice does: at a timer, a
+      // periodic timer or the quantum, as against a line's end this schedule
+      // stops at. Asked before any processor runs: one that stops a fraction
+      // of a cycle short pulls the target in, which is no bound of MAME's.
+      const mameRoundEnd = endsAtTimer || crossesLine || target.before(end) ||
+        (timerAttos !== undefined && target.since(base) >= timerAttos - TIMER_SLOP) ||
+        (periodic && target.since(base) >= untilPeriodic);
       let synchronized = false;
       for (let position = 0; position < order.length; position++) {
         const scheduled = processors[order[position]!]!;
@@ -1017,6 +1153,12 @@ export class GeneratedFrameRunner {
         // A stopped processor's end: the round's, or past a cut, the end of
         // MAME's quantum the cut falls in.
         const runTo = position >= stoppedFrom ? this.stoppedTarget(target) : target;
+        // A round ended only by this schedule's line (no timer, quantum or
+        // synchronize of MAME's) is the middle of MAME's timeslice, which has
+        // not reached its standalone devices yet. Missile Command's POKEY,
+        // run to every line's end, answered RANDOM and its pot counters up to
+        // 31 lines fresher than MAME's, whose rounds there end at the 32V timer.
+        if (scheduled.processor.standalone && !synchronized && !mameRoundEnd) continue;
         const cycles = scheduled.cycle.within(local, runTo, slop);
         // Less than a cycle to the target: MAME neither runs it nor moves on.
         if (cycles === 0) continue;
@@ -1064,7 +1206,8 @@ export class GeneratedFrameRunner {
       this.timerFired = synchronized ||
         (timerAttos !== undefined && ran >= timerAttos - TIMER_SLOP) ||
         (periodic && ran >= untilPeriodic) ||
-        (endsAtTimer && !target.before(end));
+        (endsAtTimer && !target.before(end)) ||
+        (crossesLine && !target.before(timerLine));
       base.set(target);
     }
     // Every processor stands at the end of the lines being paid, give or take
@@ -1182,6 +1325,22 @@ export class GeneratedFrameRunner {
     return rounds * quantum;
   }
 
+  /**
+   * The start of the first line at or after `index` (counted from the
+   * origin) that one of MAME's timers stands on, or the frame's end.
+   */
+  private nextTimerLine(index: number): Attotime {
+    const vtotal = Math.max(1, this.machine.execution.screen.vtotal);
+    let at = index;
+    while (at < vtotal && !this.isBoundary((this.originLine + at) % vtotal)) at++;
+    if (at >= vtotal) return this.nextLineScratch.set(this.frameBase).addTime(this.framePeriod);
+    return this.nextLineScratch.setPeriodsFrom(this.frameBase, at, this.linePeriod);
+  }
+
+  private readonly nextLineScratch = new Attotime();
+  private readonly lineStartScratch = new Attotime();
+  private readonly timerLineScratch = new Attotime();
+
   private lowerTarget(attos: number): boolean {
     const candidate = this.scratch.set(this.base).add(attos);
     if (!candidate.before(this.target)) return false;
@@ -1250,6 +1409,21 @@ export class GeneratedFrameRunner {
     return this.base.exact;
   }
 
+  /** Where the round in progress ends, exactly: the base once it is over. */
+  targetExact(): bigint {
+    return this.target.exact;
+  }
+
+  /**
+   * Where the round a processor is running in ends, in seconds; undefined
+   * between rounds. MAME fires a timer only once a round has reached it: a
+   * processor whose instruction overran the round is past the time, but the
+   * scheduler is not.
+   */
+  runningRoundEndSeconds(): number | undefined {
+    return this.running ? Number(this.target.exact) * 1e-18 : undefined;
+  }
+
   /** The longest a round outside a perfect_quantum window runs, in seconds. */
   quantumSeconds(): number {
     return this.roundQuantum * 1e-18;
@@ -1264,6 +1438,22 @@ export class GeneratedFrameRunner {
     const running = this.running;
     if (!running) return undefined;
     return running.local.exact + BigInt(Math.max(0, Math.trunc(elapsedCycles))) * BigInt(running.cycle.total);
+  }
+
+  /**
+   * A timer of MAME's fires here that the round was not bounded by (a
+   * driver's own emu_timer, fired at the boundary it falls on): MAME's
+   * timeslice ended at it, so its standalone devices have run that far.
+   * Missile Command's 32V timer is one, and its POKEY stood at the sound
+   * manager's update 1.1 ms before it where MAME's stood at the timer.
+   */
+  catchUpStandalone(): void {
+    if (this.running) return;
+    for (const scheduled of this.processors) {
+      if (!scheduled.processor.standalone) continue;
+      const cycles = scheduled.cycle.within(scheduled.local, this.base, 0);
+      if (cycles > 0) scheduled.local.addPeriods(scheduled.processor.run(cycles), scheduled.cycle);
+    }
   }
 
   /**
@@ -1371,15 +1561,114 @@ export class GeneratedFrameRunner {
     if (this.windowOpen && !base.before(this.windowExpire)) this.windowOpen = false;
   }
 
+  /**
+   * A permanent perfect quantum of several processors, by MAME's own rounds
+   * (schedule.cpp timeslice), as its round log shows them (`mamekit diverge
+   * --rounds`). The base moves on a quantum at a time; the soonest timer
+   * cuts a round short. In a round each processor, in order, runs the whole
+   * cycles that end by the target -- and one that then stands short of the
+   * target pulls the target back to where it stands, though not before the
+   * base (`target = max(m_localtime, m_basetime)`). The processors after it
+   * run only that far, and the next round starts there.
+   *
+   * So which processor goes first where two cycles overlap is a matter of
+   * the rounds, not of which is further behind. With a 1541 beside a C64,
+   * every other round runs nothing, and in the ones between the 6510's cycle
+   * always comes before the drive's: the drive read its serial port a third
+   * of a microsecond before the C64 wrote it in machine time, and MAME ran
+   * the write first.
+   *
+   * `endsAtTimer`: the end given is a timer of MAME's, which ends the round
+   * there; otherwise it is only where this call stops, and the round in
+   * progress is finished past it.
+   */
+  private gridLockstep(until: Attotime, endsAtTimer: boolean): void {
+    const processors = this.processors;
+    const base = this.base;
+    const end = this.target.set(until);
+    if (!base.before(end)) {
+      this.windowOpen = false;
+      return;
+    }
+    const grid = this.grid;
+    if (!this.gridStarted || grid.before(base)) {
+      grid.set(base);
+      this.gridStarted = true;
+    }
+    const round = this.gridRound;
+    const quantum = this.gridQuantum;
+    while (grid.before(end)) {
+      this.onRound?.();
+      round.set(grid).add(quantum);
+      // A timer the base has already reached fires as its processor's next
+      // cycle begins; one ahead of it ends this round.
+      const timer = this.gridTimer!(this.sinceGrid);
+      if (timer > GRID_TIMER_REACHED_ATTOS && timer < quantum) round.set(grid).add(Math.round(timer));
+      if (endsAtTimer && end.before(round)) round.set(end);
+      const order = this.roundOrder();
+      for (let position = 0; position < order.length; position++) {
+        const scheduled = processors[order[position]!]!;
+        const cycles = scheduled.cycle.within(scheduled.local, round);
+        if (cycles === 0) continue;
+        if (scheduled.processor.enabled && !scheduled.processor.enabled()) {
+          scheduled.local.addPeriods(cycles, scheduled.cycle);
+          scheduled.processor.eat?.(cycles);
+        } else if (scheduled.processor.suspended?.() === 'waiting') {
+          continue;
+        } else {
+          for (let cycle = 0; cycle < cycles && !this.synchronizeRequested; cycle++) {
+            this.running = scheduled;
+            this.runStartLines = scheduled.local.since(this.roundStart) / this.linePeriod.total;
+            this.lockstepping = true;
+            try {
+              scheduled.local.addPeriods(scheduled.processor.run(1), scheduled.cycle);
+            } finally {
+              this.lockstepping = false;
+            }
+            this.running = undefined;
+          }
+          this.synchronizeRequested = false;
+        }
+        // Short of the target (a cycle that does not fit, a synchronize): the
+        // target comes back to it, never to before the base.
+        if (scheduled.local.before(round)) {
+          if (grid.before(scheduled.local)) round.set(scheduled.local);
+          else round.set(grid);
+        }
+      }
+      grid.set(round);
+      this.onSynchronize?.();
+    }
+    base.set(end);
+    this.timerFired = true;
+    if (this.windowOpen && !base.before(this.windowExpire)) this.windowOpen = false;
+  }
+
   private dispatchLine(line: number, framebuffer: Uint32Array): void {
-    for (const event of this.eventsByLine.get(line) ?? []) this.onEvent?.(event);
+    const armed = line !== this.vblankEndLine || this.vblankEndArmed(line);
+    for (const event of this.eventsByLine.get(line) ?? []) {
+      if (!armed && isVblankEndEvent(event)) continue;
+      this.onEvent?.(event);
+    }
     // A screen whose vblank starts at its last line + 1 (the Spectrum's 311 of
     // 0-310) starts it on line 0 of the next frame, as MAME's raster wraps.
     const screen = this.machine.execution.screen;
     const vtotal = Math.max(1, screen.vtotal);
-    if (line === screen.vbstart % vtotal) this.video?.vblank();
-    // MAME's vblank_end timer is first armed from time zero, so a screen whose
-    // vblank ends on line 0 counts its first frame a whole frame later.
-    if (line === (screen.vbend ?? 0) % vtotal && (line > 0 || this.frameCount > 0)) this.video?.vblankEnd?.();
+    // The delegates a device registered with the screen run with the line's
+    // events: vblank_end calls them before its frame_update, so an
+    // UPDATE_AFTER_VBLANK screen is drawn with what they did. The K052109
+    // latches its scroll there (update_scroll); run after the picture, The
+    // Simpsons' clouds were drawn a frame behind its sprites.
+    // MAME arms vblank_end from vblank_begin, and its first vblank_begin is a
+    // frame after time zero (time_until_vblank_start measures from a VBLANK
+    // start, which is where time zero stands): the first time the beam
+    // passes VBLANK's last line nothing ends. Counted there, a screen whose
+    // VBLANK ends past line 0 had its frame number one ahead of MAME's, and
+    // the Spectrum's FLASH, `frame_number() / 16`, swapped a frame early.
+    const begins = line === screen.vbstart % vtotal;
+    const ends = line === (screen.vbend ?? 0) % vtotal && this.vblankEndArmed(line);
+    if (this.onVblankEdge && (begins || ends)) this.onVblankEdge(begins);
+    if (begins) this.video?.vblank();
+    if (ends) this.video?.vblankEnd?.();
   }
 }

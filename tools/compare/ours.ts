@@ -9,6 +9,7 @@
  * which compares against no golden.
  */
 
+import { formatOurState } from './state-diff.ts';
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runGameAcceptance } from '../../src/games/acceptance-harness.ts';
@@ -17,7 +18,7 @@ import type { GameInputAction, GameTestContract } from '../../src/games/types.ts
 import { gameOutputDir } from '../../src/gen/output-layout.ts';
 import type { ShellConfig } from '../../src/runtime/shell.ts';
 import type { Board } from '../../src/runtime/types.ts';
-import { bootFrame, InputRecorder, inputTimeline, MEDIA_SWITCH, moveBootEvent, ramFrames, startSchedule, type IoPlan, type OraclePlan, type OursBoot } from './plan.ts';
+import { bootFrame, InputRecorder, inputTimeline, MEDIA_SWITCH, moveBootEvent, ramFrames, startSchedule, type IoPlan, type OraclePlan, type OursBoot, type RamItem } from './plan.ts';
 
 type IoTap = IoPlan['taps'][number];
 import { projectRoot } from './mame-side.ts';
@@ -50,6 +51,8 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
   if (plan.io) writeFileSync(ioFile, '');
   let liveBoard: { fbWidth: number; fbHeight: number } | undefined;
   let framesRun = 0;
+  let flushEvents = (): void => {};
+  let flushDraws = (): void => {};
   /** Per chip, per window of `plan.levels` frames: the sum of its stream's squared samples and their count. */
   const levelSums: Record<string, { squares: number; count: number }[]> = {};
   let dumping = false;
@@ -98,12 +101,22 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
     return text;
   };
   const watchProcessors = (board: Board) => {
+    type Watched = { stateInt?(index: number): number | undefined };
     const generated = board as unknown as {
-      cpus?: Map<string, { device?: { stateInt?(index: number): number | undefined } }>;
-      devices?: Map<string, { stateInt?(index: number): number | undefined }>;
+      cpus?: Map<string, { device?: Watched }>;
+      devices?: Map<string, Watched & { nestedProcessors?(): { tag: string; device: Watched }[] }>;
+    };
+    // A processor inside a mounted card (the SNES DSP cartridge's uPD7725)
+    // is the card's, by its full tag.
+    const nested = (tag: string): Watched | undefined => {
+      for (const device of generated.devices?.values() ?? []) {
+        const found = device.nestedProcessors?.().find(entry => entry.tag === tag);
+        if (found) return found.device;
+      }
+      return undefined;
     };
     watchedPcs = (plan.io?.watch ?? []).map(tag => {
-      const device = generated.cpus?.get(tag)?.device ?? generated.devices?.get(tag);
+      const device = generated.cpus?.get(tag)?.device ?? generated.devices?.get(tag) ?? nested(tag);
       if (typeof device?.stateInt !== 'function') throw new Error(`--io-watch ${tag}: the board has no processor ${tag}`);
       return { tag, pc: () => device.stateInt!(STATE_GENPC) };
     });
@@ -332,12 +345,48 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
     }
   };
 
+  // Members read by name (plan.ram.members): listed at the first dump, once
+  // machine_start has allocated them, and the same list on every frame after.
+  type NamedMemory = { device: string; name: string; share?: true; parts: ArrayLike<number>[] };
+  let items: RamItem[] | undefined;
+  const partBytes = (part: ArrayLike<number>): Uint8Array => ArrayBuffer.isView(part)
+    ? new Uint8Array(part.buffer, part.byteOffset, part.byteLength)
+    : Uint8Array.from(part as ArrayLike<number>, value => value & 0xff);
+  const readNamed = (): Uint8Array[] => {
+    if (!plan.ram?.members || !liveBoard) return [];
+    // Asked afresh each frame: a member can be given another array as the machine runs.
+    const all = (liveBoard as unknown as { namedMemory?(): NamedMemory[] }).namedMemory?.() ?? [];
+    // A share an address range already dumps is not dumped twice.
+    type Mapped = { ranges?: { share?: string }[] };
+    const ranged = new Set([...config.board.cpus as Mapped[], ...(config.board as { bankDevices?: Mapped[] }).bankDevices ?? []]
+      .flatMap(cpu => (cpu.ranges ?? []).flatMap(range => range.share ? [range.share] : [])));
+    const key = (entry: { device: string; name: string; share?: true }) => `${entry.share ? 'share ' : ''}${entry.device}/${entry.name}`;
+    const named = all.filter(entry => !(entry.share && ranged.has(entry.name)));
+    const held = new Map(named.map(entry => [key(entry), Buffer.concat(entry.parts.map(partBytes))]));
+    if (!items) {
+      items = named.map(entry => ({
+        device: entry.device, name: entry.name, ...(entry.share ? { share: true as const } : {}), bytes: held.get(key(entry))!.length,
+        ...(entry.parts.length > 1 ? { parts: entry.parts.length } : {}),
+      }));
+      if (booted) booted.ramItems = items;
+    }
+    return items.map(item => {
+      const bytes = new Uint8Array(item.bytes);
+      bytes.set((held.get(key(item)) ?? new Uint8Array()).subarray(0, item.bytes));
+      return bytes;
+    });
+  };
+
+  /** A bank device's own space (plan.ts boardRam): the Spectrum's RAM is mapped in `specmem`. */
+  const bankBuses = () =>
+    (liveBoard as unknown as { bankDeviceBuses?: Map<string, { read(address: number): number }> } | undefined)?.bankDeviceBuses;
+
   const readRam = (buses: ReadonlyMap<string, { read(address: number): number }>): Uint8Array => {
     const chunks: Uint8Array[] = [];
     dumping = true;
     try {
       for (const cpu of plan.ram!.cpus) {
-        const bus = buses.get(cpu.tag);
+        const bus = buses.get(cpu.tag) ?? bankBuses()?.get(cpu.tag);
         if (!bus) throw new Error(`the board has no CPU bus ${cpu.tag}`);
         for (const [start, end] of cpu.ranges) {
           const bytes = new Uint8Array(end - start + 1);
@@ -345,6 +394,7 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
           chunks.push(bytes);
         }
       }
+      chunks.push(...readNamed());
     } finally {
       dumping = false;
     }
@@ -393,6 +443,36 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
       // slots, the media slots left empty, the title and the input timeline.
       onBoard: ({ board, boardConfig, config, input }) => {
         liveBoard = board;
+        if (plan.draws) {
+          const window = plan.draws;
+          const file = join(plan.dir, 'ours-draws.txt');
+          writeFileSync(file, '');
+          let pending = '';
+          flushDraws = () => { if (pending) appendFileSync(file, pending); pending = ''; };
+          (board as unknown as { traceDraws?(sink: (line: string) => void): void }).traceDraws?.(line => {
+            const frame = framesRun + 1;
+            if (frame < window.from || frame > window.to) return;
+            // Numbered as MAME numbers its own: by the pictures finished before
+            // this one. The board's own frame count moves on before the picture
+            // on a screen drawn after VBLANK.
+            pending += `${line.replace(/^([DGWC]) \d+/, `$1 ${framesRun}`)}\n`;
+            if (pending.length > 1 << 16) flushDraws();
+          });
+        }
+        if (plan.events) {
+          const window = plan.events;
+          const file = join(plan.dir, 'ours-events.txt');
+          writeFileSync(file, '');
+          let pending = '';
+          flushEvents = () => { if (pending) appendFileSync(file, pending); pending = ''; };
+          (board as unknown as { traceCore?(sink: (line: string) => void): void }).traceCore?.(line => {
+            // The frame being run is the one after the last that finished.
+            const frame = framesRun + 1;
+            if (frame < window.from || frame > window.to) return;
+            pending += `${line}\n`;
+            if (pending.length > 1 << 16) flushEvents();
+          });
+        }
         // The title's shelf, whether the title was named on the command line
         // or is the scenario's own: left to a named title alone, a contract's
         // tape was mounted in MAME and never typed or played.
@@ -416,7 +496,7 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
         };
         const buses = (board as unknown as { cpuBuses?: Map<string, unknown> }).cpuBuses;
         if (plan.ram?.fromBoard && buses) {
-          plan.ram.cpus = plan.ram.cpus.filter(cpu => buses.has(cpu.tag));
+          plan.ram.cpus = plan.ram.cpus.filter(cpu => buses.has(cpu.tag) || bankBuses()?.has(cpu.tag));
           boot.ramCpus = plan.ram.cpus;
         }
         booted = boot;
@@ -448,6 +528,12 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
           // Its own size: a screen a device reconfigures changes shape (the
           // SNES shows 240 lines once a game turns overscan on).
           if (liveBoard) writeFileSync(join(plan.dir, `ours-${number}.size`), `${liveBoard.fbWidth} ${liveBoard.fbHeight}\n`);
+        }
+        flushEvents();
+        flushDraws();
+        if (plan.state && number >= plan.state.from && number <= plan.state.to) {
+          const named = (liveBoard as unknown as { namedState?(): Parameters<typeof formatOurState>[0] } | undefined)?.namedState?.();
+          if (named) writeFileSync(join(plan.dir, `ours-state-${number}.txt`), formatOurState(named));
         }
         if (dumpFrames.has(number)) {
           appendFileSync(ramFile, presented ?? readRam(frame.buses));

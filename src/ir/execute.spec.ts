@@ -948,4 +948,12 @@ check('std::less is callable and swap trades scalars', () => {
   assert.equal(result, 10);
 });
 
+check('a share finder holding its memory answers found(), and one with nothing behind it does not', () => {
+  // Tutankham's `(effx < 192 && m_scroll.found()) ? *m_scroll : 0`: the maze
+  // scrolls only where the finder says its share is mapped (Juno First has none).
+  const scroll = compileMameHandler('return m_scroll.found() ? *m_scroll : 0;');
+  assert.equal(executeGeneratedHandler(scroll, { members: { m_scroll: Uint8Array.of(42) } }), 42);
+  assert.equal(executeGeneratedHandler(scroll, { members: { m_scroll: 0 } }), 0);
+});
+
 console.log(`execute.spec: ${passed} passed, 0 failed`);

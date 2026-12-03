@@ -60,7 +60,7 @@ export const snes = {
         audio: {
           writes: 479213,
           nonzeroWrites: 243195,
-          writeHash: 'd1fe0424',
+          writeHash: 'ea4daae3',
           pcmHash: 'f33bfda3',
           rms: 0.029104,
         },
@@ -109,7 +109,7 @@ export const snes = {
         audio: {
           writes: 2396067,
           nonzeroWrites: 2245969,
-          writeHash: 'e33b6cbb',
+          writeHash: '7430aaec',
           pcmHash: 'da4a16da',
           rms: 0.043054,
         },

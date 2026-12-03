@@ -34,10 +34,10 @@ export const rocnrope = sourceTarget({
     },
     audio: {
       writes: 960000,
-      nonzeroWrites: 959999,
-      writeHash: '49e87c0d',
-      pcmHash: 'c576b328',
-      rms: 0.404683,
+      nonzeroWrites: 959997,
+      writeHash: '0d6a7e33',
+      pcmHash: '2120a882',
+      rms: 0.404678,
     },
   },
 });

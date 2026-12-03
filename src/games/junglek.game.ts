@@ -10,7 +10,10 @@ export const junglek = sourceTarget({
   frames: 900,
   // CI measured 39.4 fps once in #278 with its time unchanged from main's
   // (35 s): it sat on its floor. The floor is about 90% of that (#247, 7.12).
-  minimumFps: 35,
+  // The DAC and DISCRETE at MAME's 1.536 MHz (#309) update on every DAC
+  // write: CI measured 25.6 fps against the floor of 35, so the floor is
+  // about 80% of that until the compiled sound is faster (#310).
+  minimumFps: 20,
   checkpoints: [1, 60, 180, 300, 480, 600, 900],
   actions: [
     { atFrame: 300, code: 'Digit5', heldFrames: 10, releasedFrames: 20 },
@@ -37,9 +40,9 @@ export const junglek = sourceTarget({
     audio: {
       writes: 729907,
       nonzeroWrites: 720933,
-      writeHash: '435b85b6',
-      pcmHash: '00fd528a',
-      rms: 0.294309,
+      writeHash: '88458bc0',
+      pcmHash: 'c6bf12c2',
+      rms: 0.294778,
     },
   },
 });

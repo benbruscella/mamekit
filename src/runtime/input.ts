@@ -54,6 +54,8 @@ export interface FieldBinding {
   activeLow?: boolean;
   /** Maintained cabinet switch: each keydown flips it and keyup leaves it set. */
   toggle?: boolean;
+  /** MAME's PORT_IMPULSE(n): a press shows for exactly n frames, however long it is held. */
+  impulse?: number;
   /** Absolute value driven while an analog control key is held. */
   activeValue?: number;
   /**
@@ -174,6 +176,7 @@ interface Field {
   label: string;
   player: number;
   toggle: boolean;
+  impulse?: number;
   activeValue?: number;
   centerDelta?: number;
   keyDelta?: number;
@@ -315,6 +318,8 @@ export class KeyboardInput implements InputPorts {
    * plain key.
    */
   private flips = new Set<number>();
+  /** Each PORT_IMPULSE field's frames still to show, and whether its switch was closed last frame. */
+  private impulses = new Map<string, { left: number; pressed: boolean }>();
   private releaseListeners: (() => void)[] = [];
   /** ports holding a relative control, and their bytes as the frame began */
   private relativePorts = new Set<string>();
@@ -364,6 +369,7 @@ export class KeyboardInput implements InputPorts {
         label: b.label,
         player: b.player ?? 1,
         toggle: b.toggle === true,
+        ...(b.impulse ? { impulse: b.impulse } : {}),
         activeValue: b.activeValue,
         keyDelta: b.keyDelta,
         ...(b.centerDelta !== undefined ? { centerDelta: b.centerDelta } : {}),
@@ -519,6 +525,29 @@ export class KeyboardInput implements InputPorts {
       }
     }
     this.settleSticks();
+    this.settleImpulses();
+  }
+
+  /**
+   * MAME's PORT_IMPULSE, once a frame as ioport_field::frame_update does it:
+   * a press that finds no impulse running starts one of the field's length,
+   * and the field shows pressed while it runs and released after, whatever
+   * the switch does. Pengo's coin is PORT_IMPULSE(2): held for longer, MAME's
+   * coin slot had closed again where ours still read the switch.
+   */
+  private settleImpulses(): void {
+    for (const field of this.fields) {
+      if (!field.impulse || field.stick !== undefined) continue;
+      const id = this.fid(field);
+      const pressed = this.pressed(field);
+      const state = this.impulses.get(id) ?? { left: 0, pressed: false };
+      if (pressed && !state.pressed && state.left === 0) state.left = field.impulse;
+      state.pressed = pressed;
+      const shown = state.left > 0;
+      if (shown) state.left--;
+      this.impulses.set(id, state);
+      this.apply(field, shown);
+    }
   }
 
   /** Physically held, or held for this one frame because it was tapped. */
@@ -1005,7 +1034,7 @@ export class KeyboardInput implements InputPorts {
   /** Save-state roots (machine-state.ts): port bytes, holds, toggles and this frame's travel. */
   stateKeys(): readonly string[] {
     return ['state', 'init', 'holds', 'toggled', 'frameStart', 'frameDelta', 'pending',
-      'sticks', 'pressOrder', 'pressFrame', 'releaseFrame', 'sequence', 'frameCount', 'carried', 'flips'];
+      'sticks', 'pressOrder', 'pressFrame', 'releaseFrame', 'sequence', 'frameCount', 'carried', 'flips', 'impulses'];
   }
 
   /** all port bytes as hex, for logging/overlay */
@@ -1044,6 +1073,7 @@ export class KeyboardInput implements InputPorts {
     this.holds.clear();
     this.toggled.clear();
     this.flips.clear();
+    this.impulses.clear();
     this.pressOrder.clear();
     this.pressFrame.clear();
     this.releaseFrame.clear();

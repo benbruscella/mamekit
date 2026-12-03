@@ -5,14 +5,18 @@
 - [Stay on issue branch](stay-on-issue-branch.md) · [Issue progress comments](issue-progress-comments.md) · [Confirm scope on open questions](confirm-scope-on-open-questions.md) — branch discipline, comment as you go, ask when design is open
 - [Ask before MAME sweeps](ask-before-mame-sweeps.md) · [Sweep watch command](sweep-watch-command.md) — multi-MAME runs need OK; hand over a progress command
 - [Use the user's tree](dont-wipe-served-dist.md) · [Run data commands yourself](run-data-commands-yourself.md) · [Serve from dist](serve-from-dist.md) — no side trees; dry-run .data tooling; `npm run serve`
+- [Use sweep, not the matrix](use-sweep-not-matrix.md) — parallel sweep + `record-goldens --from-sweep`; the user finds validation too slow
 - [gen:all at the end](gen-all-at-end.md) · [CI local checks](ci-local-checks.md) · [Frugal blast radius](frugal-blast-radius.md) — single-target while iterating; `test:current`; derive impacted games
 - [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — #247 closed 2026-12-01; new findings get their own issue (#309 accuracy, #310 speed, #311 tooling); PRs and commits never name #247, sub-issues stay attached
 - [Attribution from release notes](attribution-from-release-notes.md) — MAMEDEV notes + copyright-holders, never git log
+- [Don't skim, do good](dont-skim-do-good.md) — offered thorough vs "accept as explained", the user wants the thorough fix and unproven claims proved
+- [Instrumented MAME is a patch](instrumented-mame-patch.md) — round-log patch kept in mamekit, built in a disposable worktree at the tag; MAME_SRC never touched; stock MAME_BIN stays the oracle; release-bump steps
 - [Worktree PR hooks](worktree-pr-hooks.md) · [No stash in scripts](stash-in-scripts.md)
 
 ## Tooling, environment, pitfalls
 - [mamekit compare commands](mamekit-compare-commands.md) · [MAME oracle tool](mame-oracle-tool.md) · [MAME baseline #204](mame-baseline-204.md) · [Oracle input mirroring #198](oracle-input-mirroring-198.md) — `mamekit against|record|compare|show`
-- [Compare coverage limits](compare-coverage-limits.md) — no played-run RAM; CPS-1 RAM stops at frame 1016
+- [Diverge tap addressing](diverge-tap-addressing.md) — TMS34010 taps are bit address / 8; C64 CPU is `u7`; ours logs no internal I/O registers; a dummy read can be the first difference
+- [Compare coverage limits](compare-coverage-limits.md) — since #309: RAM on both runs to the last frame, by member name behind handlers; a by-name difference can be representation
 - [MAME reference capture](mame-reference-capture.md) · [MAME window and cursor](mame-window-flag.md) · [MAME frame-diff rotation](mame-frame-diff-rotation.md) · [Oracle MAME-side drift](oracle-mame-side-drift.md) · [Cold nvram boot divergence](cold-nvram-boot-divergence.md)
 - [listxml fact oracle](listxml-fact-oracle.md) · [MAME listxml port audit](mame-listxml-port-audit.md) — -listxml is ground truth
 - [Dist rebuild pitfalls](dist-rebuild-pitfalls.md) · [Dist rebuild breaks sweeps](dist-rebuild-breaks-sweeps.md) · [Single-target gen scope](single-target-gen-scope.md) · [Stale main dist baseline](stale-main-dist-baseline.md) · [Disabled-target diagnosis](disabled-target-diagnosis.md)
@@ -29,6 +33,7 @@
 - [Ghosts'n Goblins #292](gng-292.md) — RAM-exact: set_periodic_int an exact round-ending timer; cycle divide depends on round length; devcb lines synchronize
 - [Gauntlet #296](gauntlet-296.md) — RAM-exact (and marble): quantum window outlasts expiry until a timer; due timers fire through the presentation hold; armed timer aborts only as head
 - [RAM and pictures #300](ram-and-pictures-300.md) — continues in #303; oracle address shift; MC6845 re-base; soft reset; held CPUs last; synchronized-work timer lead; devcb defaults, valued set_inputline, MCU reset sync (Namco four exact); qix floor
+- [Exact ties #309](exact-ties-309.md) — a timer inside a cycle fires before it (timers lead under a perfect quantum); precise delivery; first vblank end ends nothing (no round, no events); rounds compared to the attosecond: window rounds cross line ends, perfect_quantum cuts no slice, an exact timer 1 as past the base gets its own round; hosted MCU callbacks bound twice; `get_card_device()`; c64 disk+tape and smkart RAM-exact (1541 cycle lead, DSP-1 after board CPUs, precise timers fire at next round start)
 - [RAM and pictures #303](ram-and-pictures-303.md) — rest in #307 (typed keys one frame later); diverge --list/--around, hosted taps (bmcu:mcu); sync drains only due work, exact work bound, NMI kept under HALT, soft reset as zero timer; simpsons sortlayers template + MAME zoom steps; pacman vector write cleared IRQ (removed); write-only share dump artifact; --watch PCs; junglek indexed &=, arkanoid MCU own-line sync, carnival hblank, bzone exact from_hz product + ahead-branch anchor
 - [MAME scheduler synchronize](mame-scheduler-synchronize.md) · [Hosted MCUs in the round (#222)](hosted-mcus-in-round-222.md) · [Perfect-quantum device access](perfect-quantum-device-access.md) · [Mid-instruction timer order](mid-instruction-timer-order.md)
 - [Device clock vs beam](device-clock-vs-beam.md) · [Device clock lead #254](device-clock-lead-254.md) · [In-slice cycles #254](in-slice-cycles-254.md) · [Device machine time](device-machine-time.md) · [total_cycles mid-instruction](total-cycles-mid-instruction.md)
@@ -45,9 +50,11 @@
 - [Epic 178 closed](epic-178-closed.md) · [Unresolved-call census (#178)](unresolved-call-census-178.md) · [CPU cores #249](cpu-cores-249.md) · [68705 generated (#176)](m68705-generated-176.md) · [Closure pool #265](closure-pool-265.md)
 
 ## Performance
+- [Speed #309](speed-309.md) — local matrix pass ≠ CI floors; diff against a main worktree with --cpu-prof; card-scope bindings, hi/lo attotime, flat timer list, sound_stream object ref
 - [Interpreter share is the budget](interpreter-share-is-the-budget.md) · [Emulation hot paths](emulation-hot-paths.md) · [Runtime cost of declared types](runtime-cost-of-declared-types.md) · [Dictionary-mode call tables](dictionary-mode-call-tables.md) · [SNES speed #174](snes-speed-174.md)
 
 ## Sound
+- [Sound #309](sound-309.md) — chips were right; mix-stage causes; netlist I/O and startup rules from source; all six netlists the same samples via `levels --solves`; legacy gate shortcut removed; hosted finders through host finder (kungfum SINH)
 - [Sound #298](sound-298.md) — -wavwrite is pre-effect, one channel per speaker input; fold tools; inliner value-param width (68000 set_8xh)
 - [Sound #242](sound-242.md) · [Sound mix #234](sound-mix-234.md) · [Sound fidelity #194](sound-fidelity-194.md) · [Board sound vs app sound](board-sound-vs-app-sound.md) · [Audio engine placement](audio-engine-placement.md) · [Worklet backlog latency](worklet-backlog-latency.md)
 - [DAC width from MAME](dac-width-from-mame.md) · [Discrete graph lowering](discrete-graph-lowering.md) · [DISCRETE compile #236](discrete-compile-236.md) · [Netlist native-rate inputs](netlist-native-rate-inputs.md) · [Samples #228](samples-228.md) · [Sample sets #206](sample-sets-206.md)

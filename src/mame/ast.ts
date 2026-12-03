@@ -266,7 +266,7 @@ function parseMameSourceOnce(file: string, source: string): MameTranslationUnit 
   }
 
   const memberMacroRe =
-    /\b(INTERRUPT_GEN_MEMBER|TIMER_CALLBACK_MEMBER|TIMER_DEVICE_CALLBACK_MEMBER|IRQ_CALLBACK_MEMBER|TILEMAP_MAPPER_MEMBER|TILE_GET_INFO_MEMBER|K051960_CB_MEMBER|K052109_CB_MEMBER|K053246_CB_MEMBER|QUICKLOAD_LOAD_MEMBER|SNAPSHOT_LOAD_MEMBER|DEVICE_IMAGE_LOAD_MEMBER|DEVICE_IMAGE_UNLOAD_MEMBER|INPUT_CHANGED_MEMBER)\s*\(\s*(\w+)::(\w+)\s*\)\s*\{/g;
+    /\b(INTERRUPT_GEN_MEMBER|TIMER_CALLBACK_MEMBER|TIMER_DEVICE_CALLBACK_MEMBER|IRQ_CALLBACK_MEMBER|TILEMAP_MAPPER_MEMBER|TILE_GET_INFO_MEMBER|K051960_CB_MEMBER|K052109_CB_MEMBER|K053246_CB_MEMBER|QUICKLOAD_LOAD_MEMBER|SNAPSHOT_LOAD_MEMBER|DEVICE_IMAGE_LOAD_MEMBER|DEVICE_IMAGE_UNLOAD_MEMBER|INPUT_CHANGED_MEMBER|MC6845_RECONFIGURE|MC6845_BEGIN_UPDATE|MC6845_UPDATE_ROW|MC6845_END_UPDATE|MC6845_ON_UPDATE_ADDR_CHANGED)\s*\(\s*(\w+)::(\w+)\s*\)\s*\{/g;
   while ((fm = memberMacroRe.exec(masked)) !== null) {
     const braceStart = masked.indexOf('{', fm.index + fm[0].length - 1);
     const braceEnd = matchPair(masked, braceStart, '{', '}');
@@ -691,6 +691,19 @@ export function memberMacroParameters(name: string): string {
   if (name === 'DEVICE_IMAGE_LOAD_MEMBER' || name === 'DEVICE_IMAGE_UNLOAD_MEMBER') return 'device_image_interface &image';
   // A port field's PORT_CHANGED_MEMBER: the NES Zapper arms its trigger timer
   // here, and reads the timer rather than the button.
+  // mc6845.h's delegate signatures: the CRTC calls these for each frame and
+  // each raster row, and the driver's row callback draws the picture.
+  if (name === 'MC6845_RECONFIGURE') {
+    return 'int width, int height, const rectangle &visarea, attoseconds_t frame_period';
+  }
+  if (name === 'MC6845_BEGIN_UPDATE' || name === 'MC6845_END_UPDATE') {
+    return 'bitmap_rgb32 &bitmap, const rectangle &cliprect';
+  }
+  if (name === 'MC6845_UPDATE_ROW') {
+    return 'bitmap_rgb32 &bitmap, const rectangle &cliprect, uint16_t ma, uint8_t ra, ' +
+      'uint16_t y, uint8_t x_count, int8_t cursor_x, int de, int hbp, int vbp';
+  }
+  if (name === 'MC6845_ON_UPDATE_ADDR_CHANGED') return 'int address, int strobe';
   if (name === 'INPUT_CHANGED_MEMBER') return 'ioport_field &field, u32 param, ioport_value oldval, ioport_value newval';
   return 'int param';
 }

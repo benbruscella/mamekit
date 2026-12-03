@@ -224,7 +224,7 @@ export interface GeneratedDeviceExecutionContext {
   /** MAME `scheduler().synchronize(callback, parameter)`; `''` only ends the slice (execute.ts generatedSynchronize). */
   synchronize(callback: string, parameter: unknown): number;
   /** C arithmetic promoted to 64 bits by a literal too wide for a double. */
-  wide(operator: string, left: unknown, right: unknown): unknown;
+  wide(operator: string, left: unknown, right: unknown, signed?: boolean): unknown;
   /** MAME's bitswap over a value that may be 64 bits wide (execute.ts generatedBitswap). */
   bitswap(value: unknown, ...bits: unknown[]): number;
   /** The low 32 bits of a `wide` answer, before a 32-bit-or-narrower store (execute.ts generatedLow32). */
@@ -302,6 +302,8 @@ export interface GeneratedDeviceDefinition {
    * `is_filetype`), as the C64's quickload reads a .prg.
    */
   imageInterface?: true;
+  /** `sound_stream_update` reads `machine().time()`: see device-compiler.ts. */
+  streamReadsTime?: true;
   allocations?: Record<string, GeneratedDeviceDefinition>;
   construct?: string;
   /**
@@ -478,6 +480,8 @@ export interface Device {
   needsTick?(): boolean;
   /** Seconds until the soonest armed timer of this device or one inside it fires. */
   untilNextTimer?(): number;
+  /** untilNextTimer() without noting which timer it was (IrDevice.soonestExpiry), for a board asking every round. */
+  soonestExpiry?(): number;
   /** Gives up the exact expiries timers armed at power-on took from a board whose rounds turn out not to end at timers. */
   dropArmedExactTimes?(): void;
   /** The armed timer due soonest (IrDevice.soonestTimer): its exact expiry, and re-anchoring its countdown to it. */
@@ -486,6 +490,12 @@ export interface Device {
   runCycles?(cycles: number): number;
   /** device_execute_interface::total_cycles(), mid-slice included. */
   totalCyclesNow?(): number;
+  /**
+   * Every numeric member of this device and the devices inside it, each
+   * under its own tag: what MAME registers as save items by the same names
+   * (`mamekit diverge --state`).
+   */
+  namedMembers?(tag: string): { tag: string; name: string; values: ArrayLike<number> }[];
   /** The processors inside the card a slot mounted (IrDevice.nestedProcessors). */
   nestedProcessors?(): { tag: string; device: Device }[];
   /** MAME `apply_suspend_changes` for this device, at the start of a round. */
@@ -537,10 +547,13 @@ export interface Device {
   streams?(): readonly IrSoundStream[];
   /** The rate the device passed to `stream_alloc`, once it has started. */
   streamRate?(): number | undefined;
+  streamReadsTime?(): boolean;
   arity(name: string): number;
   parameters(name: string): readonly string[];
   signalNames(): readonly string[];
   on(signal: string, listener: DeviceCallbackListener, slot?: number): Device;
+  /** Whether the signal's devcb (its whole port, or bit `slot`) already has a listener. */
+  listening?(signal: string, slot?: number): boolean;
   bindCall(
     name: string,
     listener: (...args: any[]) => unknown,
@@ -852,6 +865,11 @@ export function setGeneratedTimerArmExact(exact: (() => ExactAttotime | undefine
  * (IrTimer.adjust).
  */
 let timerDelivery = 0;
+/**
+ * Moves whenever a device allocates a timer or composes a child, so every
+ * device's flattened timer list (IrDevice.allTimers) knows to be rebuilt.
+ */
+let timerTopology = 0;
 let timerDeliveryOpen = false;
 
 /** The board starts handing device time to its devices (see timerDelivery). */
@@ -999,6 +1017,64 @@ const SUSPEND_REASON_TRIGGER = 0x0008;
  * strictly before that point; one due exactly there fires after the access.
  */
 let timerDeliveryExclusive = false;
+
+/**
+ * The delivery is one whole cycle of a processor MAME steps a cycle at a
+ * time, given to the timers before the cycle runs: the ones due strictly
+ * inside it fire, and nothing is "due within the clocks' rounding". The
+ * clocks here are sums of whole-attosecond periods and agree with MAME's to
+ * well under a picosecond, and the cases that matter are that close: a C64
+ * datassette's 44.1 kHz read timer fell 7 ps after the start of a cycle, was
+ * taken as due at it, and the tape's interrupt came an instruction early.
+ */
+let timerDeliveryPrecise = false;
+
+/** What is left of a timer below which a precise delivery calls it due exactly at its end. */
+const PRECISE_TIMER_TOLERANCE_SECONDS = 1e-13;
+
+/** Run `run` as the delivery of a cycle about to run (see timerDeliveryPrecise). */
+export function withPreciseTimerDelivery<T>(run: () => T): T {
+  const outer = timerDeliveryPrecise;
+  timerDeliveryPrecise = true;
+  try {
+    return run();
+  } finally {
+    timerDeliveryPrecise = outer;
+  }
+}
+
+/**
+ * Where the delivery ends, in total attoseconds, when the board knows it
+ * exactly. A timer held exactly then counts what is left of it from there
+ * rather than from its countdown in seconds, which a cycle's delivery after
+ * another's leaves a few attoseconds off: the 1541's GCR decoder raised its
+ * byte-ready line on a drive cycle's very boundary, a countdown just below
+ * zero fired it in the cycle before, and the drive left its wait a loop
+ * early (#309).
+ */
+let timerDeliveryEndAttos: bigint | undefined;
+
+/** Run `run` as a delivery that ends exactly at `endAttos` (see timerDeliveryEndAttos). */
+export function withExactTimerDeliveryEnd<T>(endAttos: bigint | undefined, run: () => T): T {
+  const outer = timerDeliveryEndAttos;
+  timerDeliveryEndAttos = endAttos;
+  try {
+    return run();
+  } finally {
+    timerDeliveryEndAttos = outer;
+  }
+}
+
+/**
+ * Told of every device timer as its callback is about to run: the device's
+ * tag, the callback's name and its parameter. Set while a run is traced
+ * (GeneratedBoard.traceCore) and never otherwise.
+ */
+let timerTrace: ((tag: string, callback: string, parameter: number) => void) | undefined;
+
+export function setGeneratedTimerTrace(trace: typeof timerTrace): void {
+  timerTrace = trace;
+}
 
 /** Run `run` as a catch-up's delivery (see timerDeliveryExclusive). */
 export function withExclusiveTimerDelivery<T>(run: () => T): T {
@@ -1424,9 +1500,14 @@ class IrTimer {
   tick(seconds: number, callback: (parameter: number) => void): void {
     if (!Number.isFinite(this.remainingSeconds)) return;
     if (this.creditedDelivery !== timerDelivery) this.remainingSeconds -= seconds;
+    if (timerDeliveryEndAttos !== undefined && this.exactExpiry) {
+      const due = this.exactDueAttos();
+      if (due !== undefined) this.remainingSeconds = Number(due - timerDeliveryEndAttos) * 1e-18;
+    }
     // Every armed timer comes through here once per round, and on a board with
     // a per-cycle timer that is tens of thousands of times a frame.
-    const tolerance = this.exactExpiry ? EXACT_TIMER_TOLERANCE_SECONDS : TIMER_NOW_TOLERANCE_SECONDS;
+    const tolerance = this.exactExpiry ? EXACT_TIMER_TOLERANCE_SECONDS
+      : timerDeliveryPrecise ? PRECISE_TIMER_TOLERANCE_SECONDS : TIMER_NOW_TOLERANCE_SECONDS;
     if (this.remainingSeconds > tolerance - timerHeadroomSeconds) return;
     let firings = 0;
     // Due within the clocks' rounding is due: MAME fires a timer whose expiry
@@ -1436,7 +1517,7 @@ class IrTimer {
     // A catch-up's delivery ends at the processor's access, and a timer due
     // exactly there fires after it (City Fighter IV's VRC4 IRQ counter ticks
     // on whole cycles and was taken an instruction early, #184).
-    const due = (timerDeliveryExclusive ? -tolerance : tolerance) - timerHeadroomSeconds;
+    const due = (timerDeliveryExclusive || timerDeliveryPrecise ? -tolerance : tolerance) - timerHeadroomSeconds;
     while (this.remainingSeconds <= due) {
       if (++firings > 65_536) throw new Error('generated device timer exceeded 65536 firings');
       const overshoot = -this.remainingSeconds;
@@ -2020,6 +2101,7 @@ class IrDevice implements Device {
         const timer = new IrTimer(() => this.bindings.calls?.['machine().time']?.() ?? NaN);
         this.timers.set(name, { timer, callback: specification.callback });
         this.timerEntries.push({ name, timer, callback: specification.callback });
+        timerTopology++;
         return timer;
       };
       this.members[specification.member] = specification.count
@@ -2746,6 +2828,7 @@ class IrDevice implements Device {
       const childDefinition = definition.slot.options[option];
       if (childDefinition) {
         const cartSpace = definition.slot.install?.space;
+        timerTopology++;
         const child = this.slotChild = new IrDevice(childDefinition, clock, {
           ...resourceOptions,
           owner: this.members.this,
@@ -2800,6 +2883,12 @@ class IrDevice implements Device {
         this.members[definition.slot.member] = 0;
         this.bindings.calls!.get_card_device = () => 0;
       }
+      // device_slot_interface::get_card_device() is asked from outside too:
+      // the Spectrum's driver sends an odd port to the expansion card only
+      // `if (m_exp->get_card_device())`. Unanswered there it read as no card,
+      // every such port floated, and Manic Miner's probe of port 0x1f found
+      // no Kempston interface where MAME's default card answers.
+      this.hostedSurface.get_card_device = (() => this.bindings.calls!.get_card_device!()) as (...args: never[]) => unknown;
     }
 
     // Devices this one is built out of, as its device_add_mconfig declares.
@@ -2851,6 +2940,7 @@ class IrDevice implements Device {
           } : {}),
         });
         this.children.push(instance);
+        timerTopology++;
         this.childSpecs.push(child);
         const callable: Record<string, unknown> = Object.fromEntries(
           instance.methodNames().map(name => [
@@ -3084,7 +3174,13 @@ class IrDevice implements Device {
         entry.fire = fire;
       }
       try {
-        timer.tick(seconds, fire);
+        if (timerTrace && entry.callback) {
+          const traced = fire;
+          const name = entry.callback;
+          timer.tick(seconds, parameter => { timerTrace?.(this.ownTag, name, parameter); traced(parameter); });
+        } else {
+          timer.tick(seconds, fire);
+        }
       } catch (error) {
         if (error instanceof Error && error.message.includes('firings')) {
           throw new Error(`${this.definition.type} timer ${entry.name}: ${error.message}`, { cause: error });
@@ -3146,6 +3242,55 @@ class IrDevice implements Device {
 
   soonestTimer(): IrTimer | undefined {
     return this.soonestFound;
+  }
+
+  namedMembers(tag: string): { tag: string; name: string; values: ArrayLike<number> }[] {
+    const own = this.ownTag || tag;
+    const found: { tag: string; name: string; values: ArrayLike<number> }[] = [];
+    for (const [name, value] of Object.entries(this.members)) {
+      const values = namedMemberValues(value);
+      if (values) found.push({ tag: own, name, values });
+      else for (const field of namedStructFields(name, value)) found.push({ tag: own, ...field });
+    }
+    for (const child of this.children) found.push(...child.namedMembers(child.ownTag));
+    if (this.slotChild) found.push(...this.slotChild.namedMembers(this.slotChild.ownTag));
+    return found;
+  }
+
+  /** Every timer of this device and the devices inside it, as of `timerListTopology`. */
+  private timerList: IrTimer[] = [];
+  private timerListTopology = -1;
+
+  private allTimers(): IrTimer[] {
+    if (this.timerListTopology !== timerTopology) {
+      const list: IrTimer[] = [];
+      const collect = (device: IrDevice): void => {
+        for (const entry of device.timerEntries) list.push(entry.timer);
+        for (const child of device.children) collect(child);
+        if (device.slotChild) collect(device.slotChild);
+      };
+      collect(this);
+      this.timerList = list;
+      this.timerListTopology = timerTopology;
+    }
+    return this.timerList;
+  }
+
+  /**
+   * untilNextTimer()'s answer, over a flat list of the same timers and without
+   * noting which one it was. A board on a perfect quantum asks every round:
+   * the C64 with its 1541 a million times a second, and walking the device
+   * tree for it (ports, slots and PLA among them, none with a timer) cost the
+   * C64 a fifth of its speed.
+   */
+  soonestExpiry(): number {
+    let soonest = Infinity;
+    const timers = this.allTimers();
+    for (let index = 0; index < timers.length; index++) {
+      const until = timers[index]!.untilExpiry();
+      if (until < soonest) soonest = until;
+    }
+    return soonest;
   }
 
   untilNextTimer(): number {
@@ -3472,6 +3617,10 @@ class IrDevice implements Device {
     return this.soundStreams;
   }
 
+  streamReadsTime(): boolean {
+    return this.definition.streamReadsTime === true;
+  }
+
   streamRate(): number | undefined {
     const rate = Number(this.members.__stream_rate);
     return rate > 0 ? rate : undefined;
@@ -3538,6 +3687,16 @@ class IrDevice implements Device {
 
   signalNames(): readonly string[] {
     return [...this.listeners.keys()];
+  }
+
+  listening(signal: string, slot?: number): boolean {
+    const group = this.listeners.get(signal);
+    if (!group?.length) return false;
+    const channels = slot === undefined
+      ? group.find(candidate => candidate.length === 1) ?? group[0]!
+      : group.find(candidate => candidate.length > 1 && slot < candidate.length)
+        ?? group[0]!;
+    return (channels[slot ?? 0]?.length ?? 0) > 0;
   }
 
   on(signal: string, listener: DeviceCallbackListener, slot?: number): Device {
@@ -6280,4 +6439,56 @@ function parameterNarrowing(parameter: string): ((value: number) => number) | un
   if (type === 'u16' || type === 'uint16_t' || type === 'unsigned short') return value => value & 0xffff;
   if (type === 's16' || type === 'int16_t' || type === 'short') return value => value << 16 >> 16;
   return undefined;
+}
+
+/**
+ * A member as numbers, when it is some: a scalar, a flag, a typed array or an
+ * array of numbers. Objects, delegates and the like have no counterpart in a
+ * MAME save item and are left out.
+ */
+export function namedMemberValues(value: unknown): ArrayLike<number> | undefined {
+  if (typeof value === 'number') return [value];
+  if (typeof value === 'boolean') return [value ? 1 : 0];
+  if (ArrayBuffer.isView(value) && !(value instanceof DataView)) return value as unknown as ArrayLike<number>;
+  if (Array.isArray(value) && value.length > 0 && value.every(item => typeof item === 'number' || typeof item === 'boolean')) {
+    return value.map(Number);
+  }
+  return undefined;
+}
+
+const plainObject = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+
+/**
+ * A struct member's numeric fields, named as MAME's save items name them:
+ * `cur_live.bit_counter` for a struct, and for an array of structs one item a
+ * field holding every element's value in turn (`STRUCT_MEMBER`). One level
+ * of nesting is followed; a field that is not numbers is left out.
+ */
+export function namedStructFields(name: string, value: unknown): { name: string; values: ArrayLike<number> }[] {
+  const found: { name: string; values: ArrayLike<number> }[] = [];
+  if (plainObject(value)) {
+    for (const [field, inner] of Object.entries(value)) {
+      const values = namedMemberValues(inner);
+      if (values) found.push({ name: `${name}.${field}`, values });
+      else if (plainObject(inner)) {
+        for (const [deeper, innermost] of Object.entries(inner)) {
+          const nested = namedMemberValues(innermost);
+          if (nested) found.push({ name: `${name}.${field}.${deeper}`, values: nested });
+        }
+      }
+    }
+  } else if (Array.isArray(value) && value.length > 0 && value.every(plainObject)) {
+    for (const field of Object.keys(value[0] as Record<string, unknown>)) {
+      const all: number[] = [];
+      let numeric = true;
+      for (const element of value as Record<string, unknown>[]) {
+        const values = namedMemberValues(element[field]);
+        if (!values) { numeric = false; break; }
+        for (let index = 0; index < values.length; index++) all.push(Number(values[index]));
+      }
+      if (numeric) found.push({ name: `${name}.${field}`, values: all });
+    }
+  }
+  return found;
 }

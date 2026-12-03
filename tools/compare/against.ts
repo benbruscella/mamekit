@@ -10,18 +10,33 @@
  *   --titles a,b,c       several titles of one machine, one run each
  *   --survey             one title per cartridge board (a console's slot types)
  *   --frames 600,1500    our frames whose pictures are compared (default 600)
- *   --search N           try MAME offsets -N..N and keep the best for the run (default 2)
+ *   --search N           try MAME offsets -N..N (default 2); the run is read at 0 unless
+ *                        another offset has more frames exact
  *   --offset K           compare against MAME frame + K only
+ *   --settled-offset K   read the pictures at MAME frame + K, an offset already settled (the
+ *                        scenario's no-input run's); every offset is still captured, so
+ *                        MAME's side is the run --search gives
  *   --input none|start|contract
  *                        no input (the default, bar a console title), Start held
  *                        6 frames every 300 from frame 300 (a console title's
  *                        default), or the contract scenario's own actions
  *   --scenario <id>      the contract scenario to boot and, with --input contract, replay
  *   --ram [cpu:a-b,...]  dump RAM every frame on both sides; with no ranges, every
- *                        RAM range the generated board maps (repeatable, hex)
+ *                        RAM range the generated board maps (repeatable, hex), and where
+ *                        its main processor maps none, the members both sides hold under
+ *                        one name (MAME's save items: m_videoram, a RAM device's bytes)
  *   --ram-frames a-b[/n] which frames to dump (default 1 to the last compared frame)
  *   --io cpu:a-b[:r|w|rw]  tap bus accesses in a range on both sides (repeatable, hex)
  *   --io-frames a-b      the frames to tap (required with --io)
+ *   --events-frames a-b  write what our core did in these frames (timers, input
+ *                        lines, interrupt acknowledges, VBLANK) as the
+ *                        instrumented MAME writes its own, for `diverge --events`
+ *   --draws-frames a-b   write every gfx element and tilemap draw of these
+ *                        frames, for `diverge --draws`
+ *   --state-frames a-b   write every member of the machine at these frames, on
+ *                        both sides, for `mamekit diverge --state`. MAME's side
+ *                        needs the instrumented build (--mame, docs/MAME.md);
+ *                        its frames are these plus --io-offset
  *   --io-watch cpu[,cpu] log each named processor's PC with every tapped access (repeatable)
  *   --io-offset K        tap MAME's frames a+K..b+K (a board that boots out of step)
  *   --audio              record MAME's sound too (-wavwrite) and compare it with
@@ -70,9 +85,9 @@ import { reportRoot } from './paths.ts';
 import { describeOverlay, runtimeOverlay } from './overlay.ts';
 import type { ShellConfig } from '../../src/runtime/shell.ts';
 import { compareInputs, compareIo, comparePictures, compareRam, sideBySide, writePng } from './compare.ts';
-import { luaScriptPath, mameArguments, oracleScriptPath, watchScriptPath, mameFrames, mamekitIdentity, politeCommand, projectRoot, resolveMame, romPaths, runMame, samplesDir, writeLuaPlan, type Politeness } from './mame-side.ts';
+import { itemsScriptPath, luaScriptPath, mameArguments, oracleScriptPath, watchScriptPath, mameFrames, mamekitIdentity, politeCommand, projectRoot, resolveMame, romPaths, runMame, samplesDir, writeLuaPlan, type Politeness } from './mame-side.ts';
 import { differingCapture, mameCacheKey, markUncacheable, restoreMame, setFiles, storeMame, uncacheable } from './mame-cache.ts';
-import { boardRam, boardWriteOnly, parseIoTap, parseRanges, ramFrames, type InputMode, type OraclePlan, type OracleTitle, type OursBoot, type RamPlan } from './plan.ts';
+import { boardRam, boardRamByName, boardWriteOnly, parseIoTap, parseRanges, ramFrames, type InputMode, type OraclePlan, type OracleTitle, type OursBoot, type RamPlan } from './plan.ts';
 import { compareStereo, readPcm16WavChannels, type StereoComparison } from './stereo-plan.ts';
 import { readMameWavForListener } from './mame-wav.ts';
 import { gradeRun, pickSurveyTitles, surveyGroups, type AudioComparison, type RunReport, type SurveyEntry } from './report.ts';
@@ -97,8 +112,8 @@ if (childAt >= 0) {
 
 // --- options ---------------------------------------------------------------
 const argv = process.argv.slice(2);
-const valued = new Set(['--titles', '--frames', '--search', '--offset', '--input', '--scenario', '--ram-frames',
-  '--io', '--io-frames', '--io-offset', '--io-watch', '--jobs', '--limit', '--dist', '--runtime', '--levels', '--mame', '--mame-src', '--timeout', '--out']);
+const valued = new Set(['--titles', '--frames', '--search', '--offset', '--settled-offset', '--input', '--scenario', '--ram-frames',
+  '--io', '--io-frames', '--io-offset', '--io-watch', '--state-frames', '--events-frames', '--draws-frames', '--jobs', '--limit', '--dist', '--runtime', '--levels', '--mame', '--mame-src', '--timeout', '--out']);
 const positional: string[] = [];
 const options = new Map<string, string[]>();
 for (let index = 0; index < argv.length; index++) {
@@ -133,6 +148,8 @@ const search = Number(option('--search') ?? 2);
 const offsets = option('--offset') !== undefined
   ? [Number(option('--offset'))]
   : Array.from({ length: search * 2 + 1 }, (_, index) => index - search);
+const settledOffset = option('--settled-offset') !== undefined && offsets.includes(Number(option('--settled-offset')))
+  ? Number(option('--settled-offset')) : undefined;
 const comparedFrames = (option('--frames') ?? '600').split(',').map(Number).filter(frame => frame > 0).sort((a, b) => a - b);
 
 const mame = resolveMame(mameSrc, option('--mame'));
@@ -143,6 +160,10 @@ const config = JSON.parse(readFileSync(join(outputDir.dir, 'config.json'), 'utf8
 // compared at MAME's resolution, the factor read from MAME's own facts.
 const listed = cachedListXmlMachine(mame, config.game);
 const pictureScale = (listed && scaledScreen(config.board.screen, primaryDisplay(listed))) ?? 1;
+// A vector screen has no pixels of its own: MAME's snapshot takes a size from
+// its render target (Asteroids 1045x789, Battlezone 581x401), and ours draws
+// the board's. MAME is told to snapshot at ours, so the two can be counted.
+const vectorScreen = (listed && primaryDisplay(listed))?.type === 'vector';
 
 function locateTarget(game: string): { dir: string; category: string } {
   for (const category of ['arcade', 'consoles', 'computers']) {
@@ -173,6 +194,9 @@ interface RunRequest {
   scenario?: string;
   ram?: RamPlan;
   io?: OraclePlan['io'];
+  state?: OraclePlan['state'];
+  events?: OraclePlan['events'];
+  draws?: OraclePlan['draws'];
   grade?: boolean;
   audio?: boolean;
 }
@@ -205,7 +229,7 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
   const dir = join(reportRoot, 'work', `${target}-${safeKey}-${process.pid}`);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  const last = Math.max(...request.frames, request.ram?.to ?? 0, request.io?.to ?? 0);
+  const last = Math.max(...request.frames, request.ram?.to ?? 0, request.io?.to ?? 0, request.state?.to ?? 0, request.events?.to ?? 0, request.draws?.to ?? 0);
   const plan: OraclePlan = {
     target: target!,
     ...(request.title ? { title: request.title } : {}),
@@ -215,6 +239,9 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
     input: request.input,
     ...(request.ram ? { ram: request.ram } : {}),
     ...(request.io ? { io: request.io } : {}),
+    ...(request.state ? { state: request.state } : {}),
+    ...(request.events ? { events: request.events } : {}),
+    ...(request.draws ? { draws: request.draws } : {}),
     ...(request.grade ? { grade: true } : {}),
     ...(option('--levels') ? { levels: Number(option('--levels')) } : {}),
     last,
@@ -259,12 +286,14 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
   }
   if (!bootText) {
     if (!flag('--keep')) rmSync(dir, { recursive: true, force: true });
+    // Ours never reached its first frame: say why, where a run is printed.
+    if (!quiet) printRun(key, report);
     return report;
   }
   const boot = JSON.parse(bootText) as OursBoot;
   // MAME dumps, and the comparison reads, only what our side dumped.
-  if (request.ram && boot.ramCpus) {
-    request.ram = { ...request.ram, cpus: boot.ramCpus };
+  if (request.ram && (boot.ramCpus || boot.ramItems)) {
+    request.ram = { ...request.ram, ...(boot.ramCpus ? { cpus: boot.ramCpus } : {}), ...(boot.ramItems ? { items: boot.ramItems } : {}) };
     plan.ram = request.ram;
   }
 
@@ -274,6 +303,10 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
   // full length again: MAME runs as many frames as ours did.
   writeLuaPlan(join(dir, 'mame-plan.lua'), dir, boot.timeline, frames, { ...plan, last: Math.max(plan.last, report.ours.frames) });
   const args = mameArguments(config, outputDir.category, boot, boot.software, mameSrc, dir, politeness, oracleScriptPath(plan));
+  if (vectorScreen) {
+    const turned = boot.rotate === 90 || boot.rotate === 270;
+    args.push('-snapsize', turned ? `${boot.height}x${boot.width}` : `${boot.width}x${boot.height}`);
+  }
   if (request.audio) args.push('-wavwrite', join(dir, 'mame.wav'));
   // What to type to see the same run by hand, less this run's private directories.
   const shown: string[] = [];
@@ -282,6 +315,11 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
     shown.push(args[index] === '' ? '""' : /[\s;]/.test(args[index]!) ? `'${args[index]}'` : args[index]!);
   }
   report.mameCommand = `$MAME_BIN ${shown.join(' ')}`;
+  // The instrumented build writes its state files where it is told (docs/MAME.md).
+  if (request.state) {
+    process.env.MAMEKIT_STATE = dir;
+    process.env.MAMEKIT_STATE_FRAMES = `${request.state.from + (request.state.offset ?? 0)}-${request.state.to + (request.state.offset ?? 0)}`;
+  }
   const ran = await mameSide(args, dir, boot);
   if (ran.cached) report.mameCached = ran.cached;
   const mameError = readText(join(dir, 'mame-error.txt')) ??
@@ -289,7 +327,7 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
   if (mameError) report.mameError = mameError.slice(0, 400);
 
   const imageDir = join(reportRoot, target!, safeKey);
-  const pictures = comparePictures(dir, request.frames, offsets, { ...boot, scale: pictureScale });
+  const pictures = comparePictures(dir, request.frames, offsets, { ...boot, scale: pictureScale }, settledOffset);
   if (pictures.results.some(result => result.pixels !== undefined || result.size)) {
     mkdirSync(imageDir, { recursive: true });
     const images: string[] = [];
@@ -306,6 +344,8 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
       offset: pictures.offset,
       ...(pictureScale !== 1 ? { scale: pictureScale } : {}),
       tied: pictures.tied,
+      ...(settledOffset !== undefined ? { settled: true as const } : {}),
+      ...(pictures.fewest ? { fewest: pictures.fewest } : {}),
       byOffset: pictures.byOffset,
       frames: pictures.results,
       exact,
@@ -344,7 +384,9 @@ async function runOne(request: RunRequest, quiet = false): Promise<RunReport> {
 /** The script text a run is keyed by: oracle.lua, and the watch wrapper when the run names it. */
 function scriptText(args: string[]): string {
   const oracle = readFileSync(luaScriptPath, 'utf8');
-  return args.includes(watchScriptPath) ? `${oracle}\n${readFileSync(watchScriptPath, 'utf8')}` : oracle;
+  // The items wrapper runs the watch wrapper when the plan watches, so a run's text is every script it can reach.
+  const wrappers = args.includes(itemsScriptPath) ? [itemsScriptPath, watchScriptPath] : args.includes(watchScriptPath) ? [watchScriptPath] : [];
+  return [oracle, ...wrappers.map(path => readFileSync(path, 'utf8'))].join('\n');
 }
 
 async function mameSide(args: string[], dir: string, boot: OursBoot): Promise<{ status: number | null; output: string; cached?: string }> {
@@ -360,7 +402,7 @@ async function mameSide(args: string[], dir: string, boot: OursBoot): Promise<{ 
   const skipped = uncacheable(mame.version)[target!];
   const useCache = !flag('--no-mame-cache') && !skipped;
   if (useCache && !flag('--refresh-mame') && !flag('--verify-mame')) {
-    const kept = restoreMame(mame.version, target!, key, dir);
+    const kept = await restoreMame(mame.version, target!, key, dir);
     if (kept) return { ...kept, cached: kept.recordedAt };
   }
   const ran = await runMame(mame.binary, args, dir, politeness, timeoutMs);
@@ -374,7 +416,7 @@ async function mameSide(args: string[], dir: string, boot: OursBoot): Promise<{ 
       return ran;
     }
   }
-  if (finished && useCache) storeMame(mame.version, target!, key, dir, ran);
+  if (finished && useCache) await storeMame(mame.version, target!, key, dir, ran);
   return ran;
 }
 
@@ -427,7 +469,11 @@ function printRun(key: string, report: RunReport): void {
       `${result.frame}: ${result.size ? `size ${result.size}` : result.pixels === undefined ? '-' : result.pixels}`).join('  ');
     const tied = report.pixels.tied.length > 1 ? `, as good at ${report.pixels.tied.map(signed).join(' ')}` : '';
     const scale = report.pixels.scale ? `, at MAME's ${report.pixels.scale}x width` : '';
-    console.log(`  pixels (MAME frame = ours ${signed(report.pixels.offset)}${tied}${scale}): ${frames}`);
+    const settled = report.pixels.settled ? ', settled by the no-input run' : '';
+    // Said, never taken: fewer pixels with no more frames exact is what a still picture gives.
+    const fewest = report.pixels.fewest && Number.isFinite(report.pixels.fewest.pixels)
+      ? `; ${signed(report.pixels.fewest.offset)} would leave ${report.pixels.fewest.pixels} over the run` : '';
+    console.log(`  pixels (MAME frame = ours ${signed(report.pixels.offset)}${settled}${tied}${scale}${fewest}): ${frames}`);
     for (const image of report.pixels.images) console.log(`    ${image}`);
   }
   if (report.ram) {
@@ -437,6 +483,8 @@ function printRun(key: string, report: RunReport): void {
         first.addresses.slice(0, 12).map(entry => `${entry.cpu}:${entry.address} ${hex(entry.mame)}/${hex(entry.ours)}`).join(' ')
         : report.ram.compared === 0 ? 'nothing compared (a side wrote no RAM)'
         : `identical at all ${report.ram.compared} frames compared`));
+    if (report.ram.byName?.length) console.log(`    by member name: ${report.ram.byName.join(', ')}`);
+    if (report.ram.unmatched?.length) console.log(`    not compared, MAME has no save item of that name and size: ${report.ram.unmatched.join(', ')}`);
     const late = comparedFrames.filter(frame => report.ram!.differing[frame] !== undefined)
       .map(frame => `@${frame}: ${report.ram!.differing[frame]}`).join('  ');
     if (late) console.log(`    differing bytes ${late}`);
@@ -516,10 +564,31 @@ function ramRequest(): RamPlan | undefined {
   if (!flag('--ram')) return undefined;
   const given = (options.get('--ram') ?? []).filter(Boolean).map(parseRanges);
   const cpus = given.length ? given : boardRam(config);
-  if (!cpus.length) throw new Error(`${target}'s generated board maps no RAM ranges; name them: --ram <cpu>:<start>-<end>`);
+  // RAM behind a handler is read by member name instead (plan.ts boardRamByName).
+  const members = !given.length && boardRamByName(config);
+  if (!cpus.length && !members) throw new Error(`${target}'s generated board maps no RAM ranges; name them: --ram <cpu>:<start>-<end>`);
   const [range, every] = (option('--ram-frames') ?? `1-${comparedFrames.at(-1)}`).split('/');
   const [from, to] = range!.split('-').map(Number);
-  return { cpus, from: from!, to: to ?? from!, every: Number(every ?? 1), ...(given.length ? {} : { fromBoard: true as const }) };
+  return {
+    cpus, ...(members ? { members: true as const } : {}),
+    from: from!, to: to ?? from!, every: Number(every ?? 1), ...(given.length ? {} : { fromBoard: true as const }),
+  };
+}
+
+function framesOf(name: string): { from: number; to: number } {
+  const [from, to] = option(name)!.split('-').map(Number);
+  return { from: from!, to: to ?? from! };
+}
+
+function eventsRequest(): NonNullable<OraclePlan['events']> {
+  const [from, to] = option('--events-frames')!.split('-').map(Number);
+  return { from: from!, to: to ?? from! };
+}
+
+function stateRequest(): NonNullable<OraclePlan['state']> {
+  const [from, to] = option('--state-frames')!.split('-').map(Number);
+  const offset = Number(option('--io-offset') ?? 0);
+  return { from: from!, to: to ?? from!, ...(offset ? { offset } : {}) };
 }
 
 function ioRequest(): OraclePlan['io'] {
@@ -611,6 +680,9 @@ if (flag('--survey')) {
       ...(option('--scenario') ? { scenario: option('--scenario')! } : {}),
       ...(flag('--ram') ? { ram: ramRequest()! } : {}),
       ...(options.has('--io') ? { io: ioRequest()! } : {}),
+      ...(option('--state-frames') ? { state: stateRequest() } : {}),
+      ...(option('--events-frames') ? { events: eventsRequest() } : {}),
+      ...(option('--draws-frames') ? { draws: framesOf('--draws-frames') } : {}),
       ...(flag('--audio') ? { audio: true } : {}),
     });
     report.runs[titleKey(title)] = run;

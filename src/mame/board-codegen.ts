@@ -63,6 +63,12 @@ function boardMemberNames(machine: BoardIr): Map<string, string> {
   for (const bank of machine.execution.banks ?? []) {
     if (bank.member) names.set(bank.member, '');
   }
+  // An optional share finder with nothing mapped is still a member the
+  // handlers name: Juno First runs Tutankham's screen update, which asks
+  // `m_scroll.found()` (false there) before it reads the share.
+  for (const member of machine.execution.unmappedShareFinders ?? []) {
+    names.set(member, memory);
+  }
   for (const input of machine.execution.inputMembers ?? []) {
     names.set(input.member, '');
   }

@@ -17,6 +17,14 @@ import { splitMameArgs } from './ast.ts';
 // attotime.h's `attoseconds_t` is an s64.
 const WIDE_TYPE = /^(?:std::)?(?:u?int64_t|u64|s64|attoseconds_t|(?:unsigned\s+|signed\s+)?long\s+long(?:\s+int)?)$/;
 
+/** Of those, the signed ones: an operation between two of them is `int64_t` arithmetic. */
+const SIGNED_WIDE_TYPE = /^(?:std::)?(?:int64_t|s64|attoseconds_t|(?:signed\s+)?long\s+long(?:\s+int)?)$/;
+
+function isSignedWideType(valueType: string | undefined): boolean {
+  if (!valueType) return false;
+  return SIGNED_WIDE_TYPE.test(valueType.replace(/\b(?:const|volatile)\b/g, '').replace(/&/g, '').trim());
+}
+
 /** A declared type C holds in 64 bits. */
 export function isWideType(valueType: string | undefined): boolean {
   if (!valueType) return false;
@@ -82,6 +90,21 @@ export function markWidePrecision(methods: readonly WideMethod[], scope: WidePre
         : expression.kind === 'cast' ? expression.valueType : undefined;
       return INEXACT.test((type ?? '').replace(/\b(?:const|volatile)\b/g, '').replace(/&/g, '').trim());
     };
+    // Whether a 64-bit operand is `int64_t`: C's operation is signed only
+    // where every 64-bit operand is (an unsigned one converts the other).
+    // Asked only of an operand `wide` has answered true for.
+    const signedWide = (expression: GeneratedExpression): boolean => {
+      switch (expression.kind) {
+        case 'identifier': return isSignedWideType(types.get(expression.name));
+        case 'cast': return expression.valueType ? isSignedWideType(expression.valueType) : signedWide(expression.operand);
+        case 'binary': return expression.signed === true;
+        case 'conditional': return signedWide(expression.whenTrue) && signedWide(expression.whenFalse);
+        case 'assignment': return signedWide(expression.target);
+        // An exact attotime's `m_attoseconds` is attoseconds_t, an s64.
+        case 'member': return expression.attotime === true && expression.property === 'm_attoseconds';
+        default: return false;
+      }
+    };
     const wide = (expression: GeneratedExpression): boolean => {
       switch (expression.kind) {
         case 'number': return !Number.isSafeInteger(expression.value) && Number.isInteger(expression.value);
@@ -97,12 +120,15 @@ export function markWidePrecision(methods: readonly WideMethod[], scope: WidePre
           const left = wide(expression.left);
           const right = wide(expression.right);
           if (!(left || right) || !PROMOTED.has(expression.operator)) return false;
+          // Read before the narrower operand is wrapped in its own type's cast below.
+          const signed = (!left || signedWide(expression.left)) && (!right || signedWide(expression.right));
           // A floating or attotime operand makes it no integer operation at
           // all: the PIT's `m_clock_period * elapsed_cycles` is attotime's
           // operator*, and taken as 64-bit integers the period truncated to 0
           // and Venture's counter timer re-armed for now, forever.
           if (inexact(expression.left) || inexact(expression.right)) return false;
           (expression as { precision?: 64 }).precision = 64;
+          if (signed) (expression as { signed?: true }).signed = true;
           // Not a shift count: that is an ordinary int.
           if (!left) (expression as { left: GeneratedExpression }).left = converted(expression.left);
           if (!right && expression.operator !== '<<' && expression.operator !== '>>') {

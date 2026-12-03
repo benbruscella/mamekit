@@ -21,6 +21,11 @@ export interface RangeSpec {
   write?: string;
   /** shared RAM tag; ranges with the same share alias the same bytes */
   share?: string;
+  /**
+   * RAM that is a device's own storage from an offset on: an `install_ram`
+   * handed a RAM device's `pointer()` (the 48K Spectrum's 0x5b00-0xffff).
+   */
+  deviceStorage?: { tag: string; offset: number };
   /** MAME `.bankr()/.bankw()`: this range is a byte-addressed bank window. */
   bank?: string;
   /** MAME `.umask16(...)`: the data lines this range's handler is wired to. */
@@ -361,10 +366,12 @@ export class Bus {
       // offset-based so mirror images read the same region bytes
       read = (_a, off) => rangeRom[(r.romOffset ?? r.start) + off];
     } else if (r.kind === 'ram') {
-      const bytes = r.share
+      // Storage handed in is its owner's, which saves it (a RAM device's).
+      const handed = (r as InstalledRange).bytes as Uint8Array | undefined;
+      const bytes = handed ?? (r.share
         ? (this.shares[r.share] ??= new Uint8Array(size))
-        : new Uint8Array(size);
-      if (!r.share) this.ram.push(bytes);
+        : new Uint8Array(size));
+      if (!r.share && !handed) this.ram.push(bytes);
       if (dataWidth === 16) {
         const words = new Uint16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength >>> 1);
         read = (_a, off) => littleEndian

@@ -184,6 +184,10 @@ export class DeviceCpu implements Cpu {
   }
 
   /** total_cycles inside a slice: what execute_run has spent of it so far. */
+  namedMembers(tag: string): { tag: string; name: string; values: ArrayLike<number> }[] {
+    return this.device.namedMembers?.(tag) ?? [];
+  }
+
   elapsedCycles(): number {
     return this.target === undefined ? 0 : this.target - this.device.get(this.device.icountMember ?? 'm_icount');
   }

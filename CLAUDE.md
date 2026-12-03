@@ -6,9 +6,10 @@ Read these in order before changing the project:
 2. `docs/ARCHITECTURE.md`
 3. `docs/ENGINEERING.md`
 
-With `docs/TESTING.md` and `docs/CONTRIBUTING.md` (which holds the
-candidate workflow for adding a machine), those are the complete current
-documentation set.
+With `docs/TESTING.md`, `docs/CONTRIBUTING.md` (which holds the
+candidate workflow for adding a machine) and `docs/MAME.md` (the MAME source
+checkout, the stock binary, the instrumented build and how all three move to
+a new MAME release), those are the complete current documentation set.
 
 ## HARD RULES
 
@@ -67,6 +68,16 @@ documentation set.
   `levels <target>` (each sound chip's level over time),
   `help <command>` (options). `compare` says `worse`
   only past a measure's tolerance; `moved` is within it.
+  `trace <target>` (or `trace --all`, once per MAME release) builds the
+  instrumented MAME (`tools/mame-patches`, in a worktree: `MAME_SRC` is never
+  edited). With it, `diverge --state` names the device member that comes to
+  differ and its frame, `--events` the first timer, input line, interrupt
+  acknowledge or VBLANK edge that differs, `--draws` the first sprite or
+  tilemap draw, `--rounds` MAME's scheduler rounds, and `levels --chips`
+  MAME's sound chips one by one. Use these before inferring anything from
+  bus logs or writing a probe. See `docs/MAME.md`.
+  `record`, `compare` and `test:games:matrix` run from a snapshot of `dist`,
+  so building while one runs is safe.
   MAME's side is cached in `.mamekit/mame/`. A full `record`, or any run of
   many MAME processes, needs the user's OK first. See ENGINEERING.md section 7.
 - Node.js 23.6+ runs repository TypeScript directly. `.nvmrc` pins the version

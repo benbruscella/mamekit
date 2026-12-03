@@ -3,10 +3,10 @@
  * traffic and the inputs each side read. Everything here reads files the two runs wrote and nothing else.
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
-import { ramBytesPerFrame, type RamPlan, type TimelineInput } from './plan.ts';
+import { ramBytesPerFrame, ramItemLabel, type RamItem, type RamPlan, type TimelineInput } from './plan.ts';
 
 export interface Picture {
   width: number;
@@ -155,10 +155,18 @@ export interface FrameResult {
 }
 
 /**
- * Every compared frame at every offset, and the offset that leaves the fewest
- * differing pixels over the whole run. One offset for the run, never the best
- * per frame: a frame-by-frame choice would hide a machine running at the
- * wrong speed.
+ * Every compared frame at every offset, and the one offset the run is read at.
+ * One offset for the run, never the best per frame: a frame-by-frame choice
+ * would hide a machine running at the wrong speed.
+ *
+ * The offset is 0 unless another has more frames exact, and then the nearest
+ * such to 0. Fewer differing pixels alone does not move it: a still attract
+ * screen fits two offsets, and Arkanoid's 26,014 pixels at 0 against 26,000 at
+ * +1 chose +1 on nothing (#309). `settled` is an offset already decided, the
+ * scenario's no-input run's: a played run is read there whatever it would
+ * choose itself, since input cannot change the frame a machine boots on, and
+ * a played C64 exact at +1 with its no-input run exact at 0 is one frame late,
+ * not exact.
  *
  * `ours.scale` is how many times wider MAME draws the board's horizontal axis
  * (`scaledScreen`, from MAME's own facts): ours is compared at MAME's
@@ -170,10 +178,13 @@ export function comparePictures(
   frames: readonly number[],
   offsets: readonly number[],
   ours: { width: number; height: number; rotate: number; scale?: number },
+  settled?: number,
 ): {
   offset: number;
   /** Every offset as good as the one kept: a still picture fits several. */
   tied: number[];
+  /** The offset leaving the fewest differing pixels, when it is not the one kept. */
+  fewest?: { offset: number; pixels: number };
   results: FrameResult[];
   /** Every offset tried and its frames, so a later run can be read at a baseline's offset. */
   byOffset: Record<number, FrameResult[]>;
@@ -211,15 +222,21 @@ export function comparePictures(
   });
   const total = (results: FrameResult[]) => results.reduce((sum, result) =>
     sum + (result.pixels ?? Number.MAX_SAFE_INTEGER / 1e6), 0);
-  const ranked = [...offsets].sort((a, b) => Math.abs(a) - Math.abs(b))
-    .map(offset => ({ offset, results: resultsAt(offset) }))
-    .sort((a, b) => total(a.results) - total(b.results));
-  const best = ranked[0] ?? { offset: 0, results: [] };
-  const tied = ranked.filter(candidate => total(candidate.results) === total(best.results))
+  const exactFrames = (results: FrameResult[]) => results.filter(result => result.pixels === 0).length;
+  // Nearest 0 first; the sort is stable, so equals keep that order.
+  const tried = [...offsets].sort((a, b) => Math.abs(a) - Math.abs(b))
+    .map(offset => ({ offset, results: resultsAt(offset) }));
+  const ranked = [...tried].sort((a, b) => exactFrames(b.results) - exactFrames(a.results));
+  const best = tried.find(candidate => candidate.offset === settled) ?? ranked[0] ?? { offset: 0, results: [] };
+  const tied = tried.filter(candidate => total(candidate.results) === total(best.results))
     .map(candidate => candidate.offset).sort((a, b) => a - b);
+  const least = [...tried].sort((a, b) => total(a.results) - total(b.results))[0];
   const pictures = new Map(frames.map(frame => [frame, { mame: mameFor(frame + best.offset), ours: oursFor.get(frame) }]));
-  const byOffset = Object.fromEntries(ranked.map(candidate => [candidate.offset, candidate.results]));
-  return { offset: best.offset, tied, results: best.results, byOffset, pictures };
+  const byOffset = Object.fromEntries(tried.map(candidate => [candidate.offset, candidate.results]));
+  return {
+    offset: best.offset, tied, results: best.results, byOffset, pictures,
+    ...(least && total(least.results) < total(best.results) ? { fewest: { offset: least.offset, pixels: total(least.results) } } : {}),
+  };
 }
 
 export interface RamDifference {
@@ -242,30 +259,84 @@ export interface RamResult {
    * late in a run, whatever phase they boot in.
    */
   nearest: Record<number, { offset: number; bytes: number }>;
+  /** Members compared by name (plan.ts RamItem), and those MAME has no save item of that name and size for. */
+  byName?: string[];
+  unmatched?: string[];
   /** Our first frame whose RAM differs from MAME's, and where. */
   firstDivergence?: { frame: number; mame: number; bytes: number; addresses: RamDifference[] };
 }
 
-function frameChunks(path: string, frames: readonly number[], size: number): Map<number, Uint8Array> {
-  const chunks = new Map<number, Uint8Array>();
-  if (!existsSync(path)) return chunks;
-  const bytes = readFileSync(path);
-  frames.forEach((frame, index) => {
-    if ((index + 1) * size <= bytes.length) chunks.set(frame, bytes.subarray(index * size, (index + 1) * size));
-  });
-  return chunks;
+/**
+ * One side's dump, read a frame at a time. A run's whole dump is near a
+ * gigabyte on CPS-1 (264 KB a frame, 3600 frames), and several runs compare at
+ * once: only the few frames the offsets reach are ever held.
+ */
+class FrameDump {
+  private readonly parts: { fd: number; size: number }[] = [];
+  private readonly index = new Map<number, number>();
+  private readonly held = new Map<number, Buffer>();
+  private readonly size: number;
+  private readonly keep: number;
+
+  /** `files` are a frame's bytes in order: MAME's ranges and its named members are two files. */
+  constructor(files: readonly { path: string; size: number }[], frames: readonly number[], keep: number) {
+    const used = files.filter(file => file.size > 0);
+    this.size = used.reduce((sum, file) => sum + file.size, 0);
+    this.keep = keep;
+    if (!used.length || used.some(file => !existsSync(file.path))) return;
+    const whole = Math.min(...used.map(file => Math.floor(statSync(file.path).size / file.size)));
+    frames.forEach((frame, position) => { if (position < whole) this.index.set(frame, position); });
+    this.parts = used.map(file => ({ fd: openSync(file.path, 'r'), size: file.size }));
+  }
+
+  get(frame: number): Buffer | undefined {
+    const position = this.index.get(frame);
+    if (position === undefined) return undefined;
+    const kept = this.held.get(frame);
+    if (kept) return kept;
+    const bytes = Buffer.allocUnsafe(this.size);
+    let at = 0;
+    for (const part of this.parts) {
+      readSync(part.fd, bytes, at, part.size, position * part.size);
+      at += part.size;
+    }
+    this.held.set(frame, bytes);
+    if (this.held.size > this.keep) this.held.delete(this.held.keys().next().value!);
+    return bytes;
+  }
+
+  close(): void {
+    for (const part of this.parts) closeSync(part.fd);
+  }
 }
 
 /** Where a byte of a frame's dump came from. */
-function addressAt(cpus: RamPlan['cpus'], position: number): { cpu: string; address: number } {
-  for (const cpu of cpus) {
+function addressAt(ram: RamPlan, position: number): { cpu: string; address: number } {
+  for (const cpu of ram.cpus) {
     for (const [start, end] of cpu.ranges) {
       const length = end - start + 1;
       if (position < length) return { cpu: cpu.tag, address: start + position };
       position -= length;
     }
   }
+  // A member read by name: its label stands where a processor's tag does, its offset as the address.
+  for (const item of ram.items ?? []) {
+    if (position < item.bytes) return { cpu: ramItemLabel(item), address: position };
+    position -= item.bytes;
+  }
   return { cpu: '?', address: -1 };
+}
+
+/** The items MAME found a save item for (oracle-items.lua's mame-items.txt: `<index> ok|missing|size <n>`). */
+function matchedItems(dir: string, items: readonly RamItem[]): boolean[] {
+  const path = join(dir, 'mame-items.txt');
+  const found = new Array<boolean>(items.length).fill(false);
+  if (!existsSync(path)) return found;
+  for (const line of readFileSync(path, 'utf8').split('\n').filter(Boolean)) {
+    const [index, status] = line.split(' ');
+    if (status === 'ok' && Number(index) < found.length) found[Number(index)] = true;
+  }
+  return found;
 }
 
 export function compareRam(
@@ -277,66 +348,96 @@ export function compareRam(
   compared: readonly number[],
   unread: readonly { tag: string; start: number; end: number }[] = [],
 ): RamResult {
-  const size = ramBytesPerFrame(ram.cpus);
-  const ours = frameChunks(join(dir, 'ours-ram.bin'), oursFrames, size);
-  const mame = frameChunks(join(dir, 'mame-ram.bin'), mameFrames, size);
-  // Bytes MAME's side cannot read back (plan.ts boardWriteOnly) are not compared.
-  const skipped = new Uint8Array(size);
-  if (unread.length) {
-    for (let index = 0; index < size; index++) {
-      const { cpu, address } = addressAt(ram.cpus, index);
-      if (unread.some(range => range.tag === cpu && address >= range.start && address <= range.end)) skipped[index] = 1;
+  const items = ram.items ?? [];
+  const rangeBytes = ramBytesPerFrame(ram.cpus);
+  const size = ramBytesPerFrame(ram.cpus, items);
+  const span = offsets.length ? Math.max(...offsets) - Math.min(...offsets) : 0;
+  // Ours writes a frame's ranges and members to one file; MAME's members come from the wrapper script's own.
+  const ours = new FrameDump([{ path: join(dir, 'ours-ram.bin'), size }], oursFrames, span + 2);
+  const mame = new FrameDump([
+    { path: join(dir, 'mame-ram.bin'), size: rangeBytes },
+    { path: join(dir, 'mame-items.bin'), size: size - rangeBytes },
+  ], mameFrames, span + 2);
+  try {
+    // Bytes MAME's side cannot read back (plan.ts boardWriteOnly) are not compared,
+    // nor a member MAME keeps no save item for (a ROM, a view of a share).
+    const skipped = new Uint8Array(size);
+    if (unread.length) {
+      for (let index = 0; index < rangeBytes; index++) {
+        const { cpu, address } = addressAt(ram, index);
+        if (unread.some(range => range.tag === cpu && address >= range.start && address <= range.end)) skipped[index] = 1;
+      }
     }
-  }
-  const count = (left: Uint8Array, right: Uint8Array) => {
-    let differing = 0;
-    for (let index = 0; index < size; index++) if (!skipped[index] && left[index] !== right[index]) differing++;
-    return differing;
-  };
-  const at = (offset: number) => {
-    const differing: Record<number, number> = {};
+    const matched = matchedItems(dir, items);
+    let itemAt = rangeBytes;
+    items.forEach((item, index) => {
+      if (!matched[index]) skipped.fill(1, itemAt, itemAt + item.bytes);
+      itemAt += item.bytes;
+    });
+    const comparedBytes = size - items.reduce((sum, item, index) => sum + (matched[index] ? 0 : item.bytes), 0);
+    const count = (left: Buffer, right: Buffer) => {
+      // Most frames of most runs are identical: one memcmp, no walk.
+      if (left.equals(right)) return 0;
+      let differing = 0;
+      for (let index = 0; index < size; index++) if (!skipped[index] && left[index] !== right[index]) differing++;
+      return differing;
+    };
+    // Nearest 0 first; the sorts below are stable, so equals keep that order.
+    const nearestFirst = [...offsets].sort((a, b) => Math.abs(a) - Math.abs(b));
+    // Frame by frame, every offset at each, so both dumps are read once, in order.
+    const differingAt = new Map(nearestFirst.map(offset => [offset, {} as Record<number, number>]));
     for (const frame of oursFrames) {
-      const left = mame.get(frame + offset);
       const right = ours.get(frame);
-      if (left && right) differing[frame] = count(left, right);
+      if (!right) continue;
+      for (const offset of nearestFirst) {
+        const left = mame.get(frame + offset);
+        if (left) differingAt.get(offset)![frame] = count(left, right);
+      }
     }
-    return differing;
-  };
-  const ranked = [...offsets].sort((a, b) => Math.abs(a) - Math.abs(b)).map(offset => {
-    const differing = at(offset);
-    const values = Object.values(differing);
-    return { offset, differing, total: values.length ? values.reduce((sum, value) => sum + value, 0) : Infinity };
-  }).sort((a, b) => a.total - b.total);
-  const best = ranked[0]!;
-  // MAME's frame held, ours searched around it: the measure the old RAM
-  // oracle reported, so its numbers carry over.
-  const nearest: RamResult['nearest'] = {};
-  for (const frame of compared) {
-    const reference = mame.get(frame);
-    if (!reference) continue;
-    for (const offset of [...offsets].sort((a, b) => Math.abs(a) - Math.abs(b))) {
-      const candidate = ours.get(frame - offset);
-      if (!candidate) continue;
-      const bytes = count(reference, candidate);
-      if (nearest[frame] === undefined || bytes < nearest[frame].bytes) nearest[frame] = { offset, bytes };
+    const ranked = nearestFirst.map(offset => {
+      const differing = differingAt.get(offset)!;
+      const values = Object.values(differing);
+      return { offset, differing, total: values.length ? values.reduce((sum, value) => sum + value, 0) : Infinity };
+    }).sort((a, b) => a.total - b.total);
+    const best = ranked[0]!;
+    // MAME's frame held, ours searched around it: the measure the old RAM
+    // oracle reported, so its numbers carry over.
+    const nearest: RamResult['nearest'] = {};
+    for (const frame of compared) {
+      const reference = mame.get(frame);
+      if (!reference) continue;
+      for (const offset of nearestFirst) {
+        const candidate = ours.get(frame - offset);
+        if (!candidate) continue;
+        const bytes = count(reference, candidate);
+        if (nearest[frame] === undefined || bytes < nearest[frame].bytes) nearest[frame] = { offset, bytes };
+      }
     }
+    const result: RamResult = {
+      // Less the members MAME has no item for, so a board whose every member went unmatched reads as none.
+      offset: best.offset, bytesPerFrame: comparedBytes, compared: Object.keys(best.differing).length, differing: best.differing, nearest,
+      ...(items.length ? {
+        byName: items.filter((_, index) => matched[index]).map(item => `${ramItemLabel(item)} (${item.bytes})`),
+        unmatched: items.filter((_, index) => !matched[index]).map(ramItemLabel),
+      } : {}),
+    };
+    const first = oursFrames.find(frame => (best.differing[frame] ?? 0) > 0);
+    if (first !== undefined) {
+      const left = mame.get(first + best.offset)!;
+      const right = ours.get(first)!;
+      const addresses: RamDifference[] = [];
+      for (let index = 0; index < size && addresses.length < 64; index++) {
+        if (skipped[index] || left[index] === right[index]) continue;
+        const { cpu, address } = addressAt(ram, index);
+        addresses.push({ cpu, address: address.toString(16), mame: left[index]!, ours: right[index]! });
+      }
+      result.firstDivergence = { frame: first, mame: first + best.offset, bytes: best.differing[first]!, addresses };
+    }
+    return result;
+  } finally {
+    ours.close();
+    mame.close();
   }
-  const result: RamResult = {
-    offset: best.offset, bytesPerFrame: size, compared: Object.keys(best.differing).length, differing: best.differing, nearest,
-  };
-  const first = oursFrames.find(frame => (best.differing[frame] ?? 0) > 0);
-  if (first !== undefined) {
-    const left = mame.get(first + best.offset)!;
-    const right = ours.get(first)!;
-    const addresses: RamDifference[] = [];
-    for (let index = 0; index < size && addresses.length < 64; index++) {
-      if (skipped[index] || left[index] === right[index]) continue;
-      const { cpu, address } = addressAt(ram.cpus, index);
-      addresses.push({ cpu, address: address.toString(16), mame: left[index]!, ours: right[index]! });
-    }
-    result.firstDivergence = { frame: first, mame: first + best.offset, bytes: best.differing[first]!, addresses };
-  }
-  return result;
 }
 
 export interface IoAccess {

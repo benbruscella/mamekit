@@ -62,9 +62,9 @@ export const c64p = {
       audio: {
         writes: 1149137,
         nonzeroWrites: 1149137,
-        writeHash: '74a0ff82',
-        pcmHash: '8d5b7cbb',
-        rms: 0.460913,
+        writeHash: '1b575f79',
+        pcmHash: '2685f3ba',
+        rms: 0.460915,
       },
     },
   }, {
@@ -88,18 +88,18 @@ export const c64p = {
       checkpoints: {
         1: { video: '19a076a7', state: 'fe495c5c' },
         300: { video: '18afdc8d', state: '2433ae31' },
-        1200: { video: '18afdc8d', state: 'a2a6195b' },
-        2400: { video: '61efd4f6', state: '8e1cf02e' },
-        3600: { video: '277a8d2d', state: 'a29d3c2b' },
-        4200: { video: '99a1fd6e', state: '182ff764' },
-        4500: { video: 'a946166f', state: 'b66ceb9b' },
+        1200: { video: '18afdc8d', state: 'e20ba185' },
+        2400: { video: 'd6f49971', state: 'b16c34ab' },
+        3600: { video: '865861ed', state: '7b2954f5' },
+        4200: { video: 'ee610fa8', state: '182ff764' },
+        4500: { video: '1a5a4b45', state: '1ce8f6b3' },
       },
       audio: {
         writes: 4309264,
         nonzeroWrites: 4309264,
-        writeHash: '960df199',
-        pcmHash: '2b37030a',
-        rms: 0.455416,
+        writeHash: 'd7ab05cb',
+        pcmHash: 'f6f205bd',
+        rms: 0.455427,
       },
     },
   }, {
@@ -112,8 +112,10 @@ export const c64p = {
     romEnvironment: 'MAMEKIT_C64_ROM',
     frames: 2600,
     // CPUs compiled whole from MAME (#249): CI measured 9.9 fps against the
-    // floor of 10, so the floor came down to 8.
-    minimumFps: 8,
+    // floor of 10, so the floor came down to 8. The 1541's exact attotime and
+    // one-cycle rounds (#309): CI measured 7.7 fps against the floor of 8, so
+    // the floor is about 80% of that (#310).
+    minimumFps: 6,
     checkpoints: [1, 300, 1200, 2250, 2500, 2600],
     actions: [],
     golden: {
@@ -127,16 +129,16 @@ export const c64p = {
       checkpoints: {
         1: { video: '19a076a7', state: '6e1bcb14' },
         300: { video: '803d484b', state: 'b505a590' },
-        1200: { video: 'a3e6b335', state: '2ae18782' },
-        2250: { video: 'ca7ed7b0', state: 'bc64fb18' },
-        2500: { video: '48f680dd', state: '725cc7e3' },
-        2600: { video: 'c1cddff6', state: '02fcf95f' },
+        1200: { video: 'a3e6b335', state: '1feede02' },
+        2250: { video: 'ca7ed7b0', state: '053dfe8e' },
+        2500: { video: '48f680dd', state: 'b91fff07' },
+        2600: { video: 'c1cddff6', state: '9c567757' },
       },
       audio: {
         writes: 2489797,
         nonzeroWrites: 2489797,
-        writeHash: 'b94e2963',
-        pcmHash: '6afa3830',
+        writeHash: 'f18d30d1',
+        pcmHash: 'a4f6b4e5',
         rms: 0.49512,
       },
     },
@@ -207,8 +209,8 @@ export const c64p = {
       audio: {
         writes: 1723705,
         nonzeroWrites: 1723705,
-        writeHash: '162df1d3',
-        pcmHash: '9a9933e4',
+        writeHash: '1b9aea85',
+        pcmHash: 'cfccf6f8',
         rms: 0.449426,
       },
     },

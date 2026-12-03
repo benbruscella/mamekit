@@ -531,6 +531,12 @@ interface TileInfo {
   flags: number;
   category: number;
   group: number;
+  /**
+   * tile_data::pen_data, when the callback points it somewhere after set():
+   * the tile's pens come from this array (tile width per row) instead of the
+   * gfx element's. CPS-1 points an out-of-range code at a blank tile this way.
+   */
+  penData?: { source: ArrayLike<number>; offset: number };
 }
 
 /**
@@ -624,9 +630,23 @@ class GeneratedIndexedBitmap implements BitmapTarget {
 export function createGeneratedTileInfoTarget(tile: TileInfo): {
   category: number;
   group: number;
+  pen_data: unknown;
   set(gfx: number, code: number, color: number, flags: number): void;
 } {
   return {
+    get pen_data(): unknown {
+      return tile.penData;
+    },
+    set pen_data(value: unknown) {
+      const pointer = value as { generatedPointer?: boolean; source?: ArrayLike<number>; offset?: number } | undefined;
+      if (pointer?.generatedPointer && pointer.source) {
+        tile.penData = { source: pointer.source, offset: Number(pointer.offset ?? 0) };
+      } else if (value && typeof value === 'object' && 'length' in value) {
+        tile.penData = { source: value as ArrayLike<number>, offset: 0 };
+      } else {
+        throw new Error('tileinfo.pen_data: not an array of pens');
+      }
+    },
     get category(): number {
       return tile.category;
     },
@@ -641,6 +661,8 @@ export function createGeneratedTileInfoTarget(tile: TileInfo): {
     },
     set(gfx: number, code: number, color: number, flags: number): void {
       Object.assign(tile, { gfx, code, color, flags });
+      // tile_data::set points pen_data back at the element's own pixels.
+      tile.penData = undefined;
     },
   };
 }
@@ -884,6 +906,9 @@ class GeneratedRamPalette implements GeneratedPaletteDevice {
   private readonly ext?: Uint8Array;
   /** palette_device::device_start halves bytes-per-entry across a split share. */
   private readonly bytesPerEntry: number;
+  private readonly convert?: (raw: number) => number;
+  /** A converter is a board handler: callable once the video's bindings are composed. */
+  private converterReady = false;
 
   constructor(
     plan: GeneratedRamPalettePlan,
@@ -892,8 +917,11 @@ class GeneratedRamPalette implements GeneratedPaletteDevice {
     busWrittenShares: ReadonlySet<string> = new Set(),
     /** The screen is a pen bitmap (IND16), which decides what black_pen() is. */
     indexed = true,
+    /** The driver's own set_format converter (`plan.converter`), raw entry in, rgb_t out. */
+    convert?: (raw: number) => number,
   ) {
     this.plan = plan;
+    this.convert = convert;
     this.indexed = indexed;
     this.bytesPerEntry = plan.extShare ? plan.bytesPerEntry / 2 : plan.bytesPerEntry;
     const bytes = plan.entries * this.bytesPerEntry;
@@ -923,12 +951,14 @@ class GeneratedRamPalette implements GeneratedPaletteDevice {
     this.colors = new Uint32Array(plan.entries + 2);
     this.colors[plan.entries] = packRgb(0, 0, 0);
     this.colors[plan.entries + 1] = packRgb(0xff, 0xff, 0xff);
+    if (convert) return;
     for (let pen = 0; pen < plan.entries; pen++) this.update(pen);
     this.reset();
   }
 
   /** Replay palette basemem/extmem writes lowered from machine_reset(). */
   reset(): void {
+    this.converterReady = true;
     this.ram.fill(0);
     this.ext?.fill(0);
     for (let pen = 0; pen < this.plan.entries; pen++) this.update(pen);
@@ -948,6 +978,11 @@ class GeneratedRamPalette implements GeneratedPaletteDevice {
     const count = Math.ceil(1 / this.bytesPerEntry);
     const base = Math.floor(offset / this.bytesPerEntry);
     for (let index = 0; index < count; index++) this.update(base + index);
+  }
+
+  /** palette_device::read8 / read8_ext: the byte the device holds. */
+  read8(offset: number, ext = false): number {
+    return (ext ? this.ext : this.ram)?.[offset] ?? 0;
   }
 
   /** palette_device::read_entry, honoring the configured device byte order. */
@@ -974,6 +1009,10 @@ class GeneratedRamPalette implements GeneratedPaletteDevice {
 
   private update(pen: number): void {
     if (pen < 0 || pen >= this.plan.entries) return;
+    if (this.convert) {
+      if (this.converterReady) this.colors[pen] = this.convert(this.entry(pen)) >>> 0;
+      return;
+    }
     const raw = this.plan.inverted ? ~this.entry(pen) : this.entry(pen);
     const rgb: Record<'r' | 'g' | 'b', number> = { r: 0, g: 0, b: 0 };
     const intensity = this.plan.intensity
@@ -1566,10 +1605,12 @@ export class GeneratedGfxElement {
     sy: number,
     transparentMask = 0,
     priority?: GeneratedPriorityOp,
+    penData?: { source: ArrayLike<number>; offset: number },
   ): void {
     const gfx = this.decoded;
     const element = modulo(code, gfx.count);
-    const base = element * gfx.width * gfx.height;
+    const pens = penData ? penData.source : gfx.pixels;
+    const base = penData ? penData.offset : element * gfx.width * gfx.height;
     const colorBase = this.entry.colorBase + color * this.penGranularity;
     const direct = bitmap.direct;
     const directStartX = direct &&
@@ -1594,7 +1635,7 @@ export class GeneratedGfxElement {
         const x = sx + px * this.entry.xscale;
         if (x < clip.min_x || x > clip.max_x) continue;
         const sourceX = flipX ? gfx.width - 1 - px : px;
-        const pen = gfx.pixels[base + sourceY * gfx.width + sourceX]!;
+        const pen = pens[base + sourceY * gfx.width + sourceX]!;
         if (transparentMask & (1 << pen)) continue;
         if (priority) {
           if (priority.kind === 'stamp') {
@@ -2004,6 +2045,9 @@ class GeneratedTilemap {
         (tile.flags >> 1) & 1,
         column * this.plan.tileWidth,
         row * this.plan.tileHeight,
+        0,
+        undefined,
+        tile.penData,
       );
     };
     if (!this.pixmapCacheComplete || this.mapper) {
@@ -2105,7 +2149,7 @@ class GeneratedTilemap {
       this.tiles[tileIndex] = tile;
     }
     if (needsUpdate) {
-      Object.assign(tile, { gfx: 0, code: 0, color: 0, flags: 0, category: 0, group: 0 });
+      Object.assign(tile, { gfx: 0, code: 0, color: 0, flags: 0, category: 0, group: 0, penData: undefined });
       const tileinfo = createGeneratedTileInfoTarget(tile);
       const bindings = this.bindings();
       const deviceTileInfo = this.tileInfoCall ?? bindings.referenceCalls?.[this.plan.tileInfo];
@@ -2201,9 +2245,12 @@ class GeneratedTilemap {
     // then places every tile and the clip rejects the rest.
     const xDelta = this.plan.scrollDx?.[flipX ? 1 : 0] ?? 0;
     const yDelta = this.plan.scrollDy?.[flipY ? 1 : 0] ?? 0;
-    const scrollsVertically = Boolean(this.plan.scrollColumns) ||
+    // A scroll delta moves the map as a scroll value does, and it wraps the
+    // same way: Wardner's text map is 256 lines at a delta of -30, so its
+    // first rows come round again at the foot of a 240-line screen.
+    const scrollsVertically = Boolean(this.plan.scrollColumns) || yDelta !== 0 ||
       this.scrollY.some(value => value !== 0);
-    const scrollsHorizontally = Boolean(this.plan.scrollRows) ||
+    const scrollsHorizontally = Boolean(this.plan.scrollRows) || xDelta !== 0 ||
       this.scrollX.some(value => value !== 0);
     const firstOutputRow = scrollsVertically
       ? 0
@@ -2232,7 +2279,24 @@ class GeneratedTilemap {
         this.plan.rows,
         this.scrollX.length,
       );
-      const xScroll = this.scrollX[scrollRow] ?? 0;
+      // tilemap_t::draw_common: a scroll row is a band of map height / rows
+      // lines, each drawn with its own scrollx. Bands shorter than a tile
+      // (CPS-1's 1024 rows over 16-line tiles) cut this tile row into runs of
+      // lines that share one value.
+      const runs: { x: number; from: number; to: number }[] = [];
+      if (this.scrollX.length > this.plan.rows && this.scrollY.length === 1) {
+        const bands = this.scrollX.length;
+        for (let line = 0; line < this.plan.tileHeight; line++) {
+          const band = Math.min(bands - 1,
+            Math.floor((outputRow * this.plan.tileHeight + line) * bands / mapHeight));
+          const x = this.scrollX[band] ?? 0;
+          const last = runs[runs.length - 1];
+          if (last && last.x === x) last.to = line;
+          else runs.push({ x, from: line, to: line });
+        }
+      } else {
+        runs.push({ x: this.scrollX[scrollRow] ?? 0, from: 0, to: this.plan.tileHeight - 1 });
+      }
       // A single vertical scroll value applies to the whole row.  Reject the
       // other rows before walking their columns; partial-update games would
       // otherwise visit every cell in a 32x32 map for each scanline merely
@@ -2256,6 +2320,9 @@ class GeneratedTilemap {
         }
         if (!visible) continue;
       }
+      for (const run of runs) {
+      const xScroll = run.x;
+      const whole = run.from === 0 && run.to === this.plan.tileHeight - 1;
       for (
         let outputColumn = firstOutputColumn;
         outputColumn <= lastOutputColumn;
@@ -2371,9 +2438,16 @@ class GeneratedTilemap {
             ) {
               continue;
             }
+            let runClip = clip;
+            if (!whole) {
+              const top = Math.max(clip.min_y, wrappedY + run.from);
+              const bottom = Math.min(clip.max_y, wrappedY + run.to);
+              if (top > bottom) continue;
+              runClip = new GeneratedRectangle(clip.min_x, clip.max_x, top, bottom);
+            }
             gfx.draw(
               bitmap,
-              clip,
+              runClip,
               tile.code,
               tile.color,
               Number(tileFlipX),
@@ -2382,9 +2456,11 @@ class GeneratedTilemap {
               wrappedY,
               transparentMask,
               priority,
+              tile.penData,
             );
           }
         }
+      }
       }
     }
   }
@@ -2481,6 +2557,51 @@ export function generatedScrollBand(
  * Nothing here knows what the colours are: the Game Boy's four greens come
  * from `gb_state::gb_palette`, and another machine's from its own routine.
  */
+/** The draws of a gfx element MAME's drawgfx.cpp has by the same names. */
+const GFX_DRAWS = ['opaque', 'transpen', 'transpen_raw', 'transmask', 'transtable', 'prio_transpen', 'prio_transmask',
+  'prio_transtable', 'zoom_transtable', 'prio_zoom_transtable'] as const;
+
+const untracedDraws = new Map<object, Map<string, unknown>>();
+
+/**
+ * Write every gfx element and tilemap draw as the instrumented MAME writes
+ * its own (docs/MAME.md, mktrace.h): `D frame name w h code color flipx
+ * flipy x y [scalex scaley]` and `G frame - w h rows cols scrollx scrolly
+ * flags priority`, for `mamekit diverge --draws`. The draw methods are
+ * wrapped only while a sink is set, so an untraced run pays nothing.
+ */
+export function setGeneratedDrawTrace(sink?: (line: string) => void, frame: () => number = () => 0): void {
+  for (const [prototype, originals] of untracedDraws) {
+    for (const [name, original] of originals) (prototype as Record<string, unknown>)[name] = original;
+  }
+  untracedDraws.clear();
+  if (!sink) return;
+  const hex = (value: unknown) => (Number(value) >>> 0).toString(16);
+  const gfx = GeneratedGfxElement.prototype as unknown as Record<string, (...args: unknown[]) => unknown>;
+  const gfxOriginals = new Map<string, unknown>();
+  for (const name of GFX_DRAWS) {
+    const original = gfx[name];
+    if (typeof original !== 'function') continue;
+    gfxOriginals.set(name, original);
+    gfx[name] = function (this: GeneratedGfxElement, ...args: unknown[]) {
+      const [, , code, color, flipX, flipY, x, y, scaleX, scaleY] = args;
+      sink(`D ${frame()} ${name} ${this.width()} ${this.height()} ${hex(code)} ${hex(color)} ${Number(flipX) ? 1 : 0} ${Number(flipY) ? 1 : 0} ` +
+        `${Number(x) | 0} ${Number(y) | 0}${name.includes('zoom') ? ` ${hex(scaleX)} ${hex(scaleY)}` : ''}`);
+      return original.apply(this, args);
+    };
+  }
+  untracedDraws.set(gfx, gfxOriginals);
+  const tilemap = GeneratedTilemap.prototype as unknown as Record<string, (...args: unknown[]) => unknown>;
+  const original = tilemap.draw!;
+  untracedDraws.set(tilemap, new Map([['draw', original]]));
+  tilemap.draw = function (this: GeneratedTilemap, ...args: unknown[]) {
+    const self = this as unknown as { scrollX: number[]; scrollY: number[]; pixmapBitmap: { width?: number; height?: number } };
+    sink(`G ${frame()} - ${self.pixmapBitmap.width ?? 0} ${self.pixmapBitmap.height ?? 0} ${self.scrollX.length} ${self.scrollY.length} ` +
+      `${(self.scrollX[0] ?? 0) | 0} ${(self.scrollY[0] ?? 0) | 0} ${hex(args[3])} ${hex(args[4] ?? 0)}`);
+    return original.apply(this, args);
+  };
+}
+
 class GeneratedInitialisedPalette implements GeneratedPaletteDevice {
   /** Save-state roots (machine-state.ts). */
   stateKeys(): readonly string[] {
@@ -2697,6 +2818,7 @@ export class GeneratedMameVideoPrimitives implements GeneratedVideoPrimitives, R
         shares,
         generatedBusWrittenShares(machine),
         isIndexedScreen(machine),
+        this.paletteConverter(ramPalettePlan),
       );
       this.palettes.set('m_palette', this.ramPalette);
     }
@@ -3046,6 +3168,25 @@ export class GeneratedMameVideoPrimitives implements GeneratedVideoPrimitives, R
     // Source creation order and generated plan order are identical.
     let nextCreatedTilemap = 0;
     const calls = bindings.calls ??= {};
+    // device_palette_interface::pen_color by the finder a handler names it
+    // through: a screen update that colours its own pixels asks for every one
+    // (Tutankham's, 172,032 times a frame).
+    for (const [member, palette] of [...this.palettes, ...(this.palette ? [['m_palette', this.palette] as const] : [])]) {
+      calls[`${member}.pen_color`] ??= pen => palette.pen_color!(pen);
+      // device_palette_interface::pens(): the row callback of a CRTC-drawn
+      // screen indexes it (`&m_palette->pens()[m_palette_bank << 8]`, Qix).
+      const pens = (palette as { pens?: () => Uint32Array }).pens;
+      if (pens) calls[`${member}.pens`] ??= () => pens.call(palette);
+      // palette_device::read8 / write8 called by a driver handler that does
+      // its own work around the store (Qix's paletteram_w takes a partial
+      // update first).
+      if (palette instanceof GeneratedRamPalette) {
+        calls[`${member}.read8`] ??= offset => palette.read8(Number(offset));
+        calls[`${member}.write8`] ??= (offset, data) => (palette.write(Number(offset), Number(data)), 0);
+        calls[`${member}.read8_ext`] ??= offset => palette.read8(Number(offset), true);
+        calls[`${member}.write8_ext`] ??= (offset, data) => (palette.write(Number(offset), Number(data), true), 0);
+      }
+    }
     // screen_device::width() and height() are the whole raster (m_width,
     // m_height), not the visible window. Answered with the window, Double
     // Dragon's scanline callback took line 0's previous line as 239, not 271,
@@ -3077,6 +3218,7 @@ export class GeneratedMameVideoPrimitives implements GeneratedVideoPrimitives, R
     }
     // A palette RAM converted by the driver's set_format routine: its
     // power-on entries, now that the routine can run.
+    if (machine.video?.ramPalette?.converter) this.ramPalette?.reset();
     this.bitmapPalette?.reset();
   }
 

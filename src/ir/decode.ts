@@ -197,7 +197,7 @@ function decodeCallbacks(reader: Reader, value: unknown): void {
     for (const field of ['periodHz', 'scanlineStart', 'scanlineIncrement', 'quantumSeconds', 'slots']) {
       reader.optionalNumber(callback[field], `${path}.${field}`, source);
     }
-    for (const field of ['targetTag', 'targetClass', 'targetMethod', 'targetPort', 'targetSpace', 'inputLine', 'periodAttoseconds']) {
+    for (const field of ['targetTag', 'targetClass', 'targetMethod', 'targetPort', 'targetSpace', 'inputLine', 'periodAttoseconds', 'startDelayAttoseconds']) {
       reader.optionalString(callback[field], `${path}.${field}`, source);
     }
     if (callback.delivery !== undefined && !DELIVERIES.has(callback.delivery as string)) {
@@ -341,6 +341,7 @@ function decodeVideo(reader: Reader, value: unknown): void {
     reader.string(palette.tag, 'video.ramPalette.tag', source);
     reader.number(palette.entries, 'video.ramPalette.entries', source);
     reader.number(palette.bytesPerEntry, 'video.ramPalette.bytesPerEntry', source);
+    if (palette.converter !== undefined) reader.string(palette.converter, 'video.ramPalette.converter', source);
     if (palette.endianness !== undefined) {
       const endianness = reader.string(
         palette.endianness,
@@ -513,6 +514,7 @@ function decodeExecution(reader: Reader, value: unknown): void {
     reader.number(event.state, `${path}.state`, source);
     reader.optionalNumber(event.frequency, `${path}.frequency`, source);
     reader.optionalString(event.periodAttoseconds, `${path}.periodAttoseconds`, source);
+    reader.optionalString(event.firstAttoseconds, `${path}.firstAttoseconds`, source);
   }
 
   if (execution.spaceAccessors !== undefined) {

@@ -31,7 +31,7 @@ export const pacman = sourceTarget({
     audio: {
       writes: 475199,
       nonzeroWrites: 219839,
-      writeHash: '5daf7216',
+      writeHash: 'd6890fd8',
       pcmHash: 'b6221d5d',
       rms: 0.171088,
     },

@@ -53,8 +53,8 @@ export const nbajam = sourceTarget({
     checkpoints: {
       1: { video: '864f564c', state: '028be1b8' },
       120: { video: 'b6fd6f3e', state: '9131e377' },
-      300: { video: '83dcf92e', state: '734e87ff' },
-      600: { video: '8739f90d', state: 'bca2dd97' },
+      300: { video: 'ba34bb3b', state: '734e87ff' },
+      600: { video: '11a72184', state: 'bca2dd97' },
       900: { video: 'f0a4f09b', state: 'b1aefcac' },
       1200: { video: '21d608bd', state: '1326cefd' },
       1800: { video: '7495a002', state: '438c982c' },
@@ -63,8 +63,8 @@ export const nbajam = sourceTarget({
     audio: {
       writes: 2105769,
       nonzeroWrites: 2105767,
-      writeHash: '8c0c362c',
-      pcmHash: 'e61daec1',
+      writeHash: '4bf551da',
+      pcmHash: 'ccf4ec01',
       rms: 0.094881,
     },
   },

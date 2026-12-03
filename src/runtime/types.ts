@@ -63,6 +63,18 @@ export interface BoardSinks {
    */
   observeStreams?: readonly string[];
   /**
+   * Every stream update of every sound device: its tag, its own rate and
+   * each output's samples, before anything mixes or resamples them. For a
+   * diagnostic run that sets them beside MAME's (`mamekit levels --chips`).
+   */
+  streamSamples?: (tag: string, rate: number, outputs: readonly Float64Array[], count: number) => void;
+  /**
+   * Every netlist solve until `until` seconds: its time, its next step and
+   * its nets' voltages, one line each, in the form the instrumented MAME's
+   * MAMEKIT_NETLIST writes (`mamekit levels --solves`).
+   */
+  netlistSolves?: NetlistSolveSink;
+  /**
    * MAME's `sound_manager::system_mute`: the machine silences every speaker
    * (Frogger's and Scramble's "sound disable" bit). `frac` is where in the
    * frame it took effect, as for `soundWrite`.
@@ -236,4 +248,12 @@ export interface MachineState {
   shares: Record<string, Uint8Array>;
   /** The walked runtime containers. */
   roots: unknown;
+}
+
+/** Where a diagnostic run's netlist solves go (`mamekit levels --solves`). */
+export interface NetlistSolveSink {
+  /** Seconds: solves from `from` (default 0) to `until`. */
+  from?: number;
+  until: number;
+  write(line: string): void;
 }

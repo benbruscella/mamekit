@@ -51,9 +51,9 @@ export const galaga = sourceTarget({
     audio: {
       writes: 2059199,
       nonzeroWrites: 2059199,
-      writeHash: '709fc090',
-      pcmHash: 'fadb83c0',
-      rms: 0.071059,
+      writeHash: 'd176ebcb',
+      pcmHash: '5c29eed7',
+      rms: 0.070998,
     },
   },
 });

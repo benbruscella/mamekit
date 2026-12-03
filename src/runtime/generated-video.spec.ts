@@ -276,6 +276,26 @@ if (cachedTile.group !== 7) throw new Error('tile group did not reach the render
 if (cachedTile.gfx !== 2 || cachedTile.code !== 3 || cachedTile.color !== 4 || cachedTile.flags !== 5) {
   throw new Error('tileinfo.set did not reach the render cache');
 }
+{
+  // tile_data::pen_data: a callback that points it at its own array after
+  // set() (CPS-1's blank tile for an out-of-range code) draws those pens.
+  const tile: Parameters<typeof createGeneratedTileInfoTarget>[0] = { gfx: 0, code: 0, color: 0, flags: 0, category: 0, group: 0 };
+  const target = createGeneratedTileInfoTarget(tile);
+  const blank = Uint8Array.of(3, 3, 3, 3);
+  target.set(0, 0, 0, 0);
+  target.pen_data = blank;
+  assert.equal(tile.penData?.source, blank);
+  const plotted: number[] = [];
+  const bitmap = { 'pix=': (_y: number, _x: number, pen: number) => { plotted.push(pen - 0x300); } };
+  const all = { min_x: 0, max_x: 1, min_y: 0, max_y: 1 };
+  sourceGfx.draw(bitmap as never, all as never, 0, 0, 0, 0, 0, 0, 0, undefined, tile.penData);
+  assert.deepEqual(plotted, [3, 3, 3, 3], 'the tile draws pen_data, not the element');
+  target.pen_data = { generatedPointer: true, source: Uint8Array.of(9, 9, 1, 1, 1, 1), offset: 2 };
+  assert.equal(tile.penData?.offset, 2);
+  target.set(0, 0, 0, 0);
+  assert.equal(tile.penData, undefined, 'set() points pen_data back at the element');
+  assert.throws(() => { target.pen_data = 5; }, /pen_data/);
+}
 if (generatedTileMemoryIndex(1012) !== 1012) {
   throw new Error('custom mapper memory index was folded into the logical tile count');
 }
@@ -531,6 +551,27 @@ assert.deepEqual(
   const stale = [...frame].filter(pixel => pixel === 0xdeadbeef).length;
   assert.equal(stale, 0,
     'a scrolled opaque tilemap must repaint every visible pixel, not just the clip-derived tiles');
+
+  // Scroll rows shorter than a tile: MAME draws each band of lines with its
+  // own scrollx (CPS-1's 1024 rows over 16-line tiles), so two lines of one
+  // tile row can sit at different x.
+  regions.tiles.set(Array.from({ length: 32 }, (_, index) => index % 2 === 0 ? 0x80 : 0));
+  const banded: Record<string, unknown> = {};
+  const bandPrimitives = new GeneratedMameVideoPrimitives(scrollMachine, regions, banded, {});
+  bandPrimitives.writePaletteRam(1, 0xf0);
+  const bandRenderer = new GeneratedVideoRenderer(scrollMachine, bandPrimitives);
+  const bandMap = banded.m_bg_tilemap as {
+    set_scroll_rows(rows: number): void; set_scrollx(row: number, value: number): void;
+  };
+  bandMap.set_scroll_rows(512);
+  bandMap.set_scrollx(0, 0);
+  bandMap.set_scrollx(1, 3);
+  bandRenderer.render(frame);
+  const lit = (line: number) => [...frame.subarray(line * 256, line * 256 + 16)]
+    .findIndex(pixel => pixel !== frame[2 * 256 + 1]);
+  assert.equal(lit(0), 0, 'line 0 has its own scrollx');
+  assert.equal(lit(1), 13, 'line 1 of the same tile row is scrolled by its own band');
+  assert.equal(lit(2), 0);
 }
 
 // machine_reset palette writes must be replayed both at construction and after
@@ -608,6 +649,40 @@ assert.deepEqual(
   primitives.writePaletteRam(1, 0x70);
   // Canvas pixels are stored as little-endian ABGR words.
   assert.equal(palette.colors[0], 0xff7733aa);
+}
+
+// `set_format(1, cls::raw_to_rgb, 2)`: a converter the driver wrote itself runs
+// as the handler it is, for the power-on entries and then for each one
+// written. Tutankham colours its palette RAM through a resistor network.
+{
+  const converterMachine: BoardIr = {
+    ...machine,
+    handlers: [...(machine.handlers ?? []), {
+      id: 'handler:fixture_state.raw_to_rgb',
+      ownerClass: 'fixture_state',
+      method: 'raw_to_rgb',
+      parameters: 'u32 raw',
+      program: compileMameHandler('return 0xff000000 | (raw + 1);'),
+    }],
+    video: {
+      gfx: [],
+      tilemaps: [],
+      initialState: {},
+      ramPalette: {
+        tag: 'palette',
+        entries: 2,
+        bytesPerEntry: 1,
+        channels: [],
+        converter: 'fixture_state.raw_to_rgb',
+      },
+    },
+  };
+  const state: Record<string, unknown> = {};
+  const primitives = new GeneratedMameVideoPrimitives(converterMachine, {}, state, {});
+  const palette = state.m_palette as { colors: Uint32Array };
+  assert.deepEqual([...palette.colors.subarray(0, 2)], [0xff000001, 0xff000001], 'power-on entries are converted');
+  primitives.writePaletteRam(1, 0x40);
+  assert.deepEqual([...palette.colors.subarray(0, 2)], [0xff000001, 0xff000041], 'and each entry as it is written');
 }
 
 // Split palette RAM is two independent memory_array instances. Endianness is
@@ -820,4 +895,4 @@ assert.deepEqual(
   assert.deepEqual([0, 1, 22, 23].map(index => zoomSource(index, 24, step, 1)), [15, 14, 0, 0]);
 }
 
-console.log('generated-video.spec: 26 passed');
+console.log('generated-video.spec: 27 passed');
