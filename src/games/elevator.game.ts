@@ -12,7 +12,7 @@ export const elevator = sourceTarget({
   // and the window lasts until a timer fires, as MAME's does (#296): the
   // main CPU interleaves finely for most of each frame. 28.5 fps on CI.
   // The DAC and DISCRETE at MAME's 1.536 MHz (#309) update on every DAC
-  // write: CI measured 22.9 fps against the floor of 25, so the floor is
+  // write: CI measured 22.9 fps against the threshold of 25, so the threshold is
   // about 80% of that until the compiled sound is faster (#310).
   minimumFps: 18,
   minimumAudioRms: 0.1,

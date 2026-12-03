@@ -9,9 +9,9 @@ export const junglek = sourceTarget({
   shareRequirements: [{ share: 'collision_reg', minimumNonzeroBytes: 1 }],
   frames: 900,
   // CI measured 39.4 fps once in #278 with its time unchanged from main's
-  // (35 s): it sat on its floor. The floor is about 90% of that (#247, 7.12).
+  // (35 s): it sat on its threshold. The threshold is about 90% of that (#247, 7.12).
   // The DAC and DISCRETE at MAME's 1.536 MHz (#309) update on every DAC
-  // write: CI measured 25.6 fps against the floor of 35, so the floor is
+  // write: CI measured 25.6 fps against the threshold of 35, so the threshold is
   // about 80% of that until the compiled sound is faster (#310).
   minimumFps: 20,
   checkpoints: [1, 60, 180, 300, 480, 600, 900],

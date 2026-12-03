@@ -59,12 +59,11 @@ runner, because contracts take from seven seconds to three and a half minutes
 and a split by count left one runner twice another's work. The generation job
 hands every shard the same durations file, so they agree on the split, and
 the gate checks afterwards that every contract ran exactly once and keeps the
-new durations in the Actions cache for the next run. arm64 is a requirement of the fps floors, not a
-preference: the x64 hosted VM measured 45.1-49.4 fps against CPS1's exact 50
-fps contract. The split is across
-machines and never within one: every contract asserts an emulated-fps floor
-measured against wall clock, so contracts sharing a runner's cores would drag
-each other under their floors and fail for load rather than for behaviour.
+new durations in the Actions cache for the next run. arm64 was chosen when fps
+was a gate: the x64 hosted VM measured 45.1-49.4 fps against CPS1's exact 50
+fps contract. fps only warns now (see "The speed gate" below), but the split is
+still across machines and never within one, so the fps each contract reports
+measures the build and not two contracts sharing a runner's cores.
 `ROM-backed accepted contracts` remains a real Actions check required on
 `main` — it is now the job that aggregates the shards, and it passes only when
 every shard passed.
@@ -148,7 +147,10 @@ each supported game it checks:
   events where decoding depends on them;
 - generated PCM hash and RMS level;
 - visible frame progression and non-silent output;
-- measured full-contract throughput above the token's minimum fps.
+- the work done to reach each checkpoint, against the counts recorded beside
+  its goldens (see "The speed gate" below);
+- measured full-contract throughput against the token's `minimumFps`, which
+  warns and never fails.
 
 Every contract with at least two checkpoints also proves the machine survives
 a save state: the board is captured at the second-to-last checkpoint, the run
@@ -229,20 +231,74 @@ npm run test:games:matrix -- --shard 3/16 --durations contract-durations.json
 The Actions job uploads `.cache/acceptance-report.json` even on failure, so a
 focused local pass cannot masquerade as the required full-suite check.
 
+### THE SPEED GATE: WORK COUNTS, AND FPS AS A WARNING
+
+A check whose result depends on which machine runs it must never fail the
+build (#314). Wall-clock fps does: this Mac runs contracts about twice as fast
+as a CI runner, and CI runners differ from one another by several percent, so
+the same commit used to pass on one run and fail on the next. The gate is
+the *work* a contract does, which is as deterministic as its hashes.
+
+The runtime counts it where it happens (`src/ir/work-count.ts`), in generic
+code with no per-machine list:
+
+- emulated cycles, per CPU (read from the board's snapshot at each checkpoint);
+- scheduler rounds: each timeslice, and each step of a lockstep;
+- timer callbacks fired: device timers, the screen's line events and the
+  scheduler's periodic timers;
+- calls into a device or driver handler through a bus (bank windows are
+  storage, not calls);
+- methods and handlers run by the IR interpreter rather than as emitted code,
+  in total and by name;
+- each sound stream's `sound_stream_update` calls and the samples they made.
+
+They're plain increments at sites that already do far more work, and they're
+always on, so a contract measures the code a player runs. Their cost is not
+measurable: alternating runs with and without them on dkong, junglek, galaga,
+gauntlet and nes:smb3u differed by less than the same build's run-to-run
+spread (10-30% on this Mac).
+
+Each contract's counts at every checkpoint are recorded beside its goldens, in
+`src/games/work/<contract>.json` (`c64:disk` is `c64_disk.json`), by the same
+`record-goldens` that writes the goldens. A contract fails when a gated total
+rises **more than 5% and by more than 1,000** at any checkpoint
+(`src/games/work-counts.ts`). The gated totals are each CPU's cycles, rounds,
+timers, handler calls, interpreted calls, and each stream's updates and
+samples. The failure names the counter, the checkpoint and both values, and
+under a rising interpreted total it names the methods that grew. The
+by-name counts are recorded but never gated, so a method moving between
+interpreted and emitted code doesn't need a re-record unless the total moves.
+The tolerance is policy, not noise absorption: there is no noise. The floor of
+1,000 keeps a small counter going from 3 to 4 from failing.
+
+Accepting a rise is a deliberate re-record, as for a golden:
+`node src/games/record-goldens.ts <contract>` (or `--from-sweep`) writes the
+new counts, prints every rise it accepted, and exits 1 so it has to be read
+once. Give the reason in the PR. A fall past the same tolerance is reported,
+never failed: the contract prints `work fell:`, the matrix lists it, and CI
+adds a notice. It's a speed-up worth re-recording. `mamekit sweep` classifies
+a contract whose fingerprints all match but whose work rose as `WORK`.
+
+fps is still measured and printed, because it's what a player feels. A
+contract below its `minimumFps` prints `please check fps: dkong: 37.6 fps,
+threshold 39` and still passes. The matrix gathers these lines at the end of
+the run. On GitHub Actions each becomes a warning annotation and a line in the
+job summary, and the build stays green. A warning that persists across runs is
+a real slowdown, and it's the one thing the work count can't see: the same
+work getting more expensive. #309's exact attotime moved onto BigInt
+arithmetic without changing a single count.
+
 The throughput measurement includes CPU execution, generated video and
-checkpoint hashing. It is not the browser's presentation counter, but it
-catches runtime complexity regressions before they make a game miss real time.
-Sound rendering is timed apart and printed as its own share of real time
-(`sound 28% of real time`): in the browser it runs on the AudioWorklet's
-thread, so charging it to the emulation's fps floor would fail a game for work
-its emulation thread never does. A share that approaches 100% is a game whose
-sound would crackle. Each contract sets its own `minimumFps`, from 10 to 60, and
-one that sets none gets 10 (`src/games/source-contract.ts`). Of the current
-101 contracts, 41 require 10 fps, 21 require 30, 26 require 45 and the other 13
-sit at 20, 25, 40, 50 or 60. Time Pilot's 40 fps floor leaves enough host-load
-tolerance while still detecting its original 12 fps rendering regression. These floors leave headroom for shared
-development and CI machines while rejecting Time Pilot's original uncached
-scanline implementation and Galaga's original interpreted 05XX hot loop.
+checkpoint hashing. Sound rendering is timed apart and printed as its own
+share of real time (`sound 28% of real time`): in the browser it runs on the
+AudioWorklet's thread. A share that approaches 100% is a game whose sound
+would crackle. Each contract sets its own `minimumFps`, and one that sets none
+gets 10 (`src/games/source-contract.ts`).
+
+With a work count per contract, the time a host takes to reach a frame is the
+work times that host's cost per unit of work. That cost can be measured once
+per host from any contract, which estimates fps on a machine without running
+every contract there.
 
 Generated device code must additionally pass a compiled-versus-interpreted
 differential spec. Compare emitted writes, framebuffer effects and every device
@@ -511,9 +567,11 @@ the browser, record candidate values with:
 npm run test:games:record
 ```
 
-This command rewrites only each token's `golden` object. Review the resulting
-diff before keeping it; recording is not evidence that the new behavior is
-correct.
+This command rewrites each token's `golden` object and its work counts in
+`src/games/work/`. Review the resulting diff before keeping it; recording is
+not evidence that the new behavior is correct. A behaviour change usually
+moves the work too. The recorder lists every work count that rose past the
+gate's tolerance, and a rise needs its reason stated just as a golden does.
 
 To inspect the exact final native frame from a focused contract, set a PPM
 output path:
@@ -573,11 +631,11 @@ it must not gain game logic.
    contracts` check, after checking that every contract ran exactly once.
 
 A contract killed by a signal and one that stops answering are each retried
-once; a contract that misses its fps floor is not. The retry runs on the same
-hosted VM, and hosted throughput varies by runner rather than by attempt
+once. Failures about behaviour or work are never retried, and nothing about
+speed can fail: hosted throughput varies by runner rather than by attempt
 (measured across one run: 0.61x to 1.70x of the same contract's previous
-duration), so a runner slow enough to miss a floor misses it again. Failures
-about behaviour are never retried.
+duration), which is why fps only warns. Each shard's warnings appear as
+annotations on the run and in its job summary.
 
 GitHub branch protection additionally requires the actual Actions check named
 `ROM-backed accepted contracts`; a manually created commit status is not used.

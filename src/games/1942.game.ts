@@ -10,7 +10,7 @@ export const _1942 = sourceTarget({
   // MAME's 1942 sprite renderer is per-scanline: 224 scanlines x 24 sprite
   // entries, so this board executes far more handler IR per frame than any
   // other accepted target and remains the slowest. Issue #66 moved the common
-  // paths onto compiled execution; the floor tracks that with host-load
+  // paths onto compiled execution; the threshold tracks that with host-load
   // headroom rather than the measured rate.
   minimumFps: 20,
   checkpoints: [1, 60, 180, 300, 600, 900, 1200],

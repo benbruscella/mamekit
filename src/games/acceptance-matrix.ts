@@ -2,12 +2,13 @@
 
 import { spawn } from 'node:child_process';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCandidateGameContracts, loadGameContracts } from './contracts.ts';
 import { snapshotDist } from '../gen/dist-snapshot.ts';
 import { shardContracts, type ContractDurations } from './acceptance-shards.ts';
+import { FPS_WARNING, WORK_FELL } from './work-counts.ts';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -20,6 +21,11 @@ interface AcceptanceResult {
   /** The contract stopped answering and was killed; see TARGET_TIMEOUT_MS. */
   timedOut?: boolean;
   detail?: string;
+  /** Emulated frames per wall-clock second, and the threshold it is checked against: a warning, never a failure (#314). */
+  fps?: number;
+  minimumFps?: number;
+  /** The contract's own lines: below its fps threshold, a work count that fell. */
+  notices?: string[];
 }
 
 /**
@@ -86,9 +92,14 @@ function runOne(target: string, attempt: number): Promise<AcceptanceResult> {
       clearTimeout(stop);
       clearTimeout(insist);
       const status = code === 0 && !timedOut ? 'passed' as const : 'failed' as const;
+      const fps = /: ([\d.]+) emulated fps \(minimum ([\d.]+)\)/.exec(output);
+      const notices = output.split('\n')
+        .filter(line => line.startsWith(FPS_WARNING) || line.startsWith(WORK_FELL));
       resolveRun({
         target,
         status,
+        ...(fps ? { fps: Number(fps[1]), minimumFps: Number(fps[2]) } : {}),
+        ...(notices.length ? { notices } : {}),
         durationMs: Date.now() - started,
         attempts: attempt,
         ...(signal && !timedOut ? { signal } : {}),
@@ -108,10 +119,8 @@ async function runTarget(target: string): Promise<AcceptanceResult> {
   // of accident. Retry both; deterministic assertion failures remain
   // single-shot and visible.
   //
-  // A missed fps floor is deliberately not retried. It looks like a flake but
-  // is not one: the retry runs on the same hosted VM, and a runner slow enough
-  // to miss the floor misses it again (sf2ce measured 47.7 then 47.1 against
-  // its 50 floor). Retrying it only spends another 95 seconds to fail twice.
+  // fps fails nothing any more (#314): a contract below its threshold warns,
+  // and the work count is the gate, which no runner can move.
   if (result.status === 'failed' && (result.signal || result.timedOut)) {
     console.warn(`RETRY ${target} after ${result.signal ?? 'no result in time'}`);
     await new Promise(resolveWait => setTimeout(resolveWait, 10_000));
@@ -131,10 +140,10 @@ function option(name: string): string | undefined {
  * `--durations <file>` balances the shares by each contract's measured
  * duration (src/games/acceptance-shards.ts).
  *
- * Sharding is across machines, never within one: every contract asserts an
- * emulated-fps floor measured against wall clock, so two contracts sharing a
- * runner's cores would drag each other under their floors and fail for load
- * rather than for behaviour.
+ * Sharding is across machines, never within one: every contract measures its
+ * emulated fps against wall clock, and two contracts sharing a runner's cores
+ * would drag each other under their thresholds. fps only warns (#314), but a
+ * warning should be about the build, not the load.
  */
 function shardOf(targets: string[], spec: string | undefined): string[] {
   if (!spec) return targets;
@@ -178,10 +187,10 @@ const report = (result: AcceptanceResult, target: string): void => {
 
 /**
  * `--jobs N` runs N contracts at once, for a developer's machine with cores
- * to spare: the run is an hour one at a time. Contracts sharing cores can
- * miss their fps floors for load alone (see shardOf), so whatever fails
- * beside others is run again by itself afterwards, and that run decides. The
- * hashes a contract asserts do not depend on load.
+ * to spare: the run is an hour one at a time. Whatever fails beside others
+ * (a native signal under load) is run again by itself afterwards, and that
+ * run decides. Neither the hashes nor the work counts a contract asserts
+ * depend on load; its fps does, so fps warnings from such a run are marked.
  */
 const jobs = Math.max(1, Number(option('--jobs') ?? 1) || 1);
 const results: AcceptanceResult[] = [];
@@ -230,5 +239,44 @@ mkdirSync(dirname(reportPath), { recursive: true });
 writeFileSync(reportPath, `${JSON.stringify(summary, null, 2)}\n`);
 console.log(`\n${summary.passed}/${results.length} ${kind} contracts passed`);
 console.log(`report: ${reportPath}`);
+reportNotices(results, jobs);
 
 if (summary.failed) process.exitCode = 1;
+
+/**
+ * What passed but wants a look (#314): contracts below their fps threshold,
+ * which never fails a build because it depends on the runner, and work
+ * counts that fell, worth re-recording. On GitHub Actions each is a warning
+ * annotation and a line of the job summary; the build stays green.
+ */
+function reportNotices(results: readonly AcceptanceResult[], jobs: number): void {
+  const fpsLines = results.flatMap(result => result.fps !== undefined && result.minimumFps !== undefined &&
+    result.fps < result.minimumFps ? [`${result.target} ${result.fps.toFixed(1)}, threshold ${result.minimumFps}`] : []);
+  const fell = results.flatMap(result => (result.notices ?? []).filter(line => line.startsWith(WORK_FELL)));
+  if (!fpsLines.length && !fell.length) return;
+  const beside = jobs > 1 ? ` (measured ${jobs} at a time, so load counts too)` : '';
+  if (fpsLines.length) {
+    console.warn(`\nplease check fps${beside}:`);
+    for (const line of fpsLines) console.warn(`  ${line}`);
+  }
+  if (fell.length) {
+    console.log('\nwork fell (a speed-up worth re-recording):');
+    for (const line of fell) console.log(`  ${line.slice(WORK_FELL.length).trim()}`);
+  }
+  if (process.env.GITHUB_ACTIONS !== 'true') return;
+  for (const line of fpsLines) console.log(`::warning title=please check fps::${line}`);
+  for (const line of fell) console.log(`::notice title=work fell::${line.slice(WORK_FELL.length).trim()}`);
+  const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+  if (!summaryPath) return;
+  const markdown: string[] = [];
+  if (fpsLines.length) {
+    markdown.push(`### Please check fps${beside}`, '',
+      'Below the contract\'s threshold on this runner. A warning, not a failure: fps depends on the runner (#314).', '',
+      ...fpsLines.map(line => `- ${line}`), '');
+  }
+  if (fell.length) {
+    markdown.push('### Work fell', '', 'A speed-up worth re-recording (`node src/games/record-goldens.ts <contract>`).', '',
+      ...fell.map(line => `- ${line.slice(WORK_FELL.length).trim()}`), '');
+  }
+  appendFileSync(summaryPath, `${markdown.join('\n')}\n`);
+}

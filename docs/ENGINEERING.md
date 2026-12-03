@@ -1452,12 +1452,16 @@ hardware closure resolution, build topology, or app registration.
 
 ### FPS ON CI
 
-CI runs at about half local speed. Work that falls into the interpreter,
-wherever codegen declines it, costs fps that a local run hides: removing the
-direct-screen shapes (#240) dropped dkong, dkongjr, elevator and junglek below
-their CI fps floors while local runs still showed 80+ fps. Any change that
-moves work between compiled code and the interpreter checks fps on CI, not
-only locally.
+CI runs at about half local speed, so a local fps figure says nothing about
+CI's. Work that falls into the interpreter, wherever codegen declines it,
+costs fps that a local run hides: removing the direct-screen shapes (#240)
+dropped dkong, dkongjr, elevator and junglek below their CI fps thresholds
+while local runs still showed 80+ fps. The work count catches that on any
+host: the contract's interpreted total rises past its tolerance and the
+failure names the methods that grew ([TESTING](TESTING.md), "The speed
+gate"). What the count can't see is the same work getting dearer (a BigInt
+where a double was). That shows only as CI's "please check fps" warnings, so
+read them after a change to a hot path.
 
 ### BROWSER VERIFICATION
 

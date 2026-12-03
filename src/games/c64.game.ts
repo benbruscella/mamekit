@@ -108,7 +108,7 @@ export const c64 = {
     romEnvironment: 'MAMEKIT_C64_ROM',
     frames: 3200,
     // The 1541's exact attotime and one-cycle rounds (#309): CI measured
-    // 9.0 fps against the floor of 10, so the floor is about 80% of that (#310).
+    // 9.0 fps against the threshold of 10, so the threshold is about 80% of that (#310).
     minimumFps: 7,
     checkpoints: [1, 300, 1200, 2400, 3000, 3200],
     actions: [],

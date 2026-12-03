@@ -12,9 +12,10 @@
  * recording mode, and its fingerprints are set against its golden
  * (sweep-plan.ts): failed, video changed, state changed, audio changed (write
  * count or level), stamps only (the same writes and level landing at other
- * times), ROM regions, or unchanged, with the write-count and level swing.
- * The fps floors are reported, never failed on: several contracts share the
- * machine. A contract that dies on a signal or a timeout runs once more.
+ * times), ROM regions, work (every fingerprint the golden's, but a work count
+ * rose past the gate's tolerance, #314), or unchanged, with the write-count
+ * and level swing and any work that rose or fell. fps thresholds are reported,
+ * never failed on. A contract that dies on a signal or a timeout runs once more.
  *
  * It writes .mamekit/sweep/<started>/progress.txt as it goes (one line per
  * contract) and results.json at the end, prints a command that watches the

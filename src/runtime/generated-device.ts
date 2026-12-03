@@ -43,6 +43,7 @@ import { IrEmuFile, IrFlacDecoder, mameStringFormat, type SamplePath } from './s
 import { STREAM_VARIANT_SUFFIX, type GeneratedHandlerProgram } from '../ir/board.ts';
 import type { BoardImage, SoftwarePart } from '../ir/host-config.ts';
 import { inheritCardInterface, type CardInterface } from '../ir/card-interface.ts';
+import { countInterpreted, work } from '../ir/work-count.ts';
 
 interface DeviceMember {
   name: string;
@@ -1534,6 +1535,7 @@ class IrTimer {
       timerExpirySeconds = Number.isFinite(this.expiry) ? this.expiry : undefined;
       timerExactExpiry = this.exactExpiry;
       timerCallbackDepth++;
+      work.timers++;
       try {
         callback(this.parameter);
       } finally {
@@ -1767,6 +1769,7 @@ class IrDevice implements Device {
             }];
           }
           return [method.name, function (this: Record<string, unknown>, ...args: unknown[]): unknown {
+            countInterpreted(method, type, method.name);
             // `this` is the struct: ymfm's `ymfm_output::clear()` ends `return *this;`.
             const locals: Record<string, unknown> = { this: this };
             names.forEach((name, index) => { locals[name] = args[index] ?? 0; });
@@ -4396,6 +4399,7 @@ class IrDevice implements Device {
             generatedReferent(args[index] ?? defaults?.[index] ?? 0) as GeneratedCallArgument),
         );
       }
+      countInterpreted(method, this.definition.type, method.name);
       const locals: Record<string, unknown> = {};
       const narrowing = this.methodNarrowing.get(method);
       for (let index = 0; index < parameterNames.length; index++) {
