@@ -1,0 +1,275 @@
+{
+  "contract": "zaxxon",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 50688
+      },
+      "rounds": 2,
+      "timers": 0,
+      "handlerCalls": 0,
+      "interpreted": 90,
+      "streams": {
+        "samples": {
+          "updates": 12,
+          "samples": 9588
+        }
+      },
+      "interpretedByName": {
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 58,
+        "SAMPLES.read_wav_sample": 12,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "zaxxon_state.coin_counter_a_w": 1,
+        "zaxxon_state.coin_counter_b_w": 1,
+        "zaxxon_state.coin_enable_w": 3,
+        "zaxxon_state.machine_start": 1,
+        "zaxxon_state.video_start": 1,
+        "zaxxon_state.video_start_common": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 3041280
+      },
+      "rounds": 314,
+      "timers": 118,
+      "handlerCalls": 3809,
+      "interpreted": 388,
+      "streams": {
+        "samples": {
+          "updates": 1207,
+          "samples": 575988
+        }
+      },
+      "interpretedByName": {
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 58,
+        "SAMPLES.read_wav_sample": 12,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "zaxxon_state.coin_counter_a_w": 1,
+        "zaxxon_state.coin_counter_b_w": 1,
+        "zaxxon_state.coin_enable_w": 6,
+        "zaxxon_state.machine_start": 1,
+        "zaxxon_state.video_start": 1,
+        "zaxxon_state.video_start_common": 1,
+        "zaxxon_state.zaxxon_coin_r_0": 57,
+        "zaxxon_state.zaxxon_coin_r_1": 57,
+        "zaxxon_state.zaxxon_coin_r_2": 57,
+        "zaxxon_state.zaxxon_control_w": 124
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 9123840
+      },
+      "rounds": 932,
+      "timers": 358,
+      "handlerCalls": 4289,
+      "interpreted": 988,
+      "streams": {
+        "samples": {
+          "updates": 3607,
+          "samples": 1728000
+        }
+      },
+      "interpretedByName": {
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 58,
+        "SAMPLES.read_wav_sample": 12,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "zaxxon_state.coin_counter_a_w": 1,
+        "zaxxon_state.coin_counter_b_w": 1,
+        "zaxxon_state.coin_enable_w": 6,
+        "zaxxon_state.machine_start": 1,
+        "zaxxon_state.video_start": 1,
+        "zaxxon_state.video_start_common": 1,
+        "zaxxon_state.zaxxon_coin_r_0": 177,
+        "zaxxon_state.zaxxon_coin_r_1": 177,
+        "zaxxon_state.zaxxon_coin_r_2": 177,
+        "zaxxon_state.zaxxon_control_w": 364
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 15206401
+      },
+      "rounds": 1555,
+      "timers": 598,
+      "handlerCalls": 6671,
+      "interpreted": 1661,
+      "streams": {
+        "samples": {
+          "updates": 6019,
+          "samples": 2880012
+        }
+      },
+      "interpretedByName": {
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 58,
+        "SAMPLES.read_wav_sample": 12,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "zaxxon_state.coin_counter_a_w": 1,
+        "zaxxon_state.coin_counter_b_w": 1,
+        "zaxxon_state.coin_enable_w": 6,
+        "zaxxon_state.machine_start": 1,
+        "zaxxon_state.video_start": 1,
+        "zaxxon_state.video_start_common": 1,
+        "zaxxon_state.zaxxon_coin_r_0": 297,
+        "zaxxon_state.zaxxon_coin_r_1": 297,
+        "zaxxon_state.zaxxon_coin_r_2": 297,
+        "zaxxon_state.zaxxon_control_w": 677
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 30412800
+      },
+      "rounds": 3119,
+      "timers": 1198,
+      "handlerCalls": 22176,
+      "interpreted": 3785,
+      "streams": {
+        "samples": {
+          "updates": 12066,
+          "samples": 5688425
+        }
+      },
+      "interpretedByName": {
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 58,
+        "SAMPLES.read_wav_sample": 12,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "zaxxon_state.coin_counter_a_w": 3,
+        "zaxxon_state.coin_counter_b_w": 1,
+        "zaxxon_state.coin_enable_w": 8,
+        "zaxxon_state.machine_start": 1,
+        "zaxxon_state.video_start": 1,
+        "zaxxon_state.video_start_common": 1,
+        "zaxxon_state.zaxxon_coin_r_0": 625,
+        "zaxxon_state.zaxxon_coin_r_1": 625,
+        "zaxxon_state.zaxxon_coin_r_2": 625,
+        "zaxxon_state.zaxxon_control_w": 1813
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 45619202
+      },
+      "rounds": 4685,
+      "timers": 1798,
+      "handlerCalls": 33370,
+      "interpreted": 5885,
+      "streams": {
+        "samples": {
+          "updates": 18131,
+          "samples": 8462396
+        }
+      },
+      "interpretedByName": {
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 58,
+        "SAMPLES.read_wav_sample": 12,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "zaxxon_state.coin_counter_a_w": 3,
+        "zaxxon_state.coin_counter_b_w": 1,
+        "zaxxon_state.coin_enable_w": 8,
+        "zaxxon_state.machine_start": 1,
+        "zaxxon_state.video_start": 1,
+        "zaxxon_state.video_start_common": 1,
+        "zaxxon_state.zaxxon_coin_r_0": 925,
+        "zaxxon_state.zaxxon_coin_r_1": 925,
+        "zaxxon_state.zaxxon_coin_r_2": 925,
+        "zaxxon_state.zaxxon_control_w": 3013
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 60825600
+      },
+      "rounds": 6271,
+      "timers": 2398,
+      "handlerCalls": 43769,
+      "interpreted": 7845,
+      "streams": {
+        "samples": {
+          "updates": 24725,
+          "samples": 11125938
+        }
+      },
+      "interpretedByName": {
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 58,
+        "SAMPLES.read_wav_sample": 12,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "zaxxon_state.coin_counter_a_w": 3,
+        "zaxxon_state.coin_counter_b_w": 1,
+        "zaxxon_state.coin_enable_w": 8,
+        "zaxxon_state.machine_start": 1,
+        "zaxxon_state.video_start": 1,
+        "zaxxon_state.video_start_common": 1,
+        "zaxxon_state.zaxxon_coin_r_0": 1225,
+        "zaxxon_state.zaxxon_coin_r_1": 1225,
+        "zaxxon_state.zaxxon_coin_r_2": 1225,
+        "zaxxon_state.zaxxon_control_w": 4072
+      }
+    }
+  }
+}

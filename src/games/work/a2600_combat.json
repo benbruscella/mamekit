@@ -1,0 +1,243 @@
+{
+  "contract": "a2600:combat",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 19913
+      },
+      "rounds": 61,
+      "timers": 57,
+      "handlerCalls": 15336,
+      "interpreted": 20,
+      "streams": {
+        "tia": {
+          "updates": 3,
+          "samples": 352
+        }
+      },
+      "interpretedByName": {
+        "A26_ROM_2K_4K.device_start": 1,
+        "A26_ROM_2K_4K.setup_addon_ptr": 1,
+        "M6507.device_reset": 1,
+        "M6507.device_start": 1,
+        "M6507.init": 1,
+        "MOS6532.device_reset": 1,
+        "MOS6532.device_start": 1,
+        "TIA.device_start": 1,
+        "TIA_NTSC_VIDEO.device_reset": 1,
+        "TIA_NTSC_VIDEO.device_start": 1,
+        "TIA_NTSC_VIDEO.register_save_state": 1,
+        "VCS_CART_SLOT.device_start": 1,
+        "VCS_CART_SLOT.set_address_space": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 2,
+        "a2600_base_state.machine_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 1194719
+      },
+      "rounds": 4460,
+      "timers": 4051,
+      "handlerCalls": 922040,
+      "interpreted": 20,
+      "streams": {
+        "tia": {
+          "updates": 215,
+          "samples": 31267
+        }
+      },
+      "interpretedByName": {
+        "A26_ROM_2K_4K.device_start": 1,
+        "A26_ROM_2K_4K.setup_addon_ptr": 1,
+        "M6507.device_reset": 1,
+        "M6507.device_start": 1,
+        "M6507.init": 1,
+        "MOS6532.device_reset": 1,
+        "MOS6532.device_start": 1,
+        "TIA.device_start": 1,
+        "TIA_NTSC_VIDEO.device_reset": 1,
+        "TIA_NTSC_VIDEO.device_start": 1,
+        "TIA_NTSC_VIDEO.register_save_state": 1,
+        "VCS_CART_SLOT.device_start": 1,
+        "VCS_CART_SLOT.set_address_space": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 2,
+        "a2600_base_state.machine_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 3584161
+      },
+      "rounds": 21167,
+      "timers": 12176,
+      "handlerCalls": 2765497,
+      "interpreted": 20,
+      "streams": {
+        "tia": {
+          "updates": 674,
+          "samples": 94145
+        }
+      },
+      "interpretedByName": {
+        "A26_ROM_2K_4K.device_start": 1,
+        "A26_ROM_2K_4K.setup_addon_ptr": 1,
+        "M6507.device_reset": 1,
+        "M6507.device_start": 1,
+        "M6507.init": 1,
+        "MOS6532.device_reset": 1,
+        "MOS6532.device_start": 1,
+        "TIA.device_start": 1,
+        "TIA_NTSC_VIDEO.device_reset": 1,
+        "TIA_NTSC_VIDEO.device_start": 1,
+        "TIA_NTSC_VIDEO.register_save_state": 1,
+        "VCS_CART_SLOT.device_start": 1,
+        "VCS_CART_SLOT.set_address_space": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 2,
+        "a2600_base_state.machine_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 5973601
+      },
+      "rounds": 37937,
+      "timers": 20310,
+      "handlerCalls": 4611472,
+      "interpreted": 20,
+      "streams": {
+        "tia": {
+          "updates": 1115,
+          "samples": 157024
+        }
+      },
+      "interpretedByName": {
+        "A26_ROM_2K_4K.device_start": 1,
+        "A26_ROM_2K_4K.setup_addon_ptr": 1,
+        "M6507.device_reset": 1,
+        "M6507.device_start": 1,
+        "M6507.init": 1,
+        "MOS6532.device_reset": 1,
+        "MOS6532.device_start": 1,
+        "TIA.device_start": 1,
+        "TIA_NTSC_VIDEO.device_reset": 1,
+        "TIA_NTSC_VIDEO.device_start": 1,
+        "TIA_NTSC_VIDEO.register_save_state": 1,
+        "VCS_CART_SLOT.device_start": 1,
+        "VCS_CART_SLOT.set_address_space": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 2,
+        "a2600_base_state.machine_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 11947193
+      },
+      "rounds": 79908,
+      "timers": 40631,
+      "handlerCalls": 9234359,
+      "interpreted": 20,
+      "streams": {
+        "tia": {
+          "updates": 2235,
+          "samples": 314219
+        }
+      },
+      "interpretedByName": {
+        "A26_ROM_2K_4K.device_start": 1,
+        "A26_ROM_2K_4K.setup_addon_ptr": 1,
+        "M6507.device_reset": 1,
+        "M6507.device_start": 1,
+        "M6507.init": 1,
+        "MOS6532.device_reset": 1,
+        "MOS6532.device_start": 1,
+        "TIA.device_start": 1,
+        "TIA_NTSC_VIDEO.device_reset": 1,
+        "TIA_NTSC_VIDEO.device_start": 1,
+        "TIA_NTSC_VIDEO.register_save_state": 1,
+        "VCS_CART_SLOT.device_start": 1,
+        "VCS_CART_SLOT.set_address_space": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 2,
+        "a2600_base_state.machine_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 17920789
+      },
+      "rounds": 122133,
+      "timers": 60952,
+      "handlerCalls": 13847067,
+      "interpreted": 20,
+      "streams": {
+        "tia": {
+          "updates": 3360,
+          "samples": 471416
+        }
+      },
+      "interpretedByName": {
+        "A26_ROM_2K_4K.device_start": 1,
+        "A26_ROM_2K_4K.setup_addon_ptr": 1,
+        "M6507.device_reset": 1,
+        "M6507.device_start": 1,
+        "M6507.init": 1,
+        "MOS6532.device_reset": 1,
+        "MOS6532.device_start": 1,
+        "TIA.device_start": 1,
+        "TIA_NTSC_VIDEO.device_reset": 1,
+        "TIA_NTSC_VIDEO.device_start": 1,
+        "TIA_NTSC_VIDEO.register_save_state": 1,
+        "VCS_CART_SLOT.device_start": 1,
+        "VCS_CART_SLOT.set_address_space": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 2,
+        "a2600_base_state.machine_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 23894386
+      },
+      "rounds": 164350,
+      "timers": 81273,
+      "handlerCalls": 18460743,
+      "interpreted": 20,
+      "streams": {
+        "tia": {
+          "updates": 4467,
+          "samples": 628612
+        }
+      },
+      "interpretedByName": {
+        "A26_ROM_2K_4K.device_start": 1,
+        "A26_ROM_2K_4K.setup_addon_ptr": 1,
+        "M6507.device_reset": 1,
+        "M6507.device_start": 1,
+        "M6507.init": 1,
+        "MOS6532.device_reset": 1,
+        "MOS6532.device_start": 1,
+        "TIA.device_start": 1,
+        "TIA_NTSC_VIDEO.device_reset": 1,
+        "TIA_NTSC_VIDEO.device_start": 1,
+        "TIA_NTSC_VIDEO.register_save_state": 1,
+        "VCS_CART_SLOT.device_start": 1,
+        "VCS_CART_SLOT.set_address_space": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 2,
+        "a2600_base_state.machine_start": 1
+      }
+    }
+  }
+}

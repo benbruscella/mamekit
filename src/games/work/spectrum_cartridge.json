@@ -1,0 +1,194 @@
+{
+  "contract": "spectrum:cartridge",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 69888
+      },
+      "rounds": 313,
+      "timers": 0,
+      "handlerCalls": 18385,
+      "interpreted": 11,
+      "streams": {
+        "speaker": {
+          "updates": 4,
+          "samples": 958
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_ROM_PLAIN.rom_alloc": 1,
+        "QUICKLOAD.device_start": 1,
+        "SNAPSHOT.device_start": 1,
+        "SPECTRUM_INTF2.cart_load": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "spectrum_state.machine_reset": 1,
+        "spectrum_state.machine_start": 1,
+        "spectrum_state.video_start": 1
+      }
+    },
+    "150": {
+      "cycles": {
+        "maincpu": 10483200
+      },
+      "rounds": 47439,
+      "timers": 149,
+      "handlerCalls": 4342911,
+      "interpreted": 11,
+      "streams": {
+        "cassette": {
+          "updates": 149,
+          "samples": 143041
+        },
+        "speaker": {
+          "updates": 600,
+          "samples": 143769
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_ROM_PLAIN.rom_alloc": 1,
+        "QUICKLOAD.device_start": 1,
+        "SNAPSHOT.device_start": 1,
+        "SPECTRUM_INTF2.cart_load": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "spectrum_state.machine_reset": 1,
+        "spectrum_state.machine_start": 1,
+        "spectrum_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 20966400
+      },
+      "rounds": 94914,
+      "timers": 299,
+      "handlerCalls": 8714661,
+      "interpreted": 11,
+      "streams": {
+        "cassette": {
+          "updates": 299,
+          "samples": 287041
+        },
+        "speaker": {
+          "updates": 1200,
+          "samples": 287539
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_ROM_PLAIN.rom_alloc": 1,
+        "QUICKLOAD.device_start": 1,
+        "SNAPSHOT.device_start": 1,
+        "SPECTRUM_INTF2.cart_load": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "spectrum_state.machine_reset": 1,
+        "spectrum_state.machine_start": 1,
+        "spectrum_state.video_start": 1
+      }
+    },
+    "450": {
+      "cycles": {
+        "maincpu": 31449601
+      },
+      "rounds": 142346,
+      "timers": 449,
+      "handlerCalls": 10871044,
+      "interpreted": 11,
+      "streams": {
+        "cassette": {
+          "updates": 449,
+          "samples": 431041
+        },
+        "speaker": {
+          "updates": 1800,
+          "samples": 431308
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_ROM_PLAIN.rom_alloc": 1,
+        "QUICKLOAD.device_start": 1,
+        "SNAPSHOT.device_start": 1,
+        "SPECTRUM_INTF2.cart_load": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "spectrum_state.machine_reset": 1,
+        "spectrum_state.machine_start": 1,
+        "spectrum_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 41932800
+      },
+      "rounds": 189787,
+      "timers": 599,
+      "handlerCalls": 12806149,
+      "interpreted": 11,
+      "streams": {
+        "cassette": {
+          "updates": 599,
+          "samples": 575041
+        },
+        "speaker": {
+          "updates": 2400,
+          "samples": 575078
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_ROM_PLAIN.rom_alloc": 1,
+        "QUICKLOAD.device_start": 1,
+        "SNAPSHOT.device_start": 1,
+        "SPECTRUM_INTF2.cart_load": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "spectrum_state.machine_reset": 1,
+        "spectrum_state.machine_start": 1,
+        "spectrum_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 62899202
+      },
+      "rounds": 284668,
+      "timers": 899,
+      "handlerCalls": 16708952,
+      "interpreted": 12,
+      "streams": {
+        "cassette": {
+          "updates": 898,
+          "samples": 862081
+        },
+        "speaker": {
+          "updates": 4096,
+          "samples": 862617
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_ROM_PLAIN.rom_alloc": 1,
+        "QUICKLOAD.device_start": 1,
+        "SNAPSHOT.device_start": 1,
+        "SPECTRUM_INTF2.cart_load": 1,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "spectrum_state.machine_reset": 1,
+        "spectrum_state.machine_start": 1,
+        "spectrum_state.video_start": 1
+      }
+    }
+  }
+}

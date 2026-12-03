@@ -1,0 +1,235 @@
+{
+  "contract": "pengo",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 50689
+      },
+      "rounds": 2,
+      "timers": 0,
+      "handlerCalls": 44,
+      "interpreted": 14,
+      "streams": {
+        "namco": {
+          "updates": 2,
+          "samples": 3168
+        }
+      },
+      "interpretedByName": {
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "pacman_state.init_save_state": 1,
+        "pacman_state.video_start_pengo": 1,
+        "pengo_state.coin_counter_w_0": 1,
+        "pengo_state.coin_counter_w_1": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 3041279
+      },
+      "rounds": 300,
+      "timers": 118,
+      "handlerCalls": 2648,
+      "interpreted": 191,
+      "streams": {
+        "namco": {
+          "updates": 106,
+          "samples": 190076
+        }
+      },
+      "interpretedByName": {
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 59,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 118,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "pacman_state.init_save_state": 1,
+        "pacman_state.video_start_pengo": 1,
+        "pengo_state.coin_counter_w_0": 1,
+        "pengo_state.coin_counter_w_1": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 9123839
+      },
+      "rounds": 925,
+      "timers": 358,
+      "handlerCalls": 3660,
+      "interpreted": 551,
+      "streams": {
+        "namco": {
+          "updates": 307,
+          "samples": 570236
+        }
+      },
+      "interpretedByName": {
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 179,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 358,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "pacman_state.init_save_state": 1,
+        "pacman_state.video_start_pengo": 1,
+        "pengo_state.coin_counter_w_0": 1,
+        "pengo_state.coin_counter_w_1": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 15206399
+      },
+      "rounds": 1561,
+      "timers": 598,
+      "handlerCalls": 4656,
+      "interpreted": 911,
+      "streams": {
+        "namco": {
+          "updates": 504,
+          "samples": 950396
+        }
+      },
+      "interpretedByName": {
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 299,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 598,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "pacman_state.init_save_state": 1,
+        "pacman_state.video_start_pengo": 1,
+        "pengo_state.coin_counter_w_0": 1,
+        "pengo_state.coin_counter_w_1": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 30412800
+      },
+      "rounds": 3122,
+      "timers": 1198,
+      "handlerCalls": 23328,
+      "interpreted": 1812,
+      "streams": {
+        "namco": {
+          "updates": 1702,
+          "samples": 1900796
+        }
+      },
+      "interpretedByName": {
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 598,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1198,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "pacman_state.init_save_state": 1,
+        "pacman_state.video_start_pengo": 1,
+        "pengo_state.coin_counter_w_0": 3,
+        "pengo_state.coin_counter_w_1": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 45619199
+      },
+      "rounds": 4689,
+      "timers": 1798,
+      "handlerCalls": 28153,
+      "interpreted": 2712,
+      "streams": {
+        "namco": {
+          "updates": 2648,
+          "samples": 2851196
+        }
+      },
+      "interpretedByName": {
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 898,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1798,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "pacman_state.init_save_state": 1,
+        "pacman_state.video_start_pengo": 1,
+        "pengo_state.coin_counter_w_0": 3,
+        "pengo_state.coin_counter_w_1": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 60825600
+      },
+      "rounds": 6264,
+      "timers": 2398,
+      "handlerCalls": 36972,
+      "interpreted": 3613,
+      "streams": {
+        "namco": {
+          "updates": 3676,
+          "samples": 3801596
+        }
+      },
+      "interpretedByName": {
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 1198,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 2398,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "pacman_state.init_save_state": 1,
+        "pacman_state.video_start_pengo": 1,
+        "pengo_state.coin_counter_w_0": 3,
+        "pengo_state.coin_counter_w_1": 1
+      }
+    }
+  }
+}

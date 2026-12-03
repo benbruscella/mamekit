@@ -1,0 +1,435 @@
+{
+  "contract": "bankp",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 42240
+      },
+      "rounds": 2,
+      "timers": 3,
+      "handlerCalls": 2,
+      "interpreted": 9,
+      "streams": {
+        "sn1": {
+          "updates": 1,
+          "samples": 21108
+        },
+        "sn2": {
+          "updates": 1,
+          "samples": 21108
+        },
+        "sn3": {
+          "updates": 1,
+          "samples": 21108
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 2,
+        "bankp_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 2534401
+      },
+      "rounds": 250,
+      "timers": 62,
+      "handlerCalls": 18551,
+      "interpreted": 9,
+      "streams": {
+        "sn1": {
+          "updates": 93,
+          "samples": 1267180
+        },
+        "sn2": {
+          "updates": 93,
+          "samples": 1267180
+        },
+        "sn3": {
+          "updates": 93,
+          "samples": 1267180
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 2,
+        "bankp_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 7603200
+      },
+      "rounds": 846,
+      "timers": 224,
+      "handlerCalls": 46759,
+      "interpreted": 73,
+      "streams": {
+        "sn1": {
+          "updates": 308,
+          "samples": 3801593
+        },
+        "sn2": {
+          "updates": 309,
+          "samples": 3801593
+        },
+        "sn3": {
+          "updates": 309,
+          "samples": 3801593
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 66,
+        "bankp_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 12672000
+      },
+      "rounds": 1348,
+      "timers": 344,
+      "handlerCalls": 47830,
+      "interpreted": 313,
+      "streams": {
+        "sn1": {
+          "updates": 495,
+          "samples": 6335980
+        },
+        "sn2": {
+          "updates": 496,
+          "samples": 6335980
+        },
+        "sn3": {
+          "updates": 496,
+          "samples": 6335980
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 306,
+        "bankp_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 25344001
+      },
+      "rounds": 2615,
+      "timers": 644,
+      "handlerCalls": 55282,
+      "interpreted": 913,
+      "streams": {
+        "sn1": {
+          "updates": 965,
+          "samples": 12671988
+        },
+        "sn2": {
+          "updates": 966,
+          "samples": 12671988
+        },
+        "sn3": {
+          "updates": 966,
+          "samples": 12671988
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 906,
+        "bankp_state.video_start": 1
+      }
+    },
+    "700": {
+      "cycles": {
+        "maincpu": 29568000
+      },
+      "rounds": 3371,
+      "timers": 912,
+      "handlerCalls": 64096,
+      "interpreted": 1119,
+      "streams": {
+        "sn1": {
+          "updates": 1402,
+          "samples": 14783999
+        },
+        "sn2": {
+          "updates": 1151,
+          "samples": 14783999
+        },
+        "sn3": {
+          "updates": 1150,
+          "samples": 14783999
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 1112,
+        "bankp_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 50688000
+      },
+      "rounds": 6660,
+      "timers": 2002,
+      "handlerCalls": 79868,
+      "interpreted": 2121,
+      "streams": {
+        "sn1": {
+          "updates": 3071,
+          "samples": 25343976
+        },
+        "sn2": {
+          "updates": 2216,
+          "samples": 25343976
+        },
+        "sn3": {
+          "updates": 1927,
+          "samples": 25343976
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 2114,
+        "bankp_state.video_start": 1
+      }
+    },
+    "1304": {
+      "cycles": {
+        "maincpu": 55080961
+      },
+      "rounds": 7124,
+      "timers": 2118,
+      "handlerCalls": 81335,
+      "interpreted": 2329,
+      "streams": {
+        "sn1": {
+          "updates": 3258,
+          "samples": 27540473
+        },
+        "sn2": {
+          "updates": 2379,
+          "samples": 27540473
+        },
+        "sn3": {
+          "updates": 2090,
+          "samples": 27540473
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 2322,
+        "bankp_state.video_start": 1
+      }
+    },
+    "1320": {
+      "cycles": {
+        "maincpu": 55756802
+      },
+      "rounds": 7188,
+      "timers": 2134,
+      "handlerCalls": 85062,
+      "interpreted": 2368,
+      "streams": {
+        "sn1": {
+          "updates": 3283,
+          "samples": 27878390
+        },
+        "sn2": {
+          "updates": 2404,
+          "samples": 27878390
+        },
+        "sn3": {
+          "updates": 2115,
+          "samples": 27878390
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 2361,
+        "bankp_state.video_start": 1
+      }
+    },
+    "1360": {
+      "cycles": {
+        "maincpu": 57446400
+      },
+      "rounds": 7356,
+      "timers": 2174,
+      "handlerCalls": 85846,
+      "interpreted": 2488,
+      "streams": {
+        "sn1": {
+          "updates": 3346,
+          "samples": 28723194
+        },
+        "sn2": {
+          "updates": 2467,
+          "samples": 28723194
+        },
+        "sn3": {
+          "updates": 2178,
+          "samples": 28723194
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 2481,
+        "bankp_state.video_start": 1
+      }
+    },
+    "1500": {
+      "cycles": {
+        "maincpu": 63360001
+      },
+      "rounds": 8343,
+      "timers": 2516,
+      "handlerCalls": 89915,
+      "interpreted": 2829,
+      "streams": {
+        "sn1": {
+          "updates": 3963,
+          "samples": 31679984
+        },
+        "sn2": {
+          "updates": 2704,
+          "samples": 31679984
+        },
+        "sn3": {
+          "updates": 2415,
+          "samples": 31679984
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 2822,
+        "bankp_state.video_start": 1
+      }
+    },
+    "1560": {
+      "cycles": {
+        "maincpu": 65894400
+      },
+      "rounds": 8830,
+      "timers": 2692,
+      "handlerCalls": 91243,
+      "interpreted": 2949,
+      "streams": {
+        "sn1": {
+          "updates": 4289,
+          "samples": 32947191
+        },
+        "sn2": {
+          "updates": 2799,
+          "samples": 32947191
+        },
+        "sn3": {
+          "updates": 2510,
+          "samples": 32947191
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 2942,
+        "bankp_state.video_start": 1
+      }
+    },
+    "1600": {
+      "cycles": {
+        "maincpu": 67584001
+      },
+      "rounds": 9356,
+      "timers": 2910,
+      "handlerCalls": 93222,
+      "interpreted": 3029,
+      "streams": {
+        "sn1": {
+          "updates": 4508,
+          "samples": 33791995
+        },
+        "sn2": {
+          "updates": 2863,
+          "samples": 33791995
+        },
+        "sn3": {
+          "updates": 2773,
+          "samples": 33791995
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "bankp_state.machine_reset": 1,
+        "bankp_state.machine_start": 1,
+        "bankp_state.video_control_w": 3021,
+        "bankp_state.video_start": 1
+      }
+    }
+  }
+}

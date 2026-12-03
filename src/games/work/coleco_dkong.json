@@ -1,0 +1,223 @@
+{
+  "contract": "coleco:dkong",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 59737
+      },
+      "rounds": 370,
+      "timers": 250,
+      "handlerCalls": 1243,
+      "interpreted": 14,
+      "streams": {
+        "sn76489a": {
+          "updates": 11,
+          "samples": 29866
+        }
+      },
+      "interpretedByName": {
+        "COLECOVISION_CARTRIDGE_SLOT.device_start": 1,
+        "COLECOVISION_STANDARD.device_start": 1,
+        "COLECO_EXPANSION.device_start": 1,
+        "COLECO_EXPANSION.set_io_space": 1,
+        "COLECO_EXPANSION.set_program_space": 1,
+        "TMS9928A.device_config_complete": 1,
+        "TMS9928A.device_start": 1,
+        "TMS9928A.set_palette": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "coleco_state.machine_reset": 1,
+        "coleco_state.machine_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 3584161
+      },
+      "rounds": 24953,
+      "timers": 15758,
+      "handlerCalls": 17913,
+      "interpreted": 14,
+      "streams": {
+        "sn76489a": {
+          "updates": 247,
+          "samples": 1792046
+        }
+      },
+      "interpretedByName": {
+        "COLECOVISION_CARTRIDGE_SLOT.device_start": 1,
+        "COLECOVISION_STANDARD.device_start": 1,
+        "COLECO_EXPANSION.device_start": 1,
+        "COLECO_EXPANSION.set_io_space": 1,
+        "COLECO_EXPANSION.set_program_space": 1,
+        "TMS9928A.device_config_complete": 1,
+        "TMS9928A.device_start": 1,
+        "TMS9928A.set_palette": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "coleco_state.machine_reset": 1,
+        "coleco_state.machine_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 17920801
+      },
+      "rounds": 126944,
+      "timers": 78838,
+      "handlerCalls": 17913,
+      "interpreted": 14,
+      "streams": {
+        "sn76489a": {
+          "updates": 1207,
+          "samples": 8960381
+        }
+      },
+      "interpretedByName": {
+        "COLECOVISION_CARTRIDGE_SLOT.device_start": 1,
+        "COLECOVISION_STANDARD.device_start": 1,
+        "COLECO_EXPANSION.device_start": 1,
+        "COLECO_EXPANSION.set_io_space": 1,
+        "COLECO_EXPANSION.set_program_space": 1,
+        "TMS9928A.device_config_complete": 1,
+        "TMS9928A.device_start": 1,
+        "TMS9928A.set_palette": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "coleco_state.machine_reset": 1,
+        "coleco_state.machine_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 53762405
+      },
+      "rounds": 357970,
+      "timers": 236538,
+      "handlerCalls": 296775,
+      "interpreted": 14,
+      "streams": {
+        "sn76489a": {
+          "updates": 3607,
+          "samples": 26881182
+        }
+      },
+      "interpretedByName": {
+        "COLECOVISION_CARTRIDGE_SLOT.device_start": 1,
+        "COLECOVISION_STANDARD.device_start": 1,
+        "COLECO_EXPANSION.device_start": 1,
+        "COLECO_EXPANSION.set_io_space": 1,
+        "COLECO_EXPANSION.set_program_space": 1,
+        "TMS9928A.device_config_complete": 1,
+        "TMS9928A.device_start": 1,
+        "TMS9928A.set_palette": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "coleco_state.machine_reset": 1,
+        "coleco_state.machine_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 71683206
+      },
+      "rounds": 472066,
+      "timers": 315389,
+      "handlerCalls": 967833,
+      "interpreted": 14,
+      "streams": {
+        "sn76489a": {
+          "updates": 4807,
+          "samples": 35841563
+        }
+      },
+      "interpretedByName": {
+        "COLECOVISION_CARTRIDGE_SLOT.device_start": 1,
+        "COLECOVISION_STANDARD.device_start": 1,
+        "COLECO_EXPANSION.device_start": 1,
+        "COLECO_EXPANSION.set_io_space": 1,
+        "COLECO_EXPANSION.set_program_space": 1,
+        "TMS9928A.device_config_complete": 1,
+        "TMS9928A.device_start": 1,
+        "TMS9928A.set_palette": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "coleco_state.machine_reset": 1,
+        "coleco_state.machine_start": 1
+      }
+    },
+    "1500": {
+      "cycles": {
+        "maincpu": 89604010
+      },
+      "rounds": 591635,
+      "timers": 395851,
+      "handlerCalls": 2252379,
+      "interpreted": 14,
+      "streams": {
+        "sn76489a": {
+          "updates": 9230,
+          "samples": 44801982
+        }
+      },
+      "interpretedByName": {
+        "COLECOVISION_CARTRIDGE_SLOT.device_start": 1,
+        "COLECOVISION_STANDARD.device_start": 1,
+        "COLECO_EXPANSION.device_start": 1,
+        "COLECO_EXPANSION.set_io_space": 1,
+        "COLECO_EXPANSION.set_program_space": 1,
+        "TMS9928A.device_config_complete": 1,
+        "TMS9928A.device_start": 1,
+        "TMS9928A.set_palette": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "coleco_state.machine_reset": 1,
+        "coleco_state.machine_start": 1
+      }
+    },
+    "1800": {
+      "cycles": {
+        "maincpu": 107524811
+      },
+      "rounds": 713520,
+      "timers": 476541,
+      "handlerCalls": 3518828,
+      "interpreted": 15,
+      "streams": {
+        "sn76489a": {
+          "updates": 14110,
+          "samples": 53762364
+        }
+      },
+      "interpretedByName": {
+        "COLECOVISION_CARTRIDGE_SLOT.device_start": 1,
+        "COLECOVISION_STANDARD.device_start": 1,
+        "COLECO_EXPANSION.device_start": 1,
+        "COLECO_EXPANSION.set_io_space": 1,
+        "COLECO_EXPANSION.set_program_space": 1,
+        "TMS9928A.device_config_complete": 1,
+        "TMS9928A.device_start": 1,
+        "TMS9928A.set_palette": 1,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "coleco_state.machine_reset": 1,
+        "coleco_state.machine_start": 1
+      }
+    }
+  }
+}

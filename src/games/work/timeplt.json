@@ -1,0 +1,425 @@
+{
+  "contract": "timeplt",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 51201,
+        "timeplt_audio:tpsound": 29830
+      },
+      "rounds": 467,
+      "timers": 0,
+      "handlerCalls": 14,
+      "interpreted": 34,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 4,
+          "samples": 3728
+        },
+        "timeplt_audio:ay2": {
+          "updates": 4,
+          "samples": 3728
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 4,
+          "samples": 800
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 4,
+          "samples": 800
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 4,
+          "samples": 800
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 4,
+          "samples": 800
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 4,
+          "samples": 800
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 4,
+          "samples": 800
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 5,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.sh_irqtrigger_w": 1,
+        "timeplt_state.coin_counter_w_0": 1,
+        "timeplt_state.coin_counter_w_1": 1,
+        "timeplt_state.machine_start": 1,
+        "timeplt_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 3072000,
+        "timeplt_audio:tpsound": 1789772
+      },
+      "rounds": 26761,
+      "timers": 118,
+      "handlerCalls": 69584,
+      "interpreted": 45825,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 243,
+          "samples": 223716
+        },
+        "timeplt_audio:ay2": {
+          "updates": 243,
+          "samples": 223716
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 241,
+          "samples": 47999
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 241,
+          "samples": 47999
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 241,
+          "samples": 47999
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 241,
+          "samples": 47999
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 241,
+          "samples": 47999
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 241,
+          "samples": 47999
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 24980,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 1,
+        "timeplt_audio_device.portB_r": 20809,
+        "timeplt_audio_device.set_filter": 6,
+        "timeplt_audio_device.sh_irqtrigger_w": 1,
+        "timeplt_state.coin_counter_w_0": 1,
+        "timeplt_state.coin_counter_w_1": 1,
+        "timeplt_state.machine_start": 1,
+        "timeplt_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 15360001,
+        "timeplt_audio:tpsound": 8948861
+      },
+      "rounds": 137115,
+      "timers": 598,
+      "handlerCalls": 246198,
+      "interpreted": 133652,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 1203,
+          "samples": 1118605
+        },
+        "timeplt_audio:ay2": {
+          "updates": 1203,
+          "samples": 1118605
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 1201,
+          "samples": 240000
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 1201,
+          "samples": 240000
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 1201,
+          "samples": 240000
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 1201,
+          "samples": 240000
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 1201,
+          "samples": 240000
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 1201,
+          "samples": 240000
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 27723,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 1,
+        "timeplt_audio_device.portB_r": 105889,
+        "timeplt_audio_device.set_filter": 6,
+        "timeplt_audio_device.sh_irqtrigger_w": 3,
+        "timeplt_audio_device.sound_data_w": 1,
+        "timeplt_state.coin_counter_w_0": 1,
+        "timeplt_state.coin_counter_w_1": 1,
+        "timeplt_state.machine_start": 1,
+        "timeplt_state.video_start": 1
+      }
+    },
+    "540": {
+      "cycles": {
+        "maincpu": 27648001,
+        "timeplt_audio:tpsound": 16107949
+      },
+      "rounds": 240992,
+      "timers": 1078,
+      "handlerCalls": 424966,
+      "interpreted": 218992,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 2163,
+          "samples": 2013489
+        },
+        "timeplt_audio:ay2": {
+          "updates": 2163,
+          "samples": 2013489
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 2161,
+          "samples": 432000
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 2161,
+          "samples": 432000
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 2161,
+          "samples": 432000
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 2161,
+          "samples": 432000
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 2161,
+          "samples": 432000
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 2161,
+          "samples": 432000
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 27963,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 1,
+        "timeplt_audio_device.portB_r": 190989,
+        "timeplt_audio_device.set_filter": 6,
+        "timeplt_audio_device.sh_irqtrigger_w": 3,
+        "timeplt_audio_device.sound_data_w": 1,
+        "timeplt_state.coin_counter_w_0": 1,
+        "timeplt_state.coin_counter_w_1": 1,
+        "timeplt_state.machine_start": 1,
+        "timeplt_state.video_start": 1
+      }
+    },
+    "720": {
+      "cycles": {
+        "maincpu": 36864001,
+        "timeplt_audio:tpsound": 21477264
+      },
+      "rounds": 319136,
+      "timers": 1438,
+      "handlerCalls": 553219,
+      "interpreted": 273498,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 3261,
+          "samples": 2684647
+        },
+        "timeplt_audio:ay2": {
+          "updates": 2989,
+          "samples": 2684647
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 2887,
+          "samples": 575999
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 2887,
+          "samples": 575999
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 2887,
+          "samples": 575999
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 2887,
+          "samples": 575999
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 2887,
+          "samples": 575999
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 2887,
+          "samples": 575999
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 3,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 28143,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 7,
+        "timeplt_audio_device.portB_r": 245263,
+        "timeplt_audio_device.set_filter": 42,
+        "timeplt_audio_device.sh_irqtrigger_w": 7,
+        "timeplt_audio_device.sound_data_w": 3,
+        "timeplt_state.coin_counter_w_0": 3,
+        "timeplt_state.coin_counter_w_1": 1,
+        "timeplt_state.machine_start": 1,
+        "timeplt_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 61440000,
+        "timeplt_audio:tpsound": 35795440
+      },
+      "rounds": 530037,
+      "timers": 2398,
+      "handlerCalls": 925969,
+      "interpreted": 411179,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 9053,
+          "samples": 4474415
+        },
+        "timeplt_audio:ay2": {
+          "updates": 8942,
+          "samples": 4474415
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 4815,
+          "samples": 959999
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 4815,
+          "samples": 959999
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 4815,
+          "samples": 959999
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 4815,
+          "samples": 959999
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 4815,
+          "samples": 959999
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 4815,
+          "samples": 959999
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 13,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 28623,
+        "Z80.device_pre_save": 2,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 15,
+        "timeplt_audio_device.portB_r": 382369,
+        "timeplt_audio_device.set_filter": 90,
+        "timeplt_audio_device.sh_irqtrigger_w": 25,
+        "timeplt_audio_device.sound_data_w": 12,
+        "timeplt_state.coin_counter_w_0": 3,
+        "timeplt_state.coin_counter_w_1": 1,
+        "timeplt_state.machine_start": 1,
+        "timeplt_state.video_start": 1
+      }
+    }
+  }
+}

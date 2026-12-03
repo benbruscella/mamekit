@@ -1,0 +1,455 @@
+{
+  "contract": "junofrst",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 29532,
+        "maincpu": 25344,
+        "mcu": 8801
+      },
+      "rounds": 4,
+      "timers": 0,
+      "handlerCalls": 258,
+      "interpreted": 239,
+      "streams": {
+        "aysnd": {
+          "updates": 1,
+          "samples": 3686
+        },
+        "dac": {
+          "updates": 4,
+          "samples": 25312
+        },
+        "filter.0.0": {
+          "updates": 1,
+          "samples": 791
+        },
+        "filter.0.1": {
+          "updates": 1,
+          "samples": 791
+        },
+        "filter.0.2": {
+          "updates": 1,
+          "samples": 791
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "FILTER_RC.device_start": 3,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "junofrst_state.coin_counter_1_w": 1,
+        "junofrst_state.coin_counter_2_w": 1,
+        "junofrst_state.combine_weights__int__2": 17,
+        "junofrst_state.combine_weights__int__3": 34,
+        "junofrst_state.emu_detail__combine_weights__0__1": 17,
+        "junofrst_state.emu_detail__combine_weights__0__2": 34,
+        "junofrst_state.emu_detail__combine_weights__1__0": 17,
+        "junofrst_state.emu_detail__combine_weights__1__1": 34,
+        "junofrst_state.emu_detail__combine_weights__2__0": 34,
+        "junofrst_state.machine_reset": 1,
+        "junofrst_state.machine_start": 1,
+        "junofrst_state.portB_w": 1,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.raw_to_rgb_func": 17,
+        "tutankhm_state.stars_init": 1,
+        "tutankhm_state.stars_init_bootleg": 1,
+        "tutankhm_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "audiocpu": 1771875,
+        "maincpu": 1520639,
+        "mcu": 528000
+      },
+      "rounds": 506,
+      "timers": 118,
+      "handlerCalls": 74238,
+      "interpreted": 36109,
+      "streams": {
+        "aysnd": {
+          "updates": 98,
+          "samples": 221479
+        },
+        "dac": {
+          "updates": 98,
+          "samples": 1520608
+        },
+        "filter.0.0": {
+          "updates": 94,
+          "samples": 47519
+        },
+        "filter.0.1": {
+          "updates": 94,
+          "samples": 47519
+        },
+        "filter.0.2": {
+          "updates": 94,
+          "samples": 47519
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "FILTER_RC.device_start": 3,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 1,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 32784,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "junofrst_state.coin_counter_1_w": 1,
+        "junofrst_state.coin_counter_2_w": 1,
+        "junofrst_state.combine_weights__int__2": 274,
+        "junofrst_state.combine_weights__int__3": 548,
+        "junofrst_state.emu_detail__combine_weights__0__1": 274,
+        "junofrst_state.emu_detail__combine_weights__0__2": 548,
+        "junofrst_state.emu_detail__combine_weights__1__0": 274,
+        "junofrst_state.emu_detail__combine_weights__1__1": 548,
+        "junofrst_state.emu_detail__combine_weights__2__0": 548,
+        "junofrst_state.machine_reset": 1,
+        "junofrst_state.machine_start": 1,
+        "junofrst_state.portB_w": 2,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.raw_to_rgb_func": 274,
+        "tutankhm_state.stars_init": 1,
+        "tutankhm_state.stars_init_bootleg": 1,
+        "tutankhm_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 8859373,
+        "maincpu": 7603199,
+        "mcu": 2640003
+      },
+      "rounds": 2721,
+      "timers": 598,
+      "handlerCalls": 245041,
+      "interpreted": 59269,
+      "streams": {
+        "aysnd": {
+          "updates": 470,
+          "samples": 1107414
+        },
+        "dac": {
+          "updates": 470,
+          "samples": 7603168
+        },
+        "filter.0.0": {
+          "updates": 466,
+          "samples": 237599
+        },
+        "filter.0.1": {
+          "updates": 466,
+          "samples": 237599
+        },
+        "filter.0.2": {
+          "updates": 466,
+          "samples": 237599
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "FILTER_RC.device_start": 3,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 1,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 32904,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "junofrst_state.coin_counter_1_w": 1,
+        "junofrst_state.coin_counter_2_w": 1,
+        "junofrst_state.combine_weights__int__2": 2194,
+        "junofrst_state.combine_weights__int__3": 4388,
+        "junofrst_state.emu_detail__combine_weights__0__1": 2194,
+        "junofrst_state.emu_detail__combine_weights__0__2": 4388,
+        "junofrst_state.emu_detail__combine_weights__1__0": 2194,
+        "junofrst_state.emu_detail__combine_weights__1__1": 4388,
+        "junofrst_state.emu_detail__combine_weights__2__0": 4388,
+        "junofrst_state.machine_reset": 1,
+        "junofrst_state.machine_start": 1,
+        "junofrst_state.portB_w": 2,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.raw_to_rgb_func": 2194,
+        "tutankhm_state.stars_init": 1,
+        "tutankhm_state.stars_init_bootleg": 1,
+        "tutankhm_state.video_start": 1
+      }
+    },
+    "480": {
+      "cycles": {
+        "audiocpu": 14174996,
+        "maincpu": 12165119,
+        "mcu": 4224005
+      },
+      "rounds": 4387,
+      "timers": 958,
+      "handlerCalls": 375260,
+      "interpreted": 76639,
+      "streams": {
+        "aysnd": {
+          "updates": 749,
+          "samples": 1771865
+        },
+        "dac": {
+          "updates": 749,
+          "samples": 12165088
+        },
+        "filter.0.0": {
+          "updates": 745,
+          "samples": 380159
+        },
+        "filter.0.1": {
+          "updates": 745,
+          "samples": 380159
+        },
+        "filter.0.2": {
+          "updates": 745,
+          "samples": 380159
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "FILTER_RC.device_start": 3,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 1,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 32994,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "junofrst_state.coin_counter_1_w": 1,
+        "junofrst_state.coin_counter_2_w": 1,
+        "junofrst_state.combine_weights__int__2": 3634,
+        "junofrst_state.combine_weights__int__3": 7268,
+        "junofrst_state.emu_detail__combine_weights__0__1": 3634,
+        "junofrst_state.emu_detail__combine_weights__0__2": 7268,
+        "junofrst_state.emu_detail__combine_weights__1__0": 3634,
+        "junofrst_state.emu_detail__combine_weights__1__1": 7268,
+        "junofrst_state.emu_detail__combine_weights__2__0": 7268,
+        "junofrst_state.machine_reset": 1,
+        "junofrst_state.machine_start": 1,
+        "junofrst_state.portB_w": 2,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.raw_to_rgb_func": 3634,
+        "tutankhm_state.stars_init": 1,
+        "tutankhm_state.stars_init_bootleg": 1,
+        "tutankhm_state.video_start": 1
+      }
+    },
+    "720": {
+      "cycles": {
+        "audiocpu": 21262491,
+        "maincpu": 18247679,
+        "mcu": 6336007
+      },
+      "rounds": 6554,
+      "timers": 1438,
+      "handlerCalls": 465061,
+      "interpreted": 99822,
+      "streams": {
+        "aysnd": {
+          "updates": 3462,
+          "samples": 2657800
+        },
+        "dac": {
+          "updates": 19327,
+          "samples": 18247648
+        },
+        "filter.0.0": {
+          "updates": 1120,
+          "samples": 570239
+        },
+        "filter.0.1": {
+          "updates": 1120,
+          "samples": 570239
+        },
+        "filter.0.2": {
+          "updates": 1120,
+          "samples": 570239
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "FILTER_RC.device_start": 3,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 19,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 33114,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "junofrst_state.coin_counter_1_w": 3,
+        "junofrst_state.coin_counter_2_w": 1,
+        "junofrst_state.combine_weights__int__2": 5554,
+        "junofrst_state.combine_weights__int__3": 11108,
+        "junofrst_state.emu_detail__combine_weights__0__1": 5554,
+        "junofrst_state.emu_detail__combine_weights__0__2": 11108,
+        "junofrst_state.emu_detail__combine_weights__1__0": 5554,
+        "junofrst_state.emu_detail__combine_weights__1__1": 11108,
+        "junofrst_state.emu_detail__combine_weights__2__0": 11108,
+        "junofrst_state.machine_reset": 1,
+        "junofrst_state.machine_start": 1,
+        "junofrst_state.portB_w": 5,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.raw_to_rgb_func": 5554,
+        "tutankhm_state.stars_init": 1,
+        "tutankhm_state.stars_init_bootleg": 1,
+        "tutankhm_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "audiocpu": 35437485,
+        "maincpu": 30412801,
+        "mcu": 10560013
+      },
+      "rounds": 10942,
+      "timers": 2398,
+      "handlerCalls": 794159,
+      "interpreted": 146185,
+      "streams": {
+        "aysnd": {
+          "updates": 7112,
+          "samples": 4429671
+        },
+        "dac": {
+          "updates": 35721,
+          "samples": 30412768
+        },
+        "filter.0.0": {
+          "updates": 1869,
+          "samples": 950399
+        },
+        "filter.0.1": {
+          "updates": 1869,
+          "samples": 950399
+        },
+        "filter.0.2": {
+          "updates": 1869,
+          "samples": 950399
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "FILTER_RC.device_start": 3,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 55,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_pre_save": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 33354,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "junofrst_state.coin_counter_1_w": 3,
+        "junofrst_state.coin_counter_2_w": 1,
+        "junofrst_state.combine_weights__int__2": 9394,
+        "junofrst_state.combine_weights__int__3": 18788,
+        "junofrst_state.emu_detail__combine_weights__0__1": 9394,
+        "junofrst_state.emu_detail__combine_weights__0__2": 18788,
+        "junofrst_state.emu_detail__combine_weights__1__0": 9394,
+        "junofrst_state.emu_detail__combine_weights__1__1": 18788,
+        "junofrst_state.emu_detail__combine_weights__2__0": 18788,
+        "junofrst_state.machine_reset": 1,
+        "junofrst_state.machine_start": 1,
+        "junofrst_state.portB_w": 10,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.raw_to_rgb_func": 9394,
+        "tutankhm_state.stars_init": 1,
+        "tutankhm_state.stars_init_bootleg": 1,
+        "tutankhm_state.video_start": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,407 @@
+{
+  "contract": "phoenix",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 45059
+      },
+      "rounds": 2,
+      "timers": 0,
+      "handlerCalls": 4,
+      "interpreted": 68,
+      "streams": {
+        "cust": {
+          "updates": 2,
+          "samples": 786
+        },
+        "discrete": {
+          "updates": 1,
+          "samples": 1965
+        }
+      },
+      "interpretedByName": {
+        "I8085A.device_clock_changed": 1,
+        "I8085A.device_config_complete": 1,
+        "I8085A.device_reset": 1,
+        "I8085A.device_start": 1,
+        "I8085A.init_tables": 1,
+        "discrete_dsd_555_astbl_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dsd_555_astbl_node.interface__discrete_step_interface": 4,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 3,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 3,
+        "discrete_dss_input_logic_node.interface__discrete_input_interface": 2,
+        "discrete_dss_input_logic_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dss_input_logic_node.interface__discrete_step_interface": 4,
+        "discrete_dss_note_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dss_note_node.interface__discrete_step_interface": 2,
+        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 4,
+        "discrete_dst_rcdisc4_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcdisc4_node.interface__discrete_step_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_switch_node.interface__discrete_step_interface": 3,
+        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_transform_node.interface__discrete_step_interface": 1,
+        "phoenix_state.phoenix_videoreg_w": 1,
+        "phoenix_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 2703366
+      },
+      "rounds": 175,
+      "timers": 0,
+      "handlerCalls": 96401,
+      "interpreted": 335,
+      "streams": {
+        "cust": {
+          "updates": 149,
+          "samples": 47186
+        },
+        "discrete": {
+          "updates": 98,
+          "samples": 117965
+        },
+        "tms": {
+          "updates": 93,
+          "samples": 23013
+        }
+      },
+      "interpretedByName": {
+        "I8085A.device_clock_changed": 1,
+        "I8085A.device_config_complete": 1,
+        "I8085A.device_reset": 1,
+        "I8085A.device_start": 1,
+        "I8085A.init_tables": 1,
+        "discrete_dsd_555_astbl_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dsd_555_astbl_node.interface__discrete_step_interface": 4,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 162,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 3,
+        "discrete_dss_input_logic_node.interface__discrete_input_interface": 108,
+        "discrete_dss_input_logic_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dss_input_logic_node.interface__discrete_step_interface": 4,
+        "discrete_dss_note_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dss_note_node.interface__discrete_step_interface": 2,
+        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 4,
+        "discrete_dst_rcdisc4_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcdisc4_node.interface__discrete_step_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_switch_node.interface__discrete_step_interface": 3,
+        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_transform_node.interface__discrete_step_interface": 1,
+        "phoenix_state.phoenix_videoreg_w": 3,
+        "phoenix_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 8110083
+      },
+      "rounds": 523,
+      "timers": 0,
+      "handlerCalls": 306535,
+      "interpreted": 935,
+      "streams": {
+        "cust": {
+          "updates": 463,
+          "samples": 141557
+        },
+        "discrete": {
+          "updates": 292,
+          "samples": 353892
+        },
+        "tms": {
+          "updates": 283,
+          "samples": 69821
+        }
+      },
+      "interpretedByName": {
+        "I8085A.device_clock_changed": 1,
+        "I8085A.device_config_complete": 1,
+        "I8085A.device_reset": 1,
+        "I8085A.device_start": 1,
+        "I8085A.init_tables": 1,
+        "discrete_dsd_555_astbl_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dsd_555_astbl_node.interface__discrete_step_interface": 4,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 522,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 3,
+        "discrete_dss_input_logic_node.interface__discrete_input_interface": 348,
+        "discrete_dss_input_logic_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dss_input_logic_node.interface__discrete_step_interface": 4,
+        "discrete_dss_note_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dss_note_node.interface__discrete_step_interface": 2,
+        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 4,
+        "discrete_dst_rcdisc4_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcdisc4_node.interface__discrete_step_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_switch_node.interface__discrete_step_interface": 3,
+        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_transform_node.interface__discrete_step_interface": 1,
+        "phoenix_state.phoenix_videoreg_w": 3,
+        "phoenix_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 13516802
+      },
+      "rounds": 870,
+      "timers": 0,
+      "handlerCalls": 516433,
+      "interpreted": 1535,
+      "streams": {
+        "cust": {
+          "updates": 776,
+          "samples": 235929
+        },
+        "discrete": {
+          "updates": 485,
+          "samples": 589822
+        },
+        "tms": {
+          "updates": 473,
+          "samples": 116630
+        }
+      },
+      "interpretedByName": {
+        "I8085A.device_clock_changed": 1,
+        "I8085A.device_config_complete": 1,
+        "I8085A.device_reset": 1,
+        "I8085A.device_start": 1,
+        "I8085A.init_tables": 1,
+        "discrete_dsd_555_astbl_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dsd_555_astbl_node.interface__discrete_step_interface": 4,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 882,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 3,
+        "discrete_dss_input_logic_node.interface__discrete_input_interface": 588,
+        "discrete_dss_input_logic_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dss_input_logic_node.interface__discrete_step_interface": 4,
+        "discrete_dss_note_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dss_note_node.interface__discrete_step_interface": 2,
+        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 4,
+        "discrete_dst_rcdisc4_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcdisc4_node.interface__discrete_step_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_switch_node.interface__discrete_step_interface": 3,
+        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_transform_node.interface__discrete_step_interface": 1,
+        "phoenix_state.phoenix_videoreg_w": 3,
+        "phoenix_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 27033601
+      },
+      "rounds": 1742,
+      "timers": 0,
+      "handlerCalls": 1002455,
+      "interpreted": 2809,
+      "streams": {
+        "cust": {
+          "updates": 1511,
+          "samples": 471859
+        },
+        "discrete": {
+          "updates": 966,
+          "samples": 1179647
+        },
+        "tms": {
+          "updates": 951,
+          "samples": 233651
+        }
+      },
+      "interpretedByName": {
+        "I8085A.device_clock_changed": 1,
+        "I8085A.device_config_complete": 1,
+        "I8085A.device_reset": 1,
+        "I8085A.device_start": 1,
+        "I8085A.init_tables": 1,
+        "discrete_dsd_555_astbl_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dsd_555_astbl_node.interface__discrete_step_interface": 4,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 1644,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 3,
+        "discrete_dss_input_logic_node.interface__discrete_input_interface": 1096,
+        "discrete_dss_input_logic_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dss_input_logic_node.interface__discrete_step_interface": 4,
+        "discrete_dss_note_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dss_note_node.interface__discrete_step_interface": 2,
+        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 4,
+        "discrete_dst_rcdisc4_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcdisc4_node.interface__discrete_step_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_switch_node.interface__discrete_step_interface": 3,
+        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_transform_node.interface__discrete_step_interface": 1,
+        "phoenix_state.phoenix_videoreg_w": 7,
+        "phoenix_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 40550405
+      },
+      "rounds": 2615,
+      "timers": 0,
+      "handlerCalls": 1456071,
+      "interpreted": 4310,
+      "streams": {
+        "cust": {
+          "updates": 2290,
+          "samples": 707788
+        },
+        "discrete": {
+          "updates": 1451,
+          "samples": 1769470
+        },
+        "tms": {
+          "updates": 1427,
+          "samples": 350672
+        }
+      },
+      "interpretedByName": {
+        "I8085A.device_clock_changed": 1,
+        "I8085A.device_config_complete": 1,
+        "I8085A.device_reset": 1,
+        "I8085A.device_start": 1,
+        "I8085A.init_tables": 1,
+        "discrete_dsd_555_astbl_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dsd_555_astbl_node.interface__discrete_step_interface": 4,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 2544,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 3,
+        "discrete_dss_input_logic_node.interface__discrete_input_interface": 1696,
+        "discrete_dss_input_logic_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dss_input_logic_node.interface__discrete_step_interface": 4,
+        "discrete_dss_note_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dss_note_node.interface__discrete_step_interface": 2,
+        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 4,
+        "discrete_dst_rcdisc4_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcdisc4_node.interface__discrete_step_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_switch_node.interface__discrete_step_interface": 3,
+        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_transform_node.interface__discrete_step_interface": 1,
+        "phoenix_state.phoenix_videoreg_w": 8,
+        "phoenix_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 54067201
+      },
+      "rounds": 3497,
+      "timers": 0,
+      "handlerCalls": 1843975,
+      "interpreted": 5810,
+      "streams": {
+        "cust": {
+          "updates": 3073,
+          "samples": 943718
+        },
+        "discrete": {
+          "updates": 1936,
+          "samples": 2359295
+        },
+        "tms": {
+          "updates": 1904,
+          "samples": 467693
+        }
+      },
+      "interpretedByName": {
+        "I8085A.device_clock_changed": 1,
+        "I8085A.device_config_complete": 1,
+        "I8085A.device_reset": 1,
+        "I8085A.device_start": 1,
+        "I8085A.init_tables": 1,
+        "discrete_dsd_555_astbl_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dsd_555_astbl_node.interface__discrete_step_interface": 4,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 3444,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 3,
+        "discrete_dss_input_logic_node.interface__discrete_input_interface": 2296,
+        "discrete_dss_input_logic_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dss_input_logic_node.interface__discrete_step_interface": 4,
+        "discrete_dss_note_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dss_note_node.interface__discrete_step_interface": 2,
+        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 4,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 4,
+        "discrete_dst_rcdisc4_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcdisc4_node.interface__discrete_step_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_switch_node.interface__discrete_step_interface": 3,
+        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_transform_node.interface__discrete_step_interface": 1,
+        "phoenix_state.phoenix_videoreg_w": 8,
+        "phoenix_state.video_start": 1
+      }
+    }
+  }
+}

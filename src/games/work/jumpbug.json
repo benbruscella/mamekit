@@ -1,0 +1,202 @@
+{
+  "contract": "jumpbug",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 50688
+      },
+      "rounds": 2,
+      "timers": 0,
+      "handlerCalls": 0,
+      "interpreted": 1041,
+      "streams": {
+        "8910.0": {
+          "updates": 1,
+          "samples": 3164
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.jumpbug_extend_sprite_info": 8,
+        "galaxian_state.jumpbug_extend_tile_info": 1024,
+        "galaxian_state.screen_update_galaxian": 1,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 3041280
+      },
+      "rounds": 312,
+      "timers": 118,
+      "handlerCalls": 3332,
+      "interpreted": 11249,
+      "streams": {
+        "8910.0": {
+          "updates": 104,
+          "samples": 190076
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.jumpbug_extend_sprite_info": 5328,
+        "galaxian_state.jumpbug_extend_tile_info": 5247,
+        "galaxian_state.screen_update_galaxian": 666,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 9123840
+      },
+      "rounds": 1118,
+      "timers": 358,
+      "handlerCalls": 10265,
+      "interpreted": 25887,
+      "streams": {
+        "8910.0": {
+          "updates": 299,
+          "samples": 570236
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.jumpbug_extend_sprite_info": 15360,
+        "galaxian_state.jumpbug_extend_tile_info": 8599,
+        "galaxian_state.screen_update_galaxian": 1920,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 15206400
+      },
+      "rounds": 1964,
+      "timers": 598,
+      "handlerCalls": 11345,
+      "interpreted": 26967,
+      "streams": {
+        "8910.0": {
+          "updates": 494,
+          "samples": 950396
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.jumpbug_extend_sprite_info": 16320,
+        "galaxian_state.jumpbug_extend_tile_info": 8599,
+        "galaxian_state.screen_update_galaxian": 2040,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 30412800
+      },
+      "rounds": 4060,
+      "timers": 1198,
+      "handlerCalls": 38108,
+      "interpreted": 113824,
+      "streams": {
+        "8910.0": {
+          "updates": 1176,
+          "samples": 1900796
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.jumpbug_extend_sprite_info": 74744,
+        "galaxian_state.jumpbug_extend_tile_info": 29729,
+        "galaxian_state.screen_update_galaxian": 9343,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 45619199
+      },
+      "rounds": 6115,
+      "timers": 1798,
+      "handlerCalls": 54922,
+      "interpreted": 118401,
+      "streams": {
+        "8910.0": {
+          "updates": 1691,
+          "samples": 2851196
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.jumpbug_extend_sprite_info": 77448,
+        "galaxian_state.jumpbug_extend_tile_info": 31264,
+        "galaxian_state.screen_update_galaxian": 9681,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 60825599
+      },
+      "rounds": 8100,
+      "timers": 2398,
+      "handlerCalls": 78959,
+      "interpreted": 123275,
+      "streams": {
+        "8910.0": {
+          "updates": 2425,
+          "samples": 3801596
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.jumpbug_extend_sprite_info": 79880,
+        "galaxian_state.jumpbug_extend_tile_info": 33401,
+        "galaxian_state.screen_update_galaxian": 9985,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    }
+  }
+}

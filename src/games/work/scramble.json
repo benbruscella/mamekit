@@ -1,0 +1,367 @@
+{
+  "contract": "scramble",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 29532,
+        "maincpu": 50688
+      },
+      "rounds": 7,
+      "timers": 1,
+      "handlerCalls": 26,
+      "interpreted": 57,
+      "streams": {
+        "8910.0": {
+          "updates": 2,
+          "samples": 3686
+        },
+        "8910.1": {
+          "updates": 2,
+          "samples": 3686
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 1,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.konami_sound_control_w": 6,
+        "galaxian_state.scramble_draw_background": 3,
+        "galaxian_state.screen_update_galaxian": 3,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.theend_ppi8255_r": 4,
+        "galaxian_state.theend_ppi8255_w": 15,
+        "galaxian_state.theend_protection_alt_r_0": 1,
+        "galaxian_state.theend_protection_alt_r_1": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "audiocpu": 1771874,
+        "maincpu": 3041279
+      },
+      "rounds": 387,
+      "timers": 120,
+      "handlerCalls": 161753,
+      "interpreted": 160696,
+      "streams": {
+        "8910.0": {
+          "updates": 109,
+          "samples": 221479
+        },
+        "8910.1": {
+          "updates": 109,
+          "samples": 221479
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 1,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 49157,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 118,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.konami_ay8910_r": 31557,
+        "galaxian_state.konami_ay8910_w": 31597,
+        "galaxian_state.konami_sound_control_w": 9,
+        "galaxian_state.konami_sound_filter_w": 1,
+        "galaxian_state.scramble_draw_background": 550,
+        "galaxian_state.screen_update_galaxian": 550,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.theend_ppi8255_r": 47112,
+        "galaxian_state.theend_ppi8255_w": 19,
+        "galaxian_state.theend_protection_alt_r_0": 1,
+        "galaxian_state.theend_protection_alt_r_1": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "audiocpu": 5315623,
+        "maincpu": 9123840
+      },
+      "rounds": 1202,
+      "timers": 362,
+      "handlerCalls": 463204,
+      "interpreted": 459110,
+      "streams": {
+        "8910.0": {
+          "updates": 299,
+          "samples": 664446
+        },
+        "8910.1": {
+          "updates": 299,
+          "samples": 664446
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 1,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 133139,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 358,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.coin_count_0_w": 18,
+        "galaxian_state.konami_ay8910_r": 96158,
+        "galaxian_state.konami_ay8910_w": 96198,
+        "galaxian_state.konami_sound_control_w": 9,
+        "galaxian_state.konami_sound_filter_w": 1,
+        "galaxian_state.scramble_draw_background": 1009,
+        "galaxian_state.screen_update_galaxian": 1009,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.theend_ppi8255_r": 131130,
+        "galaxian_state.theend_ppi8255_w": 19,
+        "galaxian_state.theend_protection_alt_r_0": 19,
+        "galaxian_state.theend_protection_alt_r_1": 19,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 8859371,
+        "maincpu": 15206400
+      },
+      "rounds": 2114,
+      "timers": 604,
+      "handlerCalls": 614623,
+      "interpreted": 592120,
+      "streams": {
+        "8910.0": {
+          "updates": 493,
+          "samples": 1107414
+        },
+        "8910.1": {
+          "updates": 493,
+          "samples": 1107414
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 1,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 133259,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 598,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.coin_count_0_w": 138,
+        "galaxian_state.konami_ay8910_r": 160760,
+        "galaxian_state.konami_ay8910_w": 160800,
+        "galaxian_state.konami_sound_control_w": 9,
+        "galaxian_state.konami_sound_filter_w": 1,
+        "galaxian_state.scramble_draw_background": 2366,
+        "galaxian_state.screen_update_galaxian": 2366,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.theend_ppi8255_r": 131494,
+        "galaxian_state.theend_ppi8255_w": 27,
+        "galaxian_state.theend_protection_alt_r_0": 139,
+        "galaxian_state.theend_protection_alt_r_1": 139,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "480": {
+      "cycles": {
+        "audiocpu": 14174994,
+        "maincpu": 24330240
+      },
+      "rounds": 3514,
+      "timers": 968,
+      "handlerCalls": 825730,
+      "interpreted": 774659,
+      "streams": {
+        "8910.0": {
+          "updates": 1106,
+          "samples": 1771865
+        },
+        "8910.1": {
+          "updates": 947,
+          "samples": 1771865
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 4,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 133439,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 958,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.coin_count_0_w": 318,
+        "galaxian_state.konami_ay8910_r": 248552,
+        "galaxian_state.konami_ay8910_w": 248992,
+        "galaxian_state.konami_sound_control_w": 13,
+        "galaxian_state.konami_sound_filter_w": 3,
+        "galaxian_state.scramble_draw_background": 4826,
+        "galaxian_state.screen_update_galaxian": 4826,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.theend_ppi8255_r": 132034,
+        "galaxian_state.theend_ppi8255_w": 33,
+        "galaxian_state.theend_protection_alt_r_0": 319,
+        "galaxian_state.theend_protection_alt_r_1": 319,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "audiocpu": 17718743,
+        "maincpu": 30412800
+      },
+      "rounds": 4438,
+      "timers": 1210,
+      "handlerCalls": 963247,
+      "interpreted": 891020,
+      "streams": {
+        "8910.0": {
+          "updates": 2306,
+          "samples": 2214833
+        },
+        "8910.1": {
+          "updates": 1880,
+          "samples": 2214833
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 7,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 133559,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1198,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.coin_count_0_w": 438,
+        "galaxian_state.galaxian_draw_pixel": 56,
+        "galaxian_state.konami_ay8910_r": 301928,
+        "galaxian_state.konami_ay8910_w": 304244,
+        "galaxian_state.konami_sound_control_w": 19,
+        "galaxian_state.konami_sound_filter_w": 6,
+        "galaxian_state.scramble_draw_background": 7835,
+        "galaxian_state.scramble_draw_bullet": 28,
+        "galaxian_state.screen_update_galaxian": 7835,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.theend_ppi8255_r": 132500,
+        "galaxian_state.theend_ppi8255_w": 466,
+        "galaxian_state.theend_protection_alt_r_0": 439,
+        "galaxian_state.theend_protection_alt_r_1": 439,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "audiocpu": 26578116,
+        "maincpu": 45619199
+      },
+      "rounds": 6768,
+      "timers": 1816,
+      "handlerCalls": 1315018,
+      "interpreted": 1182600,
+      "streams": {
+        "8910.0": {
+          "updates": 7779,
+          "samples": 3322252
+        },
+        "8910.1": {
+          "updates": 5872,
+          "samples": 3322252
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 30,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 133859,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1798,
+        "Z80.device_pre_save": 2,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.coin_count_0_w": 738,
+        "galaxian_state.galaxian_draw_pixel": 112,
+        "galaxian_state.konami_ay8910_r": 426708,
+        "galaxian_state.konami_ay8910_w": 440714,
+        "galaxian_state.konami_sound_control_w": 59,
+        "galaxian_state.konami_sound_filter_w": 23,
+        "galaxian_state.scramble_draw_background": 20037,
+        "galaxian_state.scramble_draw_bullet": 56,
+        "galaxian_state.screen_update_galaxian": 20037,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.theend_ppi8255_r": 134000,
+        "galaxian_state.theend_ppi8255_w": 2926,
+        "galaxian_state.theend_protection_alt_r_0": 739,
+        "galaxian_state.theend_protection_alt_r_1": 739,
+        "galaxian_state.video_start": 1
+      }
+    }
+  }
+}

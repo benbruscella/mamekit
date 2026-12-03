@@ -1,0 +1,320 @@
+{
+  "contract": "friskyt",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 50688,
+        "mcu": 12672
+      },
+      "rounds": 20,
+      "timers": 0,
+      "handlerCalls": 1153,
+      "interpreted": 12,
+      "streams": {
+        "aysnd": {
+          "updates": 5,
+          "samples": 3164
+        },
+        "dac": {
+          "updates": 3,
+          "samples": 25312
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "NSC8105.device_reset": 1,
+        "NSC8105.device_start": 1,
+        "NSC8105.ram_map": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "seicross_state.machine_reset": 1,
+        "seicross_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 3041281,
+        "mcu": 760319
+      },
+      "rounds": 1551,
+      "timers": 59,
+      "handlerCalls": 77338,
+      "interpreted": 74123,
+      "streams": {
+        "aysnd": {
+          "updates": 182,
+          "samples": 190076
+        },
+        "dac": {
+          "updates": 180,
+          "samples": 1520608
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "NSC8105.device_reset": 1,
+        "NSC8105.device_start": 1,
+        "NSC8105.ram_map": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 74111,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "seicross_state.machine_reset": 1,
+        "seicross_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 9123840,
+        "mcu": 2280959
+      },
+      "rounds": 4678,
+      "timers": 179,
+      "handlerCalls": 212800,
+      "interpreted": 207511,
+      "streams": {
+        "aysnd": {
+          "updates": 542,
+          "samples": 570236
+        },
+        "dac": {
+          "updates": 540,
+          "samples": 4561888
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "NSC8105.device_reset": 1,
+        "NSC8105.device_start": 1,
+        "NSC8105.ram_map": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 207499,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "seicross_state.machine_reset": 1,
+        "seicross_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 15206400,
+        "mcu": 3801599
+      },
+      "rounds": 7802,
+      "timers": 299,
+      "handlerCalls": 367524,
+      "interpreted": 360161,
+      "streams": {
+        "aysnd": {
+          "updates": 902,
+          "samples": 950396
+        },
+        "dac": {
+          "updates": 900,
+          "samples": 7603168
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "NSC8105.device_reset": 1,
+        "NSC8105.device_start": 1,
+        "NSC8105.ram_map": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 360149,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "seicross_state.machine_reset": 1,
+        "seicross_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 30412799,
+        "mcu": 7603202
+      },
+      "rounds": 15346,
+      "timers": 599,
+      "handlerCalls": 582512,
+      "interpreted": 563733,
+      "streams": {
+        "aysnd": {
+          "updates": 2334,
+          "samples": 1900796
+        },
+        "dac": {
+          "updates": 9831,
+          "samples": 15206368
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "NSC8105.device_reset": 2,
+        "NSC8105.device_start": 1,
+        "NSC8105.ram_map": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 563720,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "seicross_state.machine_reset": 1,
+        "seicross_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 45619200,
+        "mcu": 11404802
+      },
+      "rounds": 22536,
+      "timers": 899,
+      "handlerCalls": 598397,
+      "interpreted": 564419,
+      "streams": {
+        "aysnd": {
+          "updates": 4608,
+          "samples": 2851196
+        },
+        "dac": {
+          "updates": 29468,
+          "samples": 22809568
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "NSC8105.device_reset": 2,
+        "NSC8105.device_start": 1,
+        "NSC8105.ram_map": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 564406,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "seicross_state.machine_reset": 1,
+        "seicross_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 60825600,
+        "mcu": 15206402
+      },
+      "rounds": 29716,
+      "timers": 1199,
+      "handlerCalls": 614958,
+      "interpreted": 565141,
+      "streams": {
+        "aysnd": {
+          "updates": 6997,
+          "samples": 3801596
+        },
+        "dac": {
+          "updates": 49110,
+          "samples": 30412768
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "NSC8105.device_reset": 2,
+        "NSC8105.device_start": 1,
+        "NSC8105.ram_map": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 565128,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "seicross_state.machine_reset": 1,
+        "seicross_state.video_start": 1
+      }
+    },
+    "1500": {
+      "cycles": {
+        "maincpu": 76032000,
+        "mcu": 19008002
+      },
+      "rounds": 36893,
+      "timers": 1499,
+      "handlerCalls": 654533,
+      "interpreted": 569710,
+      "streams": {
+        "aysnd": {
+          "updates": 17343,
+          "samples": 4751996
+        },
+        "dac": {
+          "updates": 66669,
+          "samples": 38015968
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "NSC8105.device_reset": 2,
+        "NSC8105.device_start": 1,
+        "NSC8105.ram_map": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 569697,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "seicross_state.machine_reset": 1,
+        "seicross_state.video_start": 1
+      }
+    },
+    "1800": {
+      "cycles": {
+        "maincpu": 91238400,
+        "mcu": 22809602
+      },
+      "rounds": 44146,
+      "timers": 1799,
+      "handlerCalls": 690372,
+      "interpreted": 572623,
+      "streams": {
+        "aysnd": {
+          "updates": 24346,
+          "samples": 5702396
+        },
+        "dac": {
+          "updates": 84809,
+          "samples": 45619168
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "NSC8105.device_reset": 2,
+        "NSC8105.device_start": 1,
+        "NSC8105.ram_map": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 572609,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "seicross_state.machine_reset": 1,
+        "seicross_state.video_start": 1
+      }
+    }
+  }
+}

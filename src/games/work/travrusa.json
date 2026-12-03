@@ -1,0 +1,580 @@
+{
+  "contract": "travrusa",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "irem_audio:iremsound": 15772,
+        "maincpu": 54143
+      },
+      "rounds": 324,
+      "timers": 196,
+      "handlerCalls": 209,
+      "interpreted": 1940,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 6,
+          "samples": 1969
+        },
+        "irem_audio:ay_45m": {
+          "updates": 8,
+          "samples": 1969
+        },
+        "irem_audio:filtermix": {
+          "updates": 4,
+          "samples": 845
+        },
+        "irem_audio:msm1": {
+          "updates": 8,
+          "samples": 6760
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 133,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.step": 846,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 3,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m52_adpcm_w": 132,
+        "irem_audio_device.sound_irq_ack_w": 76,
+        "irem_audio_device.soundlatch_r": 75,
+        "m52_soundc_audio_device.m6803_port1_r": 75,
+        "m52_soundc_audio_device.m6803_port1_w": 238,
+        "m52_soundc_audio_device.m6803_port2_w": 324,
+        "travrusa_state.video_start": 1
+      }
+    },
+    "120": {
+      "cycles": {
+        "irem_audio:iremsound": 1892686,
+        "maincpu": 6497280
+      },
+      "rounds": 42581,
+      "timers": 25603,
+      "handlerCalls": 32288,
+      "interpreted": 186252,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 482,
+          "samples": 236581
+        },
+        "irem_audio:ay_45m": {
+          "updates": 484,
+          "samples": 236581
+        },
+        "irem_audio:filtermix": {
+          "updates": 480,
+          "samples": 101519
+        },
+        "irem_audio:msm1": {
+          "updates": 484,
+          "samples": 812152
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 16913,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.step": 101520,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 2738,
+        "irem_audio_device.cmd_w": 2,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m52_adpcm_w": 16910,
+        "irem_audio_device.sound_irq_ack_w": 3151,
+        "irem_audio_device.soundlatch_r": 3150,
+        "m52_soundc_audio_device.m6803_port1_r": 3156,
+        "m52_soundc_audio_device.m6803_port1_w": 14957,
+        "m52_soundc_audio_device.m6803_port2_w": 23626,
+        "travrusa_state.flipscreen_w": 91,
+        "travrusa_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "irem_audio:iremsound": 4731715,
+        "maincpu": 16243199
+      },
+      "rounds": 106209,
+      "timers": 64033,
+      "handlerCalls": 68920,
+      "interpreted": 430014,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 1202,
+          "samples": 591457
+        },
+        "irem_audio:ay_45m": {
+          "updates": 1204,
+          "samples": 591457
+        },
+        "irem_audio:filtermix": {
+          "updates": 1200,
+          "samples": 253799
+        },
+        "irem_audio:msm1": {
+          "updates": 1204,
+          "samples": 2030392
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 42293,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.step": 253800,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 8524,
+        "irem_audio_device.cmd_w": 2,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m52_adpcm_w": 42290,
+        "irem_audio_device.sound_irq_ack_w": 3151,
+        "irem_audio_device.soundlatch_r": 3150,
+        "m52_soundc_audio_device.m6803_port1_r": 3156,
+        "m52_soundc_audio_device.m6803_port1_w": 26527,
+        "m52_soundc_audio_device.m6803_port2_w": 46812,
+        "travrusa_state.flipscreen_w": 271,
+        "travrusa_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "irem_audio:iremsound": 9463431,
+        "maincpu": 32486401
+      },
+      "rounds": 211889,
+      "timers": 128083,
+      "handlerCalls": 124610,
+      "interpreted": 838185,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 2402,
+          "samples": 1182919
+        },
+        "irem_audio:ay_45m": {
+          "updates": 2404,
+          "samples": 1182919
+        },
+        "irem_audio:filtermix": {
+          "updates": 2400,
+          "samples": 507600
+        },
+        "irem_audio:msm1": {
+          "updates": 2404,
+          "samples": 4060800
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 84593,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.step": 507601,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 18438,
+        "irem_audio_device.cmd_w": 2,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m52_adpcm_w": 84590,
+        "irem_audio_device.sound_irq_ack_w": 3151,
+        "irem_audio_device.soundlatch_r": 3150,
+        "m52_soundc_audio_device.m6803_port1_r": 3156,
+        "m52_soundc_audio_device.m6803_port1_w": 46355,
+        "m52_soundc_audio_device.m6803_port2_w": 86540,
+        "travrusa_state.flipscreen_w": 571,
+        "travrusa_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "irem_audio:iremsound": 14195147,
+        "maincpu": 48729599
+      },
+      "rounds": 319981,
+      "timers": 192133,
+      "handlerCalls": 196738,
+      "interpreted": 1243307,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 3614,
+          "samples": 1774376
+        },
+        "irem_audio:ay_45m": {
+          "updates": 4071,
+          "samples": 1774376
+        },
+        "irem_audio:filtermix": {
+          "updates": 3600,
+          "samples": 761399
+        },
+        "irem_audio:msm1": {
+          "updates": 3604,
+          "samples": 6091192
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 126901,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.step": 761400,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 27519,
+        "irem_audio_device.cmd_w": 10,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m52_adpcm_w": 126890,
+        "irem_audio_device.sound_irq_ack_w": 3155,
+        "irem_audio_device.soundlatch_r": 3154,
+        "m52_soundc_audio_device.m6803_port1_r": 3352,
+        "m52_soundc_audio_device.m6803_port1_w": 65503,
+        "m52_soundc_audio_device.m6803_port2_w": 124514,
+        "travrusa_state.flipscreen_w": 871,
+        "travrusa_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "irem_audio:iremsound": 18926860,
+        "maincpu": 64972800
+      },
+      "rounds": 427694,
+      "timers": 256183,
+      "handlerCalls": 243662,
+      "interpreted": 1656446,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 6395,
+          "samples": 2365836
+        },
+        "irem_audio:ay_45m": {
+          "updates": 5416,
+          "samples": 2365836
+        },
+        "irem_audio:filtermix": {
+          "updates": 4800,
+          "samples": 1015199
+        },
+        "irem_audio:msm1": {
+          "updates": 4804,
+          "samples": 8121592
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 169213,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.step": 1015200,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 35870,
+        "irem_audio_device.cmd_w": 22,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m52_adpcm_w": 169190,
+        "irem_audio_device.sound_irq_ack_w": 3161,
+        "irem_audio_device.soundlatch_r": 3160,
+        "m52_soundc_audio_device.m6803_port1_r": 3614,
+        "m52_soundc_audio_device.m6803_port1_w": 87583,
+        "m52_soundc_audio_device.m6803_port2_w": 168224,
+        "travrusa_state.flipscreen_w": 1171,
+        "travrusa_state.video_start": 1
+      }
+    },
+    "1500": {
+      "cycles": {
+        "irem_audio:iremsound": 23658577,
+        "maincpu": 81216000
+      },
+      "rounds": 534500,
+      "timers": 320233,
+      "handlerCalls": 293561,
+      "interpreted": 2062196,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 7605,
+          "samples": 2957296
+        },
+        "irem_audio:ay_45m": {
+          "updates": 7142,
+          "samples": 2957296
+        },
+        "irem_audio:filtermix": {
+          "updates": 6000,
+          "samples": 1268999
+        },
+        "irem_audio:msm1": {
+          "updates": 6004,
+          "samples": 10151992
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 211515,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.step": 1269000,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 44989,
+        "irem_audio_device.cmd_w": 24,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m52_adpcm_w": 211490,
+        "irem_audio_device.sound_irq_ack_w": 3162,
+        "irem_audio_device.soundlatch_r": 3161,
+        "m52_soundc_audio_device.m6803_port1_r": 3848,
+        "m52_soundc_audio_device.m6803_port1_w": 106945,
+        "m52_soundc_audio_device.m6803_port2_w": 206553,
+        "travrusa_state.flipscreen_w": 1471,
+        "travrusa_state.video_start": 1
+      }
+    },
+    "1800": {
+      "cycles": {
+        "irem_audio:iremsound": 28390290,
+        "maincpu": 97459200
+      },
+      "rounds": 641474,
+      "timers": 384283,
+      "handlerCalls": 344252,
+      "interpreted": 2467676,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 8805,
+          "samples": 3548756
+        },
+        "irem_audio:ay_45m": {
+          "updates": 8881,
+          "samples": 3548756
+        },
+        "irem_audio:filtermix": {
+          "updates": 7200,
+          "samples": 1522799
+        },
+        "irem_audio:msm1": {
+          "updates": 11769,
+          "samples": 12182392
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 253821,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_divide_node.interface__discrete_step_interface": 1,
+        "discrete_dst_divide_node.step": 1522800,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_rcfilter_node.interface__discrete_step_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 54074,
+        "irem_audio_device.cmd_w": 30,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m52_adpcm_w": 253790,
+        "irem_audio_device.sound_irq_ack_w": 3165,
+        "irem_audio_device.soundlatch_r": 3164,
+        "m52_soundc_audio_device.m6803_port1_r": 4082,
+        "m52_soundc_audio_device.m6803_port1_w": 126225,
+        "m52_soundc_audio_device.m6803_port2_w": 244715,
+        "travrusa_state.flipscreen_w": 1771,
+        "travrusa_state.video_start": 1
+      }
+    }
+  }
+}

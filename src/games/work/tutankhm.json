@@ -1,0 +1,580 @@
+{
+  "contract": "tutankhm",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 25344,
+        "timeplt_audio:tpsound": 29532
+      },
+      "rounds": 2,
+      "timers": 1,
+      "handlerCalls": 1949,
+      "interpreted": 2169,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 1,
+          "samples": 3686
+        },
+        "timeplt_audio:ay2": {
+          "updates": 1,
+          "samples": 3686
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 1,
+          "samples": 791
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 1,
+          "samples": 791
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 1,
+          "samples": 791
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 1,
+          "samples": 791
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 1,
+          "samples": 791
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 1,
+          "samples": 791
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 1948,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "timeplt_audio_device.device_start": 1,
+        "tutankhm_state.coin_counter_1_w": 1,
+        "tutankhm_state.coin_counter_2_w": 1,
+        "tutankhm_state.combine_weights__int__2": 16,
+        "tutankhm_state.combine_weights__int__3": 32,
+        "tutankhm_state.emu_detail__combine_weights__0__1": 16,
+        "tutankhm_state.emu_detail__combine_weights__0__2": 32,
+        "tutankhm_state.emu_detail__combine_weights__1__0": 16,
+        "tutankhm_state.emu_detail__combine_weights__1__1": 32,
+        "tutankhm_state.emu_detail__combine_weights__2__0": 32,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.machine_reset": 1,
+        "tutankhm_state.machine_start": 1,
+        "tutankhm_state.raw_to_rgb_func": 16,
+        "tutankhm_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 1520639,
+        "timeplt_audio:tpsound": 1771874
+      },
+      "rounds": 455,
+      "timers": 120,
+      "handlerCalls": 140259,
+      "interpreted": 119035,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 97,
+          "samples": 221479
+        },
+        "timeplt_audio:ay2": {
+          "updates": 97,
+          "samples": 221479
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 95,
+          "samples": 47519
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 95,
+          "samples": 47519
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 95,
+          "samples": 47519
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 95,
+          "samples": 47519
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 95,
+          "samples": 47519
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 95,
+          "samples": 47519
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 97430,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 1,
+        "timeplt_audio_device.portB_r": 21377,
+        "timeplt_audio_device.set_filter": 6,
+        "tutankhm_state.coin_counter_1_w": 1,
+        "tutankhm_state.coin_counter_2_w": 1,
+        "tutankhm_state.combine_weights__int__2": 16,
+        "tutankhm_state.combine_weights__int__3": 32,
+        "tutankhm_state.emu_detail__combine_weights__0__1": 16,
+        "tutankhm_state.emu_detail__combine_weights__0__2": 32,
+        "tutankhm_state.emu_detail__combine_weights__1__0": 16,
+        "tutankhm_state.emu_detail__combine_weights__1__1": 32,
+        "tutankhm_state.emu_detail__combine_weights__2__0": 32,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.machine_reset": 1,
+        "tutankhm_state.machine_start": 1,
+        "tutankhm_state.raw_to_rgb_func": 16,
+        "tutankhm_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 4561919,
+        "timeplt_audio:tpsound": 5315623
+      },
+      "rounds": 1487,
+      "timers": 362,
+      "handlerCalls": 298051,
+      "interpreted": 175237,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 285,
+          "samples": 664446
+        },
+        "timeplt_audio:ay2": {
+          "updates": 285,
+          "samples": 664446
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 283,
+          "samples": 142559
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 283,
+          "samples": 142559
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 283,
+          "samples": 142559
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 283,
+          "samples": 142559
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 283,
+          "samples": 142559
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 283,
+          "samples": 142559
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 98364,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 1,
+        "timeplt_audio_device.portB_r": 65125,
+        "timeplt_audio_device.set_filter": 6,
+        "tutankhm_state.coin_counter_1_w": 1,
+        "tutankhm_state.coin_counter_2_w": 1,
+        "tutankhm_state.combine_weights__int__2": 976,
+        "tutankhm_state.combine_weights__int__3": 1952,
+        "tutankhm_state.emu_detail__combine_weights__0__1": 976,
+        "tutankhm_state.emu_detail__combine_weights__0__2": 1952,
+        "tutankhm_state.emu_detail__combine_weights__1__0": 976,
+        "tutankhm_state.emu_detail__combine_weights__1__1": 1952,
+        "tutankhm_state.emu_detail__combine_weights__2__0": 1952,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.machine_reset": 1,
+        "tutankhm_state.machine_start": 1,
+        "tutankhm_state.raw_to_rgb_func": 976,
+        "tutankhm_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 7603199,
+        "timeplt_audio:tpsound": 8859371
+      },
+      "rounds": 2517,
+      "timers": 604,
+      "handlerCalls": 453561,
+      "interpreted": 230565,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 472,
+          "samples": 1107414
+        },
+        "timeplt_audio:ay2": {
+          "updates": 472,
+          "samples": 1107414
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 470,
+          "samples": 237599
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 470,
+          "samples": 237599
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 470,
+          "samples": 237599
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 470,
+          "samples": 237599
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 470,
+          "samples": 237599
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 470,
+          "samples": 237599
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 98424,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 1,
+        "timeplt_audio_device.portB_r": 108873,
+        "timeplt_audio_device.set_filter": 6,
+        "tutankhm_state.coin_counter_1_w": 1,
+        "tutankhm_state.coin_counter_2_w": 1,
+        "tutankhm_state.combine_weights__int__2": 1936,
+        "tutankhm_state.combine_weights__int__3": 3872,
+        "tutankhm_state.emu_detail__combine_weights__0__1": 1936,
+        "tutankhm_state.emu_detail__combine_weights__0__2": 3872,
+        "tutankhm_state.emu_detail__combine_weights__1__0": 1936,
+        "tutankhm_state.emu_detail__combine_weights__1__1": 3872,
+        "tutankhm_state.emu_detail__combine_weights__2__0": 3872,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.machine_reset": 1,
+        "tutankhm_state.machine_start": 1,
+        "tutankhm_state.raw_to_rgb_func": 1936,
+        "tutankhm_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 15206399,
+        "timeplt_audio:tpsound": 17718743
+      },
+      "rounds": 5178,
+      "timers": 1210,
+      "handlerCalls": 706369,
+      "interpreted": 315277,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 1445,
+          "samples": 2214833
+        },
+        "timeplt_audio:ay2": {
+          "updates": 2183,
+          "samples": 2214833
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 963,
+          "samples": 475199
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 963,
+          "samples": 475199
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 963,
+          "samples": 475199
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 963,
+          "samples": 475199
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 963,
+          "samples": 475199
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 963,
+          "samples": 475199
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 15,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 98574,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 22,
+        "timeplt_audio_device.portB_r": 164416,
+        "timeplt_audio_device.set_filter": 132,
+        "timeplt_audio_device.sh_irqtrigger_w": 44,
+        "timeplt_audio_device.sound_data_w": 11,
+        "tutankhm_state.coin_counter_1_w": 3,
+        "tutankhm_state.coin_counter_2_w": 1,
+        "tutankhm_state.combine_weights__int__2": 4336,
+        "tutankhm_state.combine_weights__int__3": 8672,
+        "tutankhm_state.emu_detail__combine_weights__0__1": 4336,
+        "tutankhm_state.emu_detail__combine_weights__0__2": 8672,
+        "tutankhm_state.emu_detail__combine_weights__1__0": 4336,
+        "tutankhm_state.emu_detail__combine_weights__1__1": 8672,
+        "tutankhm_state.emu_detail__combine_weights__2__0": 8672,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.machine_reset": 1,
+        "tutankhm_state.machine_start": 1,
+        "tutankhm_state.raw_to_rgb_func": 4336,
+        "tutankhm_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 22809599,
+        "timeplt_audio:tpsound": 26578114
+      },
+      "rounds": 7909,
+      "timers": 1816,
+      "handlerCalls": 859985,
+      "interpreted": 379157,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 9154,
+          "samples": 3322252
+        },
+        "timeplt_audio:ay2": {
+          "updates": 2722,
+          "samples": 3322252
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 1448,
+          "samples": 712799
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 1448,
+          "samples": 712799
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 1448,
+          "samples": 712799
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 1448,
+          "samples": 712799
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 1448,
+          "samples": 712799
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 1448,
+          "samples": 712799
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 29,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 98724,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 38,
+        "timeplt_audio_device.portB_r": 199170,
+        "timeplt_audio_device.set_filter": 228,
+        "timeplt_audio_device.sh_irqtrigger_w": 84,
+        "timeplt_audio_device.sound_data_w": 21,
+        "tutankhm_state.coin_counter_1_w": 3,
+        "tutankhm_state.coin_counter_2_w": 1,
+        "tutankhm_state.combine_weights__int__2": 6736,
+        "tutankhm_state.combine_weights__int__3": 13472,
+        "tutankhm_state.emu_detail__combine_weights__0__1": 6736,
+        "tutankhm_state.emu_detail__combine_weights__0__2": 13472,
+        "tutankhm_state.emu_detail__combine_weights__1__0": 6736,
+        "tutankhm_state.emu_detail__combine_weights__1__1": 13472,
+        "tutankhm_state.emu_detail__combine_weights__2__0": 13472,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.machine_reset": 1,
+        "tutankhm_state.machine_start": 1,
+        "tutankhm_state.raw_to_rgb_func": 6736,
+        "tutankhm_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 30412799,
+        "timeplt_audio:tpsound": 35437485
+      },
+      "rounds": 10630,
+      "timers": 2422,
+      "handlerCalls": 1049415,
+      "interpreted": 430126,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 22175,
+          "samples": 4429671
+        },
+        "timeplt_audio:ay2": {
+          "updates": 3200,
+          "samples": 4429671
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 1926,
+          "samples": 950399
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 1926,
+          "samples": 950399
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 1926,
+          "samples": 950399
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 1926,
+          "samples": 950399
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 1926,
+          "samples": 950399
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 1926,
+          "samples": 950399
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 38,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "MC6809E.device_pre_save": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 98874,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 47,
+        "timeplt_audio_device.portB_r": 221080,
+        "timeplt_audio_device.set_filter": 282,
+        "timeplt_audio_device.sh_irqtrigger_w": 112,
+        "timeplt_audio_device.sound_data_w": 28,
+        "tutankhm_state.coin_counter_1_w": 3,
+        "tutankhm_state.coin_counter_2_w": 1,
+        "tutankhm_state.combine_weights__int__2": 9136,
+        "tutankhm_state.combine_weights__int__3": 18272,
+        "tutankhm_state.emu_detail__combine_weights__0__1": 9136,
+        "tutankhm_state.emu_detail__combine_weights__0__2": 18272,
+        "tutankhm_state.emu_detail__combine_weights__1__0": 9136,
+        "tutankhm_state.emu_detail__combine_weights__1__1": 18272,
+        "tutankhm_state.emu_detail__combine_weights__2__0": 18272,
+        "tutankhm_state.galaxian_palette": 1,
+        "tutankhm_state.machine_reset": 1,
+        "tutankhm_state.machine_start": 1,
+        "tutankhm_state.raw_to_rgb_func": 9136,
+        "tutankhm_state.video_start": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "contract": "1942",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 50303,
+        "maincpu": 50303
+      },
+      "rounds": 439,
+      "timers": 261,
+      "handlerCalls": 0,
+      "interpreted": 19,
+      "streams": {
+        "ay1": {
+          "updates": 4,
+          "samples": 3140
+        },
+        "ay2": {
+          "updates": 4,
+          "samples": 3140
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "_1942_state.machine_reset": 1,
+        "_1942_state.machine_start": 1,
+        "_1942_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "audiocpu": 3018240,
+        "maincpu": 3018240
+      },
+      "rounds": 28401,
+      "timers": 15719,
+      "handlerCalls": 7431,
+      "interpreted": 185,
+      "streams": {
+        "ay1": {
+          "updates": 243,
+          "samples": 188636
+        },
+        "ay2": {
+          "updates": 243,
+          "samples": 188636
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 144,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "_1942_state.bankswitch_w": 2,
+        "_1942_state.control_w": 8,
+        "_1942_state.machine_reset": 1,
+        "_1942_state.machine_start": 1,
+        "_1942_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "audiocpu": 9054720,
+        "maincpu": 9054721
+      },
+      "rounds": 83479,
+      "timers": 47159,
+      "handlerCalls": 10704,
+      "interpreted": 665,
+      "streams": {
+        "ay1": {
+          "updates": 723,
+          "samples": 565916
+        },
+        "ay2": {
+          "updates": 723,
+          "samples": 565916
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 624,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "_1942_state.bankswitch_w": 2,
+        "_1942_state.control_w": 8,
+        "_1942_state.machine_reset": 1,
+        "_1942_state.machine_start": 1,
+        "_1942_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 15091200,
+        "maincpu": 15091199
+      },
+      "rounds": 138444,
+      "timers": 78599,
+      "handlerCalls": 13977,
+      "interpreted": 1145,
+      "streams": {
+        "ay1": {
+          "updates": 1203,
+          "samples": 943197
+        },
+        "ay2": {
+          "updates": 1203,
+          "samples": 943197
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 1104,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "_1942_state.bankswitch_w": 2,
+        "_1942_state.control_w": 8,
+        "_1942_state.machine_reset": 1,
+        "_1942_state.machine_start": 1,
+        "_1942_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "audiocpu": 30182399,
+        "maincpu": 30182399
+      },
+      "rounds": 281927,
+      "timers": 157199,
+      "handlerCalls": 59703,
+      "interpreted": 3712,
+      "streams": {
+        "ay1": {
+          "updates": 3644,
+          "samples": 1886398
+        },
+        "ay2": {
+          "updates": 4578,
+          "samples": 1886398
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 2304,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "_1942_state.bankswitch_w": 1362,
+        "_1942_state.control_w": 15,
+        "_1942_state.machine_reset": 1,
+        "_1942_state.machine_start": 1,
+        "_1942_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "audiocpu": 45273600,
+        "maincpu": 45273599
+      },
+      "rounds": 424898,
+      "timers": 235799,
+      "handlerCalls": 108054,
+      "interpreted": 5246,
+      "streams": {
+        "ay1": {
+          "updates": 8942,
+          "samples": 2829596
+        },
+        "ay2": {
+          "updates": 9776,
+          "samples": 2829596
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 3504,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "_1942_state.bankswitch_w": 1696,
+        "_1942_state.control_w": 15,
+        "_1942_state.machine_reset": 1,
+        "_1942_state.machine_start": 1,
+        "_1942_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "audiocpu": 60364799,
+        "maincpu": 60364799
+      },
+      "rounds": 568082,
+      "timers": 314399,
+      "handlerCalls": 143182,
+      "interpreted": 6776,
+      "streams": {
+        "ay1": {
+          "updates": 12696,
+          "samples": 3772796
+        },
+        "ay2": {
+          "updates": 12513,
+          "samples": 3772796
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 4704,
+        "Z80.device_pre_save": 2,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "_1942_state.bankswitch_w": 2024,
+        "_1942_state.control_w": 15,
+        "_1942_state.machine_reset": 1,
+        "_1942_state.machine_start": 1,
+        "_1942_state.video_start": 1
+      }
+    }
+  }
+}

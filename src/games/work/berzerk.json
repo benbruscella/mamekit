@@ -1,0 +1,295 @@
+{
+  "contract": "berzerk",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 41920
+      },
+      "rounds": 11,
+      "timers": 9,
+      "handlerCalls": 8,
+      "interpreted": 16,
+      "streams": {
+        "exidy": {
+          "updates": 11,
+          "samples": 29978
+        },
+        "s14001a_volume": {
+          "updates": 3,
+          "samples": 804
+        },
+        "speech": {
+          "updates": 2,
+          "samples": 219
+        }
+      },
+      "interpretedByName": {
+        "EXIDY.device_start": 1,
+        "FILTER_VOLUME.device_start": 1,
+        "TTL74181.device_start": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "berzerk_state.create_irq_timer": 1,
+        "berzerk_state.create_nmi_timer": 1,
+        "berzerk_state.machine_reset": 1,
+        "berzerk_state.machine_start": 1,
+        "berzerk_state.sound_reset": 1,
+        "berzerk_state.start_irq_timer": 1,
+        "berzerk_state.start_nmi_timer": 1,
+        "berzerk_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 2515200
+      },
+      "rounds": 767,
+      "timers": 599,
+      "handlerCalls": 10,
+      "interpreted": 16,
+      "streams": {
+        "exidy": {
+          "updates": 190,
+          "samples": 1800622
+        },
+        "s14001a_volume": {
+          "updates": 180,
+          "samples": 48291
+        },
+        "speech": {
+          "updates": 179,
+          "samples": 19541
+        }
+      },
+      "interpretedByName": {
+        "EXIDY.device_start": 1,
+        "FILTER_VOLUME.device_start": 1,
+        "TTL74181.device_start": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "berzerk_state.create_irq_timer": 1,
+        "berzerk_state.create_nmi_timer": 1,
+        "berzerk_state.machine_reset": 1,
+        "berzerk_state.machine_start": 1,
+        "berzerk_state.sound_reset": 1,
+        "berzerk_state.start_irq_timer": 1,
+        "berzerk_state.start_nmi_timer": 1,
+        "berzerk_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 7545600
+      },
+      "rounds": 2305,
+      "timers": 1799,
+      "handlerCalls": 26,
+      "interpreted": 16,
+      "streams": {
+        "exidy": {
+          "updates": 568,
+          "samples": 5401942
+        },
+        "s14001a_volume": {
+          "updates": 540,
+          "samples": 144875
+        },
+        "speech": {
+          "updates": 539,
+          "samples": 58841
+        }
+      },
+      "interpretedByName": {
+        "EXIDY.device_start": 1,
+        "FILTER_VOLUME.device_start": 1,
+        "TTL74181.device_start": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "berzerk_state.create_irq_timer": 1,
+        "berzerk_state.create_nmi_timer": 1,
+        "berzerk_state.machine_reset": 1,
+        "berzerk_state.machine_start": 1,
+        "berzerk_state.sound_reset": 1,
+        "berzerk_state.start_irq_timer": 1,
+        "berzerk_state.start_nmi_timer": 1,
+        "berzerk_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 12576000
+      },
+      "rounds": 3845,
+      "timers": 2999,
+      "handlerCalls": 32,
+      "interpreted": 16,
+      "streams": {
+        "exidy": {
+          "updates": 936,
+          "samples": 9003261
+        },
+        "s14001a_volume": {
+          "updates": 900,
+          "samples": 241459
+        },
+        "speech": {
+          "updates": 899,
+          "samples": 98141
+        }
+      },
+      "interpretedByName": {
+        "EXIDY.device_start": 1,
+        "FILTER_VOLUME.device_start": 1,
+        "TTL74181.device_start": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "berzerk_state.create_irq_timer": 1,
+        "berzerk_state.create_nmi_timer": 1,
+        "berzerk_state.machine_reset": 1,
+        "berzerk_state.machine_start": 1,
+        "berzerk_state.sound_reset": 1,
+        "berzerk_state.start_irq_timer": 1,
+        "berzerk_state.start_nmi_timer": 1,
+        "berzerk_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 25152001
+      },
+      "rounds": 7692,
+      "timers": 5999,
+      "handlerCalls": 17271,
+      "interpreted": 56656,
+      "streams": {
+        "exidy": {
+          "updates": 6917,
+          "samples": 18006523
+        },
+        "s14001a_volume": {
+          "updates": 1800,
+          "samples": 482918
+        },
+        "speech": {
+          "updates": 1799,
+          "samples": 196389
+        }
+      },
+      "interpretedByName": {
+        "EXIDY.device_start": 1,
+        "FILTER_VOLUME.device_start": 1,
+        "TTL74181.device_start": 2,
+        "TTL74181.input_a_w": 18880,
+        "TTL74181.input_b_w": 18880,
+        "TTL74181.select_w": 18880,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "berzerk_state.create_irq_timer": 1,
+        "berzerk_state.create_nmi_timer": 1,
+        "berzerk_state.machine_reset": 1,
+        "berzerk_state.machine_start": 1,
+        "berzerk_state.sound_reset": 1,
+        "berzerk_state.start_irq_timer": 1,
+        "berzerk_state.start_nmi_timer": 1,
+        "berzerk_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 37728001
+      },
+      "rounds": 11536,
+      "timers": 8999,
+      "handlerCalls": 84046,
+      "interpreted": 57844,
+      "streams": {
+        "exidy": {
+          "updates": 65095,
+          "samples": 27009784
+        },
+        "s14001a_volume": {
+          "updates": 2702,
+          "samples": 724377
+        },
+        "speech": {
+          "updates": 3449,
+          "samples": 314830
+        }
+      },
+      "interpretedByName": {
+        "EXIDY.device_start": 1,
+        "FILTER_VOLUME.device_start": 1,
+        "TTL74181.device_start": 2,
+        "TTL74181.input_a_w": 19276,
+        "TTL74181.input_b_w": 19276,
+        "TTL74181.select_w": 19276,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "berzerk_state.create_irq_timer": 1,
+        "berzerk_state.create_nmi_timer": 1,
+        "berzerk_state.machine_reset": 1,
+        "berzerk_state.machine_start": 1,
+        "berzerk_state.sound_reset": 1,
+        "berzerk_state.start_irq_timer": 1,
+        "berzerk_state.start_nmi_timer": 1,
+        "berzerk_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 50304000
+      },
+      "rounds": 15383,
+      "timers": 11999,
+      "handlerCalls": 153683,
+      "interpreted": 180473,
+      "streams": {
+        "exidy": {
+          "updates": 123253,
+          "samples": 36013046
+        },
+        "s14001a_volume": {
+          "updates": 3602,
+          "samples": 965836
+        },
+        "speech": {
+          "updates": 4349,
+          "samples": 457739
+        }
+      },
+      "interpretedByName": {
+        "EXIDY.device_start": 1,
+        "FILTER_VOLUME.device_start": 1,
+        "TTL74181.device_start": 2,
+        "TTL74181.input_a_w": 60152,
+        "TTL74181.input_b_w": 60152,
+        "TTL74181.select_w": 60152,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "berzerk_state.create_irq_timer": 1,
+        "berzerk_state.create_nmi_timer": 1,
+        "berzerk_state.machine_reset": 1,
+        "berzerk_state.machine_start": 1,
+        "berzerk_state.sound_reset": 1,
+        "berzerk_state.start_irq_timer": 1,
+        "berzerk_state.start_nmi_timer": 1,
+        "berzerk_state.video_start": 1
+      }
+    }
+  }
+}

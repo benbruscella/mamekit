@@ -1,0 +1,438 @@
+{
+  "contract": "rygar",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 101377,
+        "soundcpu": 67584
+      },
+      "rounds": 484,
+      "timers": 421,
+      "handlerCalls": 40,
+      "interpreted": 216,
+      "streams": {
+        "msm": {
+          "updates": 285,
+          "samples": 6758
+        },
+        "ymsnd": {
+          "updates": 50,
+          "samples": 938
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "TECMO_SPRITE.device_reset": 1,
+        "TECMO_SPRITE.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 1,
+        "YM3526.ymfm_sync_check_interrupts": 2,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
+        "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
+        "opl_registers_base<1>.operator_map": 1,
+        "opl_registers_base<1>.write": 19,
+        "tecmo_state.machine_start": 1,
+        "tecmo_state.video_start": 1,
+        "ymfm_saved_state.save": 149
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 6082560,
+        "soundcpu": 4055040
+      },
+      "rounds": 40385,
+      "timers": 25521,
+      "handlerCalls": 57279,
+      "interpreted": 24342,
+      "streams": {
+        "msm": {
+          "updates": 2286,
+          "samples": 405500
+        },
+        "ymsnd": {
+          "updates": 624,
+          "samples": 56318
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "TECMO_SPRITE.device_reset": 1,
+        "TECMO_SPRITE.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 23764,
+        "YM3526.ymfm_sync_check_interrupts": 242,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
+        "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
+        "opl_registers_base<1>.operator_map": 1,
+        "opl_registers_base<1>.write": 142,
+        "tecmo_state.machine_start": 1,
+        "tecmo_state.video_start": 1,
+        "ymfm_saved_state.save": 149
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 18247680,
+        "soundcpu": 12165120
+      },
+      "rounds": 120928,
+      "timers": 76575,
+      "handlerCalls": 166853,
+      "interpreted": 78243,
+      "streams": {
+        "msm": {
+          "updates": 2766,
+          "samples": 1216508
+        },
+        "ymsnd": {
+          "updates": 1808,
+          "samples": 168957
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "TECMO_SPRITE.device_reset": 1,
+        "TECMO_SPRITE.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 76924,
+        "YM3526.ymfm_sync_check_interrupts": 736,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
+        "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
+        "opl_registers_base<1>.operator_map": 1,
+        "opl_registers_base<1>.write": 389,
+        "tecmo_state.machine_start": 1,
+        "tecmo_state.video_start": 1,
+        "ymfm_saved_state.save": 149
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 30412800,
+        "soundcpu": 20275200
+      },
+      "rounds": 202911,
+      "timers": 127631,
+      "handlerCalls": 189554,
+      "interpreted": 87225,
+      "streams": {
+        "msm": {
+          "updates": 3246,
+          "samples": 2027516
+        },
+        "ymsnd": {
+          "updates": 2994,
+          "samples": 281596
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "TECMO_SPRITE.device_reset": 1,
+        "TECMO_SPRITE.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 85165,
+        "YM3526.ymfm_sync_check_interrupts": 1230,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
+        "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
+        "opl_registers_base<1>.operator_map": 1,
+        "opl_registers_base<1>.write": 636,
+        "tecmo_state.machine_start": 1,
+        "tecmo_state.video_start": 1,
+        "ymfm_saved_state.save": 149
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 60825602,
+        "soundcpu": 40550400
+      },
+      "rounds": 400309,
+      "timers": 255269,
+      "handlerCalls": 212203,
+      "interpreted": 91315,
+      "streams": {
+        "msm": {
+          "updates": 4446,
+          "samples": 4055033
+        },
+        "ymsnd": {
+          "updates": 11026,
+          "samples": 563193
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.acknowledge_w": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 2,
+        "TECMO_SPRITE.device_reset": 1,
+        "TECMO_SPRITE.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 85465,
+        "YM3526.ymfm_sync_check_interrupts": 2466,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
+        "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
+        "opl_registers_base<1>.operator_map": 1,
+        "opl_registers_base<1>.write": 3186,
+        "tecmo_state.machine_start": 1,
+        "tecmo_state.video_start": 1,
+        "ymfm_saved_state.save": 149
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 91238400,
+        "soundcpu": 60825599
+      },
+      "rounds": 596109,
+      "timers": 382906,
+      "handlerCalls": 227782,
+      "interpreted": 93726,
+      "streams": {
+        "msm": {
+          "updates": 5646,
+          "samples": 6082558
+        },
+        "ymsnd": {
+          "updates": 14686,
+          "samples": 844791
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.acknowledge_w": 3,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 3,
+        "TECMO_SPRITE.device_reset": 1,
+        "TECMO_SPRITE.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 85765,
+        "YM3526.ymfm_sync_check_interrupts": 3700,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
+        "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
+        "opl_registers_base<1>.operator_map": 1,
+        "opl_registers_base<1>.write": 4061,
+        "tecmo_state.machine_start": 1,
+        "tecmo_state.video_start": 1,
+        "ymfm_saved_state.save": 149
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 121651200,
+        "soundcpu": 81100800
+      },
+      "rounds": 793636,
+      "timers": 510544,
+      "handlerCalls": 243760,
+      "interpreted": 96245,
+      "streams": {
+        "msm": {
+          "updates": 6846,
+          "samples": 8110075
+        },
+        "ymsnd": {
+          "updates": 18600,
+          "samples": 1126388
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.acknowledge_w": 4,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 4,
+        "TECMO_SPRITE.device_reset": 1,
+        "TECMO_SPRITE.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 86065,
+        "YM3526.ymfm_sync_check_interrupts": 4936,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
+        "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
+        "opl_registers_base<1>.operator_map": 1,
+        "opl_registers_base<1>.write": 5042,
+        "tecmo_state.machine_start": 1,
+        "tecmo_state.video_start": 1,
+        "ymfm_saved_state.save": 149
+      }
+    },
+    "1500": {
+      "cycles": {
+        "maincpu": 152064000,
+        "soundcpu": 101375999
+      },
+      "rounds": 994880,
+      "timers": 638181,
+      "handlerCalls": 259203,
+      "interpreted": 98936,
+      "streams": {
+        "msm": {
+          "updates": 8046,
+          "samples": 10137591
+        },
+        "ymsnd": {
+          "updates": 22995,
+          "samples": 1407984
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.acknowledge_w": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 6,
+        "TECMO_SPRITE.device_reset": 1,
+        "TECMO_SPRITE.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 86365,
+        "YM3526.ymfm_sync_check_interrupts": 6170,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
+        "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
+        "opl_registers_base<1>.operator_map": 1,
+        "opl_registers_base<1>.write": 6195,
+        "tecmo_state.machine_start": 1,
+        "tecmo_state.video_start": 1,
+        "ymfm_saved_state.save": 149
+      }
+    },
+    "1800": {
+      "cycles": {
+        "maincpu": 182476801,
+        "soundcpu": 121651199
+      },
+      "rounds": 1195529,
+      "timers": 765818,
+      "handlerCalls": 274369,
+      "interpreted": 102081,
+      "streams": {
+        "msm": {
+          "updates": 57865,
+          "samples": 12165116
+        },
+        "ymsnd": {
+          "updates": 28582,
+          "samples": 1689582
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.acknowledge_w": 12,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 12,
+        "TECMO_SPRITE.device_reset": 1,
+        "TECMO_SPRITE.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 86665,
+        "YM3526.ymfm_sync_check_interrupts": 7406,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
+        "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
+        "opl_registers_base<1>.operator_map": 1,
+        "opl_registers_base<1>.write": 7792,
+        "tecmo_state.machine_start": 1,
+        "tecmo_state.video_start": 1,
+        "ymfm_saved_state.save": 149
+      }
+    },
+    "2000": {
+      "cycles": {
+        "maincpu": 202752001,
+        "soundcpu": 135168000
+      },
+      "rounds": 1329786,
+      "timers": 850910,
+      "handlerCalls": 285049,
+      "interpreted": 105012,
+      "streams": {
+        "msm": {
+          "updates": 74926,
+          "samples": 13516800
+        },
+        "ymsnd": {
+          "updates": 34043,
+          "samples": 1877314
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.acknowledge_w": 20,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 20,
+        "TECMO_SPRITE.device_reset": 1,
+        "TECMO_SPRITE.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 86865,
+        "YM3526.ymfm_sync_check_interrupts": 8230,
+        "Z80.device_pre_save": 2,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
+        "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
+        "opl_registers_base<1>.operator_map": 1,
+        "opl_registers_base<1>.write": 9532,
+        "tecmo_state.machine_start": 1,
+        "tecmo_state.video_start": 1,
+        "ymfm_saved_state.save": 298
+      }
+    }
+  }
+}

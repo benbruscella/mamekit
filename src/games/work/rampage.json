@@ -1,0 +1,493 @@
+{
+  "contract": "rampage",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 166666,
+        "sg:cpu": 266666
+      },
+      "rounds": 3244,
+      "timers": 1,
+      "handlerCalls": 11,
+      "interpreted": 58,
+      "streams": {
+        "sg:dac": {
+          "updates": 8,
+          "samples": 51168
+        },
+        "sg:dac_filter0": {
+          "updates": 7,
+          "samples": 1599
+        },
+        "sg:dac_filter1": {
+          "updates": 7,
+          "samples": 1599
+        },
+        "sg:dac_filter2": {
+          "updates": 7,
+          "samples": 1599
+        }
+      },
+      "interpretedByName": {
+        "FILTER_BIQUAD.device_start": 3,
+        "M68000.default_autovectors_map": 1,
+        "M68000.device_reset": 2,
+        "M68000.device_start": 1,
+        "PIA6821.device_reset": 1,
+        "PIA6821.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 3,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "Z80CTC.device_reset_after_children": 2,
+        "Z80CTC.device_start": 1,
+        "Z80CTC.interface_post_reset": 2,
+        "Z80CTC.interrupt_check": 2,
+        "Z80CTC.z80daisy_irq_state": 4,
+        "Z80CTC_CHANNEL.device_reset": 8,
+        "Z80CTC_CHANNEL.device_start": 4,
+        "Z80CTC_CHANNEL.trigger": 2,
+        "mcr3_state.mcrmono_control_port_w": 1,
+        "mcr3_state.video_start": 1,
+        "mcr_state.machine_reset": 1,
+        "mcr_state.machine_start": 1,
+        "midway_sounds_good_device.device_reset": 1,
+        "midway_sounds_good_device.device_start": 1,
+        "midway_sounds_good_device.irq_w": 2,
+        "midway_sounds_good_device.porta_w": 2,
+        "midway_sounds_good_device.portb_w": 1,
+        "midway_sounds_good_device.reset_write": 1,
+        "midway_sounds_good_device.synced_write": 1,
+        "midway_sounds_good_device.write": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 9999999,
+        "sg:cpu": 15999999
+      },
+      "rounds": 73199,
+      "timers": 489,
+      "handlerCalls": 33204,
+      "interpreted": 3784,
+      "streams": {
+        "sg:dac": {
+          "updates": 424,
+          "samples": 3071968
+        },
+        "sg:dac_filter0": {
+          "updates": 420,
+          "samples": 95999
+        },
+        "sg:dac_filter1": {
+          "updates": 420,
+          "samples": 95999
+        },
+        "sg:dac_filter2": {
+          "updates": 420,
+          "samples": 95999
+        }
+      },
+      "interpretedByName": {
+        "FILTER_BIQUAD.device_start": 3,
+        "M68000.default_autovectors_map": 1,
+        "M68000.device_reset": 2,
+        "M68000.device_start": 1,
+        "PIA6821.device_reset": 1,
+        "PIA6821.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 54,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 59,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "Z80CTC.device_reset_after_children": 2,
+        "Z80CTC.device_start": 1,
+        "Z80CTC.interface_post_reset": 2,
+        "Z80CTC.interrupt_check": 605,
+        "Z80CTC.z80daisy_decode": 402,
+        "Z80CTC.z80daisy_irq_ack": 201,
+        "Z80CTC.z80daisy_irq_reti": 201,
+        "Z80CTC.z80daisy_irq_state": 1615,
+        "Z80CTC_CHANNEL.device_reset": 8,
+        "Z80CTC_CHANNEL.device_start": 4,
+        "Z80CTC_CHANNEL.read": 70,
+        "Z80CTC_CHANNEL.trigger": 420,
+        "Z80CTC_CHANNEL.write": 105,
+        "mcr3_state.mcrmono_control_port_w": 1,
+        "mcr3_state.video_start": 1,
+        "mcr_state.machine_reset": 1,
+        "mcr_state.machine_start": 1,
+        "midway_sounds_good_device.device_reset": 1,
+        "midway_sounds_good_device.device_start": 1,
+        "midway_sounds_good_device.irq_w": 2,
+        "midway_sounds_good_device.porta_w": 3,
+        "midway_sounds_good_device.portb_w": 2,
+        "midway_sounds_good_device.reset_write": 2,
+        "midway_sounds_good_device.synced_write": 2,
+        "midway_sounds_good_device.write": 2
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 30000000,
+        "sg:cpu": 47999999
+      },
+      "rounds": 212515,
+      "timers": 2089,
+      "handlerCalls": 79411,
+      "interpreted": 60396,
+      "streams": {
+        "sg:dac": {
+          "updates": 61657,
+          "samples": 9215968
+        },
+        "sg:dac_filter0": {
+          "updates": 1260,
+          "samples": 287999
+        },
+        "sg:dac_filter1": {
+          "updates": 1260,
+          "samples": 287999
+        },
+        "sg:dac_filter2": {
+          "updates": 1260,
+          "samples": 287999
+        }
+      },
+      "interpretedByName": {
+        "FILTER_BIQUAD.device_start": 3,
+        "M68000.default_autovectors_map": 1,
+        "M68000.device_reset": 2,
+        "M68000.device_start": 1,
+        "PIA6821.device_reset": 1,
+        "PIA6821.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 174,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 179,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "Z80CTC.device_reset_after_children": 2,
+        "Z80CTC.device_start": 1,
+        "Z80CTC.interface_post_reset": 2,
+        "Z80CTC.interrupt_check": 2825,
+        "Z80CTC.z80daisy_decode": 1882,
+        "Z80CTC.z80daisy_irq_ack": 941,
+        "Z80CTC.z80daisy_irq_reti": 941,
+        "Z80CTC.z80daisy_irq_state": 7535,
+        "Z80CTC_CHANNEL.device_reset": 8,
+        "Z80CTC_CHANNEL.device_start": 4,
+        "Z80CTC_CHANNEL.read": 310,
+        "Z80CTC_CHANNEL.trigger": 1380,
+        "Z80CTC_CHANNEL.write": 465,
+        "mcr3_state.mcrmono_control_port_w": 1,
+        "mcr3_state.video_start": 1,
+        "mcr_state.machine_reset": 1,
+        "mcr_state.machine_start": 1,
+        "midway_sounds_good_device.device_reset": 1,
+        "midway_sounds_good_device.device_start": 1,
+        "midway_sounds_good_device.irq_w": 2,
+        "midway_sounds_good_device.porta_w": 21863,
+        "midway_sounds_good_device.portb_w": 21854,
+        "midway_sounds_good_device.reset_write": 2,
+        "midway_sounds_good_device.synced_write": 2,
+        "midway_sounds_good_device.write": 2
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 49999999,
+        "sg:cpu": 79999999
+      },
+      "rounds": 351874,
+      "timers": 3691,
+      "handlerCalls": 146153,
+      "interpreted": 131599,
+      "streams": {
+        "sg:dac": {
+          "updates": 143036,
+          "samples": 15359968
+        },
+        "sg:dac_filter0": {
+          "updates": 2100,
+          "samples": 479999
+        },
+        "sg:dac_filter1": {
+          "updates": 2100,
+          "samples": 479999
+        },
+        "sg:dac_filter2": {
+          "updates": 2100,
+          "samples": 479999
+        }
+      },
+      "interpretedByName": {
+        "FILTER_BIQUAD.device_start": 3,
+        "M68000.default_autovectors_map": 1,
+        "M68000.device_reset": 2,
+        "M68000.device_start": 1,
+        "PIA6821.device_reset": 1,
+        "PIA6821.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 294,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 299,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "Z80CTC.device_reset_after_children": 2,
+        "Z80CTC.device_start": 1,
+        "Z80CTC.interface_post_reset": 2,
+        "Z80CTC.interrupt_check": 5048,
+        "Z80CTC.z80daisy_decode": 3364,
+        "Z80CTC.z80daisy_irq_ack": 1682,
+        "Z80CTC.z80daisy_irq_reti": 1682,
+        "Z80CTC.z80daisy_irq_state": 13463,
+        "Z80CTC_CHANNEL.device_reset": 8,
+        "Z80CTC_CHANNEL.device_start": 4,
+        "Z80CTC_CHANNEL.read": 550,
+        "Z80CTC_CHANNEL.trigger": 2340,
+        "Z80CTC_CHANNEL.write": 825,
+        "mcr3_state.mcrmono_control_port_w": 1,
+        "mcr3_state.video_start": 1,
+        "mcr_state.machine_reset": 1,
+        "mcr_state.machine_start": 1,
+        "midway_sounds_good_device.device_reset": 1,
+        "midway_sounds_good_device.device_start": 1,
+        "midway_sounds_good_device.irq_w": 2,
+        "midway_sounds_good_device.porta_w": 51007,
+        "midway_sounds_good_device.portb_w": 50998,
+        "midway_sounds_good_device.reset_write": 2,
+        "midway_sounds_good_device.synced_write": 2,
+        "midway_sounds_good_device.write": 2
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 100000001,
+        "sg:cpu": 159999999
+      },
+      "rounds": 711348,
+      "timers": 7695,
+      "handlerCalls": 421161,
+      "interpreted": 407684,
+      "streams": {
+        "sg:dac": {
+          "updates": 481748,
+          "samples": 30719968
+        },
+        "sg:dac_filter0": {
+          "updates": 4200,
+          "samples": 959999
+        },
+        "sg:dac_filter1": {
+          "updates": 4200,
+          "samples": 959999
+        },
+        "sg:dac_filter2": {
+          "updates": 4200,
+          "samples": 959999
+        }
+      },
+      "interpretedByName": {
+        "FILTER_BIQUAD.device_start": 3,
+        "M68000.default_autovectors_map": 1,
+        "M68000.device_reset": 2,
+        "M68000.device_start": 1,
+        "PIA6821.device_reset": 1,
+        "PIA6821.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 591,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 599,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "Z80CTC.device_reset_after_children": 2,
+        "Z80CTC.device_start": 1,
+        "Z80CTC.interface_post_reset": 2,
+        "Z80CTC.interrupt_check": 10604,
+        "Z80CTC.z80daisy_decode": 7068,
+        "Z80CTC.z80daisy_irq_ack": 3534,
+        "Z80CTC.z80daisy_irq_reti": 3534,
+        "Z80CTC.z80daisy_irq_state": 28279,
+        "Z80CTC_CHANNEL.device_reset": 8,
+        "Z80CTC_CHANNEL.device_start": 4,
+        "Z80CTC_CHANNEL.read": 1150,
+        "Z80CTC_CHANNEL.trigger": 4740,
+        "Z80CTC_CHANNEL.write": 1725,
+        "mcr3_state.mcrmono_control_port_w": 3,
+        "mcr3_state.video_start": 1,
+        "mcr_state.machine_reset": 1,
+        "mcr_state.machine_start": 1,
+        "midway_sounds_good_device.device_reset": 1,
+        "midway_sounds_good_device.device_start": 1,
+        "midway_sounds_good_device.irq_w": 10,
+        "midway_sounds_good_device.porta_w": 172810,
+        "midway_sounds_good_device.portb_w": 172801,
+        "midway_sounds_good_device.read": 144,
+        "midway_sounds_good_device.reset_write": 18,
+        "midway_sounds_good_device.synced_write": 18,
+        "midway_sounds_good_device.write": 18
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 149999999,
+        "sg:cpu": 239999999
+      },
+      "rounds": 1117760,
+      "timers": 11699,
+      "handlerCalls": 591380,
+      "interpreted": 585028,
+      "streams": {
+        "sg:dac": {
+          "updates": 683504,
+          "samples": 46079975
+        },
+        "sg:dac_filter0": {
+          "updates": 6300,
+          "samples": 1439999
+        },
+        "sg:dac_filter1": {
+          "updates": 6300,
+          "samples": 1439999
+        },
+        "sg:dac_filter2": {
+          "updates": 6300,
+          "samples": 1439999
+        }
+      },
+      "interpretedByName": {
+        "FILTER_BIQUAD.device_start": 3,
+        "M68000.default_autovectors_map": 1,
+        "M68000.device_reset": 2,
+        "M68000.device_start": 1,
+        "PIA6821.device_reset": 1,
+        "PIA6821.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 891,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 899,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "Z80CTC.device_reset_after_children": 2,
+        "Z80CTC.device_start": 1,
+        "Z80CTC.interface_post_reset": 2,
+        "Z80CTC.interrupt_check": 16160,
+        "Z80CTC.z80daisy_decode": 10772,
+        "Z80CTC.z80daisy_irq_ack": 5386,
+        "Z80CTC.z80daisy_irq_reti": 5386,
+        "Z80CTC.z80daisy_irq_state": 43095,
+        "Z80CTC_CHANNEL.device_reset": 8,
+        "Z80CTC_CHANNEL.device_start": 4,
+        "Z80CTC_CHANNEL.read": 1750,
+        "Z80CTC_CHANNEL.trigger": 7140,
+        "Z80CTC_CHANNEL.write": 2625,
+        "mcr3_state.mcrmono_control_port_w": 3,
+        "mcr3_state.video_start": 1,
+        "mcr_state.machine_reset": 1,
+        "mcr_state.machine_start": 1,
+        "midway_sounds_good_device.device_reset": 1,
+        "midway_sounds_good_device.device_start": 1,
+        "midway_sounds_good_device.irq_w": 52,
+        "midway_sounds_good_device.porta_w": 245045,
+        "midway_sounds_good_device.portb_w": 245036,
+        "midway_sounds_good_device.read": 444,
+        "midway_sounds_good_device.reset_write": 102,
+        "midway_sounds_good_device.synced_write": 102,
+        "midway_sounds_good_device.write": 102
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 199999999,
+        "sg:cpu": 319999999
+      },
+      "rounds": 1521534,
+      "timers": 15703,
+      "handlerCalls": 761338,
+      "interpreted": 762121,
+      "streams": {
+        "sg:dac": {
+          "updates": 884914,
+          "samples": 61439995
+        },
+        "sg:dac_filter0": {
+          "updates": 8400,
+          "samples": 1919999
+        },
+        "sg:dac_filter1": {
+          "updates": 8400,
+          "samples": 1919999
+        },
+        "sg:dac_filter2": {
+          "updates": 8400,
+          "samples": 1919999
+        }
+      },
+      "interpretedByName": {
+        "FILTER_BIQUAD.device_start": 3,
+        "M68000.default_autovectors_map": 1,
+        "M68000.device_reset": 2,
+        "M68000.device_start": 1,
+        "PIA6821.device_reset": 1,
+        "PIA6821.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 1191,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1199,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "Z80CTC.device_reset_after_children": 2,
+        "Z80CTC.device_start": 1,
+        "Z80CTC.interface_post_reset": 2,
+        "Z80CTC.interrupt_check": 21716,
+        "Z80CTC.z80daisy_decode": 14476,
+        "Z80CTC.z80daisy_irq_ack": 7238,
+        "Z80CTC.z80daisy_irq_reti": 7238,
+        "Z80CTC.z80daisy_irq_state": 57911,
+        "Z80CTC_CHANNEL.device_reset": 8,
+        "Z80CTC_CHANNEL.device_start": 4,
+        "Z80CTC_CHANNEL.read": 2350,
+        "Z80CTC_CHANNEL.trigger": 9540,
+        "Z80CTC_CHANNEL.write": 3525,
+        "mcr3_state.mcrmono_control_port_w": 3,
+        "mcr3_state.video_start": 1,
+        "mcr_state.machine_reset": 1,
+        "mcr_state.machine_start": 1,
+        "midway_sounds_good_device.device_reset": 1,
+        "midway_sounds_good_device.device_start": 1,
+        "midway_sounds_good_device.irq_w": 92,
+        "midway_sounds_good_device.porta_w": 317161,
+        "midway_sounds_good_device.portb_w": 317152,
+        "midway_sounds_good_device.read": 744,
+        "midway_sounds_good_device.reset_write": 182,
+        "midway_sounds_good_device.synced_write": 182,
+        "midway_sounds_good_device.write": 182
+      }
+    }
+  }
+}

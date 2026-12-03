@@ -85,7 +85,7 @@
         "soundcpu": 396000
       },
       "rounds": 152144,
-      "timers": 0,
+      "timers": 118,
       "handlerCalls": 4294,
       "interpreted": 12404,
       "streams": {
@@ -166,7 +166,7 @@
         "soundcpu": 1187999
       },
       "rounds": 464617,
-      "timers": 0,
+      "timers": 358,
       "handlerCalls": 6407,
       "interpreted": 37083,
       "streams": {
@@ -247,7 +247,7 @@
         "soundcpu": 1979999
       },
       "rounds": 776991,
-      "timers": 0,
+      "timers": 598,
       "handlerCalls": 8521,
       "interpreted": 61760,
       "streams": {
@@ -328,7 +328,7 @@
         "soundcpu": 3959999
       },
       "rounds": 1559862,
-      "timers": 0,
+      "timers": 1198,
       "handlerCalls": 26539,
       "interpreted": 123743,
       "streams": {
@@ -409,7 +409,7 @@
         "soundcpu": 7919999
       },
       "rounds": 3118740,
-      "timers": 0,
+      "timers": 2398,
       "handlerCalls": 56754,
       "interpreted": 244231,
       "streams": {
@@ -490,7 +490,7 @@
         "soundcpu": 11879999
       },
       "rounds": 4682688,
-      "timers": 0,
+      "timers": 3598,
       "handlerCalls": 85217,
       "interpreted": 367134,
       "streams": {

@@ -1,0 +1,337 @@
+{
+  "contract": "frogger",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 29532,
+        "maincpu": 50689
+      },
+      "rounds": 3,
+      "timers": 0,
+      "handlerCalls": 284,
+      "interpreted": 2470,
+      "streams": {
+        "8910.0": {
+          "updates": 2,
+          "samples": 3691
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 23,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.background_draw_colorsplit": 34,
+        "galaxian_state.frogger_draw_background": 34,
+        "galaxian_state.frogger_extend_sprite_info": 272,
+        "galaxian_state.frogger_extend_tile_info": 2048,
+        "galaxian_state.frogger_ppi8255_r": 2,
+        "galaxian_state.konami_sound_control_w": 1,
+        "galaxian_state.screen_update_galaxian": 34,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "audiocpu": 1771875,
+        "maincpu": 3041281
+      },
+      "rounds": 397,
+      "timers": 118,
+      "handlerCalls": 101799,
+      "interpreted": 116062,
+      "streams": {
+        "8910.0": {
+          "updates": 106,
+          "samples": 221483
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 61462,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 118,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.background_draw_colorsplit": 242,
+        "galaxian_state.frogger_ay8910_r": 18915,
+        "galaxian_state.frogger_ay8910_w": 18938,
+        "galaxian_state.frogger_draw_background": 242,
+        "galaxian_state.frogger_extend_sprite_info": 1936,
+        "galaxian_state.frogger_extend_tile_info": 13916,
+        "galaxian_state.frogger_ppi8255_r": 24,
+        "galaxian_state.konami_sound_control_w": 1,
+        "galaxian_state.konami_sound_filter_w": 4,
+        "galaxian_state.screen_update_galaxian": 242,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "audiocpu": 5315622,
+        "maincpu": 9123839
+      },
+      "rounds": 1343,
+      "timers": 358,
+      "handlerCalls": 203230,
+      "interpreted": 372406,
+      "streams": {
+        "8910.0": {
+          "updates": 293,
+          "samples": 664446
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 2,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 61702,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 358,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.background_draw_colorsplit": 5183,
+        "galaxian_state.frogger_ay8910_r": 57172,
+        "galaxian_state.frogger_ay8910_w": 57218,
+        "galaxian_state.frogger_draw_background": 5183,
+        "galaxian_state.frogger_extend_sprite_info": 41464,
+        "galaxian_state.frogger_extend_tile_info": 138221,
+        "galaxian_state.frogger_ppi8255_r": 672,
+        "galaxian_state.frogger_ppi8255_w": 10,
+        "galaxian_state.konami_sound_control_w": 8,
+        "galaxian_state.konami_sound_filter_w": 8,
+        "galaxian_state.screen_update_galaxian": 5183,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 8859373,
+        "maincpu": 15206399
+      },
+      "rounds": 2279,
+      "timers": 598,
+      "handlerCalls": 310573,
+      "interpreted": 657335,
+      "streams": {
+        "8910.0": {
+          "updates": 483,
+          "samples": 1107414
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 2,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 61942,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 598,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.background_draw_colorsplit": 12205,
+        "galaxian_state.frogger_ay8910_r": 95859,
+        "galaxian_state.frogger_ay8910_w": 95905,
+        "galaxian_state.frogger_draw_background": 12205,
+        "galaxian_state.frogger_extend_sprite_info": 97640,
+        "galaxian_state.frogger_extend_tile_info": 267215,
+        "galaxian_state.frogger_ppi8255_r": 1511,
+        "galaxian_state.frogger_ppi8255_w": 10,
+        "galaxian_state.konami_sound_control_w": 8,
+        "galaxian_state.konami_sound_filter_w": 8,
+        "galaxian_state.screen_update_galaxian": 12205,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "480": {
+      "cycles": {
+        "audiocpu": 14174994,
+        "maincpu": 24330240
+      },
+      "rounds": 3686,
+      "timers": 958,
+      "handlerCalls": 429335,
+      "interpreted": 998236,
+      "streams": {
+        "8910.0": {
+          "updates": 1387,
+          "samples": 1771865
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 13,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 62302,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 958,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.background_draw_colorsplit": 18649,
+        "galaxian_state.coin_count_0_w": 2,
+        "galaxian_state.frogger_ay8910_r": 137143,
+        "galaxian_state.frogger_ay8910_w": 138031,
+        "galaxian_state.frogger_draw_background": 18649,
+        "galaxian_state.frogger_extend_sprite_info": 149192,
+        "galaxian_state.frogger_extend_tile_info": 451800,
+        "galaxian_state.frogger_ppi8255_r": 2249,
+        "galaxian_state.frogger_ppi8255_w": 40,
+        "galaxian_state.konami_sound_control_w": 28,
+        "galaxian_state.konami_sound_filter_w": 509,
+        "galaxian_state.screen_update_galaxian": 18649,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "audiocpu": 17718744,
+        "maincpu": 30412799
+      },
+      "rounds": 4592,
+      "timers": 1198,
+      "handlerCalls": 525626,
+      "interpreted": 1252205,
+      "streams": {
+        "8910.0": {
+          "updates": 2830,
+          "samples": 2214833
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 15,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 62542,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1198,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.background_draw_colorsplit": 23848,
+        "galaxian_state.coin_count_0_w": 2,
+        "galaxian_state.frogger_ay8910_r": 171770,
+        "galaxian_state.frogger_ay8910_w": 175088,
+        "galaxian_state.frogger_draw_background": 23848,
+        "galaxian_state.frogger_extend_sprite_info": 190784,
+        "galaxian_state.frogger_extend_tile_info": 575879,
+        "galaxian_state.frogger_ppi8255_r": 2771,
+        "galaxian_state.frogger_ppi8255_w": 46,
+        "galaxian_state.konami_sound_control_w": 32,
+        "galaxian_state.konami_sound_filter_w": 512,
+        "galaxian_state.screen_update_galaxian": 23848,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "audiocpu": 26578114,
+        "maincpu": 45619199
+      },
+      "rounds": 6870,
+      "timers": 1798,
+      "handlerCalls": 751429,
+      "interpreted": 1868284,
+      "streams": {
+        "8910.0": {
+          "updates": 3556,
+          "samples": 3322252
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 17,
+        "I8255A.device_reset": 2,
+        "I8255A.device_start": 2,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 63142,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1798,
+        "Z80.device_pre_save": 2,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "galaxian_state.background_draw_colorsplit": 36668,
+        "galaxian_state.coin_count_0_w": 2,
+        "galaxian_state.frogger_ay8910_r": 253450,
+        "galaxian_state.frogger_ay8910_w": 257068,
+        "galaxian_state.frogger_draw_background": 36668,
+        "galaxian_state.frogger_extend_sprite_info": 293344,
+        "galaxian_state.frogger_extend_tile_info": 883660,
+        "galaxian_state.frogger_ppi8255_r": 5171,
+        "galaxian_state.frogger_ppi8255_w": 52,
+        "galaxian_state.konami_sound_control_w": 36,
+        "galaxian_state.konami_sound_filter_w": 516,
+        "galaxian_state.screen_update_galaxian": 36668,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    }
+  }
+}

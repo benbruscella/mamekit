@@ -1,0 +1,440 @@
+{
+  "contract": "rtype",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 145416,
+        "soundcpu": 65061
+      },
+      "rounds": 13348,
+      "timers": 566,
+      "handlerCalls": 0,
+      "interpreted": 256,
+      "streams": {
+        "ymsnd": {
+          "updates": 4,
+          "samples": 1016
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM16.device_start": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "PIC8259.device_reset": 1,
+        "PIC8259.device_start": 1,
+        "RST_NEG_BUFFER.device_start": 1,
+        "V30.device_reset": 1,
+        "YM2151.ymfm_sync_check_interrupts": 2,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "m72_state.machine_reset": 1,
+        "m72_state.machine_start": 1,
+        "m72_state.register_savestate": 1,
+        "m72_state.synch_callback": 1,
+        "m72_state.video_start_m72": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 1,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 8724489,
+        "soundcpu": 3903708
+      },
+      "rounds": 801141,
+      "timers": 34081,
+      "handlerCalls": 11,
+      "interpreted": 260,
+      "streams": {
+        "ymsnd": {
+          "updates": 240,
+          "samples": 60993
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM16.device_start": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "PIC8259.device_reset": 1,
+        "PIC8259.device_start": 1,
+        "RST_NEG_BUFFER.device_start": 1,
+        "V30.device_reset": 1,
+        "YM2151.ymfm_sync_check_interrupts": 2,
+        "Z80.device_reset": 3,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 3,
+        "Z80.set_service_attention_5_0": 3,
+        "m72_state.machine_reset": 1,
+        "m72_state.machine_start": 1,
+        "m72_state.port02_w": 1,
+        "m72_state.register_savestate": 1,
+        "m72_state.synch_callback": 1,
+        "m72_state.video_start_m72": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 1,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 26173440,
+        "soundcpu": 11711125
+      },
+      "rounds": 2418699,
+      "timers": 102241,
+      "handlerCalls": 1338364,
+      "interpreted": 260,
+      "streams": {
+        "ymsnd": {
+          "updates": 720,
+          "samples": 182984
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM16.device_start": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "PIC8259.device_reset": 1,
+        "PIC8259.device_start": 1,
+        "RST_NEG_BUFFER.device_start": 1,
+        "V30.device_reset": 1,
+        "YM2151.ymfm_sync_check_interrupts": 2,
+        "Z80.device_reset": 3,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 3,
+        "Z80.set_service_attention_5_0": 3,
+        "m72_state.machine_reset": 1,
+        "m72_state.machine_start": 1,
+        "m72_state.port02_w": 1,
+        "m72_state.register_savestate": 1,
+        "m72_state.synch_callback": 1,
+        "m72_state.video_start_m72": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 1,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 43622401,
+        "soundcpu": 19518542
+      },
+      "rounds": 4021227,
+      "timers": 170415,
+      "handlerCalls": 1576624,
+      "interpreted": 399,
+      "streams": {
+        "ymsnd": {
+          "updates": 1478,
+          "samples": 304974
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM16.device_start": 1,
+        "GENERIC_LATCH_8.acknowledge_w": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 1,
+        "PIC8259.acknowledge": 3,
+        "PIC8259.device_reset": 1,
+        "PIC8259.device_start": 1,
+        "PIC8259.inta_cb": 3,
+        "RST_NEG_BUFFER.device_start": 1,
+        "RST_NEG_BUFFER.inta_cb": 10,
+        "V30.device_reset": 1,
+        "YM2151.ymfm_sync_check_interrupts": 22,
+        "Z80.device_reset": 4,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
+        "m72_state.machine_reset": 1,
+        "m72_state.machine_start": 1,
+        "m72_state.port02_w": 5,
+        "m72_state.register_savestate": 1,
+        "m72_state.synch_callback": 1,
+        "m72_state.video_start_m72": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 94,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 87244816,
+        "soundcpu": 39037086
+      },
+      "rounds": 7881465,
+      "timers": 343076,
+      "handlerCalls": 1637132,
+      "interpreted": 7429,
+      "streams": {
+        "ymsnd": {
+          "updates": 7812,
+          "samples": 609949
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM16.device_start": 1,
+        "GENERIC_LATCH_8.acknowledge_w": 4,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 3,
+        "PIC8259.acknowledge": 603,
+        "PIC8259.device_reset": 1,
+        "PIC8259.device_start": 1,
+        "PIC8259.inta_cb": 603,
+        "RST_NEG_BUFFER.device_start": 1,
+        "RST_NEG_BUFFER.inta_cb": 1373,
+        "V30.device_reset": 1,
+        "YM2151.ymfm_sync_check_interrupts": 2744,
+        "Z80.device_reset": 4,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
+        "m72_state.machine_reset": 1,
+        "m72_state.machine_start": 1,
+        "m72_state.port02_w": 305,
+        "m72_state.register_savestate": 1,
+        "m72_state.synch_callback": 1,
+        "m72_state.video_start_m72": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 1535,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 130867214,
+        "soundcpu": 58555628
+      },
+      "rounds": 11744278,
+      "timers": 515738,
+      "handlerCalls": 1759094,
+      "interpreted": 15895,
+      "streams": {
+        "ymsnd": {
+          "updates": 18899,
+          "samples": 914925
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM16.device_start": 1,
+        "GENERIC_LATCH_8.acknowledge_w": 7,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 6,
+        "PIC8259.acknowledge": 1203,
+        "PIC8259.device_reset": 1,
+        "PIC8259.device_start": 1,
+        "PIC8259.inta_cb": 1203,
+        "RST_NEG_BUFFER.device_start": 1,
+        "RST_NEG_BUFFER.inta_cb": 2738,
+        "V30.device_reset": 1,
+        "YM2151.ymfm_sync_check_interrupts": 5468,
+        "Z80.device_reset": 4,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
+        "m72_state.machine_reset": 1,
+        "m72_state.machine_start": 1,
+        "m72_state.port02_w": 605,
+        "m72_state.register_savestate": 1,
+        "m72_state.synch_callback": 1,
+        "m72_state.video_start_m72": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 4406,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 174489608,
+        "soundcpu": 78074173
+      },
+      "rounds": 15607803,
+      "timers": 688399,
+      "handlerCalls": 1850708,
+      "interpreted": 24376,
+      "streams": {
+        "ymsnd": {
+          "updates": 29920,
+          "samples": 1219899
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM16.device_start": 1,
+        "GENERIC_LATCH_8.acknowledge_w": 15,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 14,
+        "PIC8259.acknowledge": 1803,
+        "PIC8259.device_reset": 1,
+        "PIC8259.device_start": 1,
+        "PIC8259.inta_cb": 1803,
+        "RST_NEG_BUFFER.device_start": 1,
+        "RST_NEG_BUFFER.inta_cb": 4107,
+        "V30.device_reset": 1,
+        "YM2151.ymfm_sync_check_interrupts": 8190,
+        "Z80.device_reset": 4,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
+        "m72_state.machine_reset": 1,
+        "m72_state.machine_start": 1,
+        "m72_state.port02_w": 905,
+        "m72_state.register_savestate": 1,
+        "m72_state.synch_callback": 1,
+        "m72_state.video_start_m72": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 7280,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "1400": {
+      "cycles": {
+        "maincpu": 203571210,
+        "soundcpu": 91086535
+      },
+      "rounds": 17878367,
+      "timers": 803507,
+      "handlerCalls": 1918364,
+      "interpreted": 31194,
+      "streams": {
+        "ymsnd": {
+          "updates": 40832,
+          "samples": 1423216
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM16.device_start": 1,
+        "GENERIC_LATCH_8.acknowledge_w": 29,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 28,
+        "PIC8259.acknowledge": 2203,
+        "PIC8259.device_reset": 1,
+        "PIC8259.device_start": 1,
+        "PIC8259.inta_cb": 2203,
+        "RST_NEG_BUFFER.device_start": 1,
+        "RST_NEG_BUFFER.inta_cb": 5029,
+        "V30.device_reset": 1,
+        "YM2151.ymfm_sync_check_interrupts": 10006,
+        "Z80.device_reset": 4,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
+        "m72_state.machine_reset": 1,
+        "m72_state.machine_start": 1,
+        "m72_state.port02_w": 1105,
+        "m72_state.register_savestate": 1,
+        "m72_state.synch_callback": 1,
+        "m72_state.video_start_m72": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 10332,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "1600": {
+      "cycles": {
+        "maincpu": 232652806,
+        "soundcpu": 104098897
+      },
+      "rounds": 17963292,
+      "timers": 918615,
+      "handlerCalls": 1970887,
+      "interpreted": 37503,
+      "streams": {
+        "ymsnd": {
+          "updates": 50301,
+          "samples": 1626532
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM16.device_start": 1,
+        "GENERIC_LATCH_8.acknowledge_w": 39,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 38,
+        "PIC8259.acknowledge": 2603,
+        "PIC8259.device_reset": 1,
+        "PIC8259.device_start": 1,
+        "PIC8259.inta_cb": 2603,
+        "RST_NEG_BUFFER.device_start": 1,
+        "RST_NEG_BUFFER.inta_cb": 5947,
+        "V30.device_reset": 1,
+        "YM2151.ymfm_sync_check_interrupts": 11822,
+        "Z80.device_reset": 4,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
+        "m72_state.machine_reset": 1,
+        "m72_state.machine_start": 1,
+        "m72_state.port02_w": 1305,
+        "m72_state.register_savestate": 1,
+        "m72_state.synch_callback": 1,
+        "m72_state.video_start_m72": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 12887,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "1680": {
+      "cycles": {
+        "maincpu": 244285446,
+        "soundcpu": 109303840
+      },
+      "rounds": 17997044,
+      "timers": 964658,
+      "handlerCalls": 1996136,
+      "interpreted": 39588,
+      "streams": {
+        "ymsnd": {
+          "updates": 51859,
+          "samples": 1707859
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM16.device_start": 1,
+        "GENERIC_LATCH_8.acknowledge_w": 39,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 38,
+        "PIC8259.acknowledge": 2763,
+        "PIC8259.device_reset": 1,
+        "PIC8259.device_start": 1,
+        "PIC8259.inta_cb": 2763,
+        "RST_NEG_BUFFER.device_start": 1,
+        "RST_NEG_BUFFER.inta_cb": 6310,
+        "V30.device_reset": 1,
+        "YM2151.ymfm_sync_check_interrupts": 12548,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 4,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
+        "m72_state.machine_reset": 1,
+        "m72_state.machine_start": 1,
+        "m72_state.port02_w": 1385,
+        "m72_state.register_savestate": 1,
+        "m72_state.synch_callback": 1,
+        "m72_state.video_start_m72": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 13250,
+        "ymfm_saved_state.save": 464
+      }
+    }
+  }
+}

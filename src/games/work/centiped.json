@@ -1,0 +1,269 @@
+{
+  "contract": "centiped",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 25200
+      },
+      "rounds": 123,
+      "timers": 15,
+      "handlerCalls": 2444,
+      "interpreted": 275,
+      "streams": {
+        "pokey": {
+          "updates": 3,
+          "samples": 25168
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 257,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "centiped_state.coin_counter_center_w": 1,
+        "centiped_state.coin_counter_left_w": 1,
+        "centiped_state.coin_counter_right_w": 1,
+        "centiped_state.init_common": 1,
+        "centiped_state.init_penmask": 1,
+        "centiped_state.machine_reset_centiped": 1,
+        "centiped_state.machine_start": 1,
+        "centiped_state.video_start_centiped": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 1512000
+      },
+      "rounds": 2594,
+      "timers": 959,
+      "handlerCalls": 11556,
+      "interpreted": 466,
+      "streams": {
+        "pokey": {
+          "updates": 180,
+          "samples": 1511968
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 271,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 59,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 118,
+        "centiped_state.coin_counter_center_w": 1,
+        "centiped_state.coin_counter_left_w": 1,
+        "centiped_state.coin_counter_right_w": 1,
+        "centiped_state.init_common": 1,
+        "centiped_state.init_penmask": 1,
+        "centiped_state.machine_reset_centiped": 1,
+        "centiped_state.machine_start": 1,
+        "centiped_state.video_start_centiped": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 4536000
+      },
+      "rounds": 7599,
+      "timers": 2879,
+      "handlerCalls": 29882,
+      "interpreted": 856,
+      "streams": {
+        "pokey": {
+          "updates": 540,
+          "samples": 4535968
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 301,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 179,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 358,
+        "centiped_state.coin_counter_center_w": 1,
+        "centiped_state.coin_counter_left_w": 1,
+        "centiped_state.coin_counter_right_w": 1,
+        "centiped_state.init_common": 1,
+        "centiped_state.init_penmask": 1,
+        "centiped_state.machine_reset_centiped": 1,
+        "centiped_state.machine_start": 1,
+        "centiped_state.video_start_centiped": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 7560000
+      },
+      "rounds": 12605,
+      "timers": 4799,
+      "handlerCalls": 48214,
+      "interpreted": 1246,
+      "streams": {
+        "pokey": {
+          "updates": 900,
+          "samples": 7559968
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 331,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 299,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 598,
+        "centiped_state.coin_counter_center_w": 1,
+        "centiped_state.coin_counter_left_w": 1,
+        "centiped_state.coin_counter_right_w": 1,
+        "centiped_state.init_common": 1,
+        "centiped_state.init_penmask": 1,
+        "centiped_state.machine_reset_centiped": 1,
+        "centiped_state.machine_start": 1,
+        "centiped_state.video_start_centiped": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 15120000
+      },
+      "rounds": 25272,
+      "timers": 9600,
+      "handlerCalls": 82909,
+      "interpreted": 2223,
+      "streams": {
+        "pokey": {
+          "updates": 13930,
+          "samples": 15119972
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 406,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 599,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1198,
+        "centiped_state.coin_counter_center_w": 1,
+        "centiped_state.coin_counter_left_w": 3,
+        "centiped_state.coin_counter_right_w": 1,
+        "centiped_state.init_common": 1,
+        "centiped_state.init_penmask": 1,
+        "centiped_state.machine_reset_centiped": 1,
+        "centiped_state.machine_start": 1,
+        "centiped_state.video_start_centiped": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 22680000
+      },
+      "rounds": 37704,
+      "timers": 14400,
+      "handlerCalls": 111355,
+      "interpreted": 3198,
+      "streams": {
+        "pokey": {
+          "updates": 21602,
+          "samples": 22679968
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 481,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 899,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1798,
+        "centiped_state.coin_counter_center_w": 1,
+        "centiped_state.coin_counter_left_w": 3,
+        "centiped_state.coin_counter_right_w": 1,
+        "centiped_state.init_common": 1,
+        "centiped_state.init_penmask": 1,
+        "centiped_state.machine_reset_centiped": 1,
+        "centiped_state.machine_start": 1,
+        "centiped_state.video_start_centiped": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 30240000
+      },
+      "rounds": 50101,
+      "timers": 19200,
+      "handlerCalls": 139792,
+      "interpreted": 4173,
+      "streams": {
+        "pokey": {
+          "updates": 28198,
+          "samples": 30239968
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 556,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 1199,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 2398,
+        "centiped_state.coin_counter_center_w": 1,
+        "centiped_state.coin_counter_left_w": 3,
+        "centiped_state.coin_counter_right_w": 1,
+        "centiped_state.init_common": 1,
+        "centiped_state.init_penmask": 1,
+        "centiped_state.machine_reset_centiped": 1,
+        "centiped_state.machine_start": 1,
+        "centiped_state.video_start_centiped": 1
+      }
+    }
+  }
+}

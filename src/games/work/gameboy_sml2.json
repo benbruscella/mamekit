@@ -1,0 +1,362 @@
+{
+  "contract": "gameboy:sml2",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 70224
+      },
+      "rounds": 1099,
+      "timers": 1097,
+      "handlerCalls": 15049,
+      "interpreted": 36,
+      "streams": {
+        "apu": {
+          "updates": 804,
+          "samples": 804
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_MBC1.battery_load": 1,
+        "GB_ROM_MBC1.check_ram": 1,
+        "GB_ROM_MBC1.check_rom": 1,
+        "GB_ROM_MBC1.configure_bank_rom": 1,
+        "GB_ROM_MBC1.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_MBC1.device_reset": 2,
+        "GB_ROM_MBC1.device_start": 1,
+        "GB_ROM_MBC1.install_memory": 1,
+        "GB_ROM_MBC1.install_non_power_of_two__6": 1,
+        "GB_ROM_MBC1.install_ram": 2,
+        "GB_ROM_MBC1.install_rom": 1,
+        "GB_ROM_MBC1.is_collection": 1,
+        "GB_ROM_MBC1.load": 1,
+        "GB_ROM_MBC1.mbc_dual_device_base::device_start": 1,
+        "GB_ROM_MBC1.set_bank_bits_rom": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 4213444
+      },
+      "rounds": 111877,
+      "timers": 109404,
+      "handlerCalls": 918996,
+      "interpreted": 36,
+      "streams": {
+        "apu": {
+          "updates": 48219,
+          "samples": 48219
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_MBC1.battery_load": 1,
+        "GB_ROM_MBC1.check_ram": 1,
+        "GB_ROM_MBC1.check_rom": 1,
+        "GB_ROM_MBC1.configure_bank_rom": 1,
+        "GB_ROM_MBC1.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_MBC1.device_reset": 2,
+        "GB_ROM_MBC1.device_start": 1,
+        "GB_ROM_MBC1.install_memory": 1,
+        "GB_ROM_MBC1.install_non_power_of_two__6": 1,
+        "GB_ROM_MBC1.install_ram": 2,
+        "GB_ROM_MBC1.install_rom": 1,
+        "GB_ROM_MBC1.is_collection": 1,
+        "GB_ROM_MBC1.load": 1,
+        "GB_ROM_MBC1.mbc_dual_device_base::device_start": 1,
+        "GB_ROM_MBC1.set_bank_bits_rom": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 21067204
+      },
+      "rounds": 571677,
+      "timers": 558756,
+      "handlerCalls": 4606995,
+      "interpreted": 36,
+      "streams": {
+        "apu": {
+          "updates": 241095,
+          "samples": 241095
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_MBC1.battery_load": 1,
+        "GB_ROM_MBC1.check_ram": 1,
+        "GB_ROM_MBC1.check_rom": 1,
+        "GB_ROM_MBC1.configure_bank_rom": 1,
+        "GB_ROM_MBC1.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_MBC1.device_reset": 2,
+        "GB_ROM_MBC1.device_start": 1,
+        "GB_ROM_MBC1.install_memory": 1,
+        "GB_ROM_MBC1.install_non_power_of_two__6": 1,
+        "GB_ROM_MBC1.install_ram": 2,
+        "GB_ROM_MBC1.install_rom": 1,
+        "GB_ROM_MBC1.is_collection": 1,
+        "GB_ROM_MBC1.load": 1,
+        "GB_ROM_MBC1.mbc_dual_device_base::device_start": 1,
+        "GB_ROM_MBC1.set_bank_bits_rom": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 42134404
+      },
+      "rounds": 1141569,
+      "timers": 1140327,
+      "handlerCalls": 6182209,
+      "interpreted": 36,
+      "streams": {
+        "apu": {
+          "updates": 482190,
+          "samples": 482190
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_MBC1.battery_load": 1,
+        "GB_ROM_MBC1.check_ram": 1,
+        "GB_ROM_MBC1.check_rom": 1,
+        "GB_ROM_MBC1.configure_bank_rom": 1,
+        "GB_ROM_MBC1.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_MBC1.device_reset": 2,
+        "GB_ROM_MBC1.device_start": 1,
+        "GB_ROM_MBC1.install_memory": 1,
+        "GB_ROM_MBC1.install_non_power_of_two__6": 1,
+        "GB_ROM_MBC1.install_ram": 2,
+        "GB_ROM_MBC1.install_rom": 1,
+        "GB_ROM_MBC1.is_collection": 1,
+        "GB_ROM_MBC1.load": 1,
+        "GB_ROM_MBC1.mbc_dual_device_base::device_start": 1,
+        "GB_ROM_MBC1.set_bank_bits_rom": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "1000": {
+      "cycles": {
+        "maincpu": 70224000
+      },
+      "rounds": 1909805,
+      "timers": 1929552,
+      "handlerCalls": 7310101,
+      "interpreted": 36,
+      "streams": {
+        "apu": {
+          "updates": 803650,
+          "samples": 803650
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_MBC1.battery_load": 1,
+        "GB_ROM_MBC1.check_ram": 1,
+        "GB_ROM_MBC1.check_rom": 1,
+        "GB_ROM_MBC1.configure_bank_rom": 1,
+        "GB_ROM_MBC1.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_MBC1.device_reset": 2,
+        "GB_ROM_MBC1.device_start": 1,
+        "GB_ROM_MBC1.install_memory": 1,
+        "GB_ROM_MBC1.install_non_power_of_two__6": 1,
+        "GB_ROM_MBC1.install_ram": 2,
+        "GB_ROM_MBC1.install_rom": 1,
+        "GB_ROM_MBC1.is_collection": 1,
+        "GB_ROM_MBC1.load": 1,
+        "GB_ROM_MBC1.mbc_dual_device_base::device_start": 1,
+        "GB_ROM_MBC1.set_bank_bits_rom": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "1400": {
+      "cycles": {
+        "maincpu": 98313600
+      },
+      "rounds": 2669872,
+      "timers": 2709613,
+      "handlerCalls": 8686029,
+      "interpreted": 36,
+      "streams": {
+        "apu": {
+          "updates": 1125110,
+          "samples": 1125110
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_MBC1.battery_load": 1,
+        "GB_ROM_MBC1.check_ram": 1,
+        "GB_ROM_MBC1.check_rom": 1,
+        "GB_ROM_MBC1.configure_bank_rom": 1,
+        "GB_ROM_MBC1.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_MBC1.device_reset": 2,
+        "GB_ROM_MBC1.device_start": 1,
+        "GB_ROM_MBC1.install_memory": 1,
+        "GB_ROM_MBC1.install_non_power_of_two__6": 1,
+        "GB_ROM_MBC1.install_ram": 2,
+        "GB_ROM_MBC1.install_rom": 1,
+        "GB_ROM_MBC1.is_collection": 1,
+        "GB_ROM_MBC1.load": 1,
+        "GB_ROM_MBC1.mbc_dual_device_base::device_start": 1,
+        "GB_ROM_MBC1.set_bank_bits_rom": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "1800": {
+      "cycles": {
+        "maincpu": 126403204
+      },
+      "rounds": 3469241,
+      "timers": 3517670,
+      "handlerCalls": 12331238,
+      "interpreted": 36,
+      "streams": {
+        "apu": {
+          "updates": 1446570,
+          "samples": 1446570
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_MBC1.battery_load": 1,
+        "GB_ROM_MBC1.check_ram": 1,
+        "GB_ROM_MBC1.check_rom": 1,
+        "GB_ROM_MBC1.configure_bank_rom": 1,
+        "GB_ROM_MBC1.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_MBC1.device_reset": 2,
+        "GB_ROM_MBC1.device_start": 1,
+        "GB_ROM_MBC1.install_memory": 1,
+        "GB_ROM_MBC1.install_non_power_of_two__6": 1,
+        "GB_ROM_MBC1.install_ram": 2,
+        "GB_ROM_MBC1.install_rom": 1,
+        "GB_ROM_MBC1.is_collection": 1,
+        "GB_ROM_MBC1.load": 1,
+        "GB_ROM_MBC1.mbc_dual_device_base::device_start": 1,
+        "GB_ROM_MBC1.set_bank_bits_rom": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    }
+  }
+}

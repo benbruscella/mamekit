@@ -1,0 +1,207 @@
+{
+  "contract": "spec128:menu",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 70908
+      },
+      "rounds": 312,
+      "timers": 0,
+      "handlerCalls": 24548,
+      "interpreted": 16,
+      "streams": {
+        "ay_slot:ay_ay8912:ay0": {
+          "updates": 4,
+          "samples": 4429
+        },
+        "speaker": {
+          "updates": 4,
+          "samples": 959
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "QUICKLOAD.device_start": 1,
+        "SNAPSHOT.device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "spectrum_128_state.machine_reset": 1,
+        "spectrum_128_state.machine_start": 1,
+        "spectrum_128_state.video_start": 1,
+        "spectrum_state.machine_reset": 1,
+        "spectrum_state.machine_reset__base": 1,
+        "spectrum_state.machine_start": 1,
+        "spectrum_state.machine_start__base": 1,
+        "spectrum_state.video_start": 1,
+        "spectrum_state.video_start__base": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 4254480
+      },
+      "rounds": 18938,
+      "timers": 59,
+      "handlerCalls": 1159701,
+      "interpreted": 16,
+      "streams": {
+        "ay_slot:ay_ay8912:ay0": {
+          "updates": 240,
+          "samples": 265901
+        },
+        "cassette": {
+          "updates": 59,
+          "samples": 56641
+        },
+        "speaker": {
+          "updates": 240,
+          "samples": 57575
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "QUICKLOAD.device_start": 1,
+        "SNAPSHOT.device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "spectrum_128_state.machine_reset": 1,
+        "spectrum_128_state.machine_start": 1,
+        "spectrum_128_state.video_start": 1,
+        "spectrum_state.machine_reset": 1,
+        "spectrum_state.machine_reset__base": 1,
+        "spectrum_state.machine_start": 1,
+        "spectrum_state.machine_start__base": 1,
+        "spectrum_state.video_start": 1,
+        "spectrum_state.video_start__base": 1
+      }
+    },
+    "150": {
+      "cycles": {
+        "maincpu": 10636201
+      },
+      "rounds": 47333,
+      "timers": 149,
+      "handlerCalls": 3140535,
+      "interpreted": 16,
+      "streams": {
+        "ay_slot:ay_ay8912:ay0": {
+          "updates": 600,
+          "samples": 664761
+        },
+        "cassette": {
+          "updates": 149,
+          "samples": 143041
+        },
+        "speaker": {
+          "updates": 600,
+          "samples": 143939
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "QUICKLOAD.device_start": 1,
+        "SNAPSHOT.device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "spectrum_128_state.machine_reset": 1,
+        "spectrum_128_state.machine_start": 1,
+        "spectrum_128_state.video_start": 1,
+        "spectrum_state.machine_reset": 1,
+        "spectrum_state.machine_reset__base": 1,
+        "spectrum_state.machine_start": 1,
+        "spectrum_state.machine_start__base": 1,
+        "spectrum_state.video_start": 1,
+        "spectrum_state.video_start__base": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 21272400
+      },
+      "rounds": 94656,
+      "timers": 299,
+      "handlerCalls": 6410358,
+      "interpreted": 16,
+      "streams": {
+        "ay_slot:ay_ay8912:ay0": {
+          "updates": 1200,
+          "samples": 1329522
+        },
+        "cassette": {
+          "updates": 299,
+          "samples": 287041
+        },
+        "speaker": {
+          "updates": 1200,
+          "samples": 287878
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "QUICKLOAD.device_start": 1,
+        "SNAPSHOT.device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "spectrum_128_state.machine_reset": 1,
+        "spectrum_128_state.machine_start": 1,
+        "spectrum_128_state.video_start": 1,
+        "spectrum_state.machine_reset": 1,
+        "spectrum_state.machine_reset__base": 1,
+        "spectrum_state.machine_start": 1,
+        "spectrum_state.machine_start__base": 1,
+        "spectrum_state.video_start": 1,
+        "spectrum_state.video_start__base": 1
+      }
+    },
+    "400": {
+      "cycles": {
+        "maincpu": 28363201
+      },
+      "rounds": 126222,
+      "timers": 399,
+      "handlerCalls": 8590677,
+      "interpreted": 17,
+      "streams": {
+        "ay_slot:ay_ay8912:ay0": {
+          "updates": 1600,
+          "samples": 1772695
+        },
+        "cassette": {
+          "updates": 399,
+          "samples": 383041
+        },
+        "speaker": {
+          "updates": 1612,
+          "samples": 383837
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "QUICKLOAD.device_start": 1,
+        "SNAPSHOT.device_start": 1,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "spectrum_128_state.machine_reset": 1,
+        "spectrum_128_state.machine_start": 1,
+        "spectrum_128_state.video_start": 1,
+        "spectrum_state.machine_reset": 1,
+        "spectrum_state.machine_reset__base": 1,
+        "spectrum_state.machine_start": 1,
+        "spectrum_state.machine_start__base": 1,
+        "spectrum_state.video_start": 1,
+        "spectrum_state.video_start__base": 1
+      }
+    }
+  }
+}

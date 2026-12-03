@@ -1,0 +1,257 @@
+{
+  "contract": "matmania",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 17407,
+        "maincpu": 26112
+      },
+      "rounds": 36,
+      "timers": 16,
+      "handlerCalls": 68,
+      "interpreted": 14,
+      "streams": {
+        "ay1": {
+          "updates": 7,
+          "samples": 3261
+        },
+        "ay2": {
+          "updates": 7,
+          "samples": 3261
+        },
+        "dac": {
+          "updates": 5,
+          "samples": 26720
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 1,
+        "M6502.device_reset": 2,
+        "M6502.device_start": 2,
+        "M6502.init": 2,
+        "matmania_state.machine_start": 1,
+        "matmania_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "audiocpu": 1044479,
+        "maincpu": 1566719
+      },
+      "rounds": 2267,
+      "timers": 1078,
+      "handlerCalls": 196734,
+      "interpreted": 16,
+      "streams": {
+        "ay1": {
+          "updates": 186,
+          "samples": 195835
+        },
+        "ay2": {
+          "updates": 186,
+          "samples": 195835
+        },
+        "dac": {
+          "updates": 184,
+          "samples": 1604288
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 3,
+        "M6502.device_reset": 2,
+        "M6502.device_start": 2,
+        "M6502.init": 2,
+        "matmania_state.machine_start": 1,
+        "matmania_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "audiocpu": 3133439,
+        "maincpu": 4700159
+      },
+      "rounds": 6795,
+      "timers": 3238,
+      "handlerCalls": 642312,
+      "interpreted": 16,
+      "streams": {
+        "ay1": {
+          "updates": 546,
+          "samples": 587519
+        },
+        "ay2": {
+          "updates": 546,
+          "samples": 587519
+        },
+        "dac": {
+          "updates": 544,
+          "samples": 4812960
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 3,
+        "M6502.device_reset": 2,
+        "M6502.device_start": 2,
+        "M6502.init": 2,
+        "matmania_state.machine_start": 1,
+        "matmania_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 5222399,
+        "maincpu": 7833599
+      },
+      "rounds": 11325,
+      "timers": 5398,
+      "handlerCalls": 1079507,
+      "interpreted": 16,
+      "streams": {
+        "ay1": {
+          "updates": 906,
+          "samples": 979199
+        },
+        "ay2": {
+          "updates": 906,
+          "samples": 979199
+        },
+        "dac": {
+          "updates": 904,
+          "samples": 8021600
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 3,
+        "M6502.device_reset": 2,
+        "M6502.device_start": 2,
+        "M6502.init": 2,
+        "matmania_state.machine_start": 1,
+        "matmania_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "audiocpu": 10444799,
+        "maincpu": 15667199
+      },
+      "rounds": 22658,
+      "timers": 10798,
+      "handlerCalls": 1671987,
+      "interpreted": 23,
+      "streams": {
+        "ay1": {
+          "updates": 2512,
+          "samples": 1958398
+        },
+        "ay2": {
+          "updates": 1974,
+          "samples": 1958398
+        },
+        "dac": {
+          "updates": 1808,
+          "samples": 16043200
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 10,
+        "M6502.device_reset": 2,
+        "M6502.device_start": 2,
+        "M6502.init": 2,
+        "matmania_state.machine_start": 1,
+        "matmania_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "audiocpu": 15667199,
+        "maincpu": 23500799
+      },
+      "rounds": 33985,
+      "timers": 16198,
+      "handlerCalls": 2236126,
+      "interpreted": 25,
+      "streams": {
+        "ay1": {
+          "updates": 4510,
+          "samples": 2937597
+        },
+        "ay2": {
+          "updates": 2878,
+          "samples": 2937597
+        },
+        "dac": {
+          "updates": 2708,
+          "samples": 24064800
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 12,
+        "M6502.device_reset": 2,
+        "M6502.device_start": 2,
+        "M6502.init": 2,
+        "matmania_state.machine_start": 1,
+        "matmania_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "audiocpu": 20889599,
+        "maincpu": 31334399
+      },
+      "rounds": 45311,
+      "timers": 21598,
+      "handlerCalls": 2707012,
+      "interpreted": 27,
+      "streams": {
+        "ay1": {
+          "updates": 6330,
+          "samples": 3916796
+        },
+        "ay2": {
+          "updates": 3935,
+          "samples": 3916796
+        },
+        "dac": {
+          "updates": 21005,
+          "samples": 32086400
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 14,
+        "M6502.device_reset": 2,
+        "M6502.device_start": 2,
+        "M6502.init": 2,
+        "matmania_state.machine_start": 1,
+        "matmania_state.video_start": 1
+      }
+    }
+  }
+}

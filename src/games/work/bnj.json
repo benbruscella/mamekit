@@ -1,0 +1,345 @@
+{
+  "contract": "bnj",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 8703,
+        "maincpu": 13056
+      },
+      "rounds": 71,
+      "timers": 33,
+      "handlerCalls": 7,
+      "interpreted": 45,
+      "streams": {
+        "ay1": {
+          "updates": 4,
+          "samples": 3261
+        },
+        "ay2": {
+          "updates": 4,
+          "samples": 3261
+        },
+        "discrete": {
+          "updates": 4,
+          "samples": 835
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "DECO_C10707.device_reset": 1,
+        "DECO_C10707.device_start": 1,
+        "DECO_C10707.init": 1,
+        "DECO_C10707.m6502_device::device_reset": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 1,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "btime_state.machine_reset": 1,
+        "btime_state.machine_start": 1,
+        "btime_state.video_start_bnj": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 6,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_step_interface": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 2611199,
+        "maincpu": 3916799
+      },
+      "rounds": 20927,
+      "timers": 10199,
+      "handlerCalls": 525958,
+      "interpreted": 46,
+      "streams": {
+        "ay1": {
+          "updates": 1243,
+          "samples": 979199
+        },
+        "ay2": {
+          "updates": 1204,
+          "samples": 979199
+        },
+        "discrete": {
+          "updates": 1200,
+          "samples": 250675
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "DECO_C10707.device_reset": 1,
+        "DECO_C10707.device_start": 1,
+        "DECO_C10707.init": 1,
+        "DECO_C10707.m6502_device::device_reset": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 2,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "btime_state.machine_reset": 1,
+        "btime_state.machine_start": 1,
+        "btime_state.video_start_bnj": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 6,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_step_interface": 1
+      }
+    },
+    "500": {
+      "cycles": {
+        "audiocpu": 4351999,
+        "maincpu": 6527999
+      },
+      "rounds": 34880,
+      "timers": 16999,
+      "handlerCalls": 884083,
+      "interpreted": 51,
+      "streams": {
+        "ay1": {
+          "updates": 2159,
+          "samples": 1631996
+        },
+        "ay2": {
+          "updates": 2070,
+          "samples": 1631996
+        },
+        "discrete": {
+          "updates": 2000,
+          "samples": 417791
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "DECO_C10707.device_reset": 1,
+        "DECO_C10707.device_start": 1,
+        "DECO_C10707.init": 1,
+        "DECO_C10707.m6502_device::device_reset": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 5,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "btime_state.coin_inserted_nmi_lo": 2,
+        "btime_state.machine_reset": 1,
+        "btime_state.machine_start": 1,
+        "btime_state.video_start_bnj": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 6,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_step_interface": 1
+      }
+    },
+    "800": {
+      "cycles": {
+        "audiocpu": 6963199,
+        "maincpu": 10444799
+      },
+      "rounds": 55823,
+      "timers": 27199,
+      "handlerCalls": 1021574,
+      "interpreted": 69,
+      "streams": {
+        "ay1": {
+          "updates": 4309,
+          "samples": 2611199
+        },
+        "ay2": {
+          "updates": 3860,
+          "samples": 2611199
+        },
+        "discrete": {
+          "updates": 3200,
+          "samples": 668467
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "DECO_C10707.device_reset": 1,
+        "DECO_C10707.device_start": 1,
+        "DECO_C10707.init": 1,
+        "DECO_C10707.m6502_device::device_reset": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 23,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "btime_state.coin_inserted_nmi_lo": 2,
+        "btime_state.machine_reset": 1,
+        "btime_state.machine_start": 1,
+        "btime_state.video_start_bnj": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 6,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_step_interface": 1
+      }
+    },
+    "1000": {
+      "cycles": {
+        "audiocpu": 8703999,
+        "maincpu": 13055999
+      },
+      "rounds": 69782,
+      "timers": 33999,
+      "handlerCalls": 1092366,
+      "interpreted": 79,
+      "streams": {
+        "ay1": {
+          "updates": 5836,
+          "samples": 3263996
+        },
+        "ay2": {
+          "updates": 5068,
+          "samples": 3263996
+        },
+        "discrete": {
+          "updates": 4000,
+          "samples": 835583
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "DECO_C10707.device_reset": 1,
+        "DECO_C10707.device_start": 1,
+        "DECO_C10707.init": 1,
+        "DECO_C10707.m6502_device::device_reset": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 33,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "btime_state.coin_inserted_nmi_lo": 2,
+        "btime_state.machine_reset": 1,
+        "btime_state.machine_start": 1,
+        "btime_state.video_start_bnj": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 6,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_step_interface": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "audiocpu": 10444799,
+        "maincpu": 15667199
+      },
+      "rounds": 83738,
+      "timers": 40799,
+      "handlerCalls": 1183514,
+      "interpreted": 87,
+      "streams": {
+        "ay1": {
+          "updates": 7291,
+          "samples": 3916796
+        },
+        "ay2": {
+          "updates": 6398,
+          "samples": 3916796
+        },
+        "discrete": {
+          "updates": 4800,
+          "samples": 1002700
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "DECO_C10707.device_reset": 1,
+        "DECO_C10707.device_start": 1,
+        "DECO_C10707.init": 1,
+        "DECO_C10707.m6502_device::device_reset": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 41,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "M6502.device_reset": 1,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "btime_state.coin_inserted_nmi_lo": 2,
+        "btime_state.machine_reset": 1,
+        "btime_state.machine_start": 1,
+        "btime_state.video_start_bnj": 1,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 6,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
+        "discrete_dst_gain_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_gain_node.interface__discrete_step_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_op_amp_filt_node.interface__discrete_step_interface": 1
+      }
+    }
+  }
+}
