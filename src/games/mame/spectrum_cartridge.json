@@ -1,0 +1,60 @@
+{
+  "contract": "spectrum:cartridge",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "specmem",
+        "ranges": [
+          [16384, 23295],
+          [23296, 65535]
+        ]
+      }
+    ],
+    "items": [
+      {
+        "device": "",
+        "name": "m_rom",
+        "bytes": 65536
+      },
+      {
+        "device": "",
+        "name": "m_exp_intf2_cartslot_rom",
+        "bytes": 16384
+      },
+      {
+        "device": "",
+        "name": "m_exp_intf2_cartslot_cart_rom",
+        "bytes": 16384
+      },
+      {
+        "device": "ram",
+        "name": "m_pointer",
+        "bytes": 49152
+      }
+    ],
+    "skip": [
+      [49152, 147456]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "6f66837e7e855ddf",
+      "ram": "29cb6939223cb3e5"
+    },
+    "600": {
+      "picture": "8728b93b4da79459",
+      "ram": "c1c40187d7429deb"
+    },
+    "900": {
+      "picture": "768d0b5fd05ef8a2",
+      "ram": "6e880c51bc45b0e1"
+    }
+  }
+}

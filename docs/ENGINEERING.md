@@ -190,6 +190,7 @@ with the local TypeScript dependency using `rewriteRelativeImportExtensions`.
 | `npm run mamekit -- diverge <target> [<title>]` | the first bus access that differs from MAME, per processor (section 7) |
 | `npm run mamekit -- sweep [<target> ...]` | run the acceptance contracts and classify what moved in each (section 7) |
 | `npm run mamekit -- levels <target> [<title>]` | each sound chip's level over time, beside another commit's (section 7) |
+| `npm run mamekit -- gate [<target> ...]` | write MAME's own picture and RAM hashes for each contract, `src/games/mame/`, which CI checks (TESTING "MAME's own hashes") |
 | `npm run mamekit -- help <command>` | a comparison command's options |
 | `npm run mamekit -- build [--check]` | recompile only `dist/runtime` from `src`, in about two seconds (section 4) |
 | `node tools/fetch-release-notes.ts` | fetch MAMEDEV release notes for driver credits |
@@ -804,6 +805,13 @@ node tools/blast-radius.ts                         # infer from the working diff
 It prints the machines, why each matched, and the `MAMEKIT_E2E_GAMES=...`
 command that exercises exactly them.
 
+`--candidates [--base <ref>]` prints, as one comma list, the candidate
+contracts a diff reaches: CI's pull-request candidate job runs exactly those
+(TESTING.md section 7). A candidate's own `.game.ts`, its spec, or its
+`src/games/work/` or `src/games/mame/` file reaches that candidate; `docs/`,
+`tools/`, `e2e/`, `.github/` and Markdown reach none; anything else reaches
+all of them, because a candidate has no golden to say it did not move.
+
 Query the *mechanism you changed*, not the file you edited. A generic
 `src/runtime` module reaches every machine and the tool says so rather than
 inventing a narrow answer; the useful question is then which machines compose
@@ -840,7 +848,11 @@ checks:
 - no legacy `dist/app/modules` duplication;
 - no temporary `.build` tree;
 - no embedded serialized IR in generated JavaScript;
-- no imports of `src` or absolute local paths.
+- no imports of `src` or absolute local paths;
+- no machine configuration call that nothing takes, unless listed for that
+  machine in `src/gen/configuration-calls.ts` (#311; TESTING.md "CURRENT CLEAN
+  GENERATION"). A call composition takes before runtime is declared there with
+  where; generation prints every dropped one.
 
 ### FACT AUDIT AGAINST MAME
 
@@ -912,6 +924,7 @@ options.
 | `mamekit diverge <target> [<title>]` | the first bus access that differs from MAME, per processor, with no ranges given |
 | `mamekit sweep [<target> ...]` | run the acceptance contracts and classify what moved in each (no MAME) |
 | `mamekit levels <target> [<title>]` | each sound chip's level per 300 frames, beside another commit's and MAME's mix |
+| `mamekit gate [<target> ...]` | MAME's hashes at every frame a contract matches MAME, for CI (MAME's side from the cache; `--mame-cache-only` starts none) |
 
 ```sh
 npm run mamekit -- against pacman --frames 300,600,900 --ram
@@ -1390,6 +1403,8 @@ a board that went silent read the same. `sweep` runs the acceptance contracts
 | `audio` | the sound's write count changed, or its level moved past 0.05 dB |
 | `stamps` | the same writes at the same level, landing at other times: what a scheduler change does |
 | `regions` | a ROM region's hash changed |
+| `mame` | every golden fingerprint is the golden's, but a frame that matched MAME no longer does (`src/games/mame/`, #311) |
+| `work` | every fingerprint is the golden's, but a work count rose past the gate's tolerance (#314) |
 | `unchanged` | every fingerprint is the golden's |
 
 Each line carries the checkpoints that changed, the write-count swing and the

@@ -1,0 +1,30 @@
+{
+  "contract": "invaders",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 270,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [8192, 16383]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "cddabf5580d616fa",
+      "ram": "4d615629e324fa4e"
+    },
+    "600": {
+      "picture": "21869628d195e224",
+      "ram": "d7854b9dc8d30da0"
+    }
+  }
+}

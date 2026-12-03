@@ -1,0 +1,69 @@
+{
+  "contract": "spec128:tape",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "specmem",
+        "ranges": [
+          [16384, 23295]
+        ]
+      }
+    ],
+    "items": [
+      {
+        "device": "",
+        "name": "m_rom",
+        "bytes": 98304
+      },
+      {
+        "device": "ram",
+        "name": "m_pointer",
+        "bytes": 131072
+      }
+    ],
+    "skip": [
+      [6912, 105216]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "1200": {
+      "picture": "90803ebc5619bb43",
+      "ram": "507f78f4d6bbcb94"
+    },
+    "2400": {
+      "picture": "1e90a0c6b5ca0241",
+      "ram": "ee9da468e0b9888e"
+    },
+    "3600": {
+      "picture": "7e98b5bdc9368591",
+      "ram": "066d5bc677818a92"
+    },
+    "4800": {
+      "picture": "bbe04f4f3aa0fbfe",
+      "ram": "92746d8dddaa8a40"
+    },
+    "6000": {
+      "picture": "767d110b377c1bd8",
+      "ram": "f09b6e2c94ddfd16"
+    },
+    "7200": {
+      "picture": "e8a422ba950bdc32",
+      "ram": "8dab8247f1e49ac5"
+    },
+    "8400": {
+      "picture": "f28e9fa605d19b5a",
+      "ram": "0f71eed4145ff7a7"
+    },
+    "9000": {
+      "picture": "4355f937a325d101",
+      "ram": "eb35fa647ce4c092"
+    }
+  }
+}

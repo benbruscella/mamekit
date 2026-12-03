@@ -11,6 +11,7 @@
  *   mamekit sweep [<target> ...]         run the acceptance contracts and classify what moved
  *   mamekit levels <target> [<title>]    each sound chip's level over time, beside another commit's
  *   mamekit trace <target>               build the instrumented MAME that diverge --rounds runs
+ *   mamekit gate [<target> ...]          write MAME's own hashes for each contract (src/games/mame/, #311)
  *
  * `mamekit help <command>` prints a command's options. MAME_SRC and MAME_BIN
  * come from the repository's .env (see .env.example), or the environment.
@@ -28,6 +29,7 @@ export const COMPARISON_COMMANDS: Record<string, { module: string; summary: stri
   levels: { module: './levels.ts', summary: 'each sound chip\'s level per 300 frames: ours, another commit\'s, and MAME\'s mix' },
   sweep: { module: './sweep.ts', summary: 'run the acceptance contracts and classify what moved in each (video, state, audio, stamps, failed)' },
   trace: { module: './trace.ts', summary: 'build the instrumented MAME for a target\'s driver (scheduler rounds, timers, lines), for diverge --rounds' },
+  gate: { module: './gate.ts', summary: 'write MAME\'s picture and RAM hashes for every frame a contract matches MAME (src/games/mame/), the CI gate' },
   diverge: { module: './diverge.ts', summary: 'the first bus access that differs from MAME, per processor, ranges from the board\'s maps' },
 };
 

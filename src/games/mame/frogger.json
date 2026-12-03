@@ -1,0 +1,42 @@
+{
+  "contract": "frogger",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 90,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [32768, 34815],
+          [43008, 44031],
+          [45056, 45311]
+        ]
+      },
+      {
+        "tag": "audiocpu",
+        "ranges": [
+          [16384, 17407]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "e0b1daae72e4d0e3",
+      "ram": "03a2766c25b13f38"
+    },
+    "600": {
+      "picture": "403f04884527e26b",
+      "ram": "088cdc8374108375"
+    },
+    "900": {
+      "picture": "641de337609b992b",
+      "ram": "6b163217e83a7ee7"
+    }
+  }
+}

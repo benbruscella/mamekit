@@ -1,0 +1,83 @@
+{
+  "contract": "c64p:disk",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "iec8:c1541:ucd5",
+        "ranges": [
+          [0, 2047]
+        ]
+      }
+    ],
+    "items": [
+      {
+        "device": "",
+        "name": "color_ram",
+        "share": true,
+        "bytes": 1024
+      },
+      {
+        "device": "",
+        "name": "m_basic",
+        "bytes": 8192
+      },
+      {
+        "device": "",
+        "name": "m_kernal",
+        "bytes": 8192
+      },
+      {
+        "device": "",
+        "name": "m_charom",
+        "bytes": 4096
+      },
+      {
+        "device": "",
+        "name": "m_ucd5",
+        "bytes": 32768
+      },
+      {
+        "device": "",
+        "name": "m_iec8_c1541_ucd5",
+        "bytes": 32768
+      },
+      {
+        "device": "ram",
+        "name": "m_pointer",
+        "bytes": 65536
+      }
+    ],
+    "skip": [
+      [3072, 89088]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "600": {
+      "picture": "b3ce4ca98c61f5c0",
+      "ram": "33c987d25f9e446b"
+    },
+    "1200": {
+      "picture": "f8f6e1aa316c02c8",
+      "ram": "f96f1455cdb5c6a9"
+    },
+    "1800": {
+      "picture": "fe7b31865c731512",
+      "ram": "30e7be71b75ed939"
+    },
+    "2400": {
+      "picture": "8b8d9ccd08e3d2b8",
+      "ram": "f0f151896e111de4"
+    },
+    "2600": {
+      "picture": "a537d07242aee365",
+      "ram": "88e63dfcc6897147"
+    }
+  }
+}

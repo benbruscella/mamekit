@@ -1,0 +1,38 @@
+{
+  "contract": "nes:arkanoid",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [0, 2047]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "8ae791b263c3d3a0",
+      "ram": "a861868e8c111de5"
+    },
+    "600": {
+      "picture": "3f00f02ef0b5c9a5",
+      "ram": "f95d18bbad6bb7be"
+    },
+    "900": {
+      "picture": "0e98c8748571d6ba",
+      "ram": "aafda8dee00ab4ec"
+    },
+    "1060": {
+      "picture": "f4a97d3aae87b848",
+      "ram": "d6f02d94e549ae2e"
+    }
+  }
+}

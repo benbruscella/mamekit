@@ -533,11 +533,11 @@
       "palette": "none"
     },
     "pengo": {
-      "sha256": "313eb3c9470005fa0da85cc51593875e69d439947973997efd19bcb57bb4793f",
-      "callbacks": 12,
+      "sha256": "15b0048abf7fc20c258db6a75fe517d907873d39b0a019206a421c75f287fff5",
+      "callbacks": 11,
       "frameEvents": 2,
       "devices": 8,
-      "handlers": 35,
+      "handlers": 34,
       "maps": 4,
       "palette": "none"
     },

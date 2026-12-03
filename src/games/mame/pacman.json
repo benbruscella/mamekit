@@ -1,0 +1,37 @@
+{
+  "contract": "pacman",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 90,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [16384, 17407],
+          [17408, 18431],
+          [19456, 20463],
+          [20464, 20479],
+          [20576, 20591]
+        ]
+      }
+    ],
+    "skip": [
+      [3072, 3088]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "b8aa3e4e139eeee9",
+      "ram": "e71146a29144adf5"
+    },
+    "600": {
+      "picture": "0adf421e3073b53d",
+      "ram": "381fa6042b3fa5f3"
+    }
+  }
+}

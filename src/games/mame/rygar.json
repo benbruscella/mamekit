@@ -1,0 +1,61 @@
+{
+  "contract": "rygar",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [49152, 53247],
+          [53248, 55295],
+          [55296, 56319],
+          [56320, 57343],
+          [57344, 59391],
+          [59392, 61439]
+        ]
+      },
+      {
+        "tag": "soundcpu",
+        "ranges": [
+          [16384, 18431]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "273bcc2e5f01affe",
+      "ram": "d1b46816302adea8"
+    },
+    "600": {
+      "picture": "eb2e0d318722afca",
+      "ram": "077b87b81a29bd45"
+    },
+    "900": {
+      "picture": "d94ad237b31176ef",
+      "ram": "2ca5699aaddacbb0"
+    },
+    "1200": {
+      "picture": "2b90fbe0caa361c3",
+      "ram": "aa9fa4792b8d45f2"
+    },
+    "1500": {
+      "picture": "f226560232727a3d",
+      "ram": "d44d55b4eecbb233"
+    },
+    "1800": {
+      "picture": "4efc1cc10a051393",
+      "ram": "429c656135de74fc"
+    },
+    "2000": {
+      "picture": "95d8b17c0cf70b47",
+      "ram": "ac77f7005dd48b54"
+    }
+  }
+}

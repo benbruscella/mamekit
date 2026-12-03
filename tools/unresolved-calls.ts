@@ -26,7 +26,7 @@ import { runGameAcceptance } from '../src/games/acceptance-harness.ts';
 import { loadGameContracts } from '../src/games/contracts.ts';
 import { KNOWN_UNRESOLVED_CALLS } from '../src/games/unresolved-calls.ts';
 import { isDeclaredFrameworkNoOp } from '../src/ir/framework-calls.ts';
-import { staleEntries, type CensusRun } from './unresolved/stale.ts';
+import { staleEntries, unlistedCalls, type CensusRun } from './unresolved/stale.ts';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -108,15 +108,17 @@ console.log(`\n${ranked.length} unresolved call names across ${runs.length} cont
 
 // The allowlist only shrinks: a known gap no contract reaches any more, on a
 // run over every contract, has been fixed (or left behind) and must go.
-const unknown = ranked.filter(([call]) => !KNOWN_UNRESOLVED_CALLS.has(call));
+const unknown = unlistedCalls(runs, KNOWN_UNRESOLVED_CALLS);
 if (unknown.length) {
-  console.log(`\nnot in src/games/unresolved-calls.ts (the harness fails on these):`);
-  for (const [call] of unknown) console.log(`  ${call}`);
+  console.log(`\nnot in src/games/unresolved-calls.ts for these machines (the harness fails on these):`);
+  for (const { call, machines } of unknown) console.log(`  ${call}  [${machines.join(' ')}]`);
 }
-const verdict = staleEntries(runs, KNOWN_UNRESOLVED_CALLS.keys(), !games.size && !frames);
+const verdict = staleEntries(runs, KNOWN_UNRESOLVED_CALLS, !games.size && !frames);
 if (verdict.kind === 'complete' && verdict.stale.length) {
   console.log(`\nno longer reached; delete from src/games/unresolved-calls.ts:`);
-  for (const call of verdict.stale) console.log(`  ${call}`);
+  for (const { call, machines, whole } of verdict.stale) {
+    console.log(whole ? `  ${call}` : `  ${call}: drop ${machines.join(' ')}`);
+  }
 } else if (verdict.kind === 'partial' && verdict.reason === 'ended-early') {
   // A run that stopped early never reached its later calls: listing entries
   // as stale now would delete live ones. Re-run these alone, then run all.

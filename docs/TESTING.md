@@ -27,7 +27,7 @@ source forms, generated hardware contracts, and named supported machines.
 | Current clean generation + semantic drift | `npm run test:current` | yes | no | yes |
 | All registered target generation | `npm run test:generation` | yes | no | manual |
 | Generated game behavior | `npm run test:games:matrix` | no after generation | yes | required Actions job |
-| Candidate game behavior | `npm run test:candidates` | no after generation | yes | local; Actions only when run by hand |
+| Candidate game behavior | `npm run test:candidates` | no after generation | yes | pull requests: the candidates a diff reaches, checks only; all of them when run by hand |
 | Shared-core blast radius | `npm run test:blast-radius` | no after generation | yes | local |
 | Browser presentation | `npm run test:e2e` | no after generation | yes | local |
 
@@ -109,6 +109,19 @@ all supported targets. Source locations are excluded from the semantic digest;
 callbacks, frame events, devices, handlers, maps, palette configuration and
 the rest of executable BoardIR are not.
 
+`audit:generated` also fails on a machine configuration call that nothing
+takes (#311). The runtime applies a device's configuration calls before
+`device_start`: a method the generated device carries is invoked, the host
+answers a few, and anything else used to be skipped without a word (the
+Spectrum's cassette state, until #291). `src/gen/configuration-calls.ts` sorts
+every call on a device with a generated definition as carried, consumed by
+composition (declared once per method, with where, and checked against the
+board where it can be, so a declaration can't drift: `set_clock` must equal the
+device clock, `set_screen` must name the board's first screen) or dropped.
+Generation prints each dropped call; the audit fails on one not listed for that
+machine in `KNOWN_DROPPED_CONFIGURATION`, and on a listed machine that no
+longer drops it. The list only shrinks.
+
 ### COMPILED NETLISTS AGAINST MAME'S ENGINE
 
 `test:netlists` runs every `NETLIST_SOUND` a generated machine carries beside
@@ -170,13 +183,15 @@ cannot stop a game. In a contract it must be accounted for, in one of two ways:
   with its reason in `src/ir/framework-calls.ts`. Save-state and debugger
   registration are examples.
 - **A known gap:** it is listed in `src/games/unresolved-calls.ts`, which only
-  shrinks. The open gaps are tracked in #247.
+  shrinks. Each entry names the machines that reach it, and the check is per
+  machine (#311): an entry for one machine does not cover another that comes
+  to reach the same call.
 
 A new MAME call that answers 0 is therefore a failing contract, not a quiet
 wrong value. `node tools/unresolved-calls.ts [game ...]` runs the contracts
 with a census and lists every unresolved call, the machines that reach it, and
-how often. Run over every contract, it also names known gaps that nothing
-reaches any more, which must be deleted. It names none when any run ended
+how often. Run over every contract, it also names known gaps that a listed
+machine no longer reaches, which must be deleted from that machine's entry. It names none when any run ended
 early, with no result or by throwing part way (an fps floor on a busy machine):
 that run never reached its later calls, so live entries would look unreached.
 It lists the runs that ended early instead, to be run again alone.
@@ -336,9 +351,62 @@ smaller change prints as `moved`. `mamekit diverge` then names the first bus
 access that differs, choosing the ranges from the board's own maps. After a
 change confined to `src/runtime`, `mamekit build` recompiles `dist/runtime` in
 seconds, with output identical to a full build. CI does not run
-these commands: it has no MAME binary, so its gates stay the goldens.
-[ENGINEERING](ENGINEERING.md) section 7 has the measures, the verdict rules,
-the cache flags and where every report is written.
+these commands: it has no MAME binary. It checks MAME's own hashes instead
+(next section). [ENGINEERING](ENGINEERING.md) section 7 has the measures, the
+verdict rules, the cache flags and where every report is written.
+
+### MAME'S OWN HASHES: THE GATE AGAINST MAME
+
+A golden records what the machine did when it was recorded, so a golden
+recorded wrong passes forever: R-Type shipped with no sprites because its
+golden was recorded with none (#246). Since #311, each contract has a second
+file beside its goldens, `src/games/mame/<contract>.json`, holding **MAME's**
+hashes at every frame where the contract matches MAME exactly. The acceptance
+harness hashes its own run the same way at the same frames, so CI catches a
+move away from MAME without running MAME (`src/games/mame-gate.ts`).
+
+- **Pictures**: at the comparison's frames (every 300, and the last), MAME's
+  picture as RGB at MAME's size. Ours is turned by the driver's ROT flag and
+  widened by MAME's scale first, as `mamekit against` compares them.
+- **RAM**: one running hash over every frame from the first, in the
+  comparison's RAM plan (each processor's mapped RAM, then members read by
+  name, read the instant the frame is presented), checked at each picture
+  frame. A difference on any frame fails the contract, even one that heals,
+  and the failure names the 300-frame window it fell in. Bytes MAME can't read
+  back (a write-only share, a member MAME keeps no save item for) are left out.
+- **Every exact frame**: a scenario that leaves MAME at frame 3000 is still
+  gated up to 2700.
+
+The file carries the picture transform and the RAM plan, so the harness needs
+neither MAME nor `tools/`. Reading and hashing RAM every frame is left out of
+the fps figure, as the save-state bookkeeping is. It costs about 20% of wall
+time on Final Fight (264 KB a frame) and nothing measurable on small boards.
+`mamekit sweep` classifies a contract whose golden fingerprints all match but
+which moved away from MAME as `MAME`.
+
+`npm run mamekit -- gate [<target> ...]` writes the files. For each scenario
+it runs `mamekit against --input contract --ram` with the arguments
+`mamekit record` uses, so MAME's side comes from the cache, then hashes MAME's
+captures. Then it runs the contract through the harness as CI does, and
+writes a frame only where the two hashes agree. A run this Mac corrupts (#190)
+can only lose frames, never store a wrong one. The recorder lists any frame the
+comparison calls exact and the harness doesn't (the harness hands a
+trackball's travel out against the beam, the comparison as MAME is given it).
+`--mame-cache-only` starts no MAME process and lists the scenarios it couldn't
+take. Re-run `mamekit gate` for a contract after a fix brings more of it onto
+MAME.
+
+A re-record that moves away from MAME is refused: `record-goldens` writes
+nothing for that contract and exits 1. If the move is intended (MAME's own
+behaviour is the thing being departed from, or a known gap is traded for a
+better one), state it:
+
+```sh
+node src/games/record-goldens.ts gauntlet --away-from-mame "slapstic bank timing, #400"
+```
+
+The frames that moved leave the gate, and the reason, the frames and the date
+stay in the file's `departures`, where the PR diff shows them.
 
 ### BROWSER PRESENTATION
 
@@ -572,6 +640,8 @@ This command rewrites each token's `golden` object and its work counts in
 not evidence that the new behavior is correct. A behaviour change usually
 moves the work too. The recorder lists every work count that rose past the
 gate's tolerance, and a rise needs its reason stated just as a golden does.
+A contract whose run moves away from MAME where it matched is not recorded at
+all without `--away-from-mame "<reason>"` (see "MAME's own hashes" above).
 
 To inspect the exact final native frame from a focused contract, set a PPM
 output path:
@@ -590,7 +660,11 @@ If executable BoardIR intentionally changes, `npm run test:current` will also
 reject the semantic baseline. Update it only after the affected real-ROM and
 browser contracts pass, using `npm run record:semantics`, and include the
 source-derived reason in the PR. A source-line movement alone never requires a
-baseline update.
+baseline update. The recorder runs every gated contract of each machine whose
+semantics changed (or reads them from a sweep, `--from-sweep <dir>`) and
+refuses, writing nothing, when one no longer matches MAME where it did, as
+`record-goldens` refuses a golden (#311). `--away-from-mame "<why, #issue>"`
+records it and keeps the departure in each gate's file.
 
 Region hash changes normally mean a different ROM set or patch and require
 special scrutiny. A framebuffer-only change points toward video or timing. A
@@ -628,7 +702,16 @@ it must not gain game logic.
    verifies the ROMs against MAME metadata, runs that shard's contracts, and uploads its report even when one or more fail (one
    artifact per shard, `rom-acceptance-report-<shard>`);
 7. aggregates the sixteen shards into the required `ROM-backed accepted
-   contracts` check, after checking that every contract ran exactly once.
+   contracts` check, after checking that every contract ran exactly once;
+8. on a pull request, runs the candidate contracts the diff reaches
+   (`node tools/blast-radius.ts --candidates`: a candidate's own contract,
+   work or MAME-gate file reaches that candidate; documentation and tools
+   reach none; anything else machine-facing reaches them all) with `--checks`.
+   A candidate has no golden to hold it to, so it is held to what can't be
+   faked: its ROMs load and verify, no call resolves to nothing unless listed
+   for it, the screen draws (three or more colours at some checkpoint) and
+   moves, a save state replays, and its MAME gate holds where it has one. This
+   job is not a required check; run by hand, it runs every candidate in full.
 
 A contract killed by a signal and one that stops answering are each retried
 once. Failures about behaviour or work are never retried, and nothing about

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import type { BoardIr } from '../ir/board.ts';
 import { BOARD_IR_SCHEMA_VERSION } from '../ir/version.ts';
 import { compileMameHandler } from '../mame/handler-ir.ts';
+import { hzToAttoseconds } from './attotime.ts';
 import {
   applyGeneratedCpuInputLine,
   pulseGeneratedCpuInputLine,
@@ -16,6 +17,8 @@ import {
   generatedPromGateOpen,
   generatedSignalHandlerArguments,
   generatedStateSetters,
+  presentationHold,
+  timerArmedInRound,
   withEmptySlots,
 } from './generated-board.ts';
 import type { BoundEffect } from './generated-effects.ts';
@@ -652,6 +655,43 @@ assert.ok(instructionObservations.some(samples => new Set(samples).size > 1),
   clockedPeripheral = (clockedBoard as unknown as { devices: Map<string, Device> }).devices.get('counter');
 }
 
+// #308 (14.4): under a perfect quantum an executing device is timed off the
+// machine's time, not the processor's cycles. One of another clock counts
+// MAME's cycles of its own: whole attosecond periods, truncated, of the time
+// the processor's whole cycles came to. The C64's 1541 runs its 6502 so.
+{
+  const cpuClock = 96_000_013;
+  const deviceClock = 32_000_011;
+  const refresh = cpuClock * (1 + 4.5e-7) / 4000;
+  const offMachine: BoardIr = {
+    ...clockedMachine, game: 'machine-time-counter-fixture',
+    devices: [{ id: 'machine-time-counter', tag: 'counter', type: 'CLOCKED_COUNTER_FIXTURE', clock: deviceClock }],
+    execution: { ...clockedMachine.execution,
+      executeDevices: [{ tag: 'counter' }],
+      cpus: [{ ...clockedMachine.execution.cpus[0]!, clock: cpuClock }],
+      screen: { ...clockedMachine.execution.screen, refresh, vtotal: 4, height: 4, vbstart: 4 } },
+  };
+  const board = createGeneratedBoard(offMachine,
+    { game: offMachine.game, family: 'fixture', cpus: [], ranges: [],
+      screen: { width: 1, height: 4, refresh, vtotal: 4, vbstart: 4, rotate: 0 }, clocks: { namco06: 0, wsg: 0 } },
+    { maincpu: Uint8Array.of(0) }, { read: () => 0xff }, { soundWrite() {} });
+  const internals = board as unknown as { devices: Map<string, Device>; cpuCycles: Map<string, number>; frameRunner: { onRound?: () => void } };
+  const counter = internals.devices.get('counter')!;
+  const cpuPeriod = BigInt(hzToAttoseconds(cpuClock));
+  const devicePeriod = BigInt(hzToAttoseconds(deviceClock));
+  const tag = offMachine.execution.cpus[0]!.tag;
+  const off = new Set<number>();
+  const round = internals.frameRunner.onRound;
+  internals.frameRunner.onRound = () => {
+    const expected = BigInt(internals.cpuCycles.get(tag)!) * cpuPeriod / devicePeriod;
+    off.add(Number(BigInt(counter.get('m_counter')) - expected));
+    round?.call(internals.frameRunner);
+  };
+  for (let frame = 0; frame < 60; frame++) board.frame(new Uint32Array(4));
+  assert.deepEqual([...off], [0], 'an executing device of another clock counts its own cycles of the machine\'s time');
+  clockedPeripheral = (clockedBoard as unknown as { devices: Map<string, Device> }).devices.get('counter');
+}
+
 // hpos() counts MAME's screen pixels, which a picture drawn back down by a
 // renderScale has several of in each of its columns.
 {
@@ -718,6 +758,82 @@ assert.ok(instructionObservations.some(samples => new Set(samples).size > 1),
   assert.equal(internals.scheduledWork.length, 1);
   internals.scheduledWork.length = 0;
 }
+
+// devcb's set_inputline is set_input_line, which synchronizes (#292, #311
+// 11.1): written from inside a processor's slice, the line changes once the
+// round has run up to the write, not in place. Ghosts'n Goblins' 6809 releases
+// its sound Z80's RESET through an LS259 output; applied in place, the Z80,
+// run after it in the round, started from the round's base, 18 us early.
+{
+  const internals = screenHostBoard as unknown as {
+    runningCpu?: string;
+    schedulerRunning: boolean;
+    synchronize(run: () => void): void;
+    effectBindings(sinks: unknown, registry: unknown): {
+      cpuLine(tag: string, line: string, delivery: string, input?: string): ((state: number) => void) | undefined;
+    };
+    registry: unknown;
+  };
+  const synchronized: (() => void)[] = [];
+  const ownSynchronize = internals.synchronize;
+  internals.synchronize = run => { synchronized.push(run); };
+  const bindings = internals.effectBindings({ soundWrite() {} }, internals.registry);
+  const level = bindings.cpuLine('maincpu', 'irq', 'level')!;
+  const valuedClear = bindings.cpuLine('maincpu', 'irq', 'clear')!;
+  try {
+    internals.runningCpu = 'maincpu';
+    internals.schedulerRunning = true;
+    level(1);
+    assert.equal(synchronized.length, 1, 'inside a slice the line waits for the round to reach the write');
+    // Valued data that comes to nothing leaves the line alone and synchronizes
+    // nothing (Pole Position's LS259 Q0, set_inputline(maincpu, 0, CLEAR_LINE).invert()).
+    valuedClear(0);
+    assert.equal(synchronized.length, 1, 'a valued set_inputline whose data is zero does nothing');
+    valuedClear(1);
+    assert.equal(synchronized.length, 2);
+    // A device timer's callback is not the running processor: MAME runs it
+    // between slices, where the line takes effect at once.
+    withGeneratedTimerExpiry(1, () => level(0));
+    assert.equal(synchronized.length, 2, 'from a timer callback the line changes in place');
+    // Outside the scheduler (a reset, a save-state load) there is no round to wait for.
+    internals.runningCpu = undefined;
+    level(0);
+    assert.equal(synchronized.length, 2, 'outside a slice the line changes in place');
+  } finally {
+    internals.runningCpu = undefined;
+    internals.synchronize = ownSynchronize;
+  }
+}
+
+// #297 (12.2): a timer armed inside a round aborts the running slice only as
+// the new head of the timer list. Gauntlet's 68010 writes its sound latch,
+// which synchronizes; its 6502, running up to there, strobes the TMS5220,
+// whose READY timer is armed 25 us on: behind the latch's work, so MAME's
+// 6502 runs on and reads the latch flag clear once more.
+{
+  const base = 1;
+  const latch = [{ at: base + 10e-6 }];
+  // Behind pending work: the bound is lowered, the slice runs on.
+  assert.deepEqual(timerArmedInRound(25e-6, 25e-6, Infinity, 1 / 60, latch, base), { budget: 25e-6 - 1e-9, aborts: false });
+  // Ahead of it, or with nothing pending, it is the head: the slice ends.
+  assert.deepEqual(timerArmedInRound(5e-6, 5e-6, Infinity, 1 / 60, latch, base), { budget: 5e-6 - 1e-9, aborts: true });
+  assert.equal(timerArmedInRound(25e-6, 25e-6, Infinity, 1 / 60, [], base)?.aborts, true);
+  // Work measured from the round's base, the timer from where the devices stand.
+  assert.equal(timerArmedInRound(5e-6, 12e-6, Infinity, 1 / 60, latch, base)?.aborts, false);
+  // Past the round's bound, or past the frame, it changes nothing.
+  assert.equal(timerArmedInRound(25e-6, 25e-6, 20e-6, 1 / 60, [], base), undefined);
+  assert.equal(timerArmedInRound(0.02, 0.02, Infinity, 1 / 60, [], base), undefined);
+}
+
+// #297 (12.2): timers due at the round's base fire through the presentation
+// hold. Device time otherwise stops short of the frame's snapshot and the rest
+// waits for it; held like that, a TMS5220 READY timer due 25 us on fired 0.9 ms
+// late, and the sound 6502 saw the chip busy where MAME's is ready.
+// (Binary fractions of a second, so the arithmetic is exact.)
+assert.deepEqual(presentationHold(2 ** -15 * 3, 2 ** -15, false), { seconds: 2 ** -15, held: 2 ** -14 });
+assert.deepEqual(presentationHold(2 ** -15 * 3, 2 ** -15, true), { seconds: 2 ** -15 * 3, held: 0 }, 'a due timer fires through the hold');
+assert.deepEqual(presentationHold(2 ** -16, 2 ** -15, false), { seconds: 2 ** -16, held: 0 }, 'short of the snapshot nothing is held');
+assert.deepEqual(presentationHold(2 ** -16, -(2 ** -20), false), { seconds: 0, held: 2 ** -16 }, 'past the snapshot all of it waits');
 
 // A processor's hold is MAME's suspend mask: RESET and HALT are separate
 // reasons, so clearing one leaves the other. Double Dragon's bankswitch_w

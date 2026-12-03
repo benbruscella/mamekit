@@ -1,0 +1,42 @@
+{
+  "contract": "nes:smb3u",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [0, 2047]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "7aaf076d6a84ab77",
+      "ram": "493d62f0e9d854fa"
+    },
+    "600": {
+      "picture": "1df5b1f57e2b85ab",
+      "ram": "815e7fc27892595c"
+    },
+    "900": {
+      "picture": "978adec7dd3e64b3",
+      "ram": "9c29b553e8a88a3e"
+    },
+    "1200": {
+      "picture": "86bced15378e3a7f",
+      "ram": "237afbf39c41bc97"
+    },
+    "1500": {
+      "picture": "79a0d40d8c59088b",
+      "ram": "db61bfd5d53edbf5"
+    }
+  }
+}

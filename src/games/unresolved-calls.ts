@@ -2,30 +2,23 @@
 //
 // Each is a gap: MAME does something here that MAMEKIT answers with a silent
 // 0 or an unresolved reference. The acceptance harness fails on any
-// unresolved call not in this list and not declared in
-// src/ir/framework-calls.ts, so a new gap cannot slip in. Fix one by
-// generating what MAME does (or, if it truly has no effect here, declaring it
-// with its reason) and delete its entry; the list only shrinks.
-// `node tools/unresolved-calls.ts` reports entries no contract reaches any
-// more, which must be deleted too.
+// unresolved call not declared in src/ir/framework-calls.ts and not listed
+// here **for that machine** (#311): a call that is harmless on one board must
+// not hide the same call going wrong on another. Fix one by generating what
+// MAME does (or, if it truly has no effect here, declaring it with its
+// reason) and delete its entry; the list only shrinks.
+// `node tools/unresolved-calls.ts` reports an entry, or a machine of one, that
+// no contract reaches any more, which must be deleted too.
 //
 // Each entry: the call as generated code names it, and the machines whose
-// contracts reach it.
+// contracts reach it, by target name, separated by spaces.
 
 export const KNOWN_UNRESOLVED_CALLS: ReadonlyMap<string, string> = new Map([
-  ["<expression>.allocate", "elevator junglek"],
-  ["MACHINE_RESET_CALL_MEMBER", "ffight ghouls sf2 sf2ce"],
-  ["Q_TO_DAMP", "polepos"],
-  ["SH6840_CLOCK.dvalue", "venture"],
-  ["SH8253_CLOCK.value", "venture"],
-  ["configured", "spyhunt"],
   ["decode_gfx", "simpsons tmnt wardner"],
-  ["get_card_device", "c64 c64p coleco"],
+  ["get_card_device", "c64 c64p coleco spec128"],
   ["gfx", "wardner"],
   ["gfx().set_colorbase", "wardner"],
   ["m_adc.found", "marble"],
-  ["m_bitmap[0].resize", "popeye"],
-  ["m_bitmap[1].resize", "popeye"],
   ["m_cpu3_interrupt_timer.adjust", "digdug galaga xevious"],
   ["m_cur_index_pulse_cb", "c64 c64p"],
   ["m_cur_index_pulse_cb.isnull", "c64 c64p"],
@@ -36,16 +29,10 @@ export const KNOWN_UNRESOLVED_CALLS: ReadonlyMap<string, string> = new Map([
   ["m_cur_wpt_cb", "c64 c64p"],
   ["m_cur_wpt_cb.isnull", "c64 c64p"],
   ["m_earom.found", "asteroid"],
-  ["m_gfxdecode.gfx", "elevator junglek"],
-  ["m_gfxdecode.gfx().set_source", "elevator junglek"],
   ["m_interrupt_timer.adjust", "invaders"],
   ["m_irq_timer.adjust", "berzerk"],
   ["m_logged_rom.reset", "mk nbajam"],
-  ["m_maincpu.pc", "a2600"],
   ["m_maincpu.retry_access", "mario"],
-  ["m_motion_object_1_vid.allocate", "venture"],
-  ["m_motion_object_2_clip.allocate", "venture"],
-  ["m_motion_object_2_vid.allocate", "venture"],
   ["m_nmi_timer.adjust", "berzerk"],
   ["m_palette.basemem", "gng"],
   ["m_palette.basemem().write8", "gng"],
@@ -54,58 +41,17 @@ export const KNOWN_UNRESOLVED_CALLS: ReadonlyMap<string, string> = new Map([
   ["m_scanline_timer.adjust", "rtype"],
   ["m_screen.register_screen_bitmap", "ffight ghouls sf2 sf2ce upndown venture wboy"],
   ["m_semaphore_cb", "arkanoid"],
-  ["m_sprite_layer_collbitmap1.allocate", "elevator junglek"],
-  ["m_sprite_sprite_collbitmap1.allocate", "elevator junglek"],
-  ["m_sprite_sprite_collbitmap2.allocate", "elevator junglek"],
   ["m_tilemap[1].set_blitter", "simpsons tmnt"],
   ["m_tilemap[2].set_blitter", "simpsons tmnt"],
   ["m_via.found", "marble"],
-  ["m_voice[0].key_off", "simpsons"],
-  ["m_voice[0].key_on", "simpsons"],
-  ["m_voice[0].playing", "simpsons"],
-  ["m_voice[0].set_kadpcm", "simpsons"],
-  ["m_voice[0].set_loop", "simpsons"],
-  ["m_voice[0].set_pan", "simpsons"],
-  ["m_voice[0].set_register", "simpsons"],
-  ["m_voice[0].set_reverse", "simpsons"],
-  ["m_voice[0].voice_start", "simpsons"],
-  ["m_voice[1].key_off", "simpsons"],
-  ["m_voice[1].key_on", "simpsons"],
-  ["m_voice[1].playing", "simpsons"],
-  ["m_voice[1].set_kadpcm", "simpsons"],
-  ["m_voice[1].set_loop", "simpsons"],
-  ["m_voice[1].set_pan", "simpsons"],
-  ["m_voice[1].set_register", "simpsons"],
-  ["m_voice[1].set_reverse", "simpsons"],
-  ["m_voice[1].voice_start", "simpsons"],
-  ["m_voice[2].key_off", "simpsons"],
-  ["m_voice[2].key_on", "simpsons"],
-  ["m_voice[2].playing", "simpsons"],
-  ["m_voice[2].set_kadpcm", "simpsons"],
-  ["m_voice[2].set_loop", "simpsons"],
-  ["m_voice[2].set_pan", "simpsons"],
-  ["m_voice[2].set_register", "simpsons"],
-  ["m_voice[2].set_reverse", "simpsons"],
-  ["m_voice[2].voice_start", "simpsons"],
-  ["m_voice[3].key_off", "simpsons"],
-  ["m_voice[3].key_on", "simpsons"],
-  ["m_voice[3].playing", "simpsons"],
-  ["m_voice[3].set_kadpcm", "simpsons"],
-  ["m_voice[3].set_loop", "simpsons"],
-  ["m_voice[3].set_pan", "simpsons"],
-  ["m_voice[3].set_register", "simpsons"],
-  ["m_voice[3].set_reverse", "simpsons"],
-  ["m_voice[3].voice_start", "simpsons"],
   ["machine().disable_side_effects", "gameboy"],
-  ["memshare", "shinobi"],
-  ["memshare().bytes", "shinobi"],
   ["owner().basetag", "c64 c64p"],
   ["palette().device().started", "simpsons tmnt"],
   ["screen().started", "simpsons tmnt"],
-  ["screen().update_partial", "mslug shinobi"],
   ["set_info", "tmnt"],
-  ["sprite16_device_ind16::device_start", "shinobi"],
-  ["stream_alloc", "polepos venture"],
-  ["swap", "bzone"],
-  ["this.machine().sample_rate", "polepos"],
 ]);
+
+/** Whether `call` is a known gap on `game`'s contracts. */
+export function knownUnresolved(call: string, game: string): boolean {
+  return KNOWN_UNRESOLVED_CALLS.get(call)?.split(' ').includes(game) ?? false;
+}

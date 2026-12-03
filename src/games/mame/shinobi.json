@@ -1,0 +1,46 @@
+{
+  "contract": "shinobi",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [4456448, 4458495],
+          [8650752, 8654847],
+          [13041664, 13058047]
+        ]
+      },
+      {
+        "tag": "soundcpu",
+        "ranges": [
+          [63488, 65535]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "6b8d32a674d56fb4",
+      "ram": "eda433e525298179"
+    },
+    "600": {
+      "picture": "bcfd6b1425e1a2e0",
+      "ram": "b25d754e4a5acac3"
+    },
+    "900": {
+      "picture": "d0dec473cb5b03d6",
+      "ram": "3284ee7315534559"
+    },
+    "1200": {
+      "picture": "f04282869001b029",
+      "ram": "868d7a054ca18128"
+    }
+  }
+}

@@ -45,6 +45,7 @@
  *   --verify-mame        run MAME and check it against the cache; a machine whose two
  *                        runs differ is listed as uncacheable and always runs
  *   --no-mame-cache      neither read nor write the MAME cache
+ *   --mame-cache-only    never start MAME: a run the cache does not hold is reported as not taken
  *   --jobs N             titles at once in a survey (default 1)
  *   --limit N            survey at most N boards
  *   --fresh              re-run survey titles already graded on this commit
@@ -404,6 +405,10 @@ async function mameSide(args: string[], dir: string, boot: OursBoot): Promise<{ 
   if (useCache && !flag('--refresh-mame') && !flag('--verify-mame')) {
     const kept = await restoreMame(mame.version, target!, key, dir);
     if (kept) return { ...kept, cached: kept.recordedAt };
+  }
+  if (flag('--mame-cache-only')) {
+    writeFileSync(join(dir, 'mame-error.txt'), 'not in the MAME cache, and --mame-cache-only starts no MAME\n');
+    return { status: null, output: '' };
   }
   const ran = await runMame(mame.binary, args, dir, politeness, timeoutMs);
   mameRuns++;

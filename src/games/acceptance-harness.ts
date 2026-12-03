@@ -27,7 +27,7 @@ import { captureState, restoreState } from '../runtime/machine-state.ts';
 import { samplePathMembers, type SamplePath } from '../runtime/sample-path.ts';
 import { crc32, readZip } from '../runtime/zip.ts';
 import { isDeclaredFrameworkNoOp } from '../ir/framework-calls.ts';
-import { KNOWN_UNRESOLVED_CALLS } from './unresolved-calls.ts';
+import { knownUnresolved } from './unresolved-calls.ts';
 import { cartImageFromZip, cartSupport, mountCart, resolveCartImage, type SlotDeviceRegistry } from '../runtime/cart-mount.ts';
 import type { SoftCatalog } from '../runtime/nes-ines.ts';
 import type {
@@ -37,6 +37,7 @@ import type {
 } from './types.ts';
 import { assertExecutableActions } from './input-actions.ts';
 import { compareWork, describeChange, FPS_WARNING, readContractWork, WORK_FELL, workFailure, type ContractWork, type WorkCounts } from './work-counts.ts';
+import { GateMeter, gateFailure, readMameGate, type GateMeasured, type MameGate, type MappedBoard } from './mame-gate.ts';
 
 /** One host input the save-state replay must repeat, at the step it happened. */
 type InputLogEntry = { step: number } & (
@@ -110,6 +111,21 @@ export interface GameAcceptanceOptions {
   /** Return current fingerprints without comparing them to recorded goldens. */
   recording?: boolean;
   /**
+   * Hash the run as MAME's gate does at these frames, whatever the contract's
+   * own gate file holds (`mamekit gate` recording one): every listed frame's
+   * picture, and RAM chained up to each when the plan has RAM. The hashes come
+   * back as the result's `mame`.
+   */
+  mameGate?: Pick<MameGate, 'frames' | 'picture' | 'ram'>;
+  /**
+   * A candidate's checks that can't be faked (#311), in place of its golden
+   * and work counts, which an in-progress machine may have recorded wrong:
+   * some checkpoint's picture is drawn (three colours or more), every MAME
+   * gate frame holds, and no unlisted call resolves to nothing.
+   * MAMEKIT_CHECKS_ONLY=1 sets it (`acceptance-matrix --checks`).
+   */
+  checksOnly?: boolean;
+  /**
    * Measure throughput but do not fail on the contract's fps floor, and hand
    * the figures here: `mamekit sweep` runs several contracts at once, where a
    * floor would fail for load rather than for behaviour.
@@ -163,10 +179,11 @@ export interface GameAcceptanceOptions {
 function failOnUnaccountedCalls(game: string): void {
   const hooks = globalThis as { mamekitMissingCall?: (name: string) => undefined };
   hooks.mamekitMissingCall ??= (name: string): undefined => {
-    if (isDeclaredFrameworkNoOp(name) || KNOWN_UNRESOLVED_CALLS.has(name)) return undefined;
+    if (isDeclaredFrameworkNoOp(name) || knownUnresolved(name, game)) return undefined;
     throw new Error(
       `${game}: the call "${name}" resolves to nothing, so it would answer 0. ` +
-      'Generate what MAME does, or declare it in src/ir/framework-calls.ts with its reason.',
+      'Generate what MAME does, or declare it in src/ir/framework-calls.ts with its reason. ' +
+      'src/games/unresolved-calls.ts lists known gaps per machine; an entry for another machine does not cover this one.',
     );
   };
 }
@@ -175,12 +192,17 @@ function failOnUnaccountedCalls(game: string): void {
  * What a contract run measured: its golden fingerprints, and the work it did
  * to reach each checkpoint (#314), which record-goldens writes beside them.
  */
-export type GameAcceptanceResult = GameAcceptanceGolden & { work?: ContractWork };
+export type GameAcceptanceResult = GameAcceptanceGolden & {
+  work?: ContractWork;
+  /** The run's hashes at the frames of its MAME gate (src/games/mame/, #311), when it has one. */
+  mame?: GateMeasured;
+};
 
 /** The dist runtime's work counters (src/ir/work-count.ts): the board's own module, not a copy. */
 interface WorkCounterModule {
   resetWork(): void;
   workSnapshot(cycles?: Record<string, number>): WorkCounts;
+  uncounted?<T>(inspect: () => T): T;
 }
 
 export async function runGameAcceptance(
@@ -458,10 +480,19 @@ export async function runGameAcceptance(
   // IRQ -- saw one lump per frame here and gradual steps in the browser.
   input.frameFraction = () => board.frameFraction?.() ?? 1;
   options.onBoard?.({ board, boardConfig, config, input });
+  // MAME's own hashes (#311): the contract's gate file, or the frames a
+  // recording asks for. A diagnostic capture is not a contract run.
+  const contractId = contract.scenarioId ? `${contract.game}:${contract.scenarioId}` : contract.game;
+  const mameGate = diagnosticCapture ? undefined : readMameGate(root, contractId);
+  const gateMeter = options.mameGate ? new GateMeter(options.mameGate, true)
+    : mameGate ? new GateMeter(mameGate) : undefined;
+  gateMeter?.attach(board, boardConfig as unknown as MappedBoard, workCounter?.uncounted);
 
   const audio = await createAudioProbe(config, outRoot);
   let framebuffer = new Uint32Array(board.fbWidth * board.fbHeight);
   const checkpoints: GameAcceptanceGolden['checkpoints'] = {};
+  /** The most colours any checkpoint's picture showed, counted to three: under three it never drew. */
+  let mostColours = 0;
   /** The work done by each checkpoint, cumulative from power-on (#314). */
   const work: ContractWork['checkpoints'] = {};
   const checkpointFrames = new Set(diagnosticCapture ? [] : contract.checkpoints);
@@ -564,6 +595,7 @@ export async function runGameAcceptance(
     if (framebuffer.length !== board.fbWidth * board.fbHeight) framebuffer = new Uint32Array(board.fbWidth * board.fbHeight);
     board.frame(framebuffer);
     step++;
+    gateMeter?.frame(framebuffer, board.fbWidth, board.fbHeight);
     if (input.debug && !input.dump().split(' ').every(value => value.endsWith('=ff'))) {
       const devices = (board as unknown as {
         devices?: Map<string, { invoke(name: string): unknown }>;
@@ -635,6 +667,7 @@ export async function runGameAcceptance(
         video: hash(new Uint8Array(framebuffer.buffer)),
         state: stateHash(snapshot),
       };
+      if (mostColours < 3) mostColours = Math.max(mostColours, coloursUpTo(framebuffer, 3));
       if (workCounter) {
         work[String(snapshot.frame)] = workCounter.workSnapshot(
           Object.fromEntries(snapshot.cpus.map(cpu => [cpu.tag, cpu.cycles ?? 0])));
@@ -714,11 +747,13 @@ export async function runGameAcceptance(
     );
   }
   while (board.snapshot().frame < framesToRun) runFrame();
+  if (gateMeter) gateMeter.active = false;
   const finalSnapshot = board.snapshot();
   // Throughput is the machine's own run: the save-state round trip below
   // replays part of it again, and the per-step hashing that feeds it is the
   // harness's bookkeeping, so neither counts against the floor.
-  const elapsedSeconds = (performance.now() - startedAt - bookkeepingMs - audioMs) / 1000;
+  // MAME's gate reads and hashes RAM every frame: bookkeeping too.
+  const elapsedSeconds = (performance.now() - startedAt - bookkeepingMs - audioMs - (gateMeter?.elapsedMs ?? 0)) / 1000;
   const emulatedFps = framesToRun / elapsedSeconds;
   const audioShare = audioMs / 1000 / (framesToRun / config.board.screen.refresh);
   if (roundTrip) {
@@ -1088,18 +1123,32 @@ export async function runGameAcceptance(
       .join('\n'));
   }
 
-  const contractId = contract.scenarioId ? `${contract.game}:${contract.scenarioId}` : contract.game;
   const measuredWork: ContractWork | undefined = workCounter ? { contract: contractId, checkpoints: work } : undefined;
   // Behaviour first, then the work it took. Wall-clock fps comes last and
   // never fails: it depends on the runner, and the work count is the gate.
+  const checksOnly = options.checksOnly ?? process.env.MAMEKIT_CHECKS_ONLY === '1';
   if (options.recording || process.env.MAMEKIT_UPDATE_GOLDENS === '1') {
     if (!options.recording) {
       console.log(`${contract.game}:\n${JSON.stringify(result, null, 2)}`);
+    }
+  } else if (checksOnly) {
+    // What an in-progress machine can't record its way past: a blank screen
+    // (the Spectrum's went unnoticed while candidates never ran) and MAME.
+    assert.ok(mostColours >= 3 || !contract.checkpoints.length,
+      `${contractId}: no checkpoint picture shows more than ${mostColours} colour(s): the screen never drew`);
+    if (mameGate && gateMeter) {
+      const failure = gateFailure(contractId, mameGate, gateMeter.measured);
+      if (failure) assert.fail(failure);
     }
   } else {
     assert.ok(contract.golden, `${contract.game}: no acceptance golden is recorded`);
     assert.deepEqual(result, contract.golden, `${contract.game}: generated behavior changed`);
     if (measuredWork) checkWork(contractId, root, measuredWork);
+    // Then MAME: a frame that matched MAME still does.
+    if (mameGate && gateMeter) {
+      const failure = gateFailure(contractId, mameGate, gateMeter.measured);
+      if (failure) assert.fail(failure);
+    }
   }
   options.throughput?.({ emulatedFps, minimumFps: contract.minimumFps });
   // Below its threshold a contract warns: please check fps. The matrix
@@ -1107,7 +1156,11 @@ export async function runGameAcceptance(
   if (emulatedFps < contract.minimumFps) {
     console.warn(`${FPS_WARNING} ${contractId}: ${emulatedFps.toFixed(1)} fps, threshold ${contract.minimumFps}`);
   }
-  return measuredWork ? { ...result, work: measuredWork } : result;
+  return {
+    ...result,
+    ...(measuredWork ? { work: measuredWork } : {}),
+    ...(gateMeter ? { mame: gateMeter.measured } : {}),
+  };
 }
 
 /**
@@ -1507,6 +1560,13 @@ function installWorkletGlobals(): void {
   globals.AudioWorkletProcessor ??= class {};
   globals.sampleRate ??= 48_000;
   globals.registerProcessor ??= () => {};
+}
+
+/** Distinct colours in a picture, counting no further than `limit`. */
+export function coloursUpTo(pixels: Uint32Array, limit: number): number {
+  const seen = new Set<number>();
+  for (let index = 0; index < pixels.length && seen.size < limit; index++) seen.add(pixels[index]!);
+  return seen.size;
 }
 
 function hash(bytes: Uint8Array): string {

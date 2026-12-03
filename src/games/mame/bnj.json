@@ -1,0 +1,49 @@
+{
+  "contract": "bnj",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 270,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [0, 2047],
+          [16384, 17407],
+          [17408, 18431],
+          [20480, 20991],
+          [20992, 21503],
+          [23552, 23567]
+        ]
+      },
+      {
+        "tag": "audiocpu",
+        "ranges": [
+          [0, 1023]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "3ab4cf4689b8af38",
+      "ram": "1f0285f880dec531"
+    },
+    "600": {
+      "picture": "0e555c6d2174da1f",
+      "ram": "dc5bbe34ec86da8c"
+    },
+    "900": {
+      "picture": "147bcbc372db0198",
+      "ram": "970ca1e2e61518e4"
+    },
+    "1200": {
+      "picture": "3d2542384b0bcffc",
+      "ram": "aadd206da985f9e8"
+    }
+  }
+}

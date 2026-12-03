@@ -285,13 +285,19 @@ export function lowerGeneratedMachine(
   for (const { node, tag } of reachableDevices) {
     const member = deviceMember(node.props);
     if (!member) continue;
-    for (const line of deviceConfigLines(node.props)) {
+    const lines = deviceConfigLines(node.props);
+    for (const [index, line] of lines.entries()) {
       const escaped = member.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const match = new RegExp(
         `^${escaped}->(set_\\w+)\\(\\s*FUNC\\(\\s*([\\w:]+)::(\\w+)\\s*\\)\\s*\\)`,
       ).exec(line.trim());
       if (!match || callbacks.some(callback =>
         callback.ownerTag === tag && callback.signal === match[1])) continue;
+      // A derived config's `remove_irq_acknowledge_callback()` takes the
+      // binding away again (pengo on pacman's base): the base's setter is
+      // still among the device's lines, ahead of the removal.
+      const removal = new RegExp(`^${escaped}->remove_${match[1]!.slice('set_'.length)}\\(\\s*\\)`);
+      if (lines.slice(index + 1).some(later => removal.test(later.trim()))) continue;
       callbacks.push({
         id: `${node.id}/callback:${tag}:${match[1]}`,
         ownerTag: tag,

@@ -18,11 +18,12 @@ import type { GameInputAction, GameTestContract } from '../../src/games/types.ts
 import { gameOutputDir } from '../../src/gen/output-layout.ts';
 import type { ShellConfig } from '../../src/runtime/shell.ts';
 import type { Board } from '../../src/runtime/types.ts';
-import { bootFrame, InputRecorder, inputTimeline, MEDIA_SWITCH, moveBootEvent, ramFrames, startSchedule, type IoPlan, type OraclePlan, type OursBoot, type RamItem } from './plan.ts';
+import { bootFrame, InputRecorder, inputTimeline, MEDIA_SWITCH, moveBootEvent, ramFrames, startSchedule, type IoPlan, type OraclePlan, type OursBoot } from './plan.ts';
 
 type IoTap = IoPlan['taps'][number];
 import { projectRoot } from './mame-side.ts';
 import { DEFAULT_CONSTANTS } from '../../src/ir/execute.ts';
+import { RamReader, readAtPresentation, type MappedBoard } from '../../src/games/mame-gate.ts';
 
 /** MAME's STATE_GENPC: the state index of a processor's current PC. */
 const STATE_GENPC = DEFAULT_CONSTANTS.STATE_GENPC!;
@@ -345,76 +346,28 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
     }
   };
 
-  // Members read by name (plan.ram.members): listed at the first dump, once
-  // machine_start has allocated them, and the same list on every frame after.
-  type NamedMemory = { device: string; name: string; share?: true; parts: ArrayLike<number>[] };
-  let items: RamItem[] | undefined;
-  const partBytes = (part: ArrayLike<number>): Uint8Array => ArrayBuffer.isView(part)
-    ? new Uint8Array(part.buffer, part.byteOffset, part.byteLength)
-    : Uint8Array.from(part as ArrayLike<number>, value => value & 0xff);
-  const readNamed = (): Uint8Array[] => {
-    if (!plan.ram?.members || !liveBoard) return [];
-    // Asked afresh each frame: a member can be given another array as the machine runs.
-    const all = (liveBoard as unknown as { namedMemory?(): NamedMemory[] }).namedMemory?.() ?? [];
-    // A share an address range already dumps is not dumped twice.
-    type Mapped = { ranges?: { share?: string }[] };
-    const ranged = new Set([...config.board.cpus as Mapped[], ...(config.board as { bankDevices?: Mapped[] }).bankDevices ?? []]
-      .flatMap(cpu => (cpu.ranges ?? []).flatMap(range => range.share ? [range.share] : [])));
-    const key = (entry: { device: string; name: string; share?: true }) => `${entry.share ? 'share ' : ''}${entry.device}/${entry.name}`;
-    const named = all.filter(entry => !(entry.share && ranged.has(entry.name)));
-    const held = new Map(named.map(entry => [key(entry), Buffer.concat(entry.parts.map(partBytes))]));
-    if (!items) {
-      items = named.map(entry => ({
-        device: entry.device, name: entry.name, ...(entry.share ? { share: true as const } : {}), bytes: held.get(key(entry))!.length,
-        ...(entry.parts.length > 1 ? { parts: entry.parts.length } : {}),
-      }));
-      if (booted) booted.ramItems = items;
-    }
-    return items.map(item => {
-      const bytes = new Uint8Array(item.bytes);
-      bytes.set((held.get(key(item)) ?? new Uint8Array()).subarray(0, item.bytes));
-      return bytes;
-    });
-  };
-
-  /** A bank device's own space (plan.ts boardRam): the Spectrum's RAM is mapped in `specmem`. */
-  const bankBuses = () =>
-    (liveBoard as unknown as { bankDeviceBuses?: Map<string, { read(address: number): number }> } | undefined)?.bankDeviceBuses;
-
-  const readRam = (buses: ReadonlyMap<string, { read(address: number): number }>): Uint8Array => {
-    const chunks: Uint8Array[] = [];
+  // RAM as MAME's gate reads it too (src/games/mame-gate.ts): each
+  // processor's ranges, then the members read by name (plan.ram.members),
+  // listed at the first dump once machine_start has allocated them.
+  let reader: RamReader | undefined;
+  const readRam = (): Uint8Array => {
     dumping = true;
     try {
-      for (const cpu of plan.ram!.cpus) {
-        const bus = buses.get(cpu.tag) ?? bankBuses()?.get(cpu.tag);
-        if (!bus) throw new Error(`the board has no CPU bus ${cpu.tag}`);
-        for (const [start, end] of cpu.ranges) {
-          const bytes = new Uint8Array(end - start + 1);
-          for (let address = start; address <= end; address++) bytes[address - start] = Number(bus.read(address)) & 0xff;
-          chunks.push(bytes);
-        }
-      }
-      chunks.push(...readNamed());
+      const bytes = reader!.read();
+      if (booted && plan.ram?.members && !booted.ramItems) booted.ramItems = reader!.items;
+      return bytes;
     } finally {
       dumping = false;
     }
-    return Buffer.concat(chunks);
   };
   // MAME's RAM is read at the start of VBLANK, the instant its frame is
   // presented, and so is ours: the frame runner presents at that instant. A
   // screen updated by scanline is never presented whole, so its RAM is read
   // when the frame has run.
-  let presented: Uint8Array | undefined;
+  let presentation: { take(): Uint8Array | undefined } | undefined;
   const captureAtPresentation = (board: Board) => {
-    const runner = (board as unknown as { frameRunner?: { video?: { render(framebuffer: Uint32Array): void } } }).frameRunner;
-    const video = runner?.video;
-    const buses = (board as unknown as { cpuBuses?: Map<string, { read(address: number): number }> }).cpuBuses;
-    if (!video || !buses) return;
-    const render = video.render.bind(video);
-    video.render = framebuffer => {
-      render(framebuffer);
-      if (dumpFrames.has(framesRun + 1)) presented = readRam(buses);
-    };
+    reader = new RamReader(board, config.board as unknown as MappedBoard, plan.ram!.cpus, Boolean(plan.ram!.members));
+    presentation = readAtPresentation(board, () => dumpFrames.has(framesRun + 1), readRam);
   };
 
   let booted: OursBoot | undefined;
@@ -496,7 +449,8 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
         };
         const buses = (board as unknown as { cpuBuses?: Map<string, unknown> }).cpuBuses;
         if (plan.ram?.fromBoard && buses) {
-          plan.ram.cpus = plan.ram.cpus.filter(cpu => buses.has(cpu.tag) || bankBuses()?.has(cpu.tag));
+          const banks = (board as unknown as { bankDeviceBuses?: Map<string, unknown> }).bankDeviceBuses;
+          plan.ram.cpus = plan.ram.cpus.filter(cpu => buses.has(cpu.tag) || banks?.has(cpu.tag));
           boot.ramCpus = plan.ram.cpus;
         }
         booted = boot;
@@ -535,10 +489,7 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
           const named = (liveBoard as unknown as { namedState?(): Parameters<typeof formatOurState>[0] } | undefined)?.namedState?.();
           if (named) writeFileSync(join(plan.dir, `ours-state-${number}.txt`), formatOurState(named));
         }
-        if (dumpFrames.has(number)) {
-          appendFileSync(ramFile, presented ?? readRam(frame.buses));
-          presented = undefined;
-        }
+        if (dumpFrames.has(number)) appendFileSync(ramFile, presentation?.take() ?? readRam());
         if (plan.grade && number % 30 === 0) {
           const pixels = frame.framebuffer;
           let hash = 2166136261;

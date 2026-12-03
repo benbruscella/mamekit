@@ -165,6 +165,9 @@ if (!process.env.MAMEKIT_OUT_ROOT && !process.argv.includes('--live-dist')) {
   process.env.MAMEKIT_OUT_ROOT = snapshotDist(projectRoot, 'acceptance');
 }
 const candidates = process.argv.includes('--candidates');
+// `--checks`: only the checks that can't be faked, not goldens or work counts
+// (acceptance-harness `checksOnly`): what CI runs for the candidates a PR reaches.
+if (process.argv.includes('--checks')) process.env.MAMEKIT_CHECKS_ONLY = '1';
 const kind = candidates ? 'candidate' : 'accepted';
 const allTargets = (await (candidates ? loadCandidateGameContracts() : loadGameContracts())).map(contractKey);
 const requested = (process.env.MAMEKIT_ACCEPTANCE_GAMES ?? '')

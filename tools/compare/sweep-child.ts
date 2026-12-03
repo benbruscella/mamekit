@@ -12,6 +12,7 @@ import { runGameAcceptance } from '../../src/games/acceptance-harness.ts';
 import { loadGenerationGameContracts } from '../../src/games/contracts.ts';
 import type { SweepRun } from './sweep-plan.ts';
 import { readContractWork } from '../../src/games/work-counts.ts';
+import { readMameGate } from '../../src/games/mame-gate.ts';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,6 +31,8 @@ if (!contract) {
   if (contract.golden) run.golden = contract.golden;
   const recordedWork = readContractWork(resolve(fileURLToPath(import.meta.url), '../../..'), key);
   if (recordedWork) run.recordedWork = recordedWork;
+  const mameGate = readMameGate(resolve(fileURLToPath(import.meta.url), '../../..'), key);
+  if (mameGate) run.mameGate = mameGate;
   try {
     run.result = await runGameAcceptance(contract, undefined, {
       recording: true,

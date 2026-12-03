@@ -1,0 +1,32 @@
+{
+  "contract": "bzone",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [0, 1023],
+          [8192, 12287]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "ram": "2a0c5b7495c4b400"
+    },
+    "600": {
+      "ram": "7f73ce631c983636"
+    },
+    "900": {
+      "ram": "4e2d5cca28516b6c"
+    }
+  }
+}

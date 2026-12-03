@@ -1,0 +1,61 @@
+{
+  "contract": "defender",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [0, 49151],
+          [49152, 49167],
+          [50176, 50431]
+        ]
+      },
+      {
+        "tag": "soundcpu",
+        "ranges": [
+          [0, 127]
+        ]
+      }
+    ],
+    "skip": [
+      [49152, 49168]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "f722892b6000fd34",
+      "ram": "845d387ce3e4a024"
+    },
+    "600": {
+      "picture": "44fc5ba7151bb472",
+      "ram": "efba3da662cf2b9b"
+    },
+    "900": {
+      "picture": "bb67b421a75b7044",
+      "ram": "0d93c0263375e111"
+    },
+    "1200": {
+      "picture": "5736729722414abb",
+      "ram": "32c1c4a2a7d38588"
+    },
+    "1500": {
+      "picture": "48a8e7a1ceaccea5",
+      "ram": "65553846cce0100e"
+    },
+    "1800": {
+      "picture": "9ebde5c8504bfa5a",
+      "ram": "3df64b9398e3e5a4"
+    },
+    "2100": {
+      "picture": "9459d523282331a1",
+      "ram": "2b1d786cd333ee0b"
+    }
+  }
+}

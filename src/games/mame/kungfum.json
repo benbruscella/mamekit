@@ -1,0 +1,51 @@
+{
+  "contract": "kungfum",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [49152, 49407],
+          [53248, 57343],
+          [57344, 61439]
+        ]
+      }
+    ],
+    "skip": [
+      [0, 256]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "44a6ab5f739d4e1d",
+      "ram": "892362569328c579"
+    },
+    "600": {
+      "picture": "2218c5d1611ee847",
+      "ram": "3fab070e8c46ef53"
+    },
+    "900": {
+      "picture": "562895ab77ad20d3",
+      "ram": "728c6a1eb28c2c3e"
+    },
+    "1200": {
+      "picture": "7b1f906167a503eb",
+      "ram": "0cdd846b1c30fc12"
+    },
+    "1500": {
+      "picture": "52c5f1e1547e3d69",
+      "ram": "a300cdafdd394978"
+    },
+    "1800": {
+      "picture": "aab2717af2279010",
+      "ram": "c9c50cad6ab65297"
+    }
+  }
+}

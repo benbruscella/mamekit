@@ -1,0 +1,46 @@
+{
+  "contract": "coleco:dkong",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [24576, 25599]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "b6eb1efa7ad3b3cf",
+      "ram": "c5e8243a75b9aa4f"
+    },
+    "600": {
+      "picture": "b6eb1efa7ad3b3cf",
+      "ram": "c1ffbc342b40ca91"
+    },
+    "900": {
+      "picture": "b1701c073b4f8c83",
+      "ram": "3a9be0d546250918"
+    },
+    "1200": {
+      "picture": "b1701c073b4f8c83",
+      "ram": "71096ce43df05516"
+    },
+    "1500": {
+      "picture": "8a077d7128779af5",
+      "ram": "ee4c5692223076ab"
+    },
+    "1800": {
+      "picture": "5c3ac6a539c7c174",
+      "ram": "2b47034e0c0050f8"
+    }
+  }
+}

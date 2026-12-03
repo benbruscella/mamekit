@@ -111,9 +111,8 @@ async function main(): Promise<void> {
   const outRoot = resolve(process.env.MAMEKIT_OUT_ROOT ?? join(projectRoot, 'dist'));
   const actual = generatedSemanticBaseline(outRoot);
   if (process.argv.includes('--record')) {
-    writeFileSync(SEMANTIC_BASELINE_PATH, `${JSON.stringify(actual, null, 2)}\n`);
-    console.log(`recorded generated semantic baseline for ${Object.keys(actual.targets).length} targets`);
-    return;
+    // Recording checks the changed machines against MAME first (#311).
+    throw new Error('record the baseline with `npm run record:semantics` (src/games/record-semantics.ts)');
   }
   if (!existsSync(SEMANTIC_BASELINE_PATH)) {
     throw new Error(`semantic baseline is missing: ${SEMANTIC_BASELINE_PATH}`);
@@ -122,7 +121,7 @@ async function main(): Promise<void> {
   if (failures.length) {
     throw new Error(
       `generated semantic baseline changed:\n  ${failures.join('\n  ')}\n` +
-      'review the machine-facing diff, run its real-ROM/browser contracts, then record explicitly',
+      'review the machine-facing diff, run its real-ROM/browser contracts, then record with `npm run record:semantics`',
     );
   }
   console.log(`generated semantic baseline passed: ${Object.keys(actual.targets).length} targets`);

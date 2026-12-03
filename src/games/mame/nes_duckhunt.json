@@ -1,0 +1,34 @@
+{
+  "contract": "nes:duckhunt",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [0, 2047]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "da4d10814547f732",
+      "ram": "8f7ab4d28c247b95"
+    },
+    "600": {
+      "picture": "a08da65322270da6",
+      "ram": "4a2e9298f0bd6332"
+    },
+    "761": {
+      "picture": "c0484085bc0298c9",
+      "ram": "01bc9234b79e51a7"
+    }
+  }
+}

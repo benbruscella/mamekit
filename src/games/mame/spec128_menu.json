@@ -1,0 +1,45 @@
+{
+  "contract": "spec128:menu",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "specmem",
+        "ranges": [
+          [16384, 23295]
+        ]
+      }
+    ],
+    "items": [
+      {
+        "device": "",
+        "name": "m_rom",
+        "bytes": 98304
+      },
+      {
+        "device": "ram",
+        "name": "m_pointer",
+        "bytes": 131072
+      }
+    ],
+    "skip": [
+      [6912, 105216]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "01c6bdab78df17dd",
+      "ram": "ca0cd12e18338b50"
+    },
+    "400": {
+      "picture": "01c6bdab78df17dd",
+      "ram": "6f0df301d5fa8563"
+    }
+  }
+}

@@ -124,6 +124,12 @@ export interface CpuDivergence {
   /** Accesses each side logged on this processor. */
   mame: number;
   ours: number;
+  /**
+   * Places one side made a word access where the other made its two bytes
+   * (a compiled 68000 word against a bus that splits it, or the reverse),
+   * taken as the same access: counted, not reported as a value difference.
+   */
+  widths?: number;
   /** The first access that differs in kind, address or value, or in time past the tolerance. */
   first?: {
     index: number;
@@ -150,6 +156,49 @@ export const TIME_TOLERANCE_CYCLES = 2;
  * against the tolerance, so a run that is a cycle out of phase from boot
  * reads as identical, and one whose write lands a scanline late does not.
  */
+/**
+ * Two consecutive byte accesses that are, together, one word access: same
+ * kind, addresses `a` and `a + 1`, the word's value in either byte order.
+ * The trace format carries no width (MAME logs data unpadded), so the pair is
+ * recognized by its addresses and values.
+ */
+function bytesOfWord(word: IoAccess, first: IoAccess | undefined, second: IoAccess | undefined): boolean {
+  if (!first || !second || first.kind !== word.kind || second.kind !== word.kind) return false;
+  const at = parseInt(word.address, 16);
+  if (parseInt(first.address, 16) !== at || parseInt(second.address, 16) !== at + 1) return false;
+  const value = parseInt(word.data, 16);
+  const high = parseInt(first.data, 16);
+  const low = parseInt(second.data, 16);
+  if (high > 0xff || low > 0xff) return false;
+  return value === ((high << 8) | low) || value === ((low << 8) | high);
+}
+
+/**
+ * Both traces with each word one side made against the other's two byte
+ * accesses folded into the word, so the two line up access for access.
+ */
+export function alignWidths(mame: readonly IoAccess[], ours: readonly IoAccess[]): { mame: IoAccess[]; ours: IoAccess[]; widths: number } {
+  const left: IoAccess[] = [];
+  const right: IoAccess[] = [];
+  let widths = 0;
+  for (let i = 0, j = 0; i < mame.length || j < ours.length;) {
+    const a = mame[i];
+    const b = ours[j];
+    if (a && b && (a.address !== b.address || a.data !== b.data)) {
+      if (bytesOfWord(a, b, ours[j + 1])) {
+        left.push(a); right.push({ ...b, data: a.data }); i += 1; j += 2; widths++; continue;
+      }
+      if (bytesOfWord(b, a, mame[i + 1])) {
+        left.push({ ...a, data: b.data }); right.push(b); i += 2; j += 1; widths++; continue;
+      }
+    }
+    if (a) left.push(a);
+    if (b) right.push(b);
+    i++; j++;
+  }
+  return { mame: left, ours: right, widths };
+}
+
 export function compareByCpu(
   mame: readonly IoAccess[],
   ours: readonly IoAccess[],
@@ -160,9 +209,10 @@ export function compareByCpu(
   const tags = [...new Set(taps.map(tap => tap.tag))];
   return tags.map(tag => {
     const on = (list: readonly IoAccess[]) => list.filter(access => taps[access.tap]?.tag === tag);
-    const left = on(mame);
-    const right = on(ours);
-    const result: CpuDivergence = { tag, mame: left.length, ours: right.length };
+    const aligned = alignWidths(on(mame), on(ours));
+    const left = aligned.mame;
+    const right = aligned.ours;
+    const result: CpuDivergence = { tag, mame: left.length, ours: right.length, ...(aligned.widths ? { widths: aligned.widths } : {}) };
     const clock = clocks[tag];
     for (let index = 0; index < Math.max(left.length, right.length); index++) {
       const a = left[index];
@@ -222,8 +272,7 @@ export function pairAccesses(
   tag: string,
 ): PairedAccess[] {
   const on = (list: readonly IoAccess[]) => list.filter(access => taps[access.tap]?.tag === tag);
-  const left = on(mame);
-  const right = on(ours);
+  const { mame: left, ours: right } = alignWidths(on(mame), on(ours));
   return Array.from({ length: Math.max(left.length, right.length) }, (_, index) => {
     const a = left[index];
     const b = right[index];

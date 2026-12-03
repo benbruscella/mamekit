@@ -7,8 +7,9 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Started by hand from the Actions tab. Only this runs the candidate
-  # contracts, which are too long to hold every PR for.
+  # Started by hand from the Actions tab: this plays every candidate contract
+  # in full. A PR runs only the candidates its diff reaches, and only their
+  # checks that can't be faked (#311).
   workflow_dispatch:
 
 permissions:
@@ -356,21 +357,28 @@ jobs:
           if-no-files-found: warn
 
   candidates:
-    # Candidate contracts gate nothing, and their tape loads take half an hour
-    # on a hosted runner, so a PR shows this job as skipped. Run CI by hand
-    # (Actions -> CI -> Run workflow) to play them all; locally it is
+    # A candidate's golden may be recorded wrong, so on a PR it gates on the
+    # checks that can't be faked (#311): its screen draws, its MAME gate
+    # frames (src/games/mame/) hold, and no unlisted call resolves to nothing.
+    # Only the candidates the diff reaches run (tools/blast-radius.ts
+    # --candidates: a candidate's own contract, or anything machine-facing
+    # outside the games). Started by hand (Actions -> CI -> Run workflow) it
+    # plays every candidate in full, goldens and all, and gates nothing:
+    # their tape loads take half an hour on a hosted runner. Locally it is
     # `npm run test:candidates`.
-    name: ROM-backed candidate contracts (manual)
-    if: github.event_name == 'workflow_dispatch'
+    name: ROM-backed candidate contracts
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 75
     needs: generate
-    continue-on-error: true
+    continue-on-error: ${{ github.event_name == 'workflow_dispatch' }}
     env:
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - name: Check out MAMEKIT
         uses: actions/checkout@v6
+        with:
+          # The merge base, to see what the diff reaches.
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -381,17 +389,38 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Candidates the change reaches
+        id: reach
+        env:
+          MAMEKIT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "games=all" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          games="$(node tools/blast-radius.ts --candidates | tail -1)"
+          echo "games=${games}" >> "$GITHUB_OUTPUT"
+          echo "Candidates this change reaches: ${games:-none}" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Download the generated distribution
+        if: steps.reach.outputs.games != ''
         uses: actions/download-artifact@v4
         with:
           name: generated-dist
           path: dist
 
-      - name: Candidate contracts
+      - name: Candidate contracts, every one in full
+        if: steps.reach.outputs.games == 'all'
         run: npm run test:candidates -- --timeout 20
 
+      - name: Candidate checks that can't be faked
+        if: steps.reach.outputs.games != '' && steps.reach.outputs.games != 'all'
+        env:
+          MAMEKIT_ACCEPTANCE_GAMES: ${{ steps.reach.outputs.games }}
+        run: npm run test:candidates -- --timeout 20 --checks
+
       - name: Upload the candidate report
-        if: always()
+        if: always() && steps.reach.outputs.games != ''
         uses: actions/upload-artifact@v4
         with:
           name: rom-candidate-report

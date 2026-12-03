@@ -100,4 +100,20 @@ assert.ok(listed[0]!.cycles !== undefined);
 assert.equal(listed[1]!.ours, undefined);
 assert.equal(listed[1]!.differs, true, 'a side with no access here differs');
 
+// A word on one side against two bytes on the other is the same access, not
+// a value difference (#311, 8.4): the 68010's word read of $80300e logged as
+// one access by MAME, as its two bytes by a bus that splits it.
+const word = [access(0, 'R', '80300e', '12ab', 300), access(0, 'W', 'f80001', '3d', 310)];
+const bytes = [access(0, 'R', '80300e', '12', 300), access(0, 'R', '80300f', 'ab', 300), access(0, 'W', 'f80001', '3d', 310)];
+const folded = compareByCpu(word, bytes, pair, clocks);
+assert.equal(folded[0]!.first, undefined, 'the bytes fold into the word');
+assert.equal(folded[0]!.widths, 1);
+assert.equal(compareByCpu(bytes, word, pair, clocks)[0]!.widths, 1, 'either side may be the one that split it');
+// Little-endian order folds too; bytes that do not make the word stay a value difference.
+assert.equal(compareByCpu([access(0, 'R', '100', 'ab12', 1)], [access(0, 'R', '100', '12', 1), access(0, 'R', '101', 'ab', 1)], pair, clocks)[0]!.first, undefined);
+const notWord = compareByCpu(word, [access(0, 'R', '80300e', '12', 300), access(0, 'R', '80300f', 'ac', 300)], pair, clocks);
+assert.equal(notWord[0]!.first?.reason, 'value');
+assert.equal(notWord[0]!.widths, undefined);
+assert.equal(pairAccesses(word, bytes, pair, clocks, 'maincpu').filter(row => row.differs).length, 0, 'the listing folds them too');
+
 console.log('diverge-plan.spec: ok');

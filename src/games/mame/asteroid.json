@@ -1,0 +1,35 @@
+{
+  "contract": "asteroid",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [0, 511],
+          [16384, 18431]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "ram": "44ad54fff81d506e"
+    },
+    "600": {
+      "ram": "83a05dd28a11a6df"
+    },
+    "900": {
+      "ram": "9ceba9dcce1d9170"
+    },
+    "1200": {
+      "ram": "8cec4347adb87580"
+    }
+  }
+}

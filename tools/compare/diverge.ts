@@ -286,13 +286,15 @@ const access = (entry: IoAccess | undefined) => entry
 console.log(`\nframes ${window.from}-${window.to} (MAME's ${window.from + window.offset}-${window.to + window.offset}): ` +
   `${tapped.mame.length} MAME / ${tapped.ours.length} ours accesses`);
 for (const cpu of tapped.result) {
+  // A word on one side against the other's two bytes is the same access (8.4).
+  const widths = cpu.widths ? `; ${cpu.widths} word access(es) one side made as two bytes, taken as one` : '';
   if (!cpu.first) {
-    console.log(`  ${cpu.tag}: identical, ${cpu.mame} accesses`);
+    console.log(`  ${cpu.tag}: identical, ${cpu.mame} accesses${widths}`);
     continue;
   }
   const { first } = cpu;
   const why = first.reason === 'time' ? `${first.cycles} cycles late` : first.reason === 'missing' ? 'one side stops' : 'differs';
-  console.log(`  ${cpu.tag}: access #${first.index} ${why}` + (first.cycles !== undefined && first.reason !== 'time' ? ` (${first.cycles} cycles apart)` : ''));
+  console.log(`  ${cpu.tag}: access #${first.index} ${why}` + (first.cycles !== undefined && first.reason !== 'time' ? ` (${first.cycles} cycles apart)` : '') + widths);
   console.log(`    MAME ${access(first.mame)}`);
   console.log(`    ours ${access(first.ours)}`);
   if (first.before.length) {

@@ -1,0 +1,46 @@
+{
+  "contract": "congo",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 90,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [32768, 36863],
+          [40960, 41983],
+          [41984, 43007]
+        ]
+      },
+      {
+        "tag": "audiocpu",
+        "ranges": [
+          [16384, 18431]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "41dffd4d20324e42",
+      "ram": "ff435a020aa901d1"
+    },
+    "600": {
+      "picture": "dd6660de42f7be90",
+      "ram": "d12f64486379edbd"
+    },
+    "900": {
+      "picture": "29b069ad46984dc8",
+      "ram": "b4ae7a5949760e53"
+    },
+    "1200": {
+      "picture": "25355f01219c74db",
+      "ram": "9f5f5894f86b6d83"
+    }
+  }
+}

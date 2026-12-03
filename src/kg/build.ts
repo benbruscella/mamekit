@@ -4384,6 +4384,17 @@ export function gameSubgraph(graph: KnowledgeGraph, game: string): KnowledgeGrap
       if (callbackKeys.has(key)) shadowedCallbacks.add(callback.id);
       else if (String(callback.props.operation).startsWith('set')) levelKeys.add(key);
     }
+    // `m_maincpu->remove_irq_acknowledge_callback()` in a derived config
+    // takes away the binding its base set (pengo's on pacman's vector read):
+    // it shadows the base's `set_irq_acknowledge_callback` as a setter would.
+    const config = nodes.find(node => node.id === configId);
+    for (const encoded of Array.isArray(config?.props.devicePatches) ? config.props.devicePatches.map(String) : []) {
+      const patch = JSON.parse(encoded) as { tag: string; config?: string[] };
+      for (const line of patch.config ?? []) {
+        const removal = /(?:->|\.)\s*remove_(\w+_callback)\s*\(\s*\)/.exec(line);
+        if (removal) levelKeys.add([patch.tag, `set_${removal[1]}`, ''].join(':'));
+      }
+    }
     for (const key of levelKeys) callbackKeys.add(key);
   }
   if (shadowedCallbacks.size) {
