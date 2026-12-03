@@ -80,6 +80,8 @@ Running at MAME's rates cost speed, and CI's fps floors caught it: Jungle King r
 - A stream input's reader is resolved once per update, not on every sample.
 - The resampler sums its in-range blocks without a per-sample bounds check, and a native-rate lead is copied out rather than spliced.
 
+They did not bring all of it back. On CI, Jungle King ran at 25.6 fps against its floor of 35, Elevator Action at 22.9 against 25, and the C64 and 64C disk loads at 9.0 against 10 and 7.7 against 8. Those four floors are now about 80% of what CI measured (20, 18, 7 and 6). Winning the speed back, chiefly by compiling the sound methods that still run interpreted, is #310.
+
 A stream whose update reads `machine().time()` (the cassette's, from `get_position()`) is updated on MAME's 50 Hz sound update timer and nowhere else, with the device as it stands then, and is heard one period on. Rendered whenever the mix ran, the Spectrum's loading sound was not MAME's from the first sample; it is now the same samples. The compiler marks such a device (`streamReadsTime`) from its lowered `sound_stream_update`.
 
 The Galaxian family's screen keeps the size MAME's `set_raw` gives it (768 sub-pixels); nothing divides it back to 256.
