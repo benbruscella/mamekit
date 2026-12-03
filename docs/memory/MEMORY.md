@@ -50,7 +50,7 @@
 - [Epic 178 closed](epic-178-closed.md) · [Unresolved-call census (#178)](unresolved-call-census-178.md) · [CPU cores #249](cpu-cores-249.md) · [68705 generated (#176)](m68705-generated-176.md) · [Closure pool #265](closure-pool-265.md)
 
 ## Performance
-- [Speed gates #314](speed-gates-314.md) — fps warns only; work counts in src/games/work/ are the gate (5% + 1,000)
+- [Speed gates #314](speed-gates-314.md) — merged #315; fps only warns; work counts in src/games/work/ are the gate (5% + 1,000); perf counters need sudo on CI
 - [Speed #309](speed-309.md) — local matrix pass ≠ CI floors; diff against a main worktree with --cpu-prof; card-scope bindings, hi/lo attotime, flat timer list, sound_stream object ref
 - [Interpreter share is the budget](interpreter-share-is-the-budget.md) · [Emulation hot paths](emulation-hot-paths.md) · [Runtime cost of declared types](runtime-cost-of-declared-types.md) · [Dictionary-mode call tables](dictionary-mode-call-tables.md) · [SNES speed #174](snes-speed-174.md)
 
