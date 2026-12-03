@@ -75,7 +75,7 @@ export const snes = {
       cartridge: 'smkart',
       romEnvironment: 'MAMEKIT_SNES_ROM',
       frames: 3000,
-      // About 26 fps locally and 14 on a CI runner: the floor catches a
+      // About 26 fps locally and 14 on a CI runner: the warning flags a
       // collapse, not the runner's speed.
       minimumFps: 10,
       checkpoints: [1, 600, 1800, 2400, 3000],

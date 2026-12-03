@@ -1,0 +1,230 @@
+{
+  "contract": "panic",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 30742
+      },
+      "rounds": 314,
+      "timers": 1,
+      "handlerCalls": 0,
+      "interpreted": 8265,
+      "streams": {
+        "dac": {
+          "updates": 4,
+          "samples": 26176
+        },
+        "samples": {
+          "updates": 36,
+          "samples": 7353
+        }
+      },
+      "interpretedByName": {
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 54,
+        "SAMPLES.read_wav_sample": 11,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "cosmic_state.machine_reset": 1,
+        "cosmic_state.machine_start": 1,
+        "cosmic_state.panic_map_color": 8192
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 1844480
+      },
+      "rounds": 22923,
+      "timers": 119,
+      "handlerCalls": 113,
+      "interpreted": 491593,
+      "streams": {
+        "dac": {
+          "updates": 242,
+          "samples": 1571616
+        },
+        "samples": {
+          "updates": 2172,
+          "samples": 442008
+        }
+      },
+      "interpretedByName": {
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 54,
+        "SAMPLES.read_wav_sample": 11,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "cosmic_state.machine_reset": 1,
+        "cosmic_state.machine_start": 1,
+        "cosmic_state.panic_map_color": 491520
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 5533439
+      },
+      "rounds": 69882,
+      "timers": 359,
+      "handlerCalls": 353,
+      "interpreted": 1474633,
+      "streams": {
+        "dac": {
+          "updates": 722,
+          "samples": 4714880
+        },
+        "samples": {
+          "updates": 6492,
+          "samples": 1326051
+        }
+      },
+      "interpretedByName": {
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 54,
+        "SAMPLES.read_wav_sample": 11,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "cosmic_state.machine_reset": 1,
+        "cosmic_state.machine_start": 1,
+        "cosmic_state.panic_map_color": 1474560
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 9222397
+      },
+      "rounds": 116747,
+      "timers": 599,
+      "handlerCalls": 594,
+      "interpreted": 2457673,
+      "streams": {
+        "dac": {
+          "updates": 1202,
+          "samples": 7858112
+        },
+        "samples": {
+          "updates": 10812,
+          "samples": 2210085
+        }
+      },
+      "interpretedByName": {
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 54,
+        "SAMPLES.read_wav_sample": 11,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "cosmic_state.machine_reset": 1,
+        "cosmic_state.machine_start": 1,
+        "cosmic_state.panic_map_color": 2457600
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 18444793
+      },
+      "rounds": 234299,
+      "timers": 1199,
+      "handlerCalls": 1601,
+      "interpreted": 4915273,
+      "streams": {
+        "dac": {
+          "updates": 2442,
+          "samples": 15716256
+        },
+        "samples": {
+          "updates": 21695,
+          "samples": 4410701
+        }
+      },
+      "interpretedByName": {
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 54,
+        "SAMPLES.read_wav_sample": 11,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "cosmic_state.machine_reset": 1,
+        "cosmic_state.machine_start": 1,
+        "cosmic_state.panic_map_color": 4915200
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 27667190
+      },
+      "rounds": 351794,
+      "timers": 1799,
+      "handlerCalls": 3829,
+      "interpreted": 7372873,
+      "streams": {
+        "dac": {
+          "updates": 3828,
+          "samples": 23574400
+        },
+        "samples": {
+          "updates": 32798,
+          "samples": 6600852
+        }
+      },
+      "interpretedByName": {
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 54,
+        "SAMPLES.read_wav_sample": 11,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "cosmic_state.machine_reset": 1,
+        "cosmic_state.machine_start": 1,
+        "cosmic_state.panic_map_color": 7372800
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 36889587
+      },
+      "rounds": 469337,
+      "timers": 2399,
+      "handlerCalls": 5779,
+      "interpreted": 9830474,
+      "streams": {
+        "dac": {
+          "updates": 5178,
+          "samples": 31432544
+        },
+        "samples": {
+          "updates": 43823,
+          "samples": 8791002
+        }
+      },
+      "interpretedByName": {
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 54,
+        "SAMPLES.read_wav_sample": 11,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "cosmic_state.machine_reset": 1,
+        "cosmic_state.machine_start": 1,
+        "cosmic_state.panic_map_color": 9830400
+      }
+    }
+  }
+}

@@ -1,0 +1,278 @@
+{
+  "contract": "carnival",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 3977,
+        "maincpu": 32227
+      },
+      "rounds": 5303,
+      "timers": 0,
+      "handlerCalls": 1026,
+      "interpreted": 75,
+      "streams": {
+        "psg": {
+          "updates": 6,
+          "samples": 2482
+        },
+        "samples": {
+          "updates": 43,
+          "samples": 7980
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "I8035.data_map": 1,
+        "I8035.device_config_complete": 1,
+        "I8035.device_reset": 2,
+        "I8035.device_start": 1,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 50,
+        "SAMPLES.read_wav_sample": 10,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "carnival_state.machine_start": 1,
+        "vicdual_state.machine_start": 1,
+        "vicdual_state.machine_start__base": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "audiocpu": 238636,
+        "maincpu": 1933559
+      },
+      "rounds": 334155,
+      "timers": 0,
+      "handlerCalls": 20134,
+      "interpreted": 75,
+      "streams": {
+        "psg": {
+          "updates": 242,
+          "samples": 149143
+        },
+        "samples": {
+          "updates": 2403,
+          "samples": 479980
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "I8035.data_map": 1,
+        "I8035.device_config_complete": 1,
+        "I8035.device_reset": 2,
+        "I8035.device_start": 1,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 50,
+        "SAMPLES.read_wav_sample": 10,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "carnival_state.machine_start": 1,
+        "vicdual_state.machine_start": 1,
+        "vicdual_state.machine_start__base": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "audiocpu": 715910,
+        "maincpu": 5800679
+      },
+      "rounds": 1028118,
+      "timers": 0,
+      "handlerCalls": 34518,
+      "interpreted": 78,
+      "streams": {
+        "psg": {
+          "updates": 722,
+          "samples": 447437
+        },
+        "samples": {
+          "updates": 7203,
+          "samples": 1439980
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "I8035.data_map": 1,
+        "I8035.device_config_complete": 1,
+        "I8035.device_reset": 5,
+        "I8035.device_start": 1,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 50,
+        "SAMPLES.read_wav_sample": 10,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "carnival_state.machine_start": 1,
+        "vicdual_state.machine_start": 1,
+        "vicdual_state.machine_start__base": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 1193184,
+        "maincpu": 9667799
+      },
+      "rounds": 1684563,
+      "timers": 0,
+      "handlerCalls": 87296,
+      "interpreted": 78,
+      "streams": {
+        "psg": {
+          "updates": 1202,
+          "samples": 745731
+        },
+        "samples": {
+          "updates": 12003,
+          "samples": 2399980
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "I8035.data_map": 1,
+        "I8035.device_config_complete": 1,
+        "I8035.device_reset": 5,
+        "I8035.device_start": 1,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 50,
+        "SAMPLES.read_wav_sample": 10,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "carnival_state.machine_start": 1,
+        "vicdual_state.machine_start": 1,
+        "vicdual_state.machine_start__base": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "audiocpu": 2386369,
+        "maincpu": 19335600
+      },
+      "rounds": 3333509,
+      "timers": 0,
+      "handlerCalls": 182860,
+      "interpreted": 87,
+      "streams": {
+        "psg": {
+          "updates": 2402,
+          "samples": 1491466
+        },
+        "samples": {
+          "updates": 24004,
+          "samples": 4781159
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "I8035.data_map": 1,
+        "I8035.device_config_complete": 1,
+        "I8035.device_reset": 8,
+        "I8035.device_start": 1,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 50,
+        "SAMPLES.read_wav_sample": 10,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "carnival_state.machine_start": 1,
+        "vicdual_state.coin_changed": 2,
+        "vicdual_state.coin_in": 1,
+        "vicdual_state.machine_start": 1,
+        "vicdual_state.machine_start__base": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "audiocpu": 3579555,
+        "maincpu": 29003399
+      },
+      "rounds": 4960682,
+      "timers": 0,
+      "handlerCalls": 257567,
+      "interpreted": 89,
+      "streams": {
+        "psg": {
+          "updates": 3634,
+          "samples": 2237201
+        },
+        "samples": {
+          "updates": 36005,
+          "samples": 7159721
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "I8035.data_map": 1,
+        "I8035.device_config_complete": 1,
+        "I8035.device_reset": 10,
+        "I8035.device_start": 1,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 50,
+        "SAMPLES.read_wav_sample": 10,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "carnival_state.machine_start": 1,
+        "vicdual_state.coin_changed": 2,
+        "vicdual_state.coin_in": 1,
+        "vicdual_state.machine_start": 1,
+        "vicdual_state.machine_start__base": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "audiocpu": 4772739,
+        "maincpu": 38671199
+      },
+      "rounds": 6245411,
+      "timers": 0,
+      "handlerCalls": 346403,
+      "interpreted": 90,
+      "streams": {
+        "psg": {
+          "updates": 5015,
+          "samples": 2982936
+        },
+        "samples": {
+          "updates": 48006,
+          "samples": 9520721
+        }
+      },
+      "interpretedByName": {
+        "AY8912.ay8910_statesave": 1,
+        "I8035.data_map": 1,
+        "I8035.device_config_complete": 1,
+        "I8035.device_reset": 10,
+        "I8035.device_start": 1,
+        "SAMPLES.load_samples": 1,
+        "SAMPLES.names": 50,
+        "SAMPLES.read_wav_sample": 10,
+        "SAMPLES.set_samples_names": 1,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "carnival_state.machine_start": 1,
+        "vicdual_state.coin_changed": 2,
+        "vicdual_state.coin_in": 1,
+        "vicdual_state.machine_start": 1,
+        "vicdual_state.machine_start__base": 1
+      }
+    }
+  }
+}

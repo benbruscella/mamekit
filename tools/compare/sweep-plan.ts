@@ -5,6 +5,7 @@
  */
 
 import type { GameAcceptanceGolden } from '../../src/games/types.ts';
+import { compareWork, describeChange, type ContractWork } from '../../src/games/work-counts.ts';
 
 /**
  * In the order a sweep lists them, worst first:
@@ -16,17 +17,21 @@ import type { GameAcceptanceGolden } from '../../src/games/types.ts';
  *   stamps    only where the sound's writes landed in time changed: the same
  *             number of writes, the same level, other hashes (a scheduler change)
  *   regions   a ROM region's hash changed (the ROMs or their loading)
+ *   work      every fingerprint is the golden's, but a work count rose past
+ *             the gate's tolerance (src/games/work-counts.ts, #314)
  *   unchanged every fingerprint is the golden's
  */
-export const SWEEP_CLASSES = ['failed', 'video', 'state', 'audio', 'stamps', 'regions', 'unchanged'] as const;
+export const SWEEP_CLASSES = ['failed', 'video', 'state', 'audio', 'stamps', 'regions', 'work', 'unchanged'] as const;
 export type SweepClass = typeof SWEEP_CLASSES[number];
 
 export interface SweepRun {
   key: string;
   /** The run's fingerprints, or why there are none. */
-  result?: GameAcceptanceGolden;
+  result?: GameAcceptanceGolden & { work?: ContractWork };
   error?: string;
   golden?: GameAcceptanceGolden;
+  /** The work counts recorded beside the golden (src/games/work/). */
+  recordedWork?: ContractWork;
   emulatedFps?: number;
   minimumFps?: number;
   durationMs: number;
@@ -43,8 +48,12 @@ export interface SweepVerdict {
   writes?: number;
   /** Ours over the golden's level, in dB (0 when both are silent). */
   rmsDb?: number;
-  /** Below its fps floor, which a sweep does not fail on (it runs several at once). */
+  /** Below its fps threshold, which fails nothing (it depends on the runner, #314). */
   slow?: boolean;
+  /** Work counts past the gate's tolerance: rises, which the gate fails on. */
+  workRose?: string[];
+  /** And falls, worth re-recording. */
+  workFell?: number;
   detail?: string;
 }
 
@@ -56,7 +65,13 @@ export const RMS_TOLERANCE_DB = 0.05;
 
 export function classify(run: SweepRun): SweepVerdict {
   const slow = run.emulatedFps !== undefined && run.minimumFps !== undefined && run.emulatedFps < run.minimumFps;
-  const base = { key: run.key, ...(slow ? { slow } : {}) };
+  const work = run.result?.work && run.recordedWork ? compareWork(run.recordedWork, run.result.work) : undefined;
+  const base = {
+    key: run.key,
+    ...(slow ? { slow } : {}),
+    ...(work?.rises.length ? { workRose: work.rises.map(describeChange) } : {}),
+    ...(work?.falls.length ? { workFell: work.falls.length } : {}),
+  };
   if (!run.result) return { ...base, class: 'failed', detail: run.error ?? 'no result' };
   if (!run.golden) return { ...base, class: 'failed', detail: 'no golden recorded' };
   const now = run.result;
@@ -77,6 +92,7 @@ export function classify(run: SweepRun): SweepVerdict {
   if (now.audio.writeHash !== was.audio.writeHash || now.audio.pcmHash !== was.audio.pcmHash) return { ...base, class: 'stamps' };
   const regions = Object.keys({ ...was.regions, ...now.regions }).filter(name => now.regions[name] !== was.regions[name]);
   if (regions.length) return { ...base, class: 'regions', detail: regions.join(', ') };
+  if (base.workRose) return { ...base, class: 'work' };
   return { ...base, class: 'unchanged' };
 }
 
@@ -86,7 +102,9 @@ export function describe(verdict: SweepVerdict): string {
   if (verdict.checkpoints?.length) parts.push(`checkpoints ${verdict.checkpoints.join(', ')}`);
   if (verdict.writes) parts.push(`writes ${verdict.writes > 0 ? '+' : ''}${verdict.writes}`);
   if (verdict.rmsDb !== undefined) parts.push(`rms ${verdict.rmsDb > 0 ? '+' : ''}${verdict.rmsDb} dB`);
-  if (verdict.slow) parts.push('(below its fps floor)');
+  if (verdict.workRose?.length) parts.push(`work rose: ${verdict.workRose[0]}${verdict.workRose.length > 1 ? ` (+${verdict.workRose.length - 1} more)` : ''}`);
+  if (verdict.workFell) parts.push(`work fell on ${verdict.workFell} count${verdict.workFell > 1 ? 's' : ''}`);
+  if (verdict.slow) parts.push('(below its fps threshold)');
   if (verdict.detail) parts.push(`: ${verdict.detail.split('\n')[0]!.slice(0, 200)}`);
   return parts.join('  ');
 }

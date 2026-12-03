@@ -1,0 +1,544 @@
+{
+  "contract": "gyruss",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audio2": 8801,
+        "audiocpu": 59063,
+        "maincpu": 50688,
+        "sub": 25343
+      },
+      "rounds": 108,
+      "timers": 0,
+      "handlerCalls": 539,
+      "interpreted": 125,
+      "streams": {
+        "ay1": {
+          "updates": 6,
+          "samples": 3686
+        },
+        "ay2": {
+          "updates": 6,
+          "samples": 3686
+        },
+        "ay3": {
+          "updates": 6,
+          "samples": 3686
+        },
+        "ay4": {
+          "updates": 6,
+          "samples": 3686
+        },
+        "ay5": {
+          "updates": 6,
+          "samples": 3686
+        },
+        "discrete": {
+          "updates": 4,
+          "samples": 791
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 5,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dso_output_node.interface__discrete_step_interface": 2,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 21,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 7,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 7,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 15,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 15,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 3,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_step_interface": 6,
+        "gyruss_state.coin_counter_w_0": 1,
+        "gyruss_state.coin_counter_w_1": 1,
+        "gyruss_state.machine_start": 1,
+        "gyruss_state.screen_update": 1,
+        "gyruss_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "audio2": 528000,
+        "audiocpu": 3543750,
+        "maincpu": 3041279,
+        "sub": 1520639
+      },
+      "rounds": 6530,
+      "timers": 118,
+      "handlerCalls": 104487,
+      "interpreted": 188,
+      "streams": {
+        "ay1": {
+          "updates": 242,
+          "samples": 221479
+        },
+        "ay2": {
+          "updates": 242,
+          "samples": 221479
+        },
+        "ay3": {
+          "updates": 242,
+          "samples": 221479
+        },
+        "ay4": {
+          "updates": 242,
+          "samples": 221479
+        },
+        "ay5": {
+          "updates": 242,
+          "samples": 221479
+        },
+        "discrete": {
+          "updates": 240,
+          "samples": 47519
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 5,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dso_output_node.interface__discrete_step_interface": 2,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 21,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 7,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 7,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 15,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 15,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 3,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_step_interface": 6,
+        "gyruss_state.coin_counter_w_0": 1,
+        "gyruss_state.coin_counter_w_1": 1,
+        "gyruss_state.machine_start": 1,
+        "gyruss_state.screen_update": 64,
+        "gyruss_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "audio2": 2640003,
+        "audiocpu": 17718749,
+        "maincpu": 15206399,
+        "sub": 7603199
+      },
+      "rounds": 32735,
+      "timers": 598,
+      "handlerCalls": 536182,
+      "interpreted": 1741,
+      "streams": {
+        "ay1": {
+          "updates": 1202,
+          "samples": 1107414
+        },
+        "ay2": {
+          "updates": 1202,
+          "samples": 1107414
+        },
+        "ay3": {
+          "updates": 1202,
+          "samples": 1107414
+        },
+        "ay4": {
+          "updates": 1202,
+          "samples": 1107414
+        },
+        "ay5": {
+          "updates": 1202,
+          "samples": 1107414
+        },
+        "discrete": {
+          "updates": 1200,
+          "samples": 237599
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 5,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 3,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dso_output_node.interface__discrete_step_interface": 2,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 21,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 7,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 7,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 15,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 15,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 3,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_step_interface": 6,
+        "gyruss_state.coin_counter_w_0": 1,
+        "gyruss_state.coin_counter_w_1": 1,
+        "gyruss_state.machine_start": 1,
+        "gyruss_state.screen_update": 1614,
+        "gyruss_state.video_start": 1
+      }
+    },
+    "480": {
+      "cycles": {
+        "audio2": 4224005,
+        "audiocpu": 28349997,
+        "maincpu": 24330239,
+        "sub": 12165119
+      },
+      "rounds": 52404,
+      "timers": 958,
+      "handlerCalls": 859778,
+      "interpreted": 3793,
+      "streams": {
+        "ay1": {
+          "updates": 1922,
+          "samples": 1771865
+        },
+        "ay2": {
+          "updates": 1922,
+          "samples": 1771865
+        },
+        "ay3": {
+          "updates": 1922,
+          "samples": 1771865
+        },
+        "ay4": {
+          "updates": 1922,
+          "samples": 1771865
+        },
+        "ay5": {
+          "updates": 1922,
+          "samples": 1771865
+        },
+        "discrete": {
+          "updates": 1920,
+          "samples": 380159
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 5,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 3,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dso_output_node.interface__discrete_step_interface": 2,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 21,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 7,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 7,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 15,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 15,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 3,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_step_interface": 6,
+        "gyruss_state.coin_counter_w_0": 1,
+        "gyruss_state.coin_counter_w_1": 1,
+        "gyruss_state.machine_start": 1,
+        "gyruss_state.screen_update": 3666,
+        "gyruss_state.video_start": 1
+      }
+    },
+    "720": {
+      "cycles": {
+        "audio2": 6336008,
+        "audiocpu": 42524994,
+        "maincpu": 36495359,
+        "sub": 18247679
+      },
+      "rounds": 78691,
+      "timers": 1438,
+      "handlerCalls": 1211930,
+      "interpreted": 4671,
+      "streams": {
+        "ay1": {
+          "updates": 17526,
+          "samples": 2657800
+        },
+        "ay2": {
+          "updates": 12340,
+          "samples": 2657800
+        },
+        "ay3": {
+          "updates": 3074,
+          "samples": 2657800
+        },
+        "ay4": {
+          "updates": 3091,
+          "samples": 2657800
+        },
+        "ay5": {
+          "updates": 3076,
+          "samples": 2657800
+        },
+        "discrete": {
+          "updates": 2882,
+          "samples": 570239
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 5,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 13,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dso_output_node.interface__discrete_step_interface": 2,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 36,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 7,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 7,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 15,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 15,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 3,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_step_interface": 6,
+        "gyruss_state.coin_counter_w_0": 3,
+        "gyruss_state.coin_counter_w_1": 1,
+        "gyruss_state.machine_start": 1,
+        "gyruss_state.screen_update": 4517,
+        "gyruss_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "audio2": 10560013,
+        "audiocpu": 70874990,
+        "maincpu": 60825600,
+        "sub": 30412799
+      },
+      "rounds": 131279,
+      "timers": 2398,
+      "handlerCalls": 1941681,
+      "interpreted": 46237,
+      "streams": {
+        "ay1": {
+          "updates": 65809,
+          "samples": 4429671
+        },
+        "ay2": {
+          "updates": 59821,
+          "samples": 4429671
+        },
+        "ay3": {
+          "updates": 37771,
+          "samples": 4429671
+        },
+        "ay4": {
+          "updates": 37735,
+          "samples": 4429671
+        },
+        "ay5": {
+          "updates": 37696,
+          "samples": 4429671
+        },
+        "discrete": {
+          "updates": 37436,
+          "samples": 950399
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 5,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 64,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dso_output_node.interface__discrete_step_interface": 2,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 36393,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 7,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 7,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 15,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 15,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 3,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_step_interface": 6,
+        "gyruss_state.coin_counter_w_0": 3,
+        "gyruss_state.coin_counter_w_1": 1,
+        "gyruss_state.machine_start": 1,
+        "gyruss_state.screen_update": 9675,
+        "gyruss_state.video_start": 1
+      }
+    },
+    "1800": {
+      "cycles": {
+        "audio2": 15840019,
+        "audiocpu": 106312486,
+        "maincpu": 91238400,
+        "sub": 45619199
+      },
+      "rounds": 197073,
+      "timers": 3598,
+      "handlerCalls": 2983294,
+      "interpreted": 146291,
+      "streams": {
+        "ay1": {
+          "updates": 153903,
+          "samples": 6644509
+        },
+        "ay2": {
+          "updates": 149456,
+          "samples": 6644509
+        },
+        "ay3": {
+          "updates": 116304,
+          "samples": 6644509
+        },
+        "ay4": {
+          "updates": 116025,
+          "samples": 6644509
+        },
+        "ay5": {
+          "updates": 115882,
+          "samples": 6644509
+        },
+        "discrete": {
+          "updates": 115441,
+          "samples": 1425599
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 5,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "GENERIC_LATCH_8.read": 158,
+        "I8039.data_map": 1,
+        "I8039.device_config_complete": 1,
+        "I8039.device_reset": 1,
+        "I8039.device_start": 1,
+        "KONAMI1.device_pre_save": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "Z80.device_pre_save": 2,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dso_output_node.interface__discrete_step_interface": 2,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 119569,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 7,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 7,
+        "discrete_dss_input_stream_node.interface__discrete_sound_output_interface": 15,
+        "discrete_dss_input_stream_node.interface__discrete_step_interface": 15,
+        "discrete_dst_adder_node.interface__discrete_sound_output_interface": 3,
+        "discrete_dst_adder_node.interface__discrete_step_interface": 3,
+        "discrete_dst_mixer_node.interface__discrete_sound_output_interface": 2,
+        "discrete_dst_mixer_node.interface__discrete_step_interface": 2,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_sound_output_interface": 6,
+        "discrete_dst_rcfilter_sw_node.interface__discrete_step_interface": 6,
+        "gyruss_state.coin_counter_w_0": 3,
+        "gyruss_state.coin_counter_w_1": 1,
+        "gyruss_state.machine_start": 1,
+        "gyruss_state.screen_update": 26456,
+        "gyruss_state.video_start": 1
+      }
+    }
+  }
+}

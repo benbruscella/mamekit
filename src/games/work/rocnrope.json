@@ -1,0 +1,448 @@
+{
+  "contract": "rocnrope",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 25600,
+        "timeplt_audio:tpsound": 29830
+      },
+      "rounds": 4,
+      "timers": 0,
+      "handlerCalls": 541,
+      "interpreted": 299,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 1,
+          "samples": 3724
+        },
+        "timeplt_audio:ay2": {
+          "updates": 1,
+          "samples": 3724
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 1,
+          "samples": 799
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 1,
+          "samples": 799
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 1,
+          "samples": 799
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 1,
+          "samples": 799
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 1,
+          "samples": 799
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 1,
+          "samples": 799
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 270,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "rocnrope_state.coin_counter_w_0": 1,
+        "rocnrope_state.coin_counter_w_1": 1,
+        "rocnrope_state.machine_start": 1,
+        "rocnrope_state.video_start": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.sh_irqtrigger_w": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 1536000,
+        "timeplt_audio:tpsound": 1789773
+      },
+      "rounds": 444,
+      "timers": 118,
+      "handlerCalls": 68774,
+      "interpreted": 43865,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 94,
+          "samples": 223716
+        },
+        "timeplt_audio:ay2": {
+          "updates": 94,
+          "samples": 223716
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 92,
+          "samples": 47999
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 92,
+          "samples": 47999
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 92,
+          "samples": 47999
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 92,
+          "samples": 47999
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 92,
+          "samples": 47999
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 92,
+          "samples": 47999
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 23010,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "rocnrope_state.coin_counter_w_0": 1,
+        "rocnrope_state.coin_counter_w_1": 1,
+        "rocnrope_state.machine_start": 1,
+        "rocnrope_state.video_start": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 1,
+        "timeplt_audio_device.portB_r": 20819,
+        "timeplt_audio_device.set_filter": 6,
+        "timeplt_audio_device.sh_irqtrigger_w": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 7680000,
+        "timeplt_audio:tpsound": 8948860
+      },
+      "rounds": 2242,
+      "timers": 598,
+      "handlerCalls": 505386,
+      "interpreted": 387091,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 454,
+          "samples": 1118600
+        },
+        "timeplt_audio:ay2": {
+          "updates": 454,
+          "samples": 1118600
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 452,
+          "samples": 239999
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 452,
+          "samples": 239999
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 452,
+          "samples": 239999
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 452,
+          "samples": 239999
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 452,
+          "samples": 239999
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 452,
+          "samples": 239999
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 281042,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "rocnrope_state.coin_counter_w_0": 1,
+        "rocnrope_state.coin_counter_w_1": 1,
+        "rocnrope_state.machine_start": 1,
+        "rocnrope_state.video_start": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 1,
+        "timeplt_audio_device.portB_r": 106013,
+        "timeplt_audio_device.set_filter": 6,
+        "timeplt_audio_device.sh_irqtrigger_w": 1
+      }
+    },
+    "540": {
+      "cycles": {
+        "maincpu": 13824000,
+        "timeplt_audio:tpsound": 16107949
+      },
+      "rounds": 4268,
+      "timers": 1078,
+      "handlerCalls": 881438,
+      "interpreted": 596012,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 817,
+          "samples": 2013484
+        },
+        "timeplt_audio:ay2": {
+          "updates": 817,
+          "samples": 2013484
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 815,
+          "samples": 431999
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 815,
+          "samples": 431999
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 815,
+          "samples": 431999
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 815,
+          "samples": 431999
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 815,
+          "samples": 431999
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 815,
+          "samples": 431999
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 404783,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "rocnrope_state.coin_counter_w_0": 1,
+        "rocnrope_state.coin_counter_w_1": 1,
+        "rocnrope_state.machine_start": 1,
+        "rocnrope_state.video_start": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 1,
+        "timeplt_audio_device.portB_r": 191190,
+        "timeplt_audio_device.set_filter": 6,
+        "timeplt_audio_device.sh_irqtrigger_w": 2,
+        "timeplt_audio_device.sound_data_w": 1
+      }
+    },
+    "720": {
+      "cycles": {
+        "maincpu": 18432000,
+        "timeplt_audio:tpsound": 21477264
+      },
+      "rounds": 5902,
+      "timers": 1438,
+      "handlerCalls": 1065287,
+      "interpreted": 648768,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 1393,
+          "samples": 2684647
+        },
+        "timeplt_audio:ay2": {
+          "updates": 1175,
+          "samples": 2684647
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 1095,
+          "samples": 575999
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 1095,
+          "samples": 575999
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 1095,
+          "samples": 575999
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 1095,
+          "samples": 575999
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 1095,
+          "samples": 575999
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 1095,
+          "samples": 575999
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 10,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 404963,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "rocnrope_state.coin_counter_w_0": 3,
+        "rocnrope_state.coin_counter_w_1": 1,
+        "rocnrope_state.machine_start": 1,
+        "rocnrope_state.video_start": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 8,
+        "timeplt_audio_device.portB_r": 243682,
+        "timeplt_audio_device.set_filter": 48,
+        "timeplt_audio_device.sh_irqtrigger_w": 18,
+        "timeplt_audio_device.sound_data_w": 9
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 30720000,
+        "timeplt_audio:tpsound": 35795441
+      },
+      "rounds": 10182,
+      "timers": 2398,
+      "handlerCalls": 1649764,
+      "interpreted": 790227,
+      "streams": {
+        "timeplt_audio:ay1": {
+          "updates": 2982,
+          "samples": 4474415
+        },
+        "timeplt_audio:ay2": {
+          "updates": 2073,
+          "samples": 4474415
+        },
+        "timeplt_audio:filter.0.0": {
+          "updates": 1823,
+          "samples": 959999
+        },
+        "timeplt_audio:filter.0.1": {
+          "updates": 1823,
+          "samples": 959999
+        },
+        "timeplt_audio:filter.0.2": {
+          "updates": 1823,
+          "samples": 959999
+        },
+        "timeplt_audio:filter.1.0": {
+          "updates": 1823,
+          "samples": 959999
+        },
+        "timeplt_audio:filter.1.1": {
+          "updates": 1823,
+          "samples": 959999
+        },
+        "timeplt_audio:filter.1.2": {
+          "updates": 1823,
+          "samples": 959999
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "FILTER_RC.device_start": 6,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 15,
+        "KONAMI1.device_pre_save": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 405442,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "rocnrope_state.coin_counter_w_0": 3,
+        "rocnrope_state.coin_counter_w_1": 1,
+        "rocnrope_state.machine_start": 1,
+        "rocnrope_state.video_start": 1,
+        "timeplt_audio_device.device_start": 1,
+        "timeplt_audio_device.filter_w": 11,
+        "timeplt_audio_device.portB_r": 384622,
+        "timeplt_audio_device.set_filter": 66,
+        "timeplt_audio_device.sh_irqtrigger_w": 26,
+        "timeplt_audio_device.sound_data_w": 13
+      }
+    }
+  }
+}

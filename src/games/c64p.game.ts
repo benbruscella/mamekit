@@ -112,9 +112,9 @@ export const c64p = {
     romEnvironment: 'MAMEKIT_C64_ROM',
     frames: 2600,
     // CPUs compiled whole from MAME (#249): CI measured 9.9 fps against the
-    // floor of 10, so the floor came down to 8. The 1541's exact attotime and
-    // one-cycle rounds (#309): CI measured 7.7 fps against the floor of 8, so
-    // the floor is about 80% of that (#310).
+    // threshold of 10, so the threshold came down to 8. The 1541's exact attotime and
+    // one-cycle rounds (#309): CI measured 7.7 fps against the threshold of 8, so
+    // the threshold is about 80% of that (#310).
     minimumFps: 6,
     checkpoints: [1, 300, 1200, 2250, 2500, 2600],
     actions: [],

@@ -2,7 +2,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { GameAcceptanceGolden } from './types.ts';
-import { runGameAcceptance } from './acceptance-harness.ts';
+import { runGameAcceptance, type GameAcceptanceResult } from './acceptance-harness.ts';
+import { compareWork, describeChange, readContractWork, writeContractWork } from './work-counts.ts';
 import { loadRegisteredGameContracts } from './contracts.ts';
 import ts from 'typescript';
 
@@ -112,9 +113,9 @@ const AUDIO_WRITE_SWING = 0.05;
  * runs every contract in recording mode already, several at a time, so the
  * goldens of the ones that moved need no second run.
  */
-function sweepGolden(dir: string, key: string): GameAcceptanceGolden {
+function sweepGolden(dir: string, key: string): GameAcceptanceResult {
   const path = join(resolve(dir), 'runs', `${key.replace(/[^\w.-]+/g, '_')}.json`);
-  const run = JSON.parse(readFileSync(path, 'utf8')) as { result?: GameAcceptanceGolden; error?: string };
+  const run = JSON.parse(readFileSync(path, 'utf8')) as { result?: GameAcceptanceResult; error?: string };
   if (!run.result) throw new Error(`${key}: the sweep has no result for it${run.error ? ` (${run.error})` : ''}`);
   return run.result;
 }
@@ -130,9 +131,10 @@ async function record(games: readonly string[], formatOnly = false, sweepDir?: s
   if (missing.length) throw new Error(`unknown supported game(s): ${missing.join(', ')}`);
 
   const swings: { game: string; before: number; after: number }[] = [];
+  const workRises: string[] = [];
   for (const contract of selected) {
     const registration = loaded.find(entry => entry.contract === contract)!.registration;
-    const golden = formatOnly
+    const golden: GameAcceptanceResult | undefined = formatOnly
       ? contract.golden
       : sweepDir ? sweepGolden(sweepDir, contractKey(contract))
       : await runGameAcceptance(contract, projectRoot, {
@@ -158,9 +160,22 @@ async function record(games: readonly string[], formatOnly = false, sweepDir?: s
         );
       }
     }
+    // The work it took, beside the golden (#314). A rise is accepted here, so
+    // like a sound swing it is said out loud: the reason belongs in the PR.
+    if (golden.work) {
+      const recordedWork = readContractWork(projectRoot, contractKey(contract));
+      for (const rise of recordedWork ? compareWork(recordedWork, golden.work).rises : []) {
+        workRises.push(`${contractKey(contract)}: ${describeChange(rise)}`);
+        console.warn(`${contractKey(contract)}: WARNING work rose: ${describeChange(rise)}`);
+      }
+      writeContractWork(projectRoot, golden.work);
+    } else if (!formatOnly) {
+      console.warn(`${contractKey(contract)}: no work counts measured (a dist built before #314?): src/games/work/ left as it was`);
+    }
     const sourcePath = registration.modulePath;
     const source = readFileSync(sourcePath, 'utf8');
-    const updated = replaceGolden(source, golden, contract.scenarioId);
+    const { work: _work, ...fingerprints } = golden;
+    const updated = replaceGolden(source, fingerprints, contract.scenarioId);
     if (updated !== source) writeFileSync(sourcePath, updated);
     console.log(`${contractKey(contract)}: ${formatOnly ? 'formatted' : 'recorded'}`);
   }
@@ -183,6 +198,13 @@ async function record(games: readonly string[], formatOnly = false, sweepDir?: s
       'Confirm each is intended before committing. Re-running the recorder ' +
         'will not warn again.',
     );
+    process.exitCode = 1;
+  }
+  // The same for work: a rise recorded is a slowdown accepted.
+  if (workRises.length) {
+    console.error(`\n${workRises.length} work count(s) rose past the gate's tolerance and were recorded:`);
+    for (const rise of workRises) console.error(`  ${rise}`);
+    console.error('Each is a slowdown accepted: give its reason in the PR. Re-running the recorder will not warn again.');
     process.exitCode = 1;
   }
 }

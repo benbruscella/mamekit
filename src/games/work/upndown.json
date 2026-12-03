@@ -1,0 +1,343 @@
+{
+  "contract": "upndown",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 66560,
+        "soundcpu": 41602
+      },
+      "rounds": 520,
+      "timers": 21,
+      "handlerCalls": 21,
+      "interpreted": 32,
+      "streams": {
+        "sn1": {
+          "updates": 19,
+          "samples": 20781
+        },
+        "sn2": {
+          "updates": 19,
+          "samples": 20781
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 1,
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "INPUT_MERGER_ANY_LOW.device_start": 1,
+        "SEGA_315_5098.decode": 1,
+        "SEGA_315_5098.decrypt": 1,
+        "SEGA_315_5098.device_reset": 1,
+        "SEGA_315_5098.device_start": 1,
+        "SEGA_315_5098.interface_post_reset": 1,
+        "SEGA_315_5098.set_service_attention_5_0": 1,
+        "SEGA_315_5098.z80_device::device_reset": 1,
+        "SEGA_315_5098.z80_device::device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "system1_state.machine_reset": 1,
+        "system1_state.machine_start": 1,
+        "system1_state.sound_control_w": 6,
+        "system1_state.sound_data_r": 1,
+        "system1_state.video_start": 1,
+        "system1_state.video_start_common": 1,
+        "system1_state.videomode_w": 2
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 3993601,
+        "soundcpu": 2496000
+      },
+      "rounds": 9912,
+      "timers": 1852,
+      "handlerCalls": 22372,
+      "interpreted": 41,
+      "streams": {
+        "sn1": {
+          "updates": 1718,
+          "samples": 1247994
+        },
+        "sn2": {
+          "updates": 1732,
+          "samples": 1247994
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 2,
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "INPUT_MERGER_ANY_LOW.device_start": 1,
+        "SEGA_315_5098.decode": 1,
+        "SEGA_315_5098.decrypt": 1,
+        "SEGA_315_5098.device_reset": 1,
+        "SEGA_315_5098.device_start": 1,
+        "SEGA_315_5098.interface_post_reset": 1,
+        "SEGA_315_5098.set_service_attention_5_0": 1,
+        "SEGA_315_5098.z80_device::device_reset": 1,
+        "SEGA_315_5098.z80_device::device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "system1_state.machine_reset": 1,
+        "system1_state.machine_start": 1,
+        "system1_state.sound_control_w": 10,
+        "system1_state.sound_data_r": 2,
+        "system1_state.video_start": 1,
+        "system1_state.video_start_common": 1,
+        "system1_state.videomode_w": 5
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 11980800,
+        "soundcpu": 7488000
+      },
+      "rounds": 27952,
+      "timers": 5580,
+      "handlerCalls": 43809,
+      "interpreted": 44,
+      "streams": {
+        "sn1": {
+          "updates": 5180,
+          "samples": 3743984
+        },
+        "sn2": {
+          "updates": 5217,
+          "samples": 3743984
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 2,
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "INPUT_MERGER_ANY_LOW.device_start": 1,
+        "SEGA_315_5098.decode": 1,
+        "SEGA_315_5098.decrypt": 1,
+        "SEGA_315_5098.device_reset": 1,
+        "SEGA_315_5098.device_start": 1,
+        "SEGA_315_5098.interface_post_reset": 1,
+        "SEGA_315_5098.set_service_attention_5_0": 1,
+        "SEGA_315_5098.z80_device::device_reset": 1,
+        "SEGA_315_5098.z80_device::device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "system1_state.machine_reset": 1,
+        "system1_state.machine_start": 1,
+        "system1_state.sound_control_w": 11,
+        "system1_state.sound_data_r": 2,
+        "system1_state.video_start": 1,
+        "system1_state.video_start_common": 1,
+        "system1_state.videomode_w": 7
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 19968000,
+        "soundcpu": 12480001
+      },
+      "rounds": 46118,
+      "timers": 8453,
+      "handlerCalls": 73444,
+      "interpreted": 49,
+      "streams": {
+        "sn1": {
+          "updates": 7736,
+          "samples": 6240000
+        },
+        "sn2": {
+          "updates": 7983,
+          "samples": 6240000
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 3,
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "INPUT_MERGER_ANY_LOW.device_start": 1,
+        "SEGA_315_5098.decode": 1,
+        "SEGA_315_5098.decrypt": 1,
+        "SEGA_315_5098.device_reset": 1,
+        "SEGA_315_5098.device_start": 1,
+        "SEGA_315_5098.interface_post_reset": 1,
+        "SEGA_315_5098.set_service_attention_5_0": 1,
+        "SEGA_315_5098.z80_device::device_reset": 1,
+        "SEGA_315_5098.z80_device::device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "system1_state.machine_reset": 1,
+        "system1_state.machine_start": 1,
+        "system1_state.sound_control_w": 14,
+        "system1_state.sound_data_r": 3,
+        "system1_state.video_start": 1,
+        "system1_state.video_start_common": 1,
+        "system1_state.videomode_w": 7
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 39936001,
+        "soundcpu": 24960000
+      },
+      "rounds": 94950,
+      "timers": 17743,
+      "handlerCalls": 148659,
+      "interpreted": 100,
+      "streams": {
+        "sn1": {
+          "updates": 17397,
+          "samples": 12480000
+        },
+        "sn2": {
+          "updates": 15933,
+          "samples": 12480000
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 6,
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "INPUT_MERGER_ANY_LOW.device_start": 1,
+        "SEGA_315_5098.decode": 1,
+        "SEGA_315_5098.decrypt": 1,
+        "SEGA_315_5098.device_reset": 1,
+        "SEGA_315_5098.device_start": 1,
+        "SEGA_315_5098.interface_post_reset": 1,
+        "SEGA_315_5098.set_service_attention_5_0": 1,
+        "SEGA_315_5098.z80_device::device_reset": 1,
+        "SEGA_315_5098.z80_device::device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "system1_state.machine_reset": 1,
+        "system1_state.machine_start": 1,
+        "system1_state.sound_control_w": 25,
+        "system1_state.sound_data_r": 6,
+        "system1_state.video_start": 1,
+        "system1_state.video_start_common": 1,
+        "system1_state.videomode_w": 41
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 59904002,
+        "soundcpu": 37440001
+      },
+      "rounds": 143956,
+      "timers": 27607,
+      "handlerCalls": 228777,
+      "interpreted": 111,
+      "streams": {
+        "sn1": {
+          "updates": 29233,
+          "samples": 18720000
+        },
+        "sn2": {
+          "updates": 23187,
+          "samples": 18720000
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 8,
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "INPUT_MERGER_ANY_LOW.device_start": 1,
+        "SEGA_315_5098.decode": 1,
+        "SEGA_315_5098.decrypt": 1,
+        "SEGA_315_5098.device_reset": 1,
+        "SEGA_315_5098.device_start": 1,
+        "SEGA_315_5098.interface_post_reset": 1,
+        "SEGA_315_5098.set_service_attention_5_0": 1,
+        "SEGA_315_5098.z80_device::device_reset": 1,
+        "SEGA_315_5098.z80_device::device_start": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "system1_state.machine_reset": 1,
+        "system1_state.machine_start": 1,
+        "system1_state.sound_control_w": 31,
+        "system1_state.sound_data_r": 8,
+        "system1_state.video_start": 1,
+        "system1_state.video_start_common": 1,
+        "system1_state.videomode_w": 42
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 79872000,
+        "soundcpu": 49920000
+      },
+      "rounds": 190080,
+      "timers": 35068,
+      "handlerCalls": 296175,
+      "interpreted": 119,
+      "streams": {
+        "sn1": {
+          "updates": 37827,
+          "samples": 24960000
+        },
+        "sn2": {
+          "updates": 28909,
+          "samples": 24960000
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 9,
+        "I8255A.device_reset": 1,
+        "I8255A.device_start": 1,
+        "INPUT_MERGER_ANY_LOW.device_start": 1,
+        "SEGA_315_5098.decode": 1,
+        "SEGA_315_5098.decrypt": 1,
+        "SEGA_315_5098.device_pre_save": 1,
+        "SEGA_315_5098.device_reset": 1,
+        "SEGA_315_5098.device_start": 1,
+        "SEGA_315_5098.interface_post_reset": 1,
+        "SEGA_315_5098.set_service_attention_5_0": 1,
+        "SEGA_315_5098.z80_device::device_reset": 1,
+        "SEGA_315_5098.z80_device::device_start": 1,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "system1_state.machine_reset": 1,
+        "system1_state.machine_start": 1,
+        "system1_state.sound_control_w": 34,
+        "system1_state.sound_data_r": 9,
+        "system1_state.video_start": 1,
+        "system1_state.video_start_common": 1,
+        "system1_state.videomode_w": 43
+      }
+    }
+  }
+}

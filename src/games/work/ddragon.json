@@ -1,0 +1,433 @@
+{
+  "contract": "ddragon",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 52223,
+        "soundcpu": 26111,
+        "sub": 26111
+      },
+      "rounds": 2043,
+      "timers": 1097,
+      "handlerCalls": 129,
+      "interpreted": 590,
+      "streams": {
+        "adpcm1": {
+          "updates": 4,
+          "samples": 6523
+        },
+        "adpcm2": {
+          "updates": 4,
+          "samples": 6523
+        },
+        "fmsnd": {
+          "updates": 101,
+          "samples": 972
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "HD6309E.device_reset": 1,
+        "HD6309E.device_start": 1,
+        "HD6309E.m6809_base_device::device_reset": 1,
+        "HD6309E.m6809_base_device::device_start": 1,
+        "HD6309E.reset_state": 1,
+        "HD63701Y0.device_reset": 2,
+        "HD63701Y0.device_start": 1,
+        "HD63701Y0.hd6301x_cpu_device::device_reset": 2,
+        "HD63701Y0.hd6301x_cpu_device::device_start": 1,
+        "HD63701Y0.hd6301y_io": 1,
+        "HD63701Y0.hd6301y_mem": 1,
+        "HD63701Y0.hd6303x_io": 1,
+        "HD63701Y0.hd6303y_io": 1,
+        "HD63701Y0.m6800_cpu_device::device_reset": 2,
+        "HD63701Y0.m6800_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::device_reset": 2,
+        "HD63701Y0.m6801_cpu_device::device_start": 1,
+        "MC6809.device_reset": 1,
+        "MC6809.device_start": 1,
+        "MC6809.reset_state": 1,
+        "YM2151.ymfm_sync_check_interrupts": 31,
+        "ddragon_state.ddragon_adpcm_int_0": 135,
+        "ddragon_state.ddragon_adpcm_int_1": 135,
+        "ddragon_state.machine_reset": 1,
+        "ddragon_state.machine_start": 1,
+        "ddragon_state.video_start": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 26,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 3133439,
+        "soundcpu": 1566719,
+        "sub": 1566720
+      },
+      "rounds": 124789,
+      "timers": 66315,
+      "handlerCalls": 26030,
+      "interpreted": 19726,
+      "streams": {
+        "adpcm1": {
+          "updates": 240,
+          "samples": 391679
+        },
+        "adpcm2": {
+          "updates": 240,
+          "samples": 391679
+        },
+        "fmsnd": {
+          "updates": 3914,
+          "samples": 58417
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "HD6309E.device_reset": 1,
+        "HD6309E.device_start": 1,
+        "HD6309E.m6809_base_device::device_reset": 1,
+        "HD6309E.m6809_base_device::device_start": 1,
+        "HD6309E.reset_state": 1,
+        "HD63701Y0.device_reset": 4,
+        "HD63701Y0.device_start": 1,
+        "HD63701Y0.hd6301x_cpu_device::device_reset": 4,
+        "HD63701Y0.hd6301x_cpu_device::device_start": 1,
+        "HD63701Y0.hd6301y_io": 1,
+        "HD63701Y0.hd6301y_mem": 1,
+        "HD63701Y0.hd6303x_io": 1,
+        "HD63701Y0.hd6303y_io": 1,
+        "HD63701Y0.m6800_cpu_device::device_reset": 4,
+        "HD63701Y0.m6800_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::device_reset": 4,
+        "HD63701Y0.m6801_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::execute_set_input": 2,
+        "MC6809.device_reset": 1,
+        "MC6809.device_start": 1,
+        "MC6809.reset_state": 1,
+        "YM2151.ymfm_sync_check_interrupts": 2083,
+        "ddragon_state.ddragon_adpcm_int_0": 8159,
+        "ddragon_state.ddragon_adpcm_int_1": 8159,
+        "ddragon_state.machine_reset": 1,
+        "ddragon_state.machine_start": 1,
+        "ddragon_state.video_start": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 1052,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 9400319,
+        "soundcpu": 4700159,
+        "sub": 4700159
+      },
+      "rounds": 375598,
+      "timers": 198961,
+      "handlerCalls": 608835,
+      "interpreted": 58626,
+      "streams": {
+        "adpcm1": {
+          "updates": 720,
+          "samples": 1175039
+        },
+        "adpcm2": {
+          "updates": 720,
+          "samples": 1175039
+        },
+        "fmsnd": {
+          "updates": 12456,
+          "samples": 175253
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "HD6309E.device_reset": 1,
+        "HD6309E.device_start": 1,
+        "HD6309E.m6809_base_device::device_reset": 1,
+        "HD6309E.m6809_base_device::device_start": 1,
+        "HD6309E.reset_state": 1,
+        "HD63701Y0.device_reset": 4,
+        "HD63701Y0.device_start": 1,
+        "HD63701Y0.hd6301x_cpu_device::device_reset": 4,
+        "HD63701Y0.hd6301x_cpu_device::device_start": 1,
+        "HD63701Y0.hd6301y_io": 1,
+        "HD63701Y0.hd6301y_mem": 1,
+        "HD63701Y0.hd6303x_io": 1,
+        "HD63701Y0.hd6303y_io": 1,
+        "HD63701Y0.m6800_cpu_device::device_reset": 4,
+        "HD63701Y0.m6800_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::device_reset": 4,
+        "HD63701Y0.m6801_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::execute_set_input": 4,
+        "MC6809.device_reset": 1,
+        "MC6809.device_start": 1,
+        "MC6809.reset_state": 1,
+        "YM2151.ymfm_sync_check_interrupts": 6255,
+        "ddragon_state.ddragon_adpcm_int_0": 24479,
+        "ddragon_state.ddragon_adpcm_int_1": 24479,
+        "ddragon_state.machine_reset": 1,
+        "ddragon_state.machine_start": 1,
+        "ddragon_state.video_start": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 3138,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 15667199,
+        "soundcpu": 7833599,
+        "sub": 7833599
+      },
+      "rounds": 628199,
+      "timers": 331607,
+      "handlerCalls": 1217729,
+      "interpreted": 97763,
+      "streams": {
+        "adpcm1": {
+          "updates": 1200,
+          "samples": 1958398
+        },
+        "adpcm2": {
+          "updates": 1200,
+          "samples": 1958398
+        },
+        "fmsnd": {
+          "updates": 21811,
+          "samples": 292088
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 3,
+        "HD6309E.device_reset": 1,
+        "HD6309E.device_start": 1,
+        "HD6309E.m6809_base_device::device_reset": 1,
+        "HD6309E.m6809_base_device::device_start": 1,
+        "HD6309E.reset_state": 1,
+        "HD63701Y0.device_reset": 4,
+        "HD63701Y0.device_start": 1,
+        "HD63701Y0.hd6301x_cpu_device::device_reset": 4,
+        "HD63701Y0.hd6301x_cpu_device::device_start": 1,
+        "HD63701Y0.hd6301y_io": 1,
+        "HD63701Y0.hd6301y_mem": 1,
+        "HD63701Y0.hd6303x_io": 1,
+        "HD63701Y0.hd6303y_io": 1,
+        "HD63701Y0.m6800_cpu_device::device_reset": 4,
+        "HD63701Y0.m6800_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::device_reset": 4,
+        "HD63701Y0.m6801_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::execute_set_input": 4,
+        "MC6809.device_reset": 1,
+        "MC6809.device_start": 1,
+        "MC6809.reset_state": 1,
+        "YM2151.ymfm_sync_check_interrupts": 10427,
+        "ddragon_state.ddragon_adpcm_int_0": 40799,
+        "ddragon_state.ddragon_adpcm_int_1": 40799,
+        "ddragon_state.machine_reset": 1,
+        "ddragon_state.machine_start": 1,
+        "ddragon_state.video_start": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 5460,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 31334399,
+        "soundcpu": 15667199,
+        "sub": 15667201
+      },
+      "rounds": 1267486,
+      "timers": 663223,
+      "handlerCalls": 1488608,
+      "interpreted": 195371,
+      "streams": {
+        "adpcm1": {
+          "updates": 10576,
+          "samples": 3916796
+        },
+        "adpcm2": {
+          "updates": 42400,
+          "samples": 3916796
+        },
+        "fmsnd": {
+          "updates": 42946,
+          "samples": 584177
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 24,
+        "HD6309E.device_reset": 1,
+        "HD6309E.device_start": 1,
+        "HD6309E.m6809_base_device::device_reset": 1,
+        "HD6309E.m6809_base_device::device_start": 1,
+        "HD6309E.reset_state": 1,
+        "HD63701Y0.device_reset": 4,
+        "HD63701Y0.device_start": 1,
+        "HD63701Y0.hd6301x_cpu_device::device_reset": 4,
+        "HD63701Y0.hd6301x_cpu_device::device_start": 1,
+        "HD63701Y0.hd6301y_io": 1,
+        "HD63701Y0.hd6301y_mem": 1,
+        "HD63701Y0.hd6303x_io": 1,
+        "HD63701Y0.hd6303y_io": 1,
+        "HD63701Y0.m6800_cpu_device::device_reset": 4,
+        "HD63701Y0.m6800_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::device_reset": 4,
+        "HD63701Y0.m6801_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::execute_set_input": 265,
+        "MC6809.device_reset": 1,
+        "MC6809.device_start": 1,
+        "MC6809.reset_state": 1,
+        "YM2151.ymfm_sync_check_interrupts": 20859,
+        "ddragon_state.ddragon_adpcm_int_0": 81599,
+        "ddragon_state.ddragon_adpcm_int_1": 81599,
+        "ddragon_state.ddragon_adpcm_w": 15,
+        "ddragon_state.machine_reset": 1,
+        "ddragon_state.machine_start": 1,
+        "ddragon_state.video_start": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 10739,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 47001599,
+        "soundcpu": 23500799,
+        "sub": 23500799
+      },
+      "rounds": 1908621,
+      "timers": 994839,
+      "handlerCalls": 1634070,
+      "interpreted": 293089,
+      "streams": {
+        "adpcm1": {
+          "updates": 56007,
+          "samples": 5875195
+        },
+        "adpcm2": {
+          "updates": 122027,
+          "samples": 5875195
+        },
+        "fmsnd": {
+          "updates": 63830,
+          "samples": 876265
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 34,
+        "HD6309E.device_reset": 1,
+        "HD6309E.device_start": 1,
+        "HD6309E.m6809_base_device::device_reset": 1,
+        "HD6309E.m6809_base_device::device_start": 1,
+        "HD6309E.reset_state": 1,
+        "HD63701Y0.device_reset": 4,
+        "HD63701Y0.device_start": 1,
+        "HD63701Y0.hd6301x_cpu_device::device_reset": 4,
+        "HD63701Y0.hd6301x_cpu_device::device_start": 1,
+        "HD63701Y0.hd6301y_io": 1,
+        "HD63701Y0.hd6301y_mem": 1,
+        "HD63701Y0.hd6303x_io": 1,
+        "HD63701Y0.hd6303y_io": 1,
+        "HD63701Y0.m6800_cpu_device::device_reset": 4,
+        "HD63701Y0.m6800_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::device_reset": 4,
+        "HD63701Y0.m6801_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::execute_set_input": 692,
+        "MC6809.device_reset": 1,
+        "MC6809.device_start": 1,
+        "MC6809.reset_state": 1,
+        "YM2151.ymfm_sync_check_interrupts": 31291,
+        "ddragon_state.ddragon_adpcm_int_0": 122399,
+        "ddragon_state.ddragon_adpcm_int_1": 122399,
+        "ddragon_state.ddragon_adpcm_w": 48,
+        "ddragon_state.machine_reset": 1,
+        "ddragon_state.machine_start": 1,
+        "ddragon_state.video_start": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 15955,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 62668799,
+        "soundcpu": 31334399,
+        "sub": 31334399
+      },
+      "rounds": 2568684,
+      "timers": 1326455,
+      "handlerCalls": 1827858,
+      "interpreted": 392136,
+      "streams": {
+        "adpcm1": {
+          "updates": 93029,
+          "samples": 7833593
+        },
+        "adpcm2": {
+          "updates": 141908,
+          "samples": 7833593
+        },
+        "fmsnd": {
+          "updates": 88385,
+          "samples": 1168354
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 39,
+        "HD6309E.device_pre_save": 1,
+        "HD6309E.device_reset": 1,
+        "HD6309E.device_start": 1,
+        "HD6309E.m6809_base_device::device_reset": 1,
+        "HD6309E.m6809_base_device::device_start": 1,
+        "HD6309E.reset_state": 1,
+        "HD63701Y0.device_reset": 4,
+        "HD63701Y0.device_start": 1,
+        "HD63701Y0.hd6301x_cpu_device::device_reset": 4,
+        "HD63701Y0.hd6301x_cpu_device::device_start": 1,
+        "HD63701Y0.hd6301y_io": 1,
+        "HD63701Y0.hd6301y_mem": 1,
+        "HD63701Y0.hd6303x_io": 1,
+        "HD63701Y0.hd6303y_io": 1,
+        "HD63701Y0.m6800_cpu_device::device_reset": 4,
+        "HD63701Y0.m6800_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::device_reset": 4,
+        "HD63701Y0.m6801_cpu_device::device_start": 1,
+        "HD63701Y0.m6801_cpu_device::execute_set_input": 1292,
+        "MC6809.device_pre_save": 1,
+        "MC6809.device_reset": 1,
+        "MC6809.device_start": 1,
+        "MC6809.reset_state": 1,
+        "YM2151.ymfm_sync_check_interrupts": 41723,
+        "ddragon_state.ddragon_adpcm_int_0": 163199,
+        "ddragon_state.ddragon_adpcm_int_1": 163199,
+        "ddragon_state.ddragon_adpcm_w": 62,
+        "ddragon_state.machine_reset": 1,
+        "ddragon_state.machine_start": 1,
+        "ddragon_state.video_start": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 22117,
+        "ymfm_saved_state.save": 464
+      }
+    }
+  }
+}

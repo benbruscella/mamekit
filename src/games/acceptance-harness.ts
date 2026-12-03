@@ -36,6 +36,7 @@ import type {
   GameTestContract,
 } from './types.ts';
 import { assertExecutableActions } from './input-actions.ts';
+import { compareWork, describeChange, FPS_WARNING, readContractWork, WORK_FELL, workFailure, type ContractWork, type WorkCounts } from './work-counts.ts';
 
 /** One host input the save-state replay must repeat, at the step it happened. */
 type InputLogEntry = { step: number } & (
@@ -170,11 +171,23 @@ function failOnUnaccountedCalls(game: string): void {
   };
 }
 
+/**
+ * What a contract run measured: its golden fingerprints, and the work it did
+ * to reach each checkpoint (#314), which record-goldens writes beside them.
+ */
+export type GameAcceptanceResult = GameAcceptanceGolden & { work?: ContractWork };
+
+/** The dist runtime's work counters (src/ir/work-count.ts): the board's own module, not a copy. */
+interface WorkCounterModule {
+  resetWork(): void;
+  workSnapshot(cycles?: Record<string, number>): WorkCounts;
+}
+
 export async function runGameAcceptance(
   contract: GameTestContract,
   root = projectRoot,
   options: GameAcceptanceOptions = {},
-): Promise<GameAcceptanceGolden> {
+): Promise<GameAcceptanceResult> {
   assertExecutableActions(contract);
   failOnUnaccountedCalls(contract.game);
   if (process.env.MAMEKIT_PROFILE_HANDLERS === '1') {
@@ -394,6 +407,13 @@ export async function runGameAcceptance(
   const requiredAudioCounts = new Map<number, number>();
   const requiredAudioValues = new Map<number, Set<number>>();
   await generatedRuntime.loadBoardSlotCards(boardConfig);
+  // The board counts its work in dist's own module; a tree built before the
+  // counters existed has none, and its contract is then not gated on work.
+  const workPathInDist = join(outRoot, 'runtime/ir/work-count.js');
+  const workCounter = existsSync(workPathInDist)
+    ? await import(moduleUrl(workPathInDist)) as WorkCounterModule
+    : undefined;
+  workCounter?.resetWork();
   const board = generatedRuntime.createBoard(
     boardConfig,
     regions,
@@ -442,6 +462,8 @@ export async function runGameAcceptance(
   const audio = await createAudioProbe(config, outRoot);
   let framebuffer = new Uint32Array(board.fbWidth * board.fbHeight);
   const checkpoints: GameAcceptanceGolden['checkpoints'] = {};
+  /** The work done by each checkpoint, cumulative from power-on (#314). */
+  const work: ContractWork['checkpoints'] = {};
   const checkpointFrames = new Set(diagnosticCapture ? [] : contract.checkpoints);
   // --- save-state round trip (machine-state.ts) ------------------------------
   // The state is taken at the second-to-last checkpoint and the run carries
@@ -613,6 +635,10 @@ export async function runGameAcceptance(
         video: hash(new Uint8Array(framebuffer.buffer)),
         state: stateHash(snapshot),
       };
+      if (workCounter) {
+        work[String(snapshot.frame)] = workCounter.workSnapshot(
+          Object.fromEntries(snapshot.cpus.map(cpu => [cpu.tag, cpu.cycles ?? 0])));
+      }
     }
     if (roundTrip) {
       const started = performance.now();
@@ -1062,10 +1088,10 @@ export async function runGameAcceptance(
       .join('\n'));
   }
 
-  // Behaviour is asserted before throughput. The fps floor depends on how busy
-  // the host is, so checking it first let a loaded machine abort the run before
-  // it ever compared hashes — hiding a real behavioural regression behind a
-  // performance failure.
+  const contractId = contract.scenarioId ? `${contract.game}:${contract.scenarioId}` : contract.game;
+  const measuredWork: ContractWork | undefined = workCounter ? { contract: contractId, checkpoints: work } : undefined;
+  // Behaviour first, then the work it took. Wall-clock fps comes last and
+  // never fails: it depends on the runner, and the work count is the gate.
   if (options.recording || process.env.MAMEKIT_UPDATE_GOLDENS === '1') {
     if (!options.recording) {
       console.log(`${contract.game}:\n${JSON.stringify(result, null, 2)}`);
@@ -1073,17 +1099,31 @@ export async function runGameAcceptance(
   } else {
     assert.ok(contract.golden, `${contract.game}: no acceptance golden is recorded`);
     assert.deepEqual(result, contract.golden, `${contract.game}: generated behavior changed`);
+    if (measuredWork) checkWork(contractId, root, measuredWork);
   }
-  if (options.throughput) {
-    options.throughput({ emulatedFps, minimumFps: contract.minimumFps });
-    return result;
+  options.throughput?.({ emulatedFps, minimumFps: contract.minimumFps });
+  // Below its threshold a contract warns: please check fps. The matrix
+  // gathers these into a CI annotation and the job summary.
+  if (emulatedFps < contract.minimumFps) {
+    console.warn(`${FPS_WARNING} ${contractId}: ${emulatedFps.toFixed(1)} fps, threshold ${contract.minimumFps}`);
   }
-  assert.ok(
-    emulatedFps >= contract.minimumFps,
-    `${contract.game}: ${emulatedFps.toFixed(1)} fps is below the ` +
-      `${contract.minimumFps} fps acceptance floor`,
-  );
-  return result;
+  return measuredWork ? { ...result, work: measuredWork } : result;
+}
+
+/**
+ * The deterministic speed gate (#314): fail when the work done to reach a
+ * checkpoint rose past its tolerance, naming what grew. A fall is reported,
+ * as a speed-up worth re-recording.
+ */
+function checkWork(key: string, root: string, measured: ContractWork): void {
+  const recorded = readContractWork(root, key);
+  assert.ok(recorded,
+    `${key}: no work counts are recorded (src/games/work/). Record them with node src/games/record-goldens.ts ${key}`);
+  const failure = workFailure(key, recorded, measured);
+  if (failure) assert.fail(failure);
+  for (const fall of compareWork(recorded, measured).falls) {
+    console.log(`${WORK_FELL} ${key}: ${describeChange(fall)}. Worth re-recording.`);
+  }
 }
 
 /**

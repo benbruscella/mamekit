@@ -32,7 +32,26 @@ assert.deepEqual(classify(run(result => { result.regions.maincpu = 'r2'; })), { 
 // A slow run is noted, never failed.
 const slow = classify(run(() => {}, { emulatedFps: 40, minimumFps: 55 }));
 assert.deepEqual(slow, { key: 'dkong', class: 'unchanged', slow: true });
-assert.match(describe(slow), /below its fps floor/);
+assert.match(describe(slow), /below its fps threshold/);
 assert.match(describe(video), /^VIDEO\s+dkong\s+checkpoints play\s+writes -10$/);
+
+// Work (#314): a rise past the gate's tolerance with every fingerprint the
+// golden's is its own class; a fall is noted; under a worse class it rides along.
+const counts = (rounds: number, timers = 20_000) => ({
+  contract: 'dkong',
+  checkpoints: { 600: { cycles: { maincpu: 1_000_000 }, rounds, timers, handlerCalls: 0, interpreted: 0, streams: {}, interpretedByName: {} } },
+});
+const workRun = (rounds: number, timers?: number, change: (result: GameAcceptanceGolden) => void = () => {}) => {
+  const base = run(change, { recordedWork: counts(100_000) });
+  return { ...base, result: { ...base.result!, work: counts(rounds, timers) } };
+};
+assert.deepEqual(classify(workRun(100_000)), { key: 'dkong', class: 'unchanged' });
+assert.deepEqual(classify(workRun(104_000)), { key: 'dkong', class: 'unchanged' }, 'within tolerance');
+const rose = classify(workRun(130_000));
+assert.deepEqual(rose, { key: 'dkong', class: 'work', workRose: ['rounds at frame 600: 100,000 -> 130,000 (+30.0%)'] });
+assert.match(describe(rose), /^WORK\s+dkong\s+work rose: rounds at frame 600/);
+assert.deepEqual(classify(workRun(100_000, 10_000)), { key: 'dkong', class: 'unchanged', workFell: 1 });
+assert.equal(classify(workRun(130_000, undefined, result => { result.checkpoints.play!.video = 'x'; })).class, 'video');
+assert.equal(classify(run(() => {})).workRose, undefined, 'nothing recorded: nothing to compare');
 
 console.log('sweep-plan.spec: ok');

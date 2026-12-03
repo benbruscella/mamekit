@@ -1,0 +1,1054 @@
+{
+  "contract": "elevator",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 50687,
+        "maincpu": 67583
+      },
+      "rounds": 108,
+      "timers": 0,
+      "handlerCalls": 22,
+      "interpreted": 57,
+      "streams": {
+        "ay1": {
+          "updates": 4,
+          "samples": 3164
+        },
+        "ay2": {
+          "updates": 9,
+          "samples": 3164
+        },
+        "ay3": {
+          "updates": 6,
+          "samples": 3164
+        },
+        "ay4": {
+          "updates": 9,
+          "samples": 3164
+        },
+        "dac": {
+          "updates": 8,
+          "samples": 25920
+        },
+        "dacvol": {
+          "updates": 9,
+          "samples": 25920
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 1,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 1,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 1,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 1,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 1,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 3,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 1,
+        "taitosj_state.copy_layer__a5": 3,
+        "taitosj_state.machine_reset": 1,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 1,
+        "taitosj_state.sndnmi_msk_w": 3,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 1,
+        "taitosj_state.soundlatch_r": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "audiocpu": 3041281,
+        "maincpu": 4055040
+      },
+      "rounds": 3162167,
+      "timers": 96,
+      "handlerCalls": 165724,
+      "interpreted": 165643,
+      "streams": {
+        "ay1": {
+          "updates": 243,
+          "samples": 190078
+        },
+        "ay2": {
+          "updates": 254,
+          "samples": 190078
+        },
+        "ay3": {
+          "updates": 249,
+          "samples": 190078
+        },
+        "ay4": {
+          "updates": 397,
+          "samples": 190078
+        },
+        "dac": {
+          "updates": 247,
+          "samples": 1557120
+        },
+        "dacvol": {
+          "updates": 250,
+          "samples": 1557120
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 1,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 1,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 1,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 1,
+        "TAITO_SJ_SECURITY_MCU.data_r": 164851,
+        "TAITO_SJ_SECURITY_MCU.data_w": 2,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 1,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 357,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 118,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 4,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 2,
+        "taitosj_state.copy_layer__a5": 180,
+        "taitosj_state.machine_reset": 1,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 1,
+        "taitosj_state.sndnmi_msk_w": 80,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 1,
+        "taitosj_state.soundlatch_r": 2,
+        "taitosj_state.soundlatch_w_cb": 1
+      }
+    },
+    "120": {
+      "cycles": {
+        "audiocpu": 6082559,
+        "maincpu": 8110080
+      },
+      "rounds": 6382469,
+      "timers": 193,
+      "handlerCalls": 334832,
+      "interpreted": 334977,
+      "streams": {
+        "ay1": {
+          "updates": 483,
+          "samples": 380156
+        },
+        "ay2": {
+          "updates": 494,
+          "samples": 380156
+        },
+        "ay3": {
+          "updates": 489,
+          "samples": 380156
+        },
+        "ay4": {
+          "updates": 779,
+          "samples": 380156
+        },
+        "dac": {
+          "updates": 487,
+          "samples": 3114240
+        },
+        "dacvol": {
+          "updates": 490,
+          "samples": 3114240
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 1,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 1,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 1,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 1,
+        "TAITO_SJ_SECURITY_MCU.data_r": 333811,
+        "TAITO_SJ_SECURITY_MCU.data_w": 2,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 1,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 357,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 238,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 4,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 2,
+        "taitosj_state.copy_layer__a5": 360,
+        "taitosj_state.machine_reset": 1,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 1,
+        "taitosj_state.sndnmi_msk_w": 154,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 1,
+        "taitosj_state.soundlatch_r": 2,
+        "taitosj_state.soundlatch_w_cb": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "audiocpu": 9123839,
+        "maincpu": 12165119
+      },
+      "rounds": 7264500,
+      "timers": 290,
+      "handlerCalls": 428986,
+      "interpreted": 404317,
+      "streams": {
+        "ay1": {
+          "updates": 726,
+          "samples": 570238
+        },
+        "ay2": {
+          "updates": 746,
+          "samples": 570238
+        },
+        "ay3": {
+          "updates": 738,
+          "samples": 570238
+        },
+        "ay4": {
+          "updates": 1173,
+          "samples": 570238
+        },
+        "dac": {
+          "updates": 735,
+          "samples": 4671392
+        },
+        "dacvol": {
+          "updates": 741,
+          "samples": 4671392
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 2,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 2,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 2,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 2,
+        "TAITO_SJ_SECURITY_MCU.data_r": 369832,
+        "TAITO_SJ_SECURITY_MCU.data_w": 68,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 2,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 2,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 33172,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_fired": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 358,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 8,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 31,
+        "taitosj_state.copy_layer__a5": 540,
+        "taitosj_state.machine_reset": 2,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 2,
+        "taitosj_state.sndnmi_msk_w": 234,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 2,
+        "taitosj_state.soundlatch_r": 4,
+        "taitosj_state.soundlatch_w_cb": 2
+      }
+    },
+    "240": {
+      "cycles": {
+        "audiocpu": 12165121,
+        "maincpu": 16220159
+      },
+      "rounds": 8643100,
+      "timers": 387,
+      "handlerCalls": 433575,
+      "interpreted": 408952,
+      "streams": {
+        "ay1": {
+          "updates": 966,
+          "samples": 760316
+        },
+        "ay2": {
+          "updates": 986,
+          "samples": 760316
+        },
+        "ay3": {
+          "updates": 978,
+          "samples": 760316
+        },
+        "ay4": {
+          "updates": 1554,
+          "samples": 760316
+        },
+        "dac": {
+          "updates": 975,
+          "samples": 6228512
+        },
+        "dacvol": {
+          "updates": 981,
+          "samples": 6228512
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 2,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 2,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 2,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 2,
+        "TAITO_SJ_SECURITY_MCU.data_r": 373673,
+        "TAITO_SJ_SECURITY_MCU.data_w": 248,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 2,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 2,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 33232,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_fired": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 478,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 8,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 211,
+        "taitosj_state.copy_layer__a5": 720,
+        "taitosj_state.machine_reset": 2,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 2,
+        "taitosj_state.sndnmi_msk_w": 308,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 2,
+        "taitosj_state.soundlatch_r": 4,
+        "taitosj_state.soundlatch_w_cb": 2
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 15206401,
+        "maincpu": 20275199
+      },
+      "rounds": 9773459,
+      "timers": 484,
+      "handlerCalls": 438026,
+      "interpreted": 413449,
+      "streams": {
+        "ay1": {
+          "updates": 1206,
+          "samples": 950398
+        },
+        "ay2": {
+          "updates": 1226,
+          "samples": 950398
+        },
+        "ay3": {
+          "updates": 1218,
+          "samples": 950398
+        },
+        "ay4": {
+          "updates": 1934,
+          "samples": 950398
+        },
+        "dac": {
+          "updates": 1215,
+          "samples": 7785664
+        },
+        "dacvol": {
+          "updates": 1221,
+          "samples": 7785664
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 2,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 2,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 2,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 2,
+        "TAITO_SJ_SECURITY_MCU.data_r": 377376,
+        "TAITO_SJ_SECURITY_MCU.data_w": 428,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 2,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 2,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 33292,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_fired": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 598,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 8,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 391,
+        "taitosj_state.copy_layer__a5": 900,
+        "taitosj_state.machine_reset": 2,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 2,
+        "taitosj_state.sndnmi_msk_w": 382,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 2,
+        "taitosj_state.soundlatch_r": 4,
+        "taitosj_state.soundlatch_w_cb": 2
+      }
+    },
+    "360": {
+      "cycles": {
+        "audiocpu": 18247679,
+        "maincpu": 24330240
+      },
+      "rounds": 9787125,
+      "timers": 581,
+      "handlerCalls": 491823,
+      "interpreted": 414117,
+      "streams": {
+        "ay1": {
+          "updates": 1446,
+          "samples": 1140476
+        },
+        "ay2": {
+          "updates": 4303,
+          "samples": 1140476
+        },
+        "ay3": {
+          "updates": 1460,
+          "samples": 1140476
+        },
+        "ay4": {
+          "updates": 2317,
+          "samples": 1140476
+        },
+        "dac": {
+          "updates": 4420,
+          "samples": 9342784
+        },
+        "dacvol": {
+          "updates": 4486,
+          "samples": 9342784
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 2,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 2,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 2,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 2,
+        "TAITO_SJ_SECURITY_MCU.data_r": 377436,
+        "TAITO_SJ_SECURITY_MCU.data_w": 488,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 2,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 2,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 33352,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_fired": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 718,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 39,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 469,
+        "taitosj_state.copy_layer__a5": 1080,
+        "taitosj_state.machine_reset": 2,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 2,
+        "taitosj_state.sndnmi_msk_w": 459,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 2,
+        "taitosj_state.soundlatch_r": 5,
+        "taitosj_state.soundlatch_w_cb": 3
+      }
+    },
+    "480": {
+      "cycles": {
+        "audiocpu": 24330240,
+        "maincpu": 32440319
+      },
+      "rounds": 9814225,
+      "timers": 775,
+      "handlerCalls": 492969,
+      "interpreted": 415302,
+      "streams": {
+        "ay1": {
+          "updates": 1926,
+          "samples": 1520636
+        },
+        "ay2": {
+          "updates": 4802,
+          "samples": 1520636
+        },
+        "ay3": {
+          "updates": 1942,
+          "samples": 1520636
+        },
+        "ay4": {
+          "updates": 3084,
+          "samples": 1520636
+        },
+        "dac": {
+          "updates": 4900,
+          "samples": 12457056
+        },
+        "dacvol": {
+          "updates": 4966,
+          "samples": 12457056
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 2,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 2,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 2,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 2,
+        "TAITO_SJ_SECURITY_MCU.data_r": 377556,
+        "TAITO_SJ_SECURITY_MCU.data_w": 608,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 2,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 2,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 33472,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_fired": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 958,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 39,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 541,
+        "taitosj_state.copy_layer__a5": 1440,
+        "taitosj_state.machine_reset": 2,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 2,
+        "taitosj_state.sndnmi_msk_w": 610,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 2,
+        "taitosj_state.soundlatch_r": 6,
+        "taitosj_state.soundlatch_w_cb": 4
+      }
+    },
+    "600": {
+      "cycles": {
+        "audiocpu": 30412799,
+        "maincpu": 40550400
+      },
+      "rounds": 9841548,
+      "timers": 970,
+      "handlerCalls": 494353,
+      "interpreted": 416484,
+      "streams": {
+        "ay1": {
+          "updates": 2406,
+          "samples": 1900796
+        },
+        "ay2": {
+          "updates": 5475,
+          "samples": 1900796
+        },
+        "ay3": {
+          "updates": 2422,
+          "samples": 1900796
+        },
+        "ay4": {
+          "updates": 3851,
+          "samples": 1900796
+        },
+        "dac": {
+          "updates": 5380,
+          "samples": 15571328
+        },
+        "dacvol": {
+          "updates": 5446,
+          "samples": 15571328
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 2,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 2,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 2,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 2,
+        "TAITO_SJ_SECURITY_MCU.data_r": 377676,
+        "TAITO_SJ_SECURITY_MCU.data_w": 728,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 2,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 2,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 33592,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_fired": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1198,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 39,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 613,
+        "taitosj_state.copy_layer__a5": 1800,
+        "taitosj_state.machine_reset": 2,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 2,
+        "taitosj_state.sndnmi_msk_w": 760,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 2,
+        "taitosj_state.soundlatch_r": 6,
+        "taitosj_state.soundlatch_w_cb": 4
+      }
+    },
+    "720": {
+      "cycles": {
+        "audiocpu": 36495360,
+        "maincpu": 48660479
+      },
+      "rounds": 9869136,
+      "timers": 1164,
+      "handlerCalls": 496199,
+      "interpreted": 417664,
+      "streams": {
+        "ay1": {
+          "updates": 2886,
+          "samples": 2280957
+        },
+        "ay2": {
+          "updates": 6409,
+          "samples": 2280957
+        },
+        "ay3": {
+          "updates": 2902,
+          "samples": 2280957
+        },
+        "ay4": {
+          "updates": 4609,
+          "samples": 2280957
+        },
+        "dac": {
+          "updates": 5860,
+          "samples": 18685600
+        },
+        "dacvol": {
+          "updates": 5926,
+          "samples": 18685600
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 2,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 2,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 2,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 2,
+        "TAITO_SJ_SECURITY_MCU.data_r": 377796,
+        "TAITO_SJ_SECURITY_MCU.data_w": 848,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 2,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 2,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 33712,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_fired": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1438,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 39,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 685,
+        "taitosj_state.copy_layer__a5": 2160,
+        "taitosj_state.machine_reset": 2,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 2,
+        "taitosj_state.sndnmi_msk_w": 908,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 2,
+        "taitosj_state.soundlatch_r": 6,
+        "taitosj_state.soundlatch_w_cb": 4
+      }
+    },
+    "830": {
+      "cycles": {
+        "audiocpu": 42071041,
+        "maincpu": 56094720
+      },
+      "rounds": 9894767,
+      "timers": 1342,
+      "handlerCalls": 497863,
+      "interpreted": 418746,
+      "streams": {
+        "ay1": {
+          "updates": 3326,
+          "samples": 2629437
+        },
+        "ay2": {
+          "updates": 7161,
+          "samples": 2629437
+        },
+        "ay3": {
+          "updates": 3342,
+          "samples": 2629437
+        },
+        "ay4": {
+          "updates": 5305,
+          "samples": 2629437
+        },
+        "dac": {
+          "updates": 6300,
+          "samples": 21540352
+        },
+        "dacvol": {
+          "updates": 6366,
+          "samples": 21540352
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 2,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 2,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 2,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 2,
+        "TAITO_SJ_SECURITY_MCU.data_r": 377906,
+        "TAITO_SJ_SECURITY_MCU.data_w": 958,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 2,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 2,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 33822,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_fired": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1658,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 39,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 751,
+        "taitosj_state.copy_layer__a5": 2490,
+        "taitosj_state.machine_reset": 2,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 2,
+        "taitosj_state.sndnmi_msk_w": 1044,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 2,
+        "taitosj_state.soundlatch_r": 6,
+        "taitosj_state.soundlatch_w_cb": 4
+      }
+    },
+    "900": {
+      "cycles": {
+        "audiocpu": 45619199,
+        "maincpu": 60825601
+      },
+      "rounds": 9971273,
+      "timers": 1455,
+      "handlerCalls": 499298,
+      "interpreted": 419636,
+      "streams": {
+        "ay1": {
+          "updates": 3676,
+          "samples": 2851199
+        },
+        "ay2": {
+          "updates": 7589,
+          "samples": 2851199
+        },
+        "ay3": {
+          "updates": 3642,
+          "samples": 2851199
+        },
+        "ay4": {
+          "updates": 5750,
+          "samples": 2851199
+        },
+        "dac": {
+          "updates": 6580,
+          "samples": 23357024
+        },
+        "dacvol": {
+          "updates": 6646,
+          "samples": 23357024
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 4,
+        "INPUT_MERGER_ALL_HIGH.device_start": 1,
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "M68705P5.add_port_ddr_state_0": 1,
+        "M68705P5.add_port_ddr_state_1": 1,
+        "M68705P5.add_port_ddr_state_2": 1,
+        "M68705P5.add_port_latch_state_0": 1,
+        "M68705P5.add_port_latch_state_1": 1,
+        "M68705P5.add_port_latch_state_2": 1,
+        "M68705P5.device_reset": 2,
+        "M68705P5.device_start": 1,
+        "M68705P5.internal_map": 1,
+        "M68705P5.m6805_base_device::device_reset": 2,
+        "M68705P5.m6805_base_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::device_reset": 2,
+        "M68705P5.m6805_hmos_device::device_start": 1,
+        "M68705P5.m6805_hmos_device::internal_map": 1,
+        "M68705P5.m68705_device::device_start": 1,
+        "M68705P5.m68705_device::internal_map": 1,
+        "M68705P5.port_ddr_w_3": 2,
+        "TAITO_SJ_SECURITY_MCU.data_r": 378165,
+        "TAITO_SJ_SECURITY_MCU.data_w": 1034,
+        "TAITO_SJ_SECURITY_MCU.device_reset": 2,
+        "TAITO_SJ_SECURITY_MCU.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 2,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 33892,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_fired": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1798,
+        "Z80.device_pre_save": 2,
+        "Z80.device_reset": 6,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 6,
+        "Z80.set_service_attention_5_0": 6,
+        "discrete_dso_output_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dso_output_node.interface__discrete_step_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_input_interface": 39,
+        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dss_input_data_node.interface__discrete_step_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_sound_output_interface": 1,
+        "discrete_dst_dac_r1_node.interface__discrete_step_interface": 1,
+        "taitosj_state.bankswitch_w": 793,
+        "taitosj_state.copy_layer__a5": 2700,
+        "taitosj_state.machine_reset": 2,
+        "taitosj_state.machine_start": 1,
+        "taitosj_state.reset_common": 2,
+        "taitosj_state.sndnmi_msk_w": 1133,
+        "taitosj_state.sound_semaphore2_clear_w_cb": 2,
+        "taitosj_state.soundlatch_r": 7,
+        "taitosj_state.soundlatch_w_cb": 5
+      }
+    }
+  }
+}

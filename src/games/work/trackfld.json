@@ -1,0 +1,356 @@
+{
+  "contract": "trackfld",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 59062,
+        "maincpu": 25344
+      },
+      "rounds": 4,
+      "timers": 1,
+      "handlerCalls": 1506,
+      "interpreted": 1377,
+      "streams": {
+        "dac": {
+          "updates": 1,
+          "samples": 25312
+        },
+        "snsnd": {
+          "updates": 1,
+          "samples": 14746
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "TRACKFLD_AUDIO.device_reset": 1,
+        "TRACKFLD_AUDIO.device_start": 1,
+        "VLM5030.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 1354,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "trackfld_state.coin_counter_1_w": 1,
+        "trackfld_state.coin_counter_2_w": 1,
+        "trackfld_state.machine_reset": 1,
+        "trackfld_state.machine_start": 1,
+        "trackfld_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "audiocpu": 3543749,
+        "maincpu": 1520639
+      },
+      "rounds": 582,
+      "timers": 127,
+      "handlerCalls": 99397,
+      "interpreted": 5452,
+      "streams": {
+        "dac": {
+          "updates": 96,
+          "samples": 1520608
+        },
+        "snsnd": {
+          "updates": 109,
+          "samples": 885918
+        },
+        "vlm": {
+          "updates": 94,
+          "samples": 7919
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "TRACKFLD_AUDIO.device_reset": 1,
+        "TRACKFLD_AUDIO.device_start": 1,
+        "VLM5030.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 5429,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "trackfld_state.coin_counter_1_w": 1,
+        "trackfld_state.coin_counter_2_w": 1,
+        "trackfld_state.machine_reset": 1,
+        "trackfld_state.machine_start": 1,
+        "trackfld_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "audiocpu": 10631248,
+        "maincpu": 4561919
+      },
+      "rounds": 1822,
+      "timers": 367,
+      "handlerCalls": 293511,
+      "interpreted": 5572,
+      "streams": {
+        "dac": {
+          "updates": 282,
+          "samples": 4561888
+        },
+        "snsnd": {
+          "updates": 295,
+          "samples": 2657792
+        },
+        "vlm": {
+          "updates": 280,
+          "samples": 24026
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "TRACKFLD_AUDIO.device_reset": 1,
+        "TRACKFLD_AUDIO.device_start": 1,
+        "VLM5030.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 5549,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "trackfld_state.coin_counter_1_w": 1,
+        "trackfld_state.coin_counter_2_w": 1,
+        "trackfld_state.machine_reset": 1,
+        "trackfld_state.machine_start": 1,
+        "trackfld_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 17718748,
+        "maincpu": 7603199
+      },
+      "rounds": 3060,
+      "timers": 607,
+      "handlerCalls": 487612,
+      "interpreted": 5692,
+      "streams": {
+        "dac": {
+          "updates": 468,
+          "samples": 7603168
+        },
+        "snsnd": {
+          "updates": 481,
+          "samples": 4429667
+        },
+        "vlm": {
+          "updates": 466,
+          "samples": 40133
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "TRACKFLD_AUDIO.device_reset": 1,
+        "TRACKFLD_AUDIO.device_start": 1,
+        "VLM5030.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 5669,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "trackfld_state.coin_counter_1_w": 1,
+        "trackfld_state.coin_counter_2_w": 1,
+        "trackfld_state.machine_reset": 1,
+        "trackfld_state.machine_start": 1,
+        "trackfld_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "audiocpu": 35437496,
+        "maincpu": 15206399
+      },
+      "rounds": 7748,
+      "timers": 1831,
+      "handlerCalls": 565520,
+      "interpreted": 5997,
+      "streams": {
+        "dac": {
+          "updates": 27160,
+          "samples": 15206368
+        },
+        "snsnd": {
+          "updates": 2189,
+          "samples": 8859352
+        },
+        "vlm": {
+          "updates": 966,
+          "samples": 80402
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 7,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "TRACKFLD_AUDIO.device_reset": 1,
+        "TRACKFLD_AUDIO.device_start": 1,
+        "VLM5030.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 5965,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "trackfld_state.coin_counter_1_w": 3,
+        "trackfld_state.coin_counter_2_w": 1,
+        "trackfld_state.machine_reset": 1,
+        "trackfld_state.machine_start": 1,
+        "trackfld_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "audiocpu": 53156245,
+        "maincpu": 22809599
+      },
+      "rounds": 12423,
+      "timers": 3230,
+      "handlerCalls": 928445,
+      "interpreted": 6301,
+      "streams": {
+        "dac": {
+          "updates": 33774,
+          "samples": 22809568
+        },
+        "snsnd": {
+          "updates": 4218,
+          "samples": 13289038
+        },
+        "vlm": {
+          "updates": 1551,
+          "samples": 120670
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 11,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "TRACKFLD_AUDIO.device_reset": 1,
+        "TRACKFLD_AUDIO.device_start": 1,
+        "VLM5030.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 6265,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "trackfld_state.coin_counter_1_w": 3,
+        "trackfld_state.coin_counter_2_w": 1,
+        "trackfld_state.machine_reset": 1,
+        "trackfld_state.machine_start": 1,
+        "trackfld_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "audiocpu": 70874991,
+        "maincpu": 30412799
+      },
+      "rounds": 16881,
+      "timers": 4583,
+      "handlerCalls": 1350644,
+      "interpreted": 6603,
+      "streams": {
+        "dac": {
+          "updates": 34358,
+          "samples": 30412768
+        },
+        "snsnd": {
+          "updates": 6149,
+          "samples": 17718724
+        },
+        "vlm": {
+          "updates": 2135,
+          "samples": 160938
+        }
+      },
+      "interpretedByName": {
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 11,
+        "KONAMI1.device_pre_save": 1,
+        "KONAMI1.device_reset": 1,
+        "KONAMI1.device_start": 1,
+        "KONAMI1.m6809_base_device::device_start": 1,
+        "KONAMI1.reset_state": 1,
+        "LS259.device_reset": 1,
+        "LS259.device_start": 1,
+        "TRACKFLD_AUDIO.device_reset": 1,
+        "TRACKFLD_AUDIO.device_start": 1,
+        "VLM5030.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 6565,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "trackfld_state.coin_counter_1_w": 3,
+        "trackfld_state.coin_counter_2_w": 1,
+        "trackfld_state.machine_reset": 1,
+        "trackfld_state.machine_start": 1,
+        "trackfld_state.video_start": 1
+      }
+    }
+  }
+}

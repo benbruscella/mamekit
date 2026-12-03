@@ -1,6 +1,7 @@
 import type { VideoRenderer } from './types.ts';
 import type { BoardIr, GeneratedFrameEvent, GeneratedScreen } from '../ir/board.ts';
 import { AttoPeriod, Attotime, hzToAttoseconds, secondsToAttoseconds } from './attotime.ts';
+import { work } from '../ir/work-count.ts';
 
 export interface GeneratedFrameProcessor {
   tag: string;
@@ -1076,6 +1077,8 @@ export class GeneratedFrameRunner {
       // line, Elevator Action's main and sound Z80s took turns at other
       // points of a window MAME ran in thirds of a microsecond, and its main
       // Z80 took a VBLANK interrupt an instruction early 344 frames on.
+      // One timeslice (#314): the lockstep paths above count their own steps.
+      work.rounds++;
       target.set(crossesLine ? timerLine : end);
       this.lowerTarget(windowed ? this.windowQuantum! : this.roundQuantum);
       // The soonest periodic timer ends the round, to the attosecond: the
@@ -1237,6 +1240,7 @@ export class GeneratedFrameRunner {
       }
       if (!due) return soonest ? soonest.since(base) : Infinity;
       due.next.addTime(due.period);
+      work.timers++;
       this.onEvent?.(due.event);
     }
   }
@@ -1523,6 +1527,7 @@ export class GeneratedFrameRunner {
     }
     for (;;) {
       // Every instruction in the window is a round of its own.
+      work.rounds++;
       this.onRound?.();
       let behind: GeneratedFrameRunner['processors'][number] | undefined;
       let owed = 0;
@@ -1598,6 +1603,7 @@ export class GeneratedFrameRunner {
     const round = this.gridRound;
     const quantum = this.gridQuantum;
     while (grid.before(end)) {
+      work.rounds++;
       this.onRound?.();
       round.set(grid).add(quantum);
       // A timer the base has already reached fires as its processor's next
@@ -1648,6 +1654,8 @@ export class GeneratedFrameRunner {
     const armed = line !== this.vblankEndLine || this.vblankEndArmed(line);
     for (const event of this.eventsByLine.get(line) ?? []) {
       if (!armed && isVblankEndEvent(event)) continue;
+      // A line's event is one of the screen's timers in MAME (#314).
+      work.timers++;
       this.onEvent?.(event);
     }
     // A screen whose vblank starts at its last line + 1 (the Spectrum's 311 of

@@ -2,6 +2,7 @@ import { deviceAliases, soundTags, type SoundRuntimeContext, type SoundRuntimeHo
 import { STREAM_AUDIO_RATE, streamRouteGains } from './definition.ts';
 import { LOFI_INTERPOLATION } from './lofi-interpolation.ts';
 import { GeneratedNetlistSolver } from './netlist-solver.ts';
+import { countStreamUpdate } from '../../ir/work-count.ts';
 
 /**
  * How many samples the mix waits for between the board's frame ends. A
@@ -379,6 +380,7 @@ export function createStreamMixer(
       if (at >= 0 && at < due) lane(channel)[at]! += Number(value);
       return 0;
     };
+    countStreamUpdate(tag, due);
     context.callDevice(tag, 'sound_stream_update', {
       samples: () => due,
       sample_rate: () => rate,
@@ -513,6 +515,7 @@ export function createStreamMixer(
       if (at >= 0 && at < due) lane(output)[Number(at)]! += Number(value);
       return 0;
     };
+    countStreamUpdate(stream.tag, due);
     context.callDevice(stream.tag, 'sound_stream_update', surface);
     lanes.forEach((values, output) => {
       const weight = (stream.outputGains ? stream.outputGains[output] ?? 0 : 1) * channel.outputGain;

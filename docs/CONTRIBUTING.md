@@ -649,7 +649,7 @@ Before declaring a game unblocked, obtain independent evidence for:
 | Active play | controls, sprites, colors, priorities and collisions behave |
 | Gameplay audio | named post-boot device paths write and PCM is non-silent |
 | Reset/reload | the same cold path works without stale browser/device state |
-| Performance | fps floor passes with all real hardware behavior enabled |
+| Performance | work counts recorded; no "please check fps" warning with all real hardware behavior enabled |
 | Browser | canvas and AudioWorklet run with no page/console error |
 
 The source spec, compiler/device unit tests, no-input boot trace, gameplay ROM

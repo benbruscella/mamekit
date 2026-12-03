@@ -1,0 +1,492 @@
+{
+  "contract": "kungfum",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "irem_audio:iremsound": 15885,
+        "maincpu": 54529
+      },
+      "rounds": 333,
+      "timers": 264,
+      "handlerCalls": 209,
+      "interpreted": 1094,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 10,
+          "samples": 1985
+        },
+        "irem_audio:ay_45m": {
+          "updates": 10,
+          "samples": 1985
+        },
+        "irem_audio:msm1": {
+          "updates": 11,
+          "samples": 6815
+        },
+        "irem_audio:msm2": {
+          "updates": 10,
+          "samples": 6822
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 133,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 3,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m62_adpcm_w": 132,
+        "irem_audio_device.sound_irq_ack_w": 77,
+        "irem_audio_device.soundlatch_r": 76,
+        "m62_audio_device.m6803_port1_r": 76,
+        "m62_audio_device.m6803_port1_w": 243,
+        "m62_audio_device.m6803_port2_w": 332,
+        "m62_state.m62_amplify_contrast": 1,
+        "m62_state.m62_start": 1,
+        "m62_state.machine_init_save": 1,
+        "m62_state.machine_reset": 1,
+        "m62_state.machine_start": 1,
+        "m62_state.register_savestate": 1,
+        "m62_state.video_start_kungfum": 1
+      }
+    },
+    "120": {
+      "cycles": {
+        "irem_audio:iremsound": 1906110,
+        "maincpu": 6543359
+      },
+      "rounds": 44097,
+      "timers": 34179,
+      "handlerCalls": 22544,
+      "interpreted": 63501,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 494,
+          "samples": 238259
+        },
+        "irem_audio:ay_45m": {
+          "updates": 494,
+          "samples": 238259
+        },
+        "irem_audio:msm1": {
+          "updates": 493,
+          "samples": 817912
+        },
+        "irem_audio:msm2": {
+          "updates": 492,
+          "samples": 817919
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 17033,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 3902,
+        "irem_audio_device.cmd_w": 2,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m62_adpcm_w": 17030,
+        "irem_audio_device.sound_irq_ack_w": 154,
+        "irem_audio_device.soundlatch_r": 153,
+        "m62_audio_device.m6803_port1_r": 159,
+        "m62_audio_device.m6803_port1_w": 8406,
+        "m62_audio_device.m6803_port2_w": 16521,
+        "m62_state.m62_amplify_contrast": 1,
+        "m62_state.m62_flipscreen_w": 119,
+        "m62_state.m62_start": 1,
+        "m62_state.machine_init_save": 1,
+        "m62_state.machine_reset": 1,
+        "m62_state.machine_start": 1,
+        "m62_state.register_savestate": 1,
+        "m62_state.video_start_kungfum": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "irem_audio:iremsound": 4765274,
+        "maincpu": 16358399
+      },
+      "rounds": 109024,
+      "timers": 85479,
+      "handlerCalls": 49734,
+      "interpreted": 156781,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 1214,
+          "samples": 595652
+        },
+        "irem_audio:ay_45m": {
+          "updates": 1214,
+          "samples": 595652
+        },
+        "irem_audio:msm1": {
+          "updates": 1213,
+          "samples": 2044792
+        },
+        "irem_audio:msm2": {
+          "updates": 1212,
+          "samples": 2044799
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 42593,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 9893,
+        "irem_audio_device.cmd_w": 2,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m62_adpcm_w": 42590,
+        "irem_audio_device.sound_irq_ack_w": 154,
+        "irem_audio_device.soundlatch_r": 153,
+        "m62_audio_device.m6803_port1_r": 159,
+        "m62_audio_device.m6803_port1_w": 20388,
+        "m62_audio_device.m6803_port2_w": 40528,
+        "m62_state.m62_amplify_contrast": 1,
+        "m62_state.m62_flipscreen_w": 299,
+        "m62_state.m62_start": 1,
+        "m62_state.machine_init_save": 1,
+        "m62_state.machine_reset": 1,
+        "m62_state.machine_start": 1,
+        "m62_state.register_savestate": 1,
+        "m62_state.video_start_kungfum": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "irem_audio:iremsound": 9530547,
+        "maincpu": 32716799
+      },
+      "rounds": 216021,
+      "timers": 170979,
+      "handlerCalls": 95096,
+      "interpreted": 312242,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 2414,
+          "samples": 1191306
+        },
+        "irem_audio:ay_45m": {
+          "updates": 2414,
+          "samples": 1191306
+        },
+        "irem_audio:msm1": {
+          "updates": 2413,
+          "samples": 4089592
+        },
+        "irem_audio:msm2": {
+          "updates": 2412,
+          "samples": 4089599
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 85193,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 19877,
+        "irem_audio_device.cmd_w": 2,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m62_adpcm_w": 85190,
+        "irem_audio_device.sound_irq_ack_w": 154,
+        "irem_audio_device.soundlatch_r": 153,
+        "m62_audio_device.m6803_port1_r": 159,
+        "m62_audio_device.m6803_port1_w": 40356,
+        "m62_audio_device.m6803_port2_w": 80537,
+        "m62_state.m62_amplify_contrast": 1,
+        "m62_state.m62_flipscreen_w": 599,
+        "m62_state.m62_start": 1,
+        "m62_state.machine_init_save": 1,
+        "m62_state.machine_reset": 1,
+        "m62_state.machine_start": 1,
+        "m62_state.register_savestate": 1,
+        "m62_state.video_start_kungfum": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "irem_audio:iremsound": 14295819,
+        "maincpu": 49075200
+      },
+      "rounds": 326123,
+      "timers": 256479,
+      "handlerCalls": 168739,
+      "interpreted": 467662,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 5150,
+          "samples": 1786961
+        },
+        "irem_audio:ay_45m": {
+          "updates": 5351,
+          "samples": 1786961
+        },
+        "irem_audio:msm1": {
+          "updates": 6524,
+          "samples": 6134392
+        },
+        "irem_audio:msm2": {
+          "updates": 5148,
+          "samples": 6134399
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 127797,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 29595,
+        "irem_audio_device.cmd_w": 6,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m62_adpcm_w": 127790,
+        "irem_audio_device.sound_irq_ack_w": 156,
+        "irem_audio_device.soundlatch_r": 155,
+        "m62_audio_device.m6803_port1_r": 256,
+        "m62_audio_device.m6803_port1_w": 60428,
+        "m62_audio_device.m6803_port2_w": 120558,
+        "m62_state.m62_amplify_contrast": 1,
+        "m62_state.m62_flipscreen_w": 899,
+        "m62_state.m62_start": 1,
+        "m62_state.machine_init_save": 1,
+        "m62_state.machine_reset": 1,
+        "m62_state.machine_start": 1,
+        "m62_state.register_savestate": 1,
+        "m62_state.video_start_kungfum": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "irem_audio:iremsound": 19061095,
+        "maincpu": 65433599
+      },
+      "rounds": 435697,
+      "timers": 341979,
+      "handlerCalls": 259418,
+      "interpreted": 623676,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 7413,
+          "samples": 2382615
+        },
+        "irem_audio:ay_45m": {
+          "updates": 7642,
+          "samples": 2382615
+        },
+        "irem_audio:msm1": {
+          "updates": 9585,
+          "samples": 8179192
+        },
+        "irem_audio:msm2": {
+          "updates": 7345,
+          "samples": 8179199
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 170413,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 39422,
+        "irem_audio_device.cmd_w": 22,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m62_adpcm_w": 170390,
+        "irem_audio_device.sound_irq_ack_w": 164,
+        "irem_audio_device.soundlatch_r": 163,
+        "m62_audio_device.m6803_port1_r": 289,
+        "m62_audio_device.m6803_port1_w": 80628,
+        "m62_audio_device.m6803_port2_w": 160964,
+        "m62_state.m62_amplify_contrast": 1,
+        "m62_state.m62_flipscreen_w": 1199,
+        "m62_state.m62_start": 1,
+        "m62_state.machine_init_save": 1,
+        "m62_state.machine_reset": 1,
+        "m62_state.machine_start": 1,
+        "m62_state.register_savestate": 1,
+        "m62_state.video_start_kungfum": 1
+      }
+    },
+    "1500": {
+      "cycles": {
+        "irem_audio:iremsound": 23826368,
+        "maincpu": 81791999
+      },
+      "rounds": 543087,
+      "timers": 427479,
+      "handlerCalls": 420583,
+      "interpreted": 778998,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 12814,
+          "samples": 2978270
+        },
+        "irem_audio:ay_45m": {
+          "updates": 13261,
+          "samples": 2978270
+        },
+        "irem_audio:msm1": {
+          "updates": 14983,
+          "samples": 10223992
+        },
+        "irem_audio:msm2": {
+          "updates": 16839,
+          "samples": 10223999
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 213017,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 49052,
+        "irem_audio_device.cmd_w": 26,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m62_adpcm_w": 212990,
+        "irem_audio_device.sound_irq_ack_w": 166,
+        "irem_audio_device.soundlatch_r": 165,
+        "m62_audio_device.m6803_port1_r": 340,
+        "m62_audio_device.m6803_port1_w": 100680,
+        "m62_audio_device.m6803_port2_w": 201041,
+        "m62_state.m62_amplify_contrast": 1,
+        "m62_state.m62_flipscreen_w": 1499,
+        "m62_state.m62_start": 1,
+        "m62_state.machine_init_save": 1,
+        "m62_state.machine_reset": 1,
+        "m62_state.machine_start": 1,
+        "m62_state.register_savestate": 1,
+        "m62_state.video_start_kungfum": 1
+      }
+    },
+    "1800": {
+      "cycles": {
+        "irem_audio:iremsound": 28591641,
+        "maincpu": 98150399
+      },
+      "rounds": 652038,
+      "timers": 512979,
+      "handlerCalls": 535965,
+      "interpreted": 935154,
+      "streams": {
+        "irem_audio:ay_45l": {
+          "updates": 14265,
+          "samples": 3573924
+        },
+        "irem_audio:ay_45m": {
+          "updates": 14772,
+          "samples": 3573924
+        },
+        "irem_audio:msm1": {
+          "updates": 16368,
+          "samples": 12268792
+        },
+        "irem_audio:msm2": {
+          "updates": 18224,
+          "samples": 12268799
+        }
+      },
+      "interpretedByName": {
+        "AY8910.ay8910_statesave": 2,
+        "M6803.device_reset": 1,
+        "M6803.device_start": 1,
+        "M6803.execute_set_input": 255631,
+        "M6803.m6800_cpu_device::device_reset": 1,
+        "M6803.m6800_cpu_device::device_start": 1,
+        "M6803.m6801_io": 1,
+        "M6803.m6803_mem": 1,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "irem_audio_device.ay8910_45L_porta_w": 1,
+        "irem_audio_device.ay8910_45M_portb_w": 58853,
+        "irem_audio_device.cmd_w": 40,
+        "irem_audio_device.device_reset": 1,
+        "irem_audio_device.device_start": 1,
+        "irem_audio_device.m62_adpcm_w": 255590,
+        "irem_audio_device.sound_irq_ack_w": 173,
+        "irem_audio_device.soundlatch_r": 172,
+        "m62_audio_device.m6803_port1_r": 372,
+        "m62_audio_device.m6803_port1_w": 120937,
+        "m62_audio_device.m6803_port2_w": 241564,
+        "m62_state.m62_amplify_contrast": 1,
+        "m62_state.m62_flipscreen_w": 1799,
+        "m62_state.m62_start": 1,
+        "m62_state.machine_init_save": 1,
+        "m62_state.machine_reset": 1,
+        "m62_state.machine_start": 1,
+        "m62_state.register_savestate": 1,
+        "m62_state.video_start_kungfum": 1
+      }
+    }
+  }
+}

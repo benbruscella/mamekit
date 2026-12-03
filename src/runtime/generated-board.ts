@@ -42,6 +42,7 @@ import type { GeneratedCallArgument } from '../ir/execute.ts';
 import { attotimeSecondsFromTicks, ExactAttotime, exactFromAttos, exactToAttos } from '../ir/exact-attotime.ts';
 import { callLinksGeneration, DEFAULT_CONSTANTS, GENERATED_STRUCT, generatedVector, noteCallLinksChanged, noteUnresolvedCall, resizableBuffer, prepareGeneratedMachinePositional, resizeGeneratedContainer } from '../ir/execute.ts';
 import { walkOperations, walkExpressions } from '../ir/walk.ts';
+import { countInterpreted } from '../ir/work-count.ts';
 import { GeneratedFrameRunner, screenPeriods } from './generated-frame.ts';
 import { hzToAttoseconds } from './attotime.ts';
 import {
@@ -7337,6 +7338,9 @@ class IrBoard implements Board {
     const dispatch = compiled ??
       prepareGeneratedMachineHandler(this.machine, handler, bindings);
     return (state, ...sourceArgs) => {
+      // A closure over the IR is still the interpreter's work, not emitted
+      // code (#314); the prepared dispatch counts its own interpreted runs.
+      if (compiled) countInterpreted(handler, handler.ownerClass, handler.method);
       const debugCounts = (globalThis as {
         __mamekitHandlerCounts?: Map<string, number>;
       }).__mamekitHandlerCounts;

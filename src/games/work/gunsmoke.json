@@ -1,0 +1,443 @@
+{
+  "contract": "gunsmoke",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 50304,
+        "maincpu": 50304
+      },
+      "rounds": 5,
+      "timers": 3,
+      "handlerCalls": 0,
+      "interpreted": 225,
+      "streams": {
+        "ym1": {
+          "updates": 2,
+          "samples": 2093
+        },
+        "ym2": {
+          "updates": 2,
+          "samples": 2093
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM8.device_start": 1,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "YM2203.ymfm_sync_check_interrupts": 4,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "gunsmoke_state.machine_reset": 1,
+        "gunsmoke_state.machine_start": 1,
+        "gunsmoke_state.video_start": 1,
+        "opn_registers_base<false>.operator_map": 2,
+        "opn_registers_base<false>.write": 2,
+        "ymfm_saved_state.save": 202
+      }
+    },
+    "60": {
+      "cycles": {
+        "audiocpu": 3018239,
+        "maincpu": 3018239
+      },
+      "rounds": 782,
+      "timers": 298,
+      "handlerCalls": 11925,
+      "interpreted": 458,
+      "streams": {
+        "ym1": {
+          "updates": 2627,
+          "samples": 125757
+        },
+        "ym2": {
+          "updates": 2627,
+          "samples": 125757
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM8.device_start": 1,
+        "BUFFERED_SPRITERAM8.write": 57,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 169,
+        "YM2203.ymfm_sync_check_interrupts": 4,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "gunsmoke_state.control_w": 7,
+        "gunsmoke_state.machine_reset": 1,
+        "gunsmoke_state.machine_start": 1,
+        "gunsmoke_state.video_start": 1,
+        "opn_registers_base<false>.operator_map": 2,
+        "opn_registers_base<false>.write": 2,
+        "ymfm_saved_state.save": 202
+      }
+    },
+    "180": {
+      "cycles": {
+        "audiocpu": 9054719,
+        "maincpu": 9054720
+      },
+      "rounds": 2510,
+      "timers": 898,
+      "handlerCalls": 35017,
+      "interpreted": 1058,
+      "streams": {
+        "ym1": {
+          "updates": 9979,
+          "samples": 377278
+        },
+        "ym2": {
+          "updates": 9979,
+          "samples": 377278
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM8.device_start": 1,
+        "BUFFERED_SPRITERAM8.write": 177,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 649,
+        "YM2203.ymfm_sync_check_interrupts": 4,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "gunsmoke_state.control_w": 7,
+        "gunsmoke_state.machine_reset": 1,
+        "gunsmoke_state.machine_start": 1,
+        "gunsmoke_state.video_start": 1,
+        "opn_registers_base<false>.operator_map": 2,
+        "opn_registers_base<false>.write": 2,
+        "ymfm_saved_state.save": 202
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 15091199,
+        "maincpu": 15091200
+      },
+      "rounds": 4231,
+      "timers": 1498,
+      "handlerCalls": 62164,
+      "interpreted": 1660,
+      "streams": {
+        "ym1": {
+          "updates": 17329,
+          "samples": 628799
+        },
+        "ym2": {
+          "updates": 17329,
+          "samples": 628799
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM8.device_start": 1,
+        "BUFFERED_SPRITERAM8.write": 297,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 1129,
+        "YM2203.ymfm_sync_check_interrupts": 4,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "gunsmoke_state.control_w": 9,
+        "gunsmoke_state.machine_reset": 1,
+        "gunsmoke_state.machine_start": 1,
+        "gunsmoke_state.video_start": 1,
+        "opn_registers_base<false>.operator_map": 2,
+        "opn_registers_base<false>.write": 2,
+        "ymfm_saved_state.save": 202
+      }
+    },
+    "600": {
+      "cycles": {
+        "audiocpu": 30182400,
+        "maincpu": 30182401
+      },
+      "rounds": 8492,
+      "timers": 2998,
+      "handlerCalls": 119829,
+      "interpreted": 3786,
+      "streams": {
+        "ym1": {
+          "updates": 36051,
+          "samples": 1257598
+        },
+        "ym2": {
+          "updates": 36134,
+          "samples": 1257598
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM8.device_start": 1,
+        "BUFFERED_SPRITERAM8.write": 597,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 2327,
+        "YM2203.ymfm_sync_check_interrupts": 4,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "gunsmoke_state.control_w": 316,
+        "gunsmoke_state.machine_reset": 1,
+        "gunsmoke_state.machine_start": 1,
+        "gunsmoke_state.video_start": 1,
+        "opn_registers_base<false>.operator_map": 2,
+        "opn_registers_base<false>.write": 323,
+        "ymfm_saved_state.save": 202
+      }
+    },
+    "900": {
+      "cycles": {
+        "audiocpu": 45273599,
+        "maincpu": 45273600
+      },
+      "rounds": 12497,
+      "timers": 4498,
+      "handlerCalls": 183532,
+      "interpreted": 7639,
+      "streams": {
+        "ym1": {
+          "updates": 55096,
+          "samples": 1886398
+        },
+        "ym2": {
+          "updates": 55181,
+          "samples": 1886398
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM8.device_start": 1,
+        "BUFFERED_SPRITERAM8.write": 897,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 3525,
+        "YM2203.ymfm_sync_check_interrupts": 4,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "gunsmoke_state.control_w": 1761,
+        "gunsmoke_state.machine_reset": 1,
+        "gunsmoke_state.machine_start": 1,
+        "gunsmoke_state.video_start": 1,
+        "opn_registers_base<false>.operator_map": 2,
+        "opn_registers_base<false>.write": 1233,
+        "ymfm_saved_state.save": 202
+      }
+    },
+    "1200": {
+      "cycles": {
+        "audiocpu": 60364800,
+        "maincpu": 60364799
+      },
+      "rounds": 16493,
+      "timers": 5998,
+      "handlerCalls": 244325,
+      "interpreted": 11650,
+      "streams": {
+        "ym1": {
+          "updates": 74307,
+          "samples": 2515197
+        },
+        "ym2": {
+          "updates": 74399,
+          "samples": 2515197
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM8.device_start": 1,
+        "BUFFERED_SPRITERAM8.write": 1197,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 4721,
+        "YM2203.ymfm_sync_check_interrupts": 4,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "gunsmoke_state.control_w": 3275,
+        "gunsmoke_state.machine_reset": 1,
+        "gunsmoke_state.machine_start": 1,
+        "gunsmoke_state.video_start": 1,
+        "opn_registers_base<false>.operator_map": 2,
+        "opn_registers_base<false>.write": 2234,
+        "ymfm_saved_state.save": 202
+      }
+    },
+    "1740": {
+      "cycles": {
+        "audiocpu": 87528959,
+        "maincpu": 87528960
+      },
+      "rounds": 23731,
+      "timers": 8698,
+      "handlerCalls": 355722,
+      "interpreted": 18130,
+      "streams": {
+        "ym1": {
+          "updates": 107284,
+          "samples": 3647039
+        },
+        "ym2": {
+          "updates": 107941,
+          "samples": 3647039
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM8.device_start": 1,
+        "BUFFERED_SPRITERAM8.write": 1737,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 6879,
+        "YM2203.ymfm_sync_check_interrupts": 4,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "gunsmoke_state.control_w": 6297,
+        "gunsmoke_state.machine_reset": 1,
+        "gunsmoke_state.machine_start": 1,
+        "gunsmoke_state.video_start": 1,
+        "opn_registers_base<false>.operator_map": 2,
+        "opn_registers_base<false>.write": 2994,
+        "ymfm_saved_state.save": 202
+      }
+    },
+    "1820": {
+      "cycles": {
+        "audiocpu": 91553279,
+        "maincpu": 91553279
+      },
+      "rounds": 24813,
+      "timers": 9098,
+      "handlerCalls": 372129,
+      "interpreted": 19227,
+      "streams": {
+        "ym1": {
+          "updates": 112190,
+          "samples": 3814718
+        },
+        "ym2": {
+          "updates": 112918,
+          "samples": 3814718
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM8.device_start": 1,
+        "BUFFERED_SPRITERAM8.write": 1817,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 7199,
+        "YM2203.ymfm_sync_check_interrupts": 4,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "gunsmoke_state.control_w": 6885,
+        "gunsmoke_state.machine_reset": 1,
+        "gunsmoke_state.machine_start": 1,
+        "gunsmoke_state.video_start": 1,
+        "opn_registers_base<false>.operator_map": 2,
+        "opn_registers_base<false>.write": 3103,
+        "ymfm_saved_state.save": 202
+      }
+    },
+    "1900": {
+      "cycles": {
+        "audiocpu": 95577599,
+        "maincpu": 95577599
+      },
+      "rounds": 25856,
+      "timers": 9498,
+      "handlerCalls": 388508,
+      "interpreted": 20294,
+      "streams": {
+        "ym1": {
+          "updates": 116970,
+          "samples": 3982398
+        },
+        "ym2": {
+          "updates": 117862,
+          "samples": 3982398
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM8.device_start": 1,
+        "BUFFERED_SPRITERAM8.write": 1897,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 7519,
+        "YM2203.ymfm_sync_check_interrupts": 4,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "gunsmoke_state.control_w": 7486,
+        "gunsmoke_state.machine_reset": 1,
+        "gunsmoke_state.machine_start": 1,
+        "gunsmoke_state.video_start": 1,
+        "opn_registers_base<false>.operator_map": 2,
+        "opn_registers_base<false>.write": 3169,
+        "ymfm_saved_state.save": 202
+      }
+    },
+    "2000": {
+      "cycles": {
+        "audiocpu": 100607999,
+        "maincpu": 100608000
+      },
+      "rounds": 27155,
+      "timers": 9998,
+      "handlerCalls": 409249,
+      "interpreted": 22009,
+      "streams": {
+        "ym1": {
+          "updates": 123108,
+          "samples": 4191997
+        },
+        "ym2": {
+          "updates": 124087,
+          "samples": 4191997
+        }
+      },
+      "interpretedByName": {
+        "BUFFERED_SPRITERAM8.device_start": 1,
+        "BUFFERED_SPRITERAM8.write": 1997,
+        "GENERIC_LATCH_8.device_reset": 1,
+        "GENERIC_LATCH_8.device_start": 1,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
+        "GENERIC_LATCH_8.read": 7919,
+        "YM2203.ymfm_sync_check_interrupts": 4,
+        "Z80.device_pre_save": 2,
+        "Z80.device_reset": 2,
+        "Z80.device_start": 2,
+        "Z80.interface_post_reset": 2,
+        "Z80.set_service_attention_5_0": 2,
+        "gunsmoke_state.control_w": 8360,
+        "gunsmoke_state.machine_reset": 1,
+        "gunsmoke_state.machine_start": 1,
+        "gunsmoke_state.video_start": 1,
+        "opn_registers_base<false>.operator_map": 2,
+        "opn_registers_base<false>.write": 3306,
+        "ymfm_saved_state.save": 404
+      }
+    }
+  }
+}

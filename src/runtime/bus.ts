@@ -1,6 +1,7 @@
 // Generic Z80 memory bus built from generated address-range descriptors.
 // Dispatch is a flat 64k handler-id table + handler arrays — one indexed load
 // and one call per access, fast enough for ~10M accesses/sec with headroom.
+import { work } from '../ir/work-count.ts';
 
 /** A range installed at run time may answer from bytes the installer handed over (`install_rom(start, end, base)`). */
 export type InstalledRange = RangeSpec & { bytes?: ArrayLike<number> };
@@ -147,6 +148,26 @@ function laneWordWriteHandler(
   const shift = byteLane(umask, littleEndian) === 0 ? 8 : 0;
   return (address, offset, data) =>
     handler(address, offset >>> 1, (data >>> shift) & 0xff, LANE_MEM_MASK);
+}
+
+/**
+ * A handler counted as it is called (#314: `work.handlerCalls`), wrapped once
+ * as its range is installed. A bank window is storage, not a handler call.
+ */
+function countedRead(handler: ReadHandler | undefined, range: InstalledRange): ReadHandler | undefined {
+  if (!handler || range.bank) return handler;
+  return (address, offset, memMask) => {
+    work.handlerCalls++;
+    return handler(address, offset, memMask);
+  };
+}
+
+function countedWrite(handler: WriteHandler | undefined, range: InstalledRange): WriteHandler | undefined {
+  if (!handler || range.bank) return handler;
+  return (address, offset, data, memMask) => {
+    work.handlerCalls++;
+    handler(address, offset, data, memMask);
+  };
 }
 
 export class Bus {
@@ -401,7 +422,7 @@ export class Bus {
       }
       // a RAM range may still have a write handler override (e.g. videoram_w)
       if (r.write) {
-        const h = registry.write[r.write];
+        const h = countedWrite(registry.write[r.write], r);
         if (!h) throw new Error(`missing write handler: ${r.write}`);
         const adapted = adaptWrite(h);
         const ramWrite = write!;
@@ -423,7 +444,7 @@ export class Bus {
       // fluent range, for example `.portr("IN0").writeonly().share(...)`.
       // The share owns writes there, while reads must still reach IN0.
       if (r.read) {
-        const h = registry.read[r.read];
+        const h = countedRead(registry.read[r.read], r);
         if (!h) throw new Error(`missing read handler: ${r.read}`);
         read = adaptRead(h);
         wordRead = adaptWordRead(h);
@@ -431,13 +452,13 @@ export class Bus {
     }
     if (r.kind === 'handler' || (r.kind !== 'ram' && (r.read || r.write))) {
       if (r.read) {
-        const h = registry.read[r.read];
+        const h = countedRead(registry.read[r.read], r);
         if (!h) throw new Error(`missing read handler: ${r.read}`);
         read = adaptRead(h);
         wordRead = adaptWordRead(h);
       }
       if (r.write) {
-        const h = registry.write[r.write];
+        const h = countedWrite(registry.write[r.write], r);
         if (!h) throw new Error(`missing write handler: ${r.write}`);
         write = adaptWrite(h);
         wordWrite = adaptWordWrite(h);

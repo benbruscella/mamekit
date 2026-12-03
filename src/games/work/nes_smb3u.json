@@ -1,0 +1,382 @@
+{
+  "contract": "nes:smb3u",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 29780
+      },
+      "rounds": 963,
+      "timers": 480,
+      "handlerCalls": 29775,
+      "interpreted": 36,
+      "streams": {
+        "maincpu:nesapu": {
+          "updates": 4,
+          "samples": 7438
+        }
+      },
+      "interpretedByName": {
+        "NES_APU.device_clock_changed": 1,
+        "NES_APU.device_reset": 2,
+        "NES_CART_SLOT.call_load": 1,
+        "NES_CART_SLOT.call_load_pcb": 1,
+        "NES_CART_SLOT.device_start": 1,
+        "NES_CART_SLOT.get_default_card_software": 1,
+        "NES_CART_SLOT.nes_get_pcb_id": 1,
+        "NES_CART_SLOT.nes_pcb_lookup": 1,
+        "NES_CART_SLOT.pcb_reset": 1,
+        "NES_CONTROL_PORT.device_start": 3,
+        "NES_JOYPAD.device_start": 3,
+        "NES_TXROM.chr8": 1,
+        "NES_TXROM.common_start": 1,
+        "NES_TXROM.device_start": 1,
+        "NES_TXROM.mmc3_common_initialize": 1,
+        "NES_TXROM.mmc3_start": 1,
+        "NES_TXROM.pcb_reset": 1,
+        "NES_TXROM.pcb_start": 1,
+        "NES_TXROM.prg_alloc": 1,
+        "NES_TXROM.vrom_alloc": 1,
+        "PPU_2C02.device_config_complete": 1,
+        "PPU_2C02.device_start": 1,
+        "PPU_2C02.start_nopalram": 1,
+        "RP2A03G.device_reset": 2,
+        "RP2A03G.device_start": 1,
+        "RP2A03G.init": 1,
+        "RP2A03G.rp2a03_map": 1,
+        "nes_state.machine_reset": 1,
+        "nes_state.machine_start": 1,
+        "nes_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 1786829
+      },
+      "rounds": 62856,
+      "timers": 31565,
+      "handlerCalls": 1490623,
+      "interpreted": 6867,
+      "streams": {
+        "maincpu:nesapu": {
+          "updates": 542,
+          "samples": 446706
+        }
+      },
+      "interpretedByName": {
+        "NES_APU.device_clock_changed": 1,
+        "NES_APU.device_reset": 2,
+        "NES_CART_SLOT.call_load": 1,
+        "NES_CART_SLOT.call_load_pcb": 1,
+        "NES_CART_SLOT.device_start": 1,
+        "NES_CART_SLOT.get_default_card_software": 1,
+        "NES_CART_SLOT.nes_get_pcb_id": 1,
+        "NES_CART_SLOT.nes_pcb_lookup": 1,
+        "NES_CART_SLOT.pcb_reset": 1,
+        "NES_CONTROL_PORT.device_start": 3,
+        "NES_CONTROL_PORT.read_bit0": 1568,
+        "NES_CONTROL_PORT.read_bit34": 1568,
+        "NES_JOYPAD.device_start": 3,
+        "NES_JOYPAD.read_bit0": 1568,
+        "NES_JOYPAD.set_latch": 392,
+        "NES_JOYPAD.write": 784,
+        "NES_JOYPAD.write_strobe": 784,
+        "NES_TXROM.chr8": 1,
+        "NES_TXROM.common_start": 1,
+        "NES_TXROM.device_start": 1,
+        "NES_TXROM.mmc3_common_initialize": 1,
+        "NES_TXROM.mmc3_start": 1,
+        "NES_TXROM.pcb_reset": 1,
+        "NES_TXROM.pcb_start": 1,
+        "NES_TXROM.prg_alloc": 1,
+        "NES_TXROM.vrom_alloc": 1,
+        "PPU_2C02.device_config_complete": 1,
+        "PPU_2C02.device_start": 1,
+        "PPU_2C02.spriteram_dma": 49,
+        "PPU_2C02.start_nopalram": 1,
+        "RP2A03G.device_reset": 2,
+        "RP2A03G.device_start": 1,
+        "RP2A03G.init": 1,
+        "RP2A03G.rp2a03_map": 1,
+        "nes_state.machine_reset": 1,
+        "nes_state.machine_start": 1,
+        "nes_state.screen_vblank_nes": 118,
+        "nes_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 8934148
+      },
+      "rounds": 314529,
+      "timers": 158045,
+      "handlerCalls": 7311691,
+      "interpreted": 40227,
+      "streams": {
+        "maincpu:nesapu": {
+          "updates": 2942,
+          "samples": 2233532
+        }
+      },
+      "interpretedByName": {
+        "NES_APU.device_clock_changed": 1,
+        "NES_APU.device_reset": 2,
+        "NES_CART_SLOT.call_load": 1,
+        "NES_CART_SLOT.call_load_pcb": 1,
+        "NES_CART_SLOT.device_start": 1,
+        "NES_CART_SLOT.get_default_card_software": 1,
+        "NES_CART_SLOT.nes_get_pcb_id": 1,
+        "NES_CART_SLOT.nes_pcb_lookup": 1,
+        "NES_CART_SLOT.pcb_reset": 1,
+        "NES_CONTROL_PORT.device_start": 3,
+        "NES_CONTROL_PORT.read_bit0": 9248,
+        "NES_CONTROL_PORT.read_bit34": 9248,
+        "NES_JOYPAD.device_start": 3,
+        "NES_JOYPAD.read_bit0": 9248,
+        "NES_JOYPAD.set_latch": 2312,
+        "NES_JOYPAD.write": 4624,
+        "NES_JOYPAD.write_strobe": 4624,
+        "NES_TXROM.chr8": 1,
+        "NES_TXROM.common_start": 1,
+        "NES_TXROM.device_start": 1,
+        "NES_TXROM.mmc3_common_initialize": 1,
+        "NES_TXROM.mmc3_start": 1,
+        "NES_TXROM.pcb_reset": 1,
+        "NES_TXROM.pcb_start": 1,
+        "NES_TXROM.prg_alloc": 1,
+        "NES_TXROM.vrom_alloc": 1,
+        "PPU_2C02.device_config_complete": 1,
+        "PPU_2C02.device_start": 1,
+        "PPU_2C02.spriteram_dma": 289,
+        "PPU_2C02.start_nopalram": 1,
+        "RP2A03G.device_reset": 2,
+        "RP2A03G.device_start": 1,
+        "RP2A03G.init": 1,
+        "RP2A03G.rp2a03_map": 1,
+        "nes_state.machine_reset": 1,
+        "nes_state.machine_start": 1,
+        "nes_state.screen_vblank_nes": 598,
+        "nes_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 17868296
+      },
+      "rounds": 629131,
+      "timers": 316133,
+      "handlerCalls": 14652813,
+      "interpreted": 80283,
+      "streams": {
+        "maincpu:nesapu": {
+          "updates": 6767,
+          "samples": 4467065
+        }
+      },
+      "interpretedByName": {
+        "NES_APU.device_clock_changed": 1,
+        "NES_APU.device_reset": 2,
+        "NES_CART_SLOT.call_load": 1,
+        "NES_CART_SLOT.call_load_pcb": 1,
+        "NES_CART_SLOT.device_start": 1,
+        "NES_CART_SLOT.get_default_card_software": 1,
+        "NES_CART_SLOT.nes_get_pcb_id": 1,
+        "NES_CART_SLOT.nes_pcb_lookup": 1,
+        "NES_CART_SLOT.pcb_reset": 1,
+        "NES_CONTROL_PORT.device_start": 3,
+        "NES_CONTROL_PORT.read_bit0": 18464,
+        "NES_CONTROL_PORT.read_bit34": 18464,
+        "NES_JOYPAD.device_start": 3,
+        "NES_JOYPAD.read_bit0": 18464,
+        "NES_JOYPAD.set_latch": 4616,
+        "NES_JOYPAD.write": 9232,
+        "NES_JOYPAD.write_strobe": 9232,
+        "NES_TXROM.chr8": 1,
+        "NES_TXROM.common_start": 1,
+        "NES_TXROM.device_start": 1,
+        "NES_TXROM.mmc3_common_initialize": 1,
+        "NES_TXROM.mmc3_start": 1,
+        "NES_TXROM.pcb_reset": 1,
+        "NES_TXROM.pcb_start": 1,
+        "NES_TXROM.prg_alloc": 1,
+        "NES_TXROM.vrom_alloc": 1,
+        "PPU_2C02.device_config_complete": 1,
+        "PPU_2C02.device_start": 1,
+        "PPU_2C02.spriteram_dma": 577,
+        "PPU_2C02.start_nopalram": 1,
+        "RP2A03G.device_reset": 2,
+        "RP2A03G.device_start": 1,
+        "RP2A03G.init": 1,
+        "RP2A03G.rp2a03_map": 1,
+        "nes_state.machine_reset": 1,
+        "nes_state.machine_start": 1,
+        "nes_state.screen_vblank_nes": 1198,
+        "nes_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 26802445
+      },
+      "rounds": 943662,
+      "timers": 474233,
+      "handlerCalls": 21930576,
+      "interpreted": 121983,
+      "streams": {
+        "maincpu:nesapu": {
+          "updates": 12006,
+          "samples": 6700608
+        }
+      },
+      "interpretedByName": {
+        "NES_APU.device_clock_changed": 1,
+        "NES_APU.device_reset": 2,
+        "NES_CART_SLOT.call_load": 1,
+        "NES_CART_SLOT.call_load_pcb": 1,
+        "NES_CART_SLOT.device_start": 1,
+        "NES_CART_SLOT.get_default_card_software": 1,
+        "NES_CART_SLOT.nes_get_pcb_id": 1,
+        "NES_CART_SLOT.nes_pcb_lookup": 1,
+        "NES_CART_SLOT.pcb_reset": 1,
+        "NES_CONTROL_PORT.device_start": 3,
+        "NES_CONTROL_PORT.read_bit0": 28064,
+        "NES_CONTROL_PORT.read_bit34": 28064,
+        "NES_JOYPAD.device_start": 3,
+        "NES_JOYPAD.read_bit0": 28064,
+        "NES_JOYPAD.set_latch": 7016,
+        "NES_JOYPAD.write": 14032,
+        "NES_JOYPAD.write_strobe": 14032,
+        "NES_TXROM.chr8": 1,
+        "NES_TXROM.common_start": 1,
+        "NES_TXROM.device_start": 1,
+        "NES_TXROM.mmc3_common_initialize": 1,
+        "NES_TXROM.mmc3_start": 1,
+        "NES_TXROM.pcb_reset": 1,
+        "NES_TXROM.pcb_start": 1,
+        "NES_TXROM.prg_alloc": 1,
+        "NES_TXROM.vrom_alloc": 1,
+        "PPU_2C02.device_config_complete": 1,
+        "PPU_2C02.device_start": 1,
+        "PPU_2C02.spriteram_dma": 877,
+        "PPU_2C02.start_nopalram": 1,
+        "RP2A03G.device_reset": 2,
+        "RP2A03G.device_start": 1,
+        "RP2A03G.init": 1,
+        "RP2A03G.rp2a03_map": 1,
+        "nes_state.machine_reset": 1,
+        "nes_state.machine_start": 1,
+        "nes_state.screen_vblank_nes": 1798,
+        "nes_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 35736593
+      },
+      "rounds": 1258189,
+      "timers": 632333,
+      "handlerCalls": 29263686,
+      "interpreted": 163683,
+      "streams": {
+        "maincpu:nesapu": {
+          "updates": 17307,
+          "samples": 8934140
+        }
+      },
+      "interpretedByName": {
+        "NES_APU.device_clock_changed": 1,
+        "NES_APU.device_reset": 2,
+        "NES_CART_SLOT.call_load": 1,
+        "NES_CART_SLOT.call_load_pcb": 1,
+        "NES_CART_SLOT.device_start": 1,
+        "NES_CART_SLOT.get_default_card_software": 1,
+        "NES_CART_SLOT.nes_get_pcb_id": 1,
+        "NES_CART_SLOT.nes_pcb_lookup": 1,
+        "NES_CART_SLOT.pcb_reset": 1,
+        "NES_CONTROL_PORT.device_start": 3,
+        "NES_CONTROL_PORT.read_bit0": 37664,
+        "NES_CONTROL_PORT.read_bit34": 37664,
+        "NES_JOYPAD.device_start": 3,
+        "NES_JOYPAD.read_bit0": 37664,
+        "NES_JOYPAD.set_latch": 9416,
+        "NES_JOYPAD.write": 18832,
+        "NES_JOYPAD.write_strobe": 18832,
+        "NES_TXROM.chr8": 1,
+        "NES_TXROM.common_start": 1,
+        "NES_TXROM.device_start": 1,
+        "NES_TXROM.mmc3_common_initialize": 1,
+        "NES_TXROM.mmc3_start": 1,
+        "NES_TXROM.pcb_reset": 1,
+        "NES_TXROM.pcb_start": 1,
+        "NES_TXROM.prg_alloc": 1,
+        "NES_TXROM.vrom_alloc": 1,
+        "PPU_2C02.device_config_complete": 1,
+        "PPU_2C02.device_start": 1,
+        "PPU_2C02.spriteram_dma": 1177,
+        "PPU_2C02.start_nopalram": 1,
+        "RP2A03G.device_reset": 2,
+        "RP2A03G.device_start": 1,
+        "RP2A03G.init": 1,
+        "RP2A03G.rp2a03_map": 1,
+        "nes_state.machine_reset": 1,
+        "nes_state.machine_start": 1,
+        "nes_state.screen_vblank_nes": 2398,
+        "nes_state.video_start": 1
+      }
+    },
+    "1500": {
+      "cycles": {
+        "maincpu": 44670742
+      },
+      "rounds": 1572726,
+      "timers": 790433,
+      "handlerCalls": 36597424,
+      "interpreted": 205383,
+      "streams": {
+        "maincpu:nesapu": {
+          "updates": 22562,
+          "samples": 11167683
+        }
+      },
+      "interpretedByName": {
+        "NES_APU.device_clock_changed": 1,
+        "NES_APU.device_reset": 2,
+        "NES_CART_SLOT.call_load": 1,
+        "NES_CART_SLOT.call_load_pcb": 1,
+        "NES_CART_SLOT.device_start": 1,
+        "NES_CART_SLOT.get_default_card_software": 1,
+        "NES_CART_SLOT.nes_get_pcb_id": 1,
+        "NES_CART_SLOT.nes_pcb_lookup": 1,
+        "NES_CART_SLOT.pcb_reset": 1,
+        "NES_CONTROL_PORT.device_start": 3,
+        "NES_CONTROL_PORT.read_bit0": 47264,
+        "NES_CONTROL_PORT.read_bit34": 47264,
+        "NES_JOYPAD.device_start": 3,
+        "NES_JOYPAD.read_bit0": 47264,
+        "NES_JOYPAD.set_latch": 11816,
+        "NES_JOYPAD.write": 23632,
+        "NES_JOYPAD.write_strobe": 23632,
+        "NES_TXROM.chr8": 1,
+        "NES_TXROM.common_start": 1,
+        "NES_TXROM.device_start": 1,
+        "NES_TXROM.mmc3_common_initialize": 1,
+        "NES_TXROM.mmc3_start": 1,
+        "NES_TXROM.pcb_reset": 1,
+        "NES_TXROM.pcb_start": 1,
+        "NES_TXROM.prg_alloc": 1,
+        "NES_TXROM.vrom_alloc": 1,
+        "PPU_2C02.device_config_complete": 1,
+        "PPU_2C02.device_start": 1,
+        "PPU_2C02.spriteram_dma": 1477,
+        "PPU_2C02.start_nopalram": 1,
+        "RP2A03G.device_reset": 2,
+        "RP2A03G.device_start": 1,
+        "RP2A03G.init": 1,
+        "RP2A03G.rp2a03_map": 1,
+        "nes_state.machine_reset": 1,
+        "nes_state.machine_start": 1,
+        "nes_state.screen_vblank_nes": 2998,
+        "nes_state.video_start": 1
+      }
+    }
+  }
+}

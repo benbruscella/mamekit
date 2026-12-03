@@ -1,0 +1,478 @@
+{
+  "contract": "nbajam",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "adpcm:cpu": 36558,
+        "maincpu": 114245
+      },
+      "rounds": 969,
+      "timers": 290,
+      "handlerCalls": 75587,
+      "interpreted": 275,
+      "streams": {
+        "adpcm:dac": {
+          "updates": 4,
+          "samples": 28064
+        },
+        "adpcm:oki": {
+          "updates": 4,
+          "samples": 138
+        },
+        "adpcm:ym2151": {
+          "updates": 8,
+          "samples": 1021
+        }
+      },
+      "interpretedByName": {
+        "MC6809E.device_reset": 3,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 3,
+        "MIDTUNIT_VIDEO.debug_init": 1,
+        "MIDTUNIT_VIDEO.device_start": 1,
+        "TMS34010.device_reset": 1,
+        "TMS34010.device_start": 1,
+        "TMS34010.internal_regs_map": 1,
+        "TMS34010.set_pixel_clock": 1,
+        "TMS34010.tms340x0_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "YM2151.ymfm_sync_check_interrupts": 3,
+        "midtunit_adpcm_state.machine_reset": 1,
+        "midtunit_adpcm_state.machine_start": 1,
+        "midtunit_base_state.machine_start": 1,
+        "midtunit_base_state.machine_start__base": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 2,
+        "williams_adpcm_sound_device.bank_select_w": 3,
+        "williams_adpcm_sound_device.command_r": 1,
+        "williams_adpcm_sound_device.device_reset": 3,
+        "williams_adpcm_sound_device.device_start": 1,
+        "williams_adpcm_sound_device.irq_clear": 1,
+        "williams_adpcm_sound_device.reset_write": 4,
+        "williams_adpcm_sound_device.sync_command": 2,
+        "williams_adpcm_sound_device.write": 2,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "120": {
+      "cycles": {
+        "adpcm:cpu": 4387020,
+        "maincpu": 13709439
+      },
+      "rounds": 161603,
+      "timers": 64122,
+      "handlerCalls": 1799162,
+      "interpreted": 299993,
+      "streams": {
+        "adpcm:dac": {
+          "updates": 480,
+          "samples": 3369216
+        },
+        "adpcm:oki": {
+          "updates": 481,
+          "samples": 16615
+        },
+        "adpcm:ym2151": {
+          "updates": 90646,
+          "samples": 122683
+        }
+      },
+      "interpretedByName": {
+        "MC6809E.device_reset": 3,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 3,
+        "MIDTUNIT_VIDEO.debug_init": 1,
+        "MIDTUNIT_VIDEO.device_start": 1,
+        "TMS34010.device_reset": 1,
+        "TMS34010.device_start": 1,
+        "TMS34010.internal_regs_map": 1,
+        "TMS34010.memory_w": 3464,
+        "TMS34010.set_pixel_clock": 1,
+        "TMS34010.tms340x0_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset16_w": 165248,
+        "YM2151.ymfm_sync_check_interrupts": 79682,
+        "midtunit_adpcm_state.machine_reset": 1,
+        "midtunit_adpcm_state.machine_start": 1,
+        "midtunit_base_state.machine_start": 1,
+        "midtunit_base_state.machine_start__base": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 51323,
+        "williams_adpcm_sound_device.bank_select_w": 3,
+        "williams_adpcm_sound_device.command_r": 2,
+        "williams_adpcm_sound_device.device_reset": 3,
+        "williams_adpcm_sound_device.device_start": 1,
+        "williams_adpcm_sound_device.irq_clear": 2,
+        "williams_adpcm_sound_device.oki6295_bank_select_w": 1,
+        "williams_adpcm_sound_device.reset_write": 5,
+        "williams_adpcm_sound_device.sync_command": 3,
+        "williams_adpcm_sound_device.write": 3,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "300": {
+      "cycles": {
+        "adpcm:cpu": 10967550,
+        "maincpu": 34273595
+      },
+      "rounds": 393755,
+      "timers": 162303,
+      "handlerCalls": 3578448,
+      "interpreted": 589566,
+      "streams": {
+        "adpcm:dac": {
+          "updates": 1200,
+          "samples": 8423072
+        },
+        "adpcm:oki": {
+          "updates": 1202,
+          "samples": 41539
+        },
+        "adpcm:ym2151": {
+          "updates": 200277,
+          "samples": 306707
+        }
+      },
+      "interpretedByName": {
+        "MC6809E.device_reset": 4,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 4,
+        "MIDTUNIT_VIDEO.debug_init": 1,
+        "MIDTUNIT_VIDEO.device_start": 1,
+        "MIDTUNIT_VIDEO.from_shiftreg": 10414,
+        "MIDTUNIT_VIDEO.to_shiftreg": 98,
+        "TMS34010.device_reset": 1,
+        "TMS34010.device_start": 1,
+        "TMS34010.internal_regs_map": 1,
+        "TMS34010.memory_w": 3464,
+        "TMS34010.set_pixel_clock": 1,
+        "TMS34010.tms340x0_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset16_w": 283958,
+        "YM2151.ymfm_sync_check_interrupts": 182090,
+        "midtunit_adpcm_state.machine_reset": 1,
+        "midtunit_adpcm_state.machine_start": 1,
+        "midtunit_base_state.machine_start": 1,
+        "midtunit_base_state.machine_start__base": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 109249,
+        "williams_adpcm_sound_device.bank_select_w": 8,
+        "williams_adpcm_sound_device.command_r": 3,
+        "williams_adpcm_sound_device.device_reset": 4,
+        "williams_adpcm_sound_device.device_start": 1,
+        "williams_adpcm_sound_device.irq_clear": 3,
+        "williams_adpcm_sound_device.oki6295_bank_select_w": 2,
+        "williams_adpcm_sound_device.reset_write": 7,
+        "williams_adpcm_sound_device.sync_command": 5,
+        "williams_adpcm_sound_device.write": 5,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "600": {
+      "cycles": {
+        "adpcm:cpu": 21935100,
+        "maincpu": 68547190
+      },
+      "rounds": 811720,
+      "timers": 332123,
+      "handlerCalls": 4210755,
+      "interpreted": 924140,
+      "streams": {
+        "adpcm:dac": {
+          "updates": 3196,
+          "samples": 16846144
+        },
+        "adpcm:oki": {
+          "updates": 2402,
+          "samples": 83078
+        },
+        "adpcm:ym2151": {
+          "updates": 385924,
+          "samples": 613415
+        }
+      },
+      "interpretedByName": {
+        "MC6809E.device_reset": 4,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 4,
+        "MIDTUNIT_VIDEO.debug_init": 1,
+        "MIDTUNIT_VIDEO.device_start": 1,
+        "MIDTUNIT_VIDEO.from_shiftreg": 47879,
+        "MIDTUNIT_VIDEO.to_shiftreg": 398,
+        "TMS34010.device_reset": 1,
+        "TMS34010.device_start": 1,
+        "TMS34010.internal_regs_map": 1,
+        "TMS34010.memory_w": 3464,
+        "TMS34010.set_pixel_clock": 1,
+        "TMS34010.tms340x0_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset16_w": 283995,
+        "YM2151.ymfm_sync_check_interrupts": 368758,
+        "midtunit_adpcm_state.machine_reset": 1,
+        "midtunit_adpcm_state.machine_start": 1,
+        "midtunit_base_state.machine_start": 1,
+        "midtunit_base_state.machine_start__base": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 219245,
+        "williams_adpcm_sound_device.bank_select_w": 114,
+        "williams_adpcm_sound_device.command_r": 3,
+        "williams_adpcm_sound_device.device_reset": 4,
+        "williams_adpcm_sound_device.device_start": 1,
+        "williams_adpcm_sound_device.irq_clear": 3,
+        "williams_adpcm_sound_device.oki6295_bank_select_w": 3,
+        "williams_adpcm_sound_device.reset_write": 7,
+        "williams_adpcm_sound_device.sync_command": 5,
+        "williams_adpcm_sound_device.talkback_w": 1,
+        "williams_adpcm_sound_device.write": 5,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "900": {
+      "cycles": {
+        "adpcm:cpu": 32902650,
+        "maincpu": 102820781
+      },
+      "rounds": 1404796,
+      "timers": 544053,
+      "handlerCalls": 5729743,
+      "interpreted": 1335090,
+      "streams": {
+        "adpcm:dac": {
+          "updates": 4396,
+          "samples": 25269216
+        },
+        "adpcm:oki": {
+          "updates": 3602,
+          "samples": 124618
+        },
+        "adpcm:ym2151": {
+          "updates": 633870,
+          "samples": 920123
+        }
+      },
+      "interpretedByName": {
+        "MC6809E.device_reset": 4,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 4,
+        "MIDTUNIT_VIDEO.debug_init": 1,
+        "MIDTUNIT_VIDEO.device_start": 1,
+        "MIDTUNIT_VIDEO.from_shiftreg": 82931,
+        "MIDTUNIT_VIDEO.to_shiftreg": 698,
+        "TMS34010.device_reset": 1,
+        "TMS34010.device_start": 1,
+        "TMS34010.internal_regs_map": 1,
+        "TMS34010.memory_w": 3464,
+        "TMS34010.set_pixel_clock": 1,
+        "TMS34010.tms340x0_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset16_w": 284033,
+        "YM2151.ymfm_sync_check_interrupts": 594877,
+        "midtunit_adpcm_state.machine_reset": 1,
+        "midtunit_adpcm_state.machine_start": 1,
+        "midtunit_base_state.machine_start": 1,
+        "midtunit_base_state.machine_start__base": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 368686,
+        "williams_adpcm_sound_device.bank_select_w": 114,
+        "williams_adpcm_sound_device.command_r": 3,
+        "williams_adpcm_sound_device.device_reset": 4,
+        "williams_adpcm_sound_device.device_start": 1,
+        "williams_adpcm_sound_device.irq_clear": 3,
+        "williams_adpcm_sound_device.oki6295_bank_select_w": 3,
+        "williams_adpcm_sound_device.reset_write": 7,
+        "williams_adpcm_sound_device.sync_command": 5,
+        "williams_adpcm_sound_device.talkback_w": 1,
+        "williams_adpcm_sound_device.write": 5,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "1200": {
+      "cycles": {
+        "adpcm:cpu": 43870200,
+        "maincpu": 137094376
+      },
+      "rounds": 2015185,
+      "timers": 762000,
+      "handlerCalls": 7019257,
+      "interpreted": 1748068,
+      "streams": {
+        "adpcm:dac": {
+          "updates": 5596,
+          "samples": 33692288
+        },
+        "adpcm:oki": {
+          "updates": 4802,
+          "samples": 166158
+        },
+        "adpcm:ym2151": {
+          "updates": 881016,
+          "samples": 1226829
+        }
+      },
+      "interpretedByName": {
+        "MC6809E.device_reset": 4,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 4,
+        "MIDTUNIT_VIDEO.debug_init": 1,
+        "MIDTUNIT_VIDEO.device_start": 1,
+        "MIDTUNIT_VIDEO.from_shiftreg": 120015,
+        "MIDTUNIT_VIDEO.to_shiftreg": 998,
+        "TMS34010.device_reset": 1,
+        "TMS34010.device_start": 1,
+        "TMS34010.internal_regs_map": 1,
+        "TMS34010.memory_w": 3464,
+        "TMS34010.set_pixel_clock": 1,
+        "TMS34010.tms340x0_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset16_w": 284070,
+        "YM2151.ymfm_sync_check_interrupts": 820994,
+        "midtunit_adpcm_state.machine_reset": 1,
+        "midtunit_adpcm_state.machine_start": 1,
+        "midtunit_base_state.machine_start": 1,
+        "midtunit_base_state.machine_start__base": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 518126,
+        "williams_adpcm_sound_device.bank_select_w": 114,
+        "williams_adpcm_sound_device.command_r": 3,
+        "williams_adpcm_sound_device.device_reset": 4,
+        "williams_adpcm_sound_device.device_start": 1,
+        "williams_adpcm_sound_device.irq_clear": 3,
+        "williams_adpcm_sound_device.oki6295_bank_select_w": 3,
+        "williams_adpcm_sound_device.reset_write": 7,
+        "williams_adpcm_sound_device.sync_command": 5,
+        "williams_adpcm_sound_device.talkback_w": 1,
+        "williams_adpcm_sound_device.write": 5,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "1800": {
+      "cycles": {
+        "adpcm:cpu": 65805301,
+        "maincpu": 205641562
+      },
+      "rounds": 3076454,
+      "timers": 1169279,
+      "handlerCalls": 9483730,
+      "interpreted": 2442463,
+      "streams": {
+        "adpcm:dac": {
+          "updates": 7996,
+          "samples": 50538464
+        },
+        "adpcm:oki": {
+          "updates": 7214,
+          "samples": 249237
+        },
+        "adpcm:ym2151": {
+          "updates": 1308047,
+          "samples": 1840245
+        }
+      },
+      "interpretedByName": {
+        "MC6809E.device_reset": 5,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 5,
+        "MIDTUNIT_VIDEO.debug_init": 1,
+        "MIDTUNIT_VIDEO.device_start": 1,
+        "MIDTUNIT_VIDEO.dma_draw_none": 1128,
+        "MIDTUNIT_VIDEO.from_shiftreg": 191770,
+        "MIDTUNIT_VIDEO.to_shiftreg": 1598,
+        "TMS34010.device_reset": 1,
+        "TMS34010.device_start": 1,
+        "TMS34010.internal_regs_map": 1,
+        "TMS34010.memory_w": 3464,
+        "TMS34010.set_pixel_clock": 1,
+        "TMS34010.tms340x0_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset16_w": 284145,
+        "YM2151.ymfm_sync_check_interrupts": 1206763,
+        "midtunit_adpcm_state.machine_reset": 1,
+        "midtunit_adpcm_state.machine_start": 1,
+        "midtunit_base_state.machine_start": 1,
+        "midtunit_base_state.machine_start__base": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 753106,
+        "williams_adpcm_sound_device.bank_select_w": 116,
+        "williams_adpcm_sound_device.command_r": 18,
+        "williams_adpcm_sound_device.device_reset": 5,
+        "williams_adpcm_sound_device.device_start": 1,
+        "williams_adpcm_sound_device.irq_clear": 18,
+        "williams_adpcm_sound_device.oki6295_bank_select_w": 5,
+        "williams_adpcm_sound_device.reset_write": 23,
+        "williams_adpcm_sound_device.sync_command": 21,
+        "williams_adpcm_sound_device.talkback_w": 4,
+        "williams_adpcm_sound_device.write": 21,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "2400": {
+      "cycles": {
+        "adpcm:cpu": 87740400,
+        "maincpu": 274188752
+      },
+      "rounds": 4010336,
+      "timers": 1562629,
+      "handlerCalls": 11089234,
+      "interpreted": 3268189,
+      "streams": {
+        "adpcm:dac": {
+          "updates": 296113,
+          "samples": 67384608
+        },
+        "adpcm:oki": {
+          "updates": 9616,
+          "samples": 332316
+        },
+        "adpcm:ym2151": {
+          "updates": 1653856,
+          "samples": 2453659
+        }
+      },
+      "interpretedByName": {
+        "MC6809E.device_pre_save": 1,
+        "MC6809E.device_reset": 5,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 5,
+        "MIDTUNIT_VIDEO.debug_init": 1,
+        "MIDTUNIT_VIDEO.device_start": 1,
+        "MIDTUNIT_VIDEO.dma_draw_none": 1128,
+        "MIDTUNIT_VIDEO.from_shiftreg": 267970,
+        "MIDTUNIT_VIDEO.to_shiftreg": 2198,
+        "TMS34010.device_reset": 1,
+        "TMS34010.device_start": 1,
+        "TMS34010.internal_regs_map": 1,
+        "TMS34010.memory_w": 3464,
+        "TMS34010.set_pixel_clock": 1,
+        "TMS34010.tms340x0_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset16_w": 284220,
+        "YM2151.ymfm_sync_check_interrupts": 1513936,
+        "midtunit_adpcm_state.machine_reset": 1,
+        "midtunit_adpcm_state.machine_start": 1,
+        "midtunit_base_state.machine_start": 1,
+        "midtunit_base_state.machine_start__base": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 908347,
+        "williams_adpcm_sound_device.bank_select_w": 286310,
+        "williams_adpcm_sound_device.command_r": 20,
+        "williams_adpcm_sound_device.device_reset": 5,
+        "williams_adpcm_sound_device.device_start": 1,
+        "williams_adpcm_sound_device.irq_clear": 20,
+        "williams_adpcm_sound_device.oki6295_bank_select_w": 5,
+        "williams_adpcm_sound_device.reset_write": 25,
+        "williams_adpcm_sound_device.sync_command": 23,
+        "williams_adpcm_sound_device.talkback_w": 4,
+        "williams_adpcm_sound_device.write": 23,
+        "ymfm_saved_state.save": 464
+      }
+    }
+  }
+}

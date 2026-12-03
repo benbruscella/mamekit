@@ -1,0 +1,350 @@
+{
+  "contract": "c64p:disk",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "iec8:c1541:ucd5": 19950,
+        "u7": 19655
+      },
+      "rounds": 29601,
+      "timers": 0,
+      "handlerCalls": 39313,
+      "interpreted": 1976,
+      "streams": {
+        "iec8:c1541:uc4:0:525ssqd:flopsnd": {
+          "updates": 4,
+          "samples": 957
+        },
+        "u18": {
+          "updates": 5,
+          "samples": 957
+        }
+      },
+      "interpretedByName": {
+        "ALPS_3255190X.device_start": 1,
+        "C64H156.device_clock_changed": 1,
+        "C64H156.device_reset": 1,
+        "C64H156.device_start": 1,
+        "C64H156.yb_w": 3,
+        "FLOPPYSOUND.device_reset": 1,
+        "FLOPPYSOUND.device_start": 1,
+        "FLOPPYSOUND.register_for_save_states": 1,
+        "FLOPPYSOUND.stop_all": 1,
+        "FLOPPY_CONNECTOR.enable_sound": 2,
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "M6510.device_reset": 1,
+        "M6510.device_start": 1,
+        "M6510.dir_w": 1,
+        "M6510.init": 1,
+        "M6510.init_port": 1,
+        "M6510.m6502_device::device_reset": 1,
+        "M6510.port_w": 1,
+        "M6510.set_pulls": 1,
+        "M6510.update_port": 3,
+        "MOS6522.device_reset": 6,
+        "MOS6522.device_start": 2,
+        "MOS6569.device_start": 1,
+        "PLS100.jed_get_fuse": 1928,
+        "QUICKLOAD.device_start": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 1,
+        "c1541_device_base.device_start": 1,
+        "c64_state.machine_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "iec8:c1541:ucd5": 5985089,
+        "u7": 5896797
+      },
+      "rounds": 9252213,
+      "timers": 422489,
+      "handlerCalls": 12266048,
+      "interpreted": 17833,
+      "streams": {
+        "iec8:c1541:uc4:0:525ssqd:flopsnd": {
+          "updates": 1200,
+          "samples": 287284
+        },
+        "u18": {
+          "updates": 1201,
+          "samples": 287284
+        }
+      },
+      "interpretedByName": {
+        "ALPS_3255190X.device_start": 1,
+        "C64H156.device_clock_changed": 1,
+        "C64H156.device_reset": 1,
+        "C64H156.device_start": 1,
+        "C64H156.ds_w": 7676,
+        "C64H156.stp_w": 7676,
+        "C64H156.yb_w": 3,
+        "FLOPPYSOUND.device_reset": 1,
+        "FLOPPYSOUND.device_start": 1,
+        "FLOPPYSOUND.register_for_save_states": 1,
+        "FLOPPYSOUND.stop_all": 1,
+        "FLOPPY_CONNECTOR.enable_sound": 2,
+        "FLOPPY_IMAGE.find_index_hole": 16,
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "M6510.device_reset": 1,
+        "M6510.device_start": 1,
+        "M6510.dir_w": 1,
+        "M6510.init": 1,
+        "M6510.init_port": 1,
+        "M6510.m6502_device::device_reset": 1,
+        "M6510.port_w": 145,
+        "M6510.set_pulls": 1,
+        "M6510.update_port": 147,
+        "MOS6522.device_reset": 6,
+        "MOS6522.device_start": 2,
+        "MOS6569.device_start": 1,
+        "PLS100.jed_get_fuse": 1928,
+        "QUICKLOAD.device_start": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 202,
+        "c1541_device_base.device_start": 1,
+        "c64_state.machine_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "iec8:c1541:ucd5": 23940357,
+        "u7": 23587189
+      },
+      "rounds": 40478297,
+      "timers": 5559754,
+      "handlerCalls": 50492725,
+      "interpreted": 20313,
+      "streams": {
+        "iec8:c1541:uc4:0:525ssqd:flopsnd": {
+          "updates": 4800,
+          "samples": 1149137
+        },
+        "u18": {
+          "updates": 4801,
+          "samples": 1149137
+        }
+      },
+      "interpretedByName": {
+        "ALPS_3255190X.device_start": 1,
+        "C64H156.device_clock_changed": 1,
+        "C64H156.device_reset": 1,
+        "C64H156.device_start": 1,
+        "C64H156.ds_w": 8714,
+        "C64H156.stp_w": 8714,
+        "C64H156.yb_w": 3,
+        "FLOPPYSOUND.device_reset": 1,
+        "FLOPPYSOUND.device_start": 1,
+        "FLOPPYSOUND.register_for_save_states": 1,
+        "FLOPPYSOUND.stop_all": 1,
+        "FLOPPY_CONNECTOR.enable_sound": 2,
+        "FLOPPY_IMAGE.find_index_hole": 196,
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "M6510.device_reset": 1,
+        "M6510.device_start": 1,
+        "M6510.dir_w": 1,
+        "M6510.init": 1,
+        "M6510.init_port": 1,
+        "M6510.m6502_device::device_reset": 1,
+        "M6510.port_w": 257,
+        "M6510.set_pulls": 1,
+        "M6510.update_port": 259,
+        "MOS6522.device_reset": 6,
+        "MOS6522.device_start": 2,
+        "MOS6569.device_start": 1,
+        "PLS100.jed_get_fuse": 1928,
+        "QUICKLOAD.device_start": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 202,
+        "c1541_device_base.device_start": 1,
+        "c64_state.machine_start": 1
+      }
+    },
+    "2250": {
+      "cycles": {
+        "iec8:c1541:ucd5": 44888170,
+        "u7": 44225980
+      },
+      "rounds": 77077194,
+      "timers": 11536653,
+      "handlerCalls": 95308052,
+      "interpreted": 20573,
+      "streams": {
+        "iec8:c1541:uc4:0:525ssqd:flopsnd": {
+          "updates": 9000,
+          "samples": 2154632
+        },
+        "u18": {
+          "updates": 9001,
+          "samples": 2154632
+        }
+      },
+      "interpretedByName": {
+        "ALPS_3255190X.device_start": 1,
+        "C64H156.device_clock_changed": 1,
+        "C64H156.device_reset": 1,
+        "C64H156.device_start": 1,
+        "C64H156.ds_w": 8740,
+        "C64H156.stp_w": 8740,
+        "C64H156.yb_w": 3,
+        "FLOPPYSOUND.device_reset": 1,
+        "FLOPPYSOUND.device_start": 1,
+        "FLOPPYSOUND.register_for_save_states": 1,
+        "FLOPPYSOUND.stop_all": 1,
+        "FLOPPY_CONNECTOR.enable_sound": 2,
+        "FLOPPY_IMAGE.find_index_hole": 404,
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "M6510.device_reset": 1,
+        "M6510.device_start": 1,
+        "M6510.dir_w": 1,
+        "M6510.init": 1,
+        "M6510.init_port": 1,
+        "M6510.m6502_device::device_reset": 1,
+        "M6510.port_w": 257,
+        "M6510.set_pulls": 1,
+        "M6510.update_port": 259,
+        "MOS6522.device_reset": 6,
+        "MOS6522.device_start": 2,
+        "MOS6569.device_start": 1,
+        "PLS100.jed_get_fuse": 1928,
+        "QUICKLOAD.device_start": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 202,
+        "c1541_device_base.device_start": 1,
+        "c64_state.machine_start": 1
+      }
+    },
+    "2500": {
+      "cycles": {
+        "iec8:c1541:ucd5": 49875744,
+        "u7": 49139977
+      },
+      "rounds": 85136146,
+      "timers": 12243090,
+      "handlerCalls": 106178173,
+      "interpreted": 20637,
+      "streams": {
+        "iec8:c1541:uc4:0:525ssqd:flopsnd": {
+          "updates": 10000,
+          "samples": 2394035
+        },
+        "u18": {
+          "updates": 10113,
+          "samples": 2394035
+        }
+      },
+      "interpretedByName": {
+        "ALPS_3255190X.device_start": 1,
+        "C64H156.device_clock_changed": 1,
+        "C64H156.device_reset": 1,
+        "C64H156.device_start": 1,
+        "C64H156.ds_w": 8756,
+        "C64H156.stp_w": 8756,
+        "C64H156.yb_w": 3,
+        "FLOPPYSOUND.device_reset": 1,
+        "FLOPPYSOUND.device_start": 1,
+        "FLOPPYSOUND.register_for_save_states": 1,
+        "FLOPPYSOUND.stop_all": 1,
+        "FLOPPY_CONNECTOR.enable_sound": 2,
+        "FLOPPY_IMAGE.find_index_hole": 428,
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "M6510.device_reset": 1,
+        "M6510.device_start": 1,
+        "M6510.dir_w": 2,
+        "M6510.init": 1,
+        "M6510.init_port": 1,
+        "M6510.m6502_device::device_reset": 1,
+        "M6510.port_w": 260,
+        "M6510.set_pulls": 1,
+        "M6510.update_port": 263,
+        "MOS6522.device_reset": 6,
+        "MOS6522.device_start": 2,
+        "MOS6569.device_start": 1,
+        "PLS100.jed_get_fuse": 1928,
+        "QUICKLOAD.device_start": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 202,
+        "c1541_device_base.device_start": 1,
+        "c64_state.machine_start": 1
+      }
+    },
+    "2600": {
+      "cycles": {
+        "iec8:c1541:ucd5": 51870774,
+        "u7": 51105576
+      },
+      "rounds": 88096357,
+      "timers": 12243290,
+      "handlerCalls": 110627976,
+      "interpreted": 20637,
+      "streams": {
+        "iec8:c1541:uc4:0:525ssqd:flopsnd": {
+          "updates": 10400,
+          "samples": 2489797
+        },
+        "u18": {
+          "updates": 10737,
+          "samples": 2489797
+        }
+      },
+      "interpretedByName": {
+        "ALPS_3255190X.device_start": 1,
+        "C64H156.device_clock_changed": 1,
+        "C64H156.device_reset": 1,
+        "C64H156.device_start": 1,
+        "C64H156.ds_w": 8756,
+        "C64H156.stp_w": 8756,
+        "C64H156.yb_w": 3,
+        "FLOPPYSOUND.device_reset": 1,
+        "FLOPPYSOUND.device_start": 1,
+        "FLOPPYSOUND.register_for_save_states": 1,
+        "FLOPPYSOUND.stop_all": 1,
+        "FLOPPY_CONNECTOR.enable_sound": 2,
+        "FLOPPY_IMAGE.find_index_hole": 428,
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "M6510.device_reset": 1,
+        "M6510.device_start": 1,
+        "M6510.dir_w": 2,
+        "M6510.init": 1,
+        "M6510.init_port": 1,
+        "M6510.m6502_device::device_reset": 1,
+        "M6510.port_w": 260,
+        "M6510.set_pulls": 1,
+        "M6510.update_port": 263,
+        "MOS6522.device_reset": 6,
+        "MOS6522.device_start": 2,
+        "MOS6569.device_start": 1,
+        "PLS100.jed_get_fuse": 1928,
+        "QUICKLOAD.device_start": 1,
+        "VCS_CONTROL_PORT.device_start": 2,
+        "VCS_JOYSTICK.device_start": 2,
+        "VCS_JOYSTICK.vcs_joy_w": 202,
+        "c1541_device_base.device_start": 1,
+        "c64_state.machine_start": 1
+      }
+    }
+  }
+}

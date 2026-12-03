@@ -1,6 +1,6 @@
 // Re-enabled for issue #108, after issue #53 parked it as "low frame rate,
 // and a coin is never accepted". It now takes a coin, plays, and runs at
-// ~85 fps in the Node harness against a 30 fps floor.
+// ~85 fps in the Node harness against a 30 fps threshold.
 //
 // Verified against MAME 0.289 in attract mode with no input at all: our
 // frame 600 is 0 differing pixels out of 114688 against MAME's, once ours

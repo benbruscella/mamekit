@@ -1,0 +1,421 @@
+{
+  "contract": "simpsons",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 69643,
+        "maincpu": 58367
+      },
+      "rounds": 8755,
+      "timers": 4353,
+      "handlerCalls": 34,
+      "interpreted": 12559,
+      "streams": {
+        "k053260": {
+          "updates": 5,
+          "samples": 1087
+        },
+        "ymsnd": {
+          "updates": 4,
+          "samples": 1087
+        }
+      },
+      "interpretedByName": {
+        "EEPROM_ER5911_8BIT.device_reset": 1,
+        "EEPROM_ER5911_8BIT.device_start": 1,
+        "EEPROM_ER5911_8BIT.eeprom_base_device::device_start": 1,
+        "K052109.device_start": 1,
+        "K052109.get_tile_info": 6144,
+        "K052109.tileflip_reset": 2,
+        "K052109.vblank_callback": 2,
+        "K053246.device_reset": 1,
+        "K053246.device_start": 1,
+        "K053246.konami_decode_gfx": 1,
+        "K053246.set_config": 1,
+        "K053251.device_reset": 1,
+        "K053251.device_start": 1,
+        "K053260.device_clock_changed": 1,
+        "K053260.device_reset": 1,
+        "K053260.device_start": 1,
+        "KONAMI.device_reset": 1,
+        "KONAMI.device_start": 1,
+        "KONAMI.m6809_base_device::device_start": 1,
+        "KONAMI.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 4,
+        "YM2151.ymfm_sync_check_interrupts": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 1,
+        "simpsons_state.coin_counter_w": 1,
+        "simpsons_state.machine_reset": 1,
+        "simpsons_state.machine_start": 1,
+        "simpsons_state.screen_update": 1,
+        "simpsons_state.tile_callback": 6144,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "60": {
+      "cycles": {
+        "audiocpu": 3637963,
+        "maincpu": 3048959
+      },
+      "rounds": 474805,
+      "timers": 227432,
+      "handlerCalls": 261806,
+      "interpreted": 225724,
+      "streams": {
+        "k053260": {
+          "updates": 241,
+          "samples": 56842
+        },
+        "ymsnd": {
+          "updates": 240,
+          "samples": 56842
+        }
+      },
+      "interpretedByName": {
+        "EEPROM_ER5911_8BIT.device_reset": 1,
+        "EEPROM_ER5911_8BIT.device_start": 1,
+        "EEPROM_ER5911_8BIT.eeprom_base_device::device_start": 1,
+        "K052109.device_start": 1,
+        "K052109.get_tile_info": 34486,
+        "K052109.tileflip_reset": 3,
+        "K052109.vblank_callback": 120,
+        "K053246.device_reset": 1,
+        "K053246.device_start": 1,
+        "K053246.konami_decode_gfx": 1,
+        "K053246.set_config": 1,
+        "K053251.device_reset": 1,
+        "K053251.device_start": 1,
+        "K053260.device_clock_changed": 1,
+        "K053260.device_reset": 1,
+        "K053260.device_start": 1,
+        "KONAMI.device_reset": 1,
+        "KONAMI.device_start": 1,
+        "KONAMI.m6809_base_device::device_start": 1,
+        "KONAMI.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 156306,
+        "YM2151.ymfm_sync_check_interrupts": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 1,
+        "simpsons_state.coin_counter_w": 1,
+        "simpsons_state.machine_reset": 1,
+        "simpsons_state.machine_start": 1,
+        "simpsons_state.object_dma": 1,
+        "simpsons_state.screen_update": 60,
+        "simpsons_state.tile_callback": 34486,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "180": {
+      "cycles": {
+        "audiocpu": 10895562,
+        "maincpu": 9131519
+      },
+      "rounds": 1425283,
+      "timers": 681604,
+      "handlerCalls": 576311,
+      "interpreted": 430655,
+      "streams": {
+        "k053260": {
+          "updates": 951,
+          "samples": 170241
+        },
+        "ymsnd": {
+          "updates": 37953,
+          "samples": 170242
+        }
+      },
+      "interpretedByName": {
+        "EEPROM_ER5911_8BIT.device_reset": 1,
+        "EEPROM_ER5911_8BIT.device_start": 1,
+        "EEPROM_ER5911_8BIT.eeprom_base_device::device_start": 1,
+        "K052109.device_start": 1,
+        "K052109.get_tile_info": 60724,
+        "K052109.tileflip_reset": 3,
+        "K052109.vblank_callback": 360,
+        "K053246.device_reset": 1,
+        "K053246.device_start": 1,
+        "K053246.konami_decode_gfx": 1,
+        "K053246.set_config": 1,
+        "K053251.device_reset": 1,
+        "K053251.device_start": 1,
+        "K053260.device_clock_changed": 1,
+        "K053260.device_reset": 1,
+        "K053260.device_start": 1,
+        "KONAMI.device_reset": 1,
+        "KONAMI.device_start": 1,
+        "KONAMI.m6809_base_device::device_start": 1,
+        "KONAMI.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 305604,
+        "YM2151.ymfm_sync_check_interrupts": 1360,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 1440,
+        "simpsons_state.coin_counter_w": 1,
+        "simpsons_state.machine_reset": 1,
+        "simpsons_state.machine_start": 1,
+        "simpsons_state.object_dma": 1,
+        "simpsons_state.screen_update": 180,
+        "simpsons_state.tile_callback": 60724,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 18153161,
+        "maincpu": 15214079
+      },
+      "rounds": 2370000,
+      "timers": 1136337,
+      "handlerCalls": 740304,
+      "interpreted": 437142,
+      "streams": {
+        "k053260": {
+          "updates": 1932,
+          "samples": 283640
+        },
+        "ymsnd": {
+          "updates": 121414,
+          "samples": 283640
+        }
+      },
+      "interpretedByName": {
+        "EEPROM_ER5911_8BIT.device_reset": 1,
+        "EEPROM_ER5911_8BIT.device_start": 1,
+        "EEPROM_ER5911_8BIT.eeprom_base_device::device_start": 1,
+        "K052109.device_start": 1,
+        "K052109.get_tile_info": 60738,
+        "K052109.tileflip_reset": 3,
+        "K052109.vblank_callback": 600,
+        "K053246.device_reset": 1,
+        "K053246.device_start": 1,
+        "K053246.konami_decode_gfx": 1,
+        "K053246.set_config": 1,
+        "K053251.device_reset": 1,
+        "K053251.device_start": 1,
+        "K053260.device_clock_changed": 1,
+        "K053260.device_reset": 1,
+        "K053260.device_start": 1,
+        "KONAMI.device_reset": 1,
+        "KONAMI.device_start": 1,
+        "KONAMI.m6809_base_device::device_start": 1,
+        "KONAMI.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 305625,
+        "YM2151.ymfm_sync_check_interrupts": 4399,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 4479,
+        "simpsons_state.coin_counter_w": 1,
+        "simpsons_state.machine_reset": 1,
+        "simpsons_state.machine_start": 1,
+        "simpsons_state.object_dma": 1,
+        "simpsons_state.screen_update": 300,
+        "simpsons_state.tile_callback": 60738,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "600": {
+      "cycles": {
+        "audiocpu": 36297160,
+        "maincpu": 30420479
+      },
+      "rounds": 4756573,
+      "timers": 2273168,
+      "handlerCalls": 1177908,
+      "interpreted": 477389,
+      "streams": {
+        "k053260": {
+          "updates": 4406,
+          "samples": 567138
+        },
+        "ymsnd": {
+          "updates": 329971,
+          "samples": 567138
+        }
+      },
+      "interpretedByName": {
+        "EEPROM_ER5911_8BIT.device_reset": 1,
+        "EEPROM_ER5911_8BIT.device_start": 1,
+        "EEPROM_ER5911_8BIT.eeprom_base_device::device_start": 1,
+        "K052109.device_start": 1,
+        "K052109.get_tile_info": 72794,
+        "K052109.tileflip_reset": 3,
+        "K052109.vblank_callback": 1200,
+        "K053246.device_reset": 1,
+        "K053246.device_start": 1,
+        "K053246.konami_decode_gfx": 1,
+        "K053246.set_config": 1,
+        "K053251.device_reset": 1,
+        "K053251.device_start": 1,
+        "K053260.device_clock_changed": 1,
+        "K053260.device_reset": 1,
+        "K053260.device_start": 1,
+        "KONAMI.device_reset": 1,
+        "KONAMI.device_start": 1,
+        "KONAMI.m6809_base_device::device_start": 1,
+        "KONAMI.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 305674,
+        "YM2151.ymfm_sync_check_interrupts": 11992,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 12072,
+        "simpsons_state.coin_counter_w": 1,
+        "simpsons_state.machine_reset": 1,
+        "simpsons_state.machine_start": 1,
+        "simpsons_state.object_dma": 1,
+        "simpsons_state.screen_update": 600,
+        "simpsons_state.tile_callback": 72794,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "900": {
+      "cycles": {
+        "audiocpu": 54441156,
+        "maincpu": 45626879
+      },
+      "rounds": 7135487,
+      "timers": 3409997,
+      "handlerCalls": 1612270,
+      "interpreted": 544343,
+      "streams": {
+        "k053260": {
+          "updates": 15989,
+          "samples": 850637
+        },
+        "ymsnd": {
+          "updates": 499022,
+          "samples": 850637
+        }
+      },
+      "interpretedByName": {
+        "EEPROM_ER5911_8BIT.device_reset": 1,
+        "EEPROM_ER5911_8BIT.device_start": 1,
+        "EEPROM_ER5911_8BIT.eeprom_base_device::device_start": 1,
+        "K052109.device_start": 1,
+        "K052109.get_tile_info": 96306,
+        "K052109.tileflip_reset": 4,
+        "K052109.vblank_callback": 1800,
+        "K053246.device_reset": 1,
+        "K053246.device_start": 1,
+        "K053246.konami_decode_gfx": 1,
+        "K053246.set_config": 1,
+        "K053251.device_reset": 1,
+        "K053251.device_start": 1,
+        "K053260.device_clock_changed": 1,
+        "K053260.device_reset": 1,
+        "K053260.device_start": 1,
+        "KONAMI.device_reset": 1,
+        "KONAMI.device_start": 1,
+        "KONAMI.m6809_base_device::device_start": 1,
+        "KONAMI.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 306996,
+        "YM2151.ymfm_sync_check_interrupts": 19577,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 19660,
+        "simpsons_state.coin_counter_w": 2,
+        "simpsons_state.machine_reset": 1,
+        "simpsons_state.machine_start": 1,
+        "simpsons_state.object_dma": 286,
+        "simpsons_state.screen_update": 900,
+        "simpsons_state.sprite_callback": 2248,
+        "simpsons_state.tile_callback": 96306,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "1200": {
+      "cycles": {
+        "audiocpu": 72585155,
+        "maincpu": 60833279
+      },
+      "rounds": 9521426,
+      "timers": 4546794,
+      "handlerCalls": 1898682,
+      "interpreted": 651793,
+      "streams": {
+        "k053260": {
+          "updates": 21688,
+          "samples": 1134134
+        },
+        "ymsnd": {
+          "updates": 613878,
+          "samples": 1134136
+        }
+      },
+      "interpretedByName": {
+        "EEPROM_ER5911_8BIT.device_reset": 1,
+        "EEPROM_ER5911_8BIT.device_start": 1,
+        "EEPROM_ER5911_8BIT.eeprom_base_device::device_start": 1,
+        "K052109.device_start": 1,
+        "K052109.get_tile_info": 139935,
+        "K052109.tileflip_reset": 4,
+        "K052109.vblank_callback": 2400,
+        "K053246.device_reset": 1,
+        "K053246.device_start": 1,
+        "K053246.konami_decode_gfx": 1,
+        "K053246.set_config": 1,
+        "K053251.device_reset": 1,
+        "K053251.device_start": 1,
+        "K053260.device_clock_changed": 1,
+        "K053260.device_reset": 1,
+        "K053260.device_start": 1,
+        "KONAMI.device_pre_save": 1,
+        "KONAMI.device_reset": 1,
+        "KONAMI.device_start": 1,
+        "KONAMI.m6809_base_device::device_start": 1,
+        "KONAMI.reset_state": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_r": 307286,
+        "YM2151.ymfm_sync_check_interrupts": 27040,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "opm_registers.operator_map": 1,
+        "opm_registers.write": 29561,
+        "simpsons_state.coin_counter_w": 2,
+        "simpsons_state.machine_reset": 1,
+        "simpsons_state.machine_start": 1,
+        "simpsons_state.object_dma": 576,
+        "simpsons_state.screen_update": 1200,
+        "simpsons_state.sprite_callback": 3362,
+        "simpsons_state.tile_callback": 139935,
+        "ymfm_saved_state.save": 464
+      }
+    }
+  }
+}

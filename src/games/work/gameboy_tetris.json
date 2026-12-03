@@ -1,0 +1,306 @@
+{
+  "contract": "gameboy:tetris",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 70224
+      },
+      "rounds": 1099,
+      "timers": 1097,
+      "handlerCalls": 15049,
+      "interpreted": 26,
+      "streams": {
+        "apu": {
+          "updates": 804,
+          "samples": 804
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_STD.check_ram": 1,
+        "GB_ROM_STD.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_STD.device_start": 1,
+        "GB_ROM_STD.install_non_power_of_two__6": 1,
+        "GB_ROM_STD.install_ram": 1,
+        "GB_ROM_STD.load": 1,
+        "GB_ROM_STD.megaduck_flat_device::load": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 4213444
+      },
+      "rounds": 111877,
+      "timers": 109404,
+      "handlerCalls": 918996,
+      "interpreted": 26,
+      "streams": {
+        "apu": {
+          "updates": 48219,
+          "samples": 48219
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_STD.check_ram": 1,
+        "GB_ROM_STD.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_STD.device_start": 1,
+        "GB_ROM_STD.install_non_power_of_two__6": 1,
+        "GB_ROM_STD.install_ram": 1,
+        "GB_ROM_STD.load": 1,
+        "GB_ROM_STD.megaduck_flat_device::load": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 21067204
+      },
+      "rounds": 571677,
+      "timers": 558756,
+      "handlerCalls": 4606995,
+      "interpreted": 26,
+      "streams": {
+        "apu": {
+          "updates": 241095,
+          "samples": 241095
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_STD.check_ram": 1,
+        "GB_ROM_STD.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_STD.device_start": 1,
+        "GB_ROM_STD.install_non_power_of_two__6": 1,
+        "GB_ROM_STD.install_ram": 1,
+        "GB_ROM_STD.load": 1,
+        "GB_ROM_STD.megaduck_flat_device::load": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 42134400
+      },
+      "rounds": 1144168,
+      "timers": 1143176,
+      "handlerCalls": 8420285,
+      "interpreted": 26,
+      "streams": {
+        "apu": {
+          "updates": 482190,
+          "samples": 482190
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_STD.check_ram": 1,
+        "GB_ROM_STD.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_STD.device_start": 1,
+        "GB_ROM_STD.install_non_power_of_two__6": 1,
+        "GB_ROM_STD.install_ram": 1,
+        "GB_ROM_STD.load": 1,
+        "GB_ROM_STD.megaduck_flat_device::load": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "1000": {
+      "cycles": {
+        "maincpu": 70224004
+      },
+      "rounds": 1914249,
+      "timers": 1933866,
+      "handlerCalls": 13372316,
+      "interpreted": 26,
+      "streams": {
+        "apu": {
+          "updates": 803650,
+          "samples": 803650
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_STD.check_ram": 1,
+        "GB_ROM_STD.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_STD.device_start": 1,
+        "GB_ROM_STD.install_non_power_of_two__6": 1,
+        "GB_ROM_STD.install_ram": 1,
+        "GB_ROM_STD.load": 1,
+        "GB_ROM_STD.megaduck_flat_device::load": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "1400": {
+      "cycles": {
+        "maincpu": 98313600
+      },
+      "rounds": 2691374,
+      "timers": 2723325,
+      "handlerCalls": 18326402,
+      "interpreted": 26,
+      "streams": {
+        "apu": {
+          "updates": 1125110,
+          "samples": 1125110
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_STD.check_ram": 1,
+        "GB_ROM_STD.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_STD.device_start": 1,
+        "GB_ROM_STD.install_non_power_of_two__6": 1,
+        "GB_ROM_STD.install_ram": 1,
+        "GB_ROM_STD.load": 1,
+        "GB_ROM_STD.megaduck_flat_device::load": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    },
+    "1800": {
+      "cycles": {
+        "maincpu": 126403204
+      },
+      "rounds": 3478289,
+      "timers": 3517425,
+      "handlerCalls": 23253643,
+      "interpreted": 26,
+      "streams": {
+        "apu": {
+          "updates": 1446570,
+          "samples": 1446570
+        }
+      },
+      "interpretedByName": {
+        "DMG_APU.device_clock_changed": 1,
+        "DMG_APU.device_reset": 1,
+        "DMG_APU.device_start": 1,
+        "DMG_PPU.common_reset": 1,
+        "DMG_PPU.common_start": 1,
+        "DMG_PPU.device_reset": 1,
+        "DMG_PPU.device_start": 1,
+        "GB_CART_SLOT.call_load": 1,
+        "GB_CART_SLOT.device_reset_after_children": 1,
+        "GB_CART_SLOT.device_start": 1,
+        "GB_CART_SLOT.get_default_card_software": 1,
+        "GB_ROM_STD.check_ram": 1,
+        "GB_ROM_STD.device_generic_cart_interface::install_non_power_of_two": 1,
+        "GB_ROM_STD.device_start": 1,
+        "GB_ROM_STD.install_non_power_of_two__6": 1,
+        "GB_ROM_STD.install_ram": 1,
+        "GB_ROM_STD.load": 1,
+        "GB_ROM_STD.megaduck_flat_device::load": 1,
+        "LR35902.device_reset": 1,
+        "LR35902.device_start": 1,
+        "base_state.machine_reset": 1,
+        "base_state.machine_reset__base": 1,
+        "base_state.machine_start": 1,
+        "base_state.machine_start__base": 1,
+        "gb_state.machine_reset": 1,
+        "gb_state.machine_start": 1
+      }
+    }
+  }
+}

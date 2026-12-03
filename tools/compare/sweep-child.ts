@@ -11,6 +11,9 @@ import { writeFileSync } from 'node:fs';
 import { runGameAcceptance } from '../../src/games/acceptance-harness.ts';
 import { loadGenerationGameContracts } from '../../src/games/contracts.ts';
 import type { SweepRun } from './sweep-plan.ts';
+import { readContractWork } from '../../src/games/work-counts.ts';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const [key, out] = process.argv.slice(2);
 if (!key || !out) {
@@ -25,6 +28,8 @@ if (!contract) {
   run.error = `no contract ${key}`;
 } else {
   if (contract.golden) run.golden = contract.golden;
+  const recordedWork = readContractWork(resolve(fileURLToPath(import.meta.url), '../../..'), key);
+  if (recordedWork) run.recordedWork = recordedWork;
   try {
     run.result = await runGameAcceptance(contract, undefined, {
       recording: true,

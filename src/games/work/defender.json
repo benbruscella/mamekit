@@ -1,0 +1,450 @@
+{
+  "contract": "defender",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 16640,
+        "soundcpu": 14890
+      },
+      "rounds": 340,
+      "timers": 11,
+      "handlerCalls": 60,
+      "interpreted": 33,
+      "streams": {
+        "dac": {
+          "updates": 36,
+          "samples": 25536
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 2,
+        "williams_state.deferred_snd_cmd_w_2": 1,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 9,
+        "williams_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 998404,
+        "soundcpu": 893455
+      },
+      "rounds": 20127,
+      "timers": 660,
+      "handlerCalls": 3335,
+      "interpreted": 682,
+      "streams": {
+        "dac": {
+          "updates": 3395,
+          "samples": 1533536
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 120,
+        "williams_state.deferred_snd_cmd_w_2": 1,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 540,
+        "williams_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 2995200,
+        "soundcpu": 2680365
+      },
+      "rounds": 60060,
+      "timers": 1980,
+      "handlerCalls": 11453,
+      "interpreted": 2002,
+      "streams": {
+        "dac": {
+          "updates": 11710,
+          "samples": 4600608
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 360,
+        "williams_state.deferred_snd_cmd_w_2": 1,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 1620,
+        "williams_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 4992000,
+        "soundcpu": 4467277
+      },
+      "rounds": 99126,
+      "timers": 3300,
+      "handlerCalls": 11725,
+      "interpreted": 3322,
+      "streams": {
+        "dac": {
+          "updates": 12190,
+          "samples": 7667712
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 600,
+        "williams_state.deferred_snd_cmd_w_2": 1,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 2700,
+        "williams_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 9984000,
+        "soundcpu": 8934551
+      },
+      "rounds": 198032,
+      "timers": 6600,
+      "handlerCalls": 40974,
+      "interpreted": 6627,
+      "streams": {
+        "dac": {
+          "updates": 17976,
+          "samples": 15335392
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 1200,
+        "williams_state.deferred_snd_cmd_w_2": 6,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 5400,
+        "williams_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 14976000,
+        "soundcpu": 13401830
+      },
+      "rounds": 301385,
+      "timers": 9900,
+      "handlerCalls": 68200,
+      "interpreted": 9931,
+      "streams": {
+        "dac": {
+          "updates": 44991,
+          "samples": 23003136
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 1800,
+        "williams_state.deferred_snd_cmd_w_2": 10,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 8100,
+        "williams_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 19968000,
+        "soundcpu": 17869105
+      },
+      "rounds": 403133,
+      "timers": 13200,
+      "handlerCalls": 110220,
+      "interpreted": 13235,
+      "streams": {
+        "dac": {
+          "updates": 104720,
+          "samples": 30670848
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 2400,
+        "williams_state.deferred_snd_cmd_w_2": 14,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 10800,
+        "williams_state.video_start": 1
+      }
+    },
+    "1600": {
+      "cycles": {
+        "maincpu": 26624000,
+        "soundcpu": 23825474
+      },
+      "rounds": 535900,
+      "timers": 17600,
+      "handlerCalls": 127126,
+      "interpreted": 17635,
+      "streams": {
+        "dac": {
+          "updates": 108232,
+          "samples": 40894464
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 3200,
+        "williams_state.deferred_snd_cmd_w_2": 14,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 14400,
+        "williams_state.video_start": 1
+      }
+    },
+    "1700": {
+      "cycles": {
+        "maincpu": 28288000,
+        "soundcpu": 25314564
+      },
+      "rounds": 570002,
+      "timers": 18700,
+      "handlerCalls": 137513,
+      "interpreted": 18741,
+      "streams": {
+        "dac": {
+          "updates": 120981,
+          "samples": 43450368
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 3400,
+        "williams_state.deferred_snd_cmd_w_2": 20,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 15300,
+        "williams_state.video_start": 1
+      }
+    },
+    "1880": {
+      "cycles": {
+        "maincpu": 31283200,
+        "soundcpu": 27994928
+      },
+      "rounds": 629823,
+      "timers": 20680,
+      "handlerCalls": 148162,
+      "interpreted": 20725,
+      "streams": {
+        "dac": {
+          "updates": 128958,
+          "samples": 48050976
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 3760,
+        "williams_state.deferred_snd_cmd_w_2": 24,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 16920,
+        "williams_state.video_start": 1
+      }
+    },
+    "1980": {
+      "cycles": {
+        "maincpu": 32947200,
+        "soundcpu": 29484021
+      },
+      "rounds": 664693,
+      "timers": 21780,
+      "handlerCalls": 161644,
+      "interpreted": 21833,
+      "streams": {
+        "dac": {
+          "updates": 147580,
+          "samples": 50606880
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 3960,
+        "williams_state.deferred_snd_cmd_w_2": 32,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 17820,
+        "williams_state.video_start": 1
+      }
+    },
+    "2100": {
+      "cycles": {
+        "maincpu": 34944000,
+        "soundcpu": 31270934
+      },
+      "rounds": 706020,
+      "timers": 23100,
+      "handlerCalls": 172155,
+      "interpreted": 23202,
+      "streams": {
+        "dac": {
+          "updates": 158292,
+          "samples": 53673984
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 2,
+        "M6808.device_reset": 1,
+        "M6808.device_start": 1,
+        "M6808.ram_map": 1,
+        "MC6809E.device_pre_save": 1,
+        "MC6809E.device_reset": 1,
+        "MC6809E.device_start": 1,
+        "MC6809E.reset_state": 1,
+        "PIA6821.device_reset": 3,
+        "PIA6821.device_start": 3,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "defender_state.machine_reset": 1,
+        "defender_state.machine_start": 1,
+        "williams_state.count240_callback": 4200,
+        "williams_state.deferred_snd_cmd_w_2": 80,
+        "williams_state.machine_reset": 1,
+        "williams_state.machine_reset__base": 1,
+        "williams_state.va11_callback": 18900,
+        "williams_state.video_start": 1
+      }
+    }
+  }
+}

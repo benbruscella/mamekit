@@ -281,18 +281,18 @@ jobs:
 
   acceptance:
     # Real-ROM contracts are split across runners rather than run as one
-    # half-hour job. The split has to be across machines: every contract
-    # asserts an emulated-fps floor measured against wall clock, so contracts
-    # sharing a runner's cores would drag each other under their floors and
-    # fail for load rather than for behaviour.
+    # half-hour job. The split is across machines: every contract measures
+    # its emulated fps against wall clock, and contracts sharing a runner's
+    # cores would drag each other down. fps only warns (#314): a contract
+    # below its threshold writes a warning annotation and a job-summary line,
+    # and the deterministic work count is the speed gate.
     name: ROM-backed accepted contracts ${{ matrix.shard }}/16
-    # arm64 is the requirement, not macOS: CPS1 clears its exact 50 fps
-    # contract on an arm64 core while the x64 hosted VM measured 45.1-49.4 fps.
-    # Keep the contract strict by selecting capacity, not lowering it. macOS
-    # used to be the only hosted arm64; Linux arm64 is now offered too, has
-    # four cores to the macOS VM's three, and counts against the standard
-    # concurrent-job pool rather than the five-job macOS one, so all the
-    # shards run at once instead of in waves.
+    # arm64, not macOS: CPS1 clears its 50 fps threshold on an arm64 core
+    # while the x64 hosted VM measured 45.1-49.4 fps. macOS used to be the
+    # only hosted arm64; Linux arm64 is now offered too, has four cores to the
+    # macOS VM's three, and counts against the standard concurrent-job pool
+    # rather than the five-job macOS one, so all the shards run at once
+    # instead of in waves.
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
     needs: generate
@@ -397,6 +397,43 @@ jobs:
           name: rom-candidate-report
           path: .cache/candidate-report.json
           if-no-files-found: warn
+
+  perf-probe:
+    # Whether the hosted arm64 runners expose hardware performance counters
+    # (#314). Retired instructions (`perf stat -e instructions:u`) hold to
+    # about 1% run to run where wall clock varies by tens of percent, so if
+    # they are readable they can be reported per contract beside fps. They
+    # differ by architecture and Node version, so they could only ever be
+    # reported, never gated: the gate is the deterministic work count. This
+    # job gates nothing and reports what it found in its summary.
+    name: Hardware counter probe
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - name: Probe perf_event
+        run: |
+          {
+            echo "### Hardware counter probe"
+            echo
+            echo "- kernel: $(uname -r), $(uname -m)"
+            echo "- perf_event_paranoid: $(cat /proc/sys/kernel/perf_event_paranoid 2>/dev/null || echo unreadable)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq linux-tools-common "linux-tools-$(uname -r)" >/dev/null 2>&1 \
+            || sudo apt-get install -y -qq linux-tools-generic >/dev/null 2>&1 || true
+          PERF=$(ls /usr/lib/linux-tools/*/perf 2>/dev/null | head -1)
+          PERF=${PERF:-$(command -v perf || true)}
+          if [ -z "$PERF" ]; then
+            echo "- perf: could not be installed" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          for run in 1 2 3; do
+            out=$("$PERF" stat -x, -e instructions:u -- node -e 'let x = 0; for (let i = 0; i < 5e7; i++) x += i % 7; console.log(x)' 2>&1 >/dev/null | tail -1)
+            echo "- run $run (as user): \`$out\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+          out=$(sudo "$PERF" stat -x, -e instructions:u -- node -e 'let x = 0; for (let i = 0; i < 5e7; i++) x += i % 7' 2>&1 | tail -1)
+          echo "- as root: \`$out\`" >> "$GITHUB_STEP_SUMMARY"
 
   acceptance-gate:
     # Branch protection requires a check with this exact name. Sharding the

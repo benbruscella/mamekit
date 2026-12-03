@@ -1,0 +1,209 @@
+{
+  "contract": "gberet",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 50689
+      },
+      "rounds": 10,
+      "timers": 6,
+      "handlerCalls": 1729,
+      "interpreted": 14,
+      "streams": {
+        "snsnd": {
+          "updates": 10,
+          "samples": 12672
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "K005849.device_reset": 1,
+        "K005849.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 3,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "gberet_base_state.video_start": 1,
+        "gberet_state.coin_counter_w": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 3041279
+      },
+      "rounds": 1685,
+      "timers": 1007,
+      "handlerCalls": 20653,
+      "interpreted": 98,
+      "streams": {
+        "snsnd": {
+          "updates": 187,
+          "samples": 760304
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "K005849.device_reset": 1,
+        "K005849.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 87,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "gberet_base_state.video_start": 1,
+        "gberet_state.coin_counter_w": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 9123839
+      },
+      "rounds": 5353,
+      "timers": 3047,
+      "handlerCalls": 25414,
+      "interpreted": 216,
+      "streams": {
+        "snsnd": {
+          "updates": 548,
+          "samples": 2280944
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "K005849.device_reset": 1,
+        "K005849.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 205,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "gberet_base_state.video_start": 1,
+        "gberet_state.coin_counter_w": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 15206399
+      },
+      "rounds": 9053,
+      "timers": 5087,
+      "handlerCalls": 33550,
+      "interpreted": 416,
+      "streams": {
+        "snsnd": {
+          "updates": 908,
+          "samples": 3801584
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "K005849.device_reset": 1,
+        "K005849.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 405,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "gberet_base_state.video_start": 1,
+        "gberet_state.coin_counter_w": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 30412800
+      },
+      "rounds": 19205,
+      "timers": 10199,
+      "handlerCalls": 62327,
+      "interpreted": 2757,
+      "streams": {
+        "snsnd": {
+          "updates": 1833,
+          "samples": 7603184
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "K005849.device_reset": 1,
+        "K005849.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 2641,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "gberet_base_state.video_start": 1,
+        "gberet_state.coin_counter_w": 106
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 45619200
+      },
+      "rounds": 30864,
+      "timers": 15844,
+      "handlerCalls": 88119,
+      "interpreted": 3083,
+      "streams": {
+        "snsnd": {
+          "updates": 3822,
+          "samples": 11404784
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "K005849.device_reset": 1,
+        "K005849.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 2824,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "gberet_base_state.video_start": 1,
+        "gberet_state.coin_counter_w": 249
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 60825601
+      },
+      "rounds": 43285,
+      "timers": 21833,
+      "handlerCalls": 103716,
+      "interpreted": 3384,
+      "streams": {
+        "snsnd": {
+          "updates": 6502,
+          "samples": 15206400
+        }
+      },
+      "interpretedByName": {
+        "INPUT_MERGER_ANY_HIGH.device_start": 1,
+        "K005849.device_reset": 1,
+        "K005849.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 2974,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "gberet_base_state.video_start": 1,
+        "gberet_state.coin_counter_w": 399
+      }
+    }
+  }
+}

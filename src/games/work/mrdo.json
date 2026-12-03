@@ -1,0 +1,202 @@
+{
+  "contract": "mrdo",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 68398
+      },
+      "rounds": 4,
+      "timers": 2,
+      "handlerCalls": 2,
+      "interpreted": 7,
+      "streams": {
+        "sn1": {
+          "updates": 1,
+          "samples": 34166
+        },
+        "sn2": {
+          "updates": 1,
+          "samples": 34166
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "mrdo_state.machine_reset": 1,
+        "mrdo_state.machine_start": 1,
+        "mrdo_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 4103882
+      },
+      "rounds": 1078,
+      "timers": 525,
+      "handlerCalls": 5703,
+      "interpreted": 7,
+      "streams": {
+        "sn1": {
+          "updates": 541,
+          "samples": 2051921
+        },
+        "sn2": {
+          "updates": 539,
+          "samples": 2051921
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "mrdo_state.machine_reset": 1,
+        "mrdo_state.machine_start": 1,
+        "mrdo_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 12311647
+      },
+      "rounds": 3282,
+      "timers": 1605,
+      "handlerCalls": 7353,
+      "interpreted": 7,
+      "streams": {
+        "sn1": {
+          "updates": 1637,
+          "samples": 6155808
+        },
+        "sn2": {
+          "updates": 1637,
+          "samples": 6155808
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "mrdo_state.machine_reset": 1,
+        "mrdo_state.machine_start": 1,
+        "mrdo_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 20519412
+      },
+      "rounds": 5499,
+      "timers": 2685,
+      "handlerCalls": 9003,
+      "interpreted": 7,
+      "streams": {
+        "sn1": {
+          "updates": 2741,
+          "samples": 10259694
+        },
+        "sn2": {
+          "updates": 2738,
+          "samples": 10259694
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "mrdo_state.machine_reset": 1,
+        "mrdo_state.machine_start": 1,
+        "mrdo_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 41038825
+      },
+      "rounds": 12696,
+      "timers": 5353,
+      "handlerCalls": 25464,
+      "interpreted": 7,
+      "streams": {
+        "sn1": {
+          "updates": 6607,
+          "samples": 20519389
+        },
+        "sn2": {
+          "updates": 6156,
+          "samples": 20519389
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "mrdo_state.machine_reset": 1,
+        "mrdo_state.machine_start": 1,
+        "mrdo_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 61558236
+      },
+      "rounds": 19764,
+      "timers": 8053,
+      "handlerCalls": 31162,
+      "interpreted": 7,
+      "streams": {
+        "sn1": {
+          "updates": 10239,
+          "samples": 30779084
+        },
+        "sn2": {
+          "updates": 9799,
+          "samples": 30779084
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "mrdo_state.machine_reset": 1,
+        "mrdo_state.machine_start": 1,
+        "mrdo_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 82077648
+      },
+      "rounds": 27157,
+      "timers": 10753,
+      "handlerCalls": 36861,
+      "interpreted": 8,
+      "streams": {
+        "sn1": {
+          "updates": 14095,
+          "samples": 41038821
+        },
+        "sn2": {
+          "updates": 13556,
+          "samples": 41038821
+        }
+      },
+      "interpretedByName": {
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "mrdo_state.machine_reset": 1,
+        "mrdo_state.machine_start": 1,
+        "mrdo_state.video_start": 1
+      }
+    }
+  }
+}

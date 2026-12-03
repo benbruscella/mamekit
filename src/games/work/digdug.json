@@ -1,0 +1,363 @@
+{
+  "contract": "digdug",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 50687,
+        "sub": 50687,
+        "sub2": 50687
+      },
+      "rounds": 113,
+      "timers": 2,
+      "handlerCalls": 1136,
+      "interpreted": 609,
+      "streams": {
+        "namco": {
+          "updates": 4,
+          "samples": 3164
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 3,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "MB8843.device_reset": 4,
+        "MB8843.device_start": 2,
+        "MB8843.program_10bit": 2,
+        "NAMCO_06XX.device_reset": 1,
+        "NAMCO_06XX.device_start": 1,
+        "NAMCO_06XX.set_nmi": 2,
+        "NAMCO_51XX.device_start": 1,
+        "NAMCO_53XX.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 561,
+        "Z80.device_reset": 5,
+        "Z80.device_start": 3,
+        "Z80.interface_post_reset": 5,
+        "Z80.set_service_attention_5_0": 5,
+        "digdug_state.machine_start": 1,
+        "digdug_state.video_start": 1,
+        "galaga_state.machine_reset": 1,
+        "galaga_state.machine_start": 1,
+        "galaga_state.machine_start__base": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 15206399,
+        "sub": 15206399,
+        "sub2": 15206399
+      },
+      "rounds": 32600,
+      "timers": 1796,
+      "handlerCalls": 177730,
+      "interpreted": 160315,
+      "streams": {
+        "namco": {
+          "updates": 1200,
+          "samples": 950396
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 3,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "MB8843.device_reset": 4,
+        "MB8843.device_start": 2,
+        "MB8843.program_10bit": 2,
+        "NAMCO_06XX.device_reset": 1,
+        "NAMCO_06XX.device_start": 1,
+        "NAMCO_06XX.set_nmi": 2,
+        "NAMCO_51XX.device_start": 1,
+        "NAMCO_53XX.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 160267,
+        "Z80.device_reset": 5,
+        "Z80.device_start": 3,
+        "Z80.interface_post_reset": 5,
+        "Z80.set_service_attention_5_0": 5,
+        "digdug_state.machine_start": 1,
+        "digdug_state.video_start": 1,
+        "galaga_state.machine_reset": 1,
+        "galaga_state.machine_start": 1,
+        "galaga_state.machine_start__base": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 30412799,
+        "sub": 30412800,
+        "sub2": 30412799
+      },
+      "rounds": 76005,
+      "timers": 7901,
+      "handlerCalls": 221635,
+      "interpreted": 189778,
+      "streams": {
+        "namco": {
+          "updates": 2400,
+          "samples": 1900796
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 418,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "MB8843.device_reset": 4,
+        "MB8843.device_start": 2,
+        "MB8843.program_10bit": 2,
+        "NAMCO_06XX.device_reset": 1,
+        "NAMCO_06XX.device_start": 1,
+        "NAMCO_06XX.set_nmi": 4408,
+        "NAMCO_51XX.device_start": 1,
+        "NAMCO_53XX.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 184909,
+        "Z80.device_reset": 5,
+        "Z80.device_start": 3,
+        "Z80.interface_post_reset": 5,
+        "Z80.set_service_attention_5_0": 5,
+        "digdug_state.machine_start": 1,
+        "digdug_state.video_start": 1,
+        "galaga_state.machine_reset": 1,
+        "galaga_state.machine_start": 1,
+        "galaga_state.machine_start__base": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 60825599,
+        "sub": 60825599,
+        "sub2": 60825599
+      },
+      "rounds": 160216,
+      "timers": 17934,
+      "handlerCalls": 323225,
+      "interpreted": 256074,
+      "streams": {
+        "namco": {
+          "updates": 4800,
+          "samples": 3801596
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 640,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "MB8843.device_reset": 4,
+        "MB8843.device_start": 2,
+        "MB8843.program_10bit": 2,
+        "NAMCO_06XX.device_reset": 1,
+        "NAMCO_06XX.device_start": 1,
+        "NAMCO_06XX.set_nmi": 13016,
+        "NAMCO_51XX.device_start": 1,
+        "NAMCO_53XX.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 241846,
+        "Z80.device_reset": 5,
+        "Z80.device_start": 3,
+        "Z80.interface_post_reset": 5,
+        "Z80.set_service_attention_5_0": 5,
+        "digdug_state.machine_start": 1,
+        "digdug_state.video_start": 1,
+        "galaga_state.machine_reset": 1,
+        "galaga_state.machine_start": 1,
+        "galaga_state.machine_start__base": 1,
+        "galaga_state.out": 529
+      }
+    },
+    "1800": {
+      "cycles": {
+        "maincpu": 91238400,
+        "sub": 91238400,
+        "sub2": 91238400
+      },
+      "rounds": 245717,
+      "timers": 28389,
+      "handlerCalls": 369078,
+      "interpreted": 267129,
+      "streams": {
+        "namco": {
+          "updates": 7200,
+          "samples": 5702396
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 640,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "MB8843.device_reset": 4,
+        "MB8843.device_start": 2,
+        "MB8843.program_10bit": 2,
+        "NAMCO_06XX.device_reset": 1,
+        "NAMCO_06XX.device_start": 1,
+        "NAMCO_06XX.set_nmi": 22202,
+        "NAMCO_51XX.device_start": 1,
+        "NAMCO_53XX.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 243115,
+        "Z80.device_reset": 5,
+        "Z80.device_start": 3,
+        "Z80.interface_post_reset": 5,
+        "Z80.set_service_attention_5_0": 5,
+        "digdug_state.machine_start": 1,
+        "digdug_state.video_start": 1,
+        "galaga_state.machine_reset": 1,
+        "galaga_state.machine_start": 1,
+        "galaga_state.machine_start__base": 1,
+        "galaga_state.out": 1129
+      }
+    },
+    "2000": {
+      "cycles": {
+        "maincpu": 101376000,
+        "sub": 101375999,
+        "sub2": 101375999
+      },
+      "rounds": 273245,
+      "timers": 31532,
+      "handlerCalls": 431888,
+      "interpreted": 310948,
+      "streams": {
+        "namco": {
+          "updates": 8812,
+          "samples": 6335996
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 640,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "MB8843.device_reset": 4,
+        "MB8843.device_start": 2,
+        "MB8843.program_10bit": 2,
+        "NAMCO_06XX.device_reset": 1,
+        "NAMCO_06XX.device_start": 1,
+        "NAMCO_06XX.set_nmi": 24783,
+        "NAMCO_51XX.device_start": 1,
+        "NAMCO_53XX.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 284153,
+        "Z80.device_reset": 5,
+        "Z80.device_start": 3,
+        "Z80.interface_post_reset": 5,
+        "Z80.set_service_attention_5_0": 5,
+        "digdug_state.machine_start": 1,
+        "digdug_state.video_start": 1,
+        "galaga_state.machine_reset": 1,
+        "galaga_state.machine_start": 1,
+        "galaga_state.machine_start__base": 1,
+        "galaga_state.out": 1329
+      }
+    },
+    "2200": {
+      "cycles": {
+        "maincpu": 111513599,
+        "sub": 111513600,
+        "sub2": 111513599
+      },
+      "rounds": 301981,
+      "timers": 35132,
+      "handlerCalls": 455331,
+      "interpreted": 320348,
+      "streams": {
+        "namco": {
+          "updates": 11012,
+          "samples": 6969596
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 640,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "MB8843.device_reset": 4,
+        "MB8843.device_start": 2,
+        "MB8843.program_10bit": 2,
+        "NAMCO_06XX.device_reset": 1,
+        "NAMCO_06XX.device_start": 1,
+        "NAMCO_06XX.set_nmi": 27983,
+        "NAMCO_51XX.device_start": 1,
+        "NAMCO_53XX.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 290153,
+        "Z80.device_reset": 5,
+        "Z80.device_start": 3,
+        "Z80.interface_post_reset": 5,
+        "Z80.set_service_attention_5_0": 5,
+        "digdug_state.machine_start": 1,
+        "digdug_state.video_start": 1,
+        "galaga_state.machine_reset": 1,
+        "galaga_state.machine_start": 1,
+        "galaga_state.machine_start__base": 1,
+        "galaga_state.out": 1529
+      }
+    },
+    "2400": {
+      "cycles": {
+        "maincpu": 121651199,
+        "sub": 121651201,
+        "sub2": 121651200
+      },
+      "rounds": 330680,
+      "timers": 38732,
+      "handlerCalls": 479284,
+      "interpreted": 329751,
+      "streams": {
+        "namco": {
+          "updates": 12111,
+          "samples": 7603196
+        }
+      },
+      "interpretedByName": {
+        "ER2055.device_start": 1,
+        "ER2055.set_control": 640,
+        "LS259.device_reset": 2,
+        "LS259.device_start": 2,
+        "MB8843.device_reset": 4,
+        "MB8843.device_start": 2,
+        "MB8843.program_10bit": 2,
+        "NAMCO_06XX.device_reset": 1,
+        "NAMCO_06XX.device_start": 1,
+        "NAMCO_06XX.set_nmi": 31183,
+        "NAMCO_51XX.device_start": 1,
+        "NAMCO_53XX.device_start": 1,
+        "NAMCO_WSG.namco_audio_device::device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.reset_w": 296153,
+        "Z80.device_pre_save": 3,
+        "Z80.device_reset": 5,
+        "Z80.device_start": 3,
+        "Z80.interface_post_reset": 5,
+        "Z80.set_service_attention_5_0": 5,
+        "digdug_state.machine_start": 1,
+        "digdug_state.video_start": 1,
+        "galaga_state.machine_reset": 1,
+        "galaga_state.machine_start": 1,
+        "galaga_state.machine_start__base": 1,
+        "galaga_state.out": 1729
+      }
+    }
+  }
+}

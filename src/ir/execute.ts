@@ -21,6 +21,7 @@ import type {
   GeneratedStateMember,
 } from './board.ts';
 import { HOST_INPUT_LINES } from './board.ts';
+import { countInterpreted } from './work-count.ts';
 
 /**
  * Where a struct's declared field widths hang, for the interpreter to narrow
@@ -831,6 +832,7 @@ export function executeGeneratedMachineProgram(
     );
     return value === undefined ? { returned: false } : { returned: true, value };
   }
+  countInterpreted(handler, handler.ownerClass, handler.method);
   return executeGeneratedProgram(
     handler.program!,
     machineHandlerBindings(machine, handler, bindings),
@@ -1464,6 +1466,7 @@ function buildGeneratedMachineDispatch(
     const handlerBindings = machineHandlerBindings(machine, handler, bindings);
     const program = handler.program!;
     return args => {
+      countInterpreted(handler, handler.ownerClass, handler.method);
       const result = executeGeneratedProgram(program, handlerBindings, args);
       return result.returned && result.value !== undefined ? toNumber(result.value) : undefined;
     };

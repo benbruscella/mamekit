@@ -149,7 +149,12 @@ export interface GameAcceptanceScenario {
   software?: GameSoftwareTitle;
   romEnvironment: string;
   frames: number;
-  /** Minimum full-contract throughput, including video hashing and audio probing. */
+  /**
+   * The full-contract throughput below which a run warns "please check fps"
+   * (video hashing included, sound excluded). It never fails a contract: fps
+   * depends on the runner, and the deterministic work count is the speed
+   * gate (src/games/work-counts.ts, #314).
+   */
   minimumFps: number;
   checkpoints: number[];
   actions: GameInputAction[];
@@ -178,7 +183,12 @@ export interface GameTestContract extends MachineTargetDefinition {
   software?: GameSoftwareTitle;
   romEnvironment: string;
   frames: number;
-  /** Minimum full-contract throughput, including video hashing and audio probing. */
+  /**
+   * The full-contract throughput below which a run warns "please check fps"
+   * (video hashing included, sound excluded). It never fails a contract: fps
+   * depends on the runner, and the deterministic work count is the speed
+   * gate (src/games/work-counts.ts, #314).
+   */
   minimumFps: number;
   checkpoints: number[];
   actions: GameInputAction[];

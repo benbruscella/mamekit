@@ -26,10 +26,10 @@ export const nbajam = sourceTarget({
   soundKind: 'stream',
   frames: 2400,
   // CPUs compiled whole from MAME (#249) run heavier than the hand cores:
-  // CI ran past the 300 s contract cap against the floor of 13, so it came
+  // CI ran past the 300 s contract cap against the threshold of 13, so it came
   // down to 9, mk's.
   // MAME's round bounds (#255) cost a further 2-4% with no single hot spot:
-  // CI measured 8.8 fps against the floor of 9, so it came down to 8.
+  // CI measured 8.8 fps against the threshold of 9, so it came down to 8.
   // That left no headroom: CI then measured 7.6 on a run no slower than
   // main's (#292), so it is about 90% of that.
   minimumFps: 7,
