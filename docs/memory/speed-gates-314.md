@@ -9,3 +9,5 @@ Since #314, a contract never fails on fps. Below `minimumFps` it prints `please 
 
 **Why:** fps floors failed CI on runner speed alone (dkong 9 times in 60 runs).
 **How to apply:** after a change that adds work, re-record with a stated reason. The counts are byte-identical across runs and under `--jobs 8` load, so any difference is real. The counters cost nothing measurable on this Mac. nes:smb1 flaked 2 times in ~22 runs, with and without counters, the same as [[acceptance-run-flake]]. Related: [[speed-309]], [[use-sweep-not-matrix]].
+
+Merged in PR #315 (2026-12-03). CI's arm64 runners have `perf_event_paranoid` 4: `perf stat -e instructions:u` works only under sudo, so the user's runs are refused. Instruction counts include V8 JIT and GC, so they would only ever be reported, never gated. The "Hardware counter probe" job is kept, not required. On the first CI run kungfum, frogger and scramble each came in under their thresholds by less than 0.5 fps, which is runner noise.
