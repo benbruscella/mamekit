@@ -1,0 +1,47 @@
+{
+  "contract": "rampage",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [57344, 59391],
+          [59392, 59903],
+          [59904, 60415],
+          [61440, 63487]
+        ]
+      },
+      {
+        "tag": "sg:cpu",
+        "ranges": [
+          [458752, 462847]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "e85038fcbbff93cc",
+      "ram": "b4d148fc55554e88"
+    },
+    "600": {
+      "picture": "43d647ef9373aed7",
+      "ram": "78fc845d299a87f2"
+    },
+    "900": {
+      "picture": "491cff4238123b05",
+      "ram": "a7d69088d7ff4c9e"
+    },
+    "1200": {
+      "picture": "69f9a2d3dc5ee122",
+      "ram": "cecfbb4f2809e871"
+    }
+  }
+}

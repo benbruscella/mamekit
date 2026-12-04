@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { runGameAcceptance } from './acceptance-harness.ts';
@@ -56,6 +56,21 @@ try {
   assert.equal(golden.audio.rms, 0.25);
   await assert.rejects(runGameAcceptance(contract, root, { registerCandidate: true, outRoot }),
     /only allowed during offline recording/);
+
+  // A published candidate in CI's check-only mode (#311): its golden doesn't
+  // gate, but a screen that never draws does. The fixture's one pixel changes
+  // every frame, so its pictures progress, and each shows one colour.
+  const published = join(root, 'published');
+  for (const file of ['runtime/core/generated-board.js', 'games/arcade/fixture/generated/board.js',
+    'runtime/generated/audio/stream-worklet.js', 'games/arcade/fixture/config.json']) {
+    write(join(published, file), readFileSync(join(outRoot, file)));
+  }
+  write(join(published, 'app/registry.js'), `
+    import { registerGeneratedBoard } from '../runtime/core/generated-board.js';
+    import board from '../games/arcade/fixture/generated/board.js';
+    export function registerGeneratedMachines() { registerGeneratedBoard('fixture', board.createBoard); }
+  `);
+  await assert.rejects(runGameAcceptance(contract, root, { outRoot: published, checksOnly: true }), /the screen never drew/);
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

@@ -16,6 +16,7 @@
 //   node tools/blast-radius.ts --read-transform
 //   node tools/blast-radius.ts                      # infer from PR base..HEAD
 //   node tools/blast-radius.ts --base origin/main   # choose the comparison base
+//   node tools/blast-radius.ts --candidates         # the candidate contracts the diff reaches, for CI
 //
 // It prints the machines and the command that exercises exactly them.
 
@@ -200,6 +201,37 @@ export function queriesForFiles(files: readonly string[]): { queries: Query[]; e
   return { queries, everything };
 }
 
+/** What can't reach a machine's behaviour: documents, tools, browser tests, CI and memory. */
+const NOT_MACHINE_FACING = /^(docs\/|tools\/|e2e\/|\.github\/|\.claude\/|README\.md$|CLAUDE\.md$|[^/]+\.md$)/;
+
+/**
+ * The candidate contracts a change reaches, by `game` or `game:scenario` key
+ * (#311). A gate, so it errs wide where `queriesForFiles` guesses narrow: a
+ * candidate's own contract reaches it, another game's contract or anything
+ * not machine-facing reaches none, and anything else (the compiler, the
+ * runtime, a hardware package, the IR, the package files) reaches them all.
+ */
+export function candidatesReached(files: readonly string[], candidates: readonly string[]): string[] {
+  const reached = new Set<string>();
+  const gameOf = (key: string) => key.split(':')[0]!;
+  for (const file of files) {
+    if (NOT_MACHINE_FACING.test(file)) continue;
+    const contract = /^src\/games\/(?:candidates\/)?([a-z0-9]+)\.game(?:\.spec)?\.ts$/.exec(file);
+    if (contract) {
+      for (const key of candidates) if (gameOf(key) === contract[1]) reached.add(key);
+      continue;
+    }
+    // The goldens' neighbours: another contract's work counts or MAME hashes.
+    const recorded = /^src\/games\/(?:work|mame)\/([a-z0-9]+)(?:_[\w.-]+)?\.json$/.exec(file);
+    if (recorded) {
+      for (const key of candidates) if (gameOf(key) === recorded[1]) reached.add(key);
+      continue;
+    }
+    return [...candidates];
+  }
+  return candidates.filter(key => reached.has(key));
+}
+
 function gitOutput(args: string[]): string | undefined {
   try {
     return execFileSync('git', args, {
@@ -261,7 +293,13 @@ function reportAll(machines: MachineBoard[], reason: string): void {
   }
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1) ?? '')) {
+if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1) ?? '') && process.argv.includes('--candidates')) {
+  // One line, comma separated, for MAMEKIT_ACCEPTANCE_GAMES; empty when none is reached.
+  const { loadCandidateGameContracts } = await import('../src/games/contracts.ts');
+  const keys = (await loadCandidateGameContracts()).map(contract => contract.scenarioId ? `${contract.game}:${contract.scenarioId}` : contract.game);
+  const at = process.argv.indexOf('--base');
+  console.log(candidatesReached(changedFiles(at >= 0 ? process.argv[at + 1] : undefined), keys).join(','));
+} else if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1) ?? '')) {
   const argv = process.argv.slice(2);
   const machines = loadMachines();
   const queries: Query[] = [];

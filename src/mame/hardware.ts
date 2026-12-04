@@ -428,16 +428,28 @@ export function buildHardwareClosure(
       } else {
         boardLevel.add(type);
       }
-      for (const call of (outgoing.get(device.id) ?? []).filter(edge => edge.rel === 'CALLS')) {
-        const config = nodesById.get(call.to);
+      // The device's own machine config and every config it calls: a derived
+      // device's device_add_mconfig often only calls its base's, which adds
+      // the children (Q*bert's GOTTLIEB_SOUND_SPEECH_REV1A on rev 1's Votrax,
+      // RIOT and DAC). Counted from its own config alone it composed nothing
+      // and was reported as a generation gap (#311).
+      const pending = (outgoing.get(device.id) ?? []).filter(edge => edge.rel === 'CALLS').map(edge => edge.to);
+      const visited = new Set<string>();
+      const children = composedTypes.get(type) ?? new Set<string>();
+      while (pending.length) {
+        const id = pending.shift()!;
+        if (visited.has(id)) continue;
+        visited.add(id);
+        const config = nodesById.get(id);
         if (config?.label !== 'MachineConfig') continue;
-        const children = composedTypes.get(type) ?? new Set<string>();
-        for (const edge of (outgoing.get(config.id) ?? []).filter(edge => edge.rel === 'HAS_DEVICE')) {
+        for (const edge of outgoing.get(config.id) ?? []) {
+          if (edge.rel === 'CALLS') pending.push(edge.to);
+          if (edge.rel !== 'HAS_DEVICE') continue;
           const child = nodesById.get(edge.to);
           if (child?.label === 'Device') children.add(String(child.props.type));
         }
-        if (children.size) composedTypes.set(type, children);
       }
+      if (children.size) composedTypes.set(type, children);
     }
   }
 

@@ -1,0 +1,39 @@
+{
+  "contract": "missile",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [],
+    "items": [
+      {
+        "device": "",
+        "name": "videoram",
+        "share": true,
+        "bytes": 65536
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "3cd115ecd0d65cf4",
+      "ram": "a51e8227eabd67fd"
+    },
+    "600": {
+      "picture": "13078305ad71808d",
+      "ram": "4de875b867b6ccaa"
+    },
+    "900": {
+      "picture": "5eb002584245a6f0",
+      "ram": "30fd1f346df95a0c"
+    },
+    "1200": {
+      "picture": "53109ff671355790",
+      "ram": "1d14792aa80b4ea4"
+    }
+  }
+}

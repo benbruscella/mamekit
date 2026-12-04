@@ -1,0 +1,46 @@
+{
+  "contract": "simpsons",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [0, 4095],
+          [12288, 16383],
+          [16384, 24575]
+        ]
+      },
+      {
+        "tag": "audiocpu",
+        "ranges": [
+          [61440, 63487]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "6db706a2ba7de50a",
+      "ram": "39811f9e8122f788"
+    },
+    "600": {
+      "picture": "eb877101aacf1152",
+      "ram": "6a40063252de5382"
+    },
+    "900": {
+      "picture": "5330f9e9298435df",
+      "ram": "165d0733c265d4bb"
+    },
+    "1200": {
+      "picture": "43ac8c61c3672004",
+      "ram": "d8645be4d1236c53"
+    }
+  }
+}

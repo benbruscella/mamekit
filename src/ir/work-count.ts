@@ -91,6 +91,29 @@ export function workSnapshot(cycles: Readonly<Record<string, number>> = {}): Wor
   };
 }
 
+/**
+ * Runs `inspect` without counting it: an observer reading a board's memory
+ * through its buses (the MAME gate's RAM chain, #311) calls handlers the
+ * machine did not, and those must not show up as the machine's work.
+ */
+export function uncounted<T>(inspect: () => T): T {
+  const totals = { ...work };
+  const byMethod = new Map([...interpretedBy].map(([method, entry]) => [method, entry.calls]));
+  const byStream = new Map([...streams].map(([tag, entry]) => [tag, { ...entry }]));
+  try {
+    return inspect();
+  } finally {
+    Object.assign(work, totals);
+    for (const [method, entry] of interpretedBy) {
+      const calls = byMethod.get(method);
+      if (calls === undefined) interpretedBy.delete(method);
+      else entry.calls = calls;
+    }
+    streams.clear();
+    for (const [tag, entry] of byStream) streams.set(tag, entry);
+  }
+}
+
 /** Back to zero, before a contract's board is built. */
 export function resetWork(): void {
   work.rounds = 0;

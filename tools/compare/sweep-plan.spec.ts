@@ -55,3 +55,22 @@ assert.equal(classify(workRun(130_000, undefined, result => { result.checkpoints
 assert.equal(classify(run(() => {})).workRose, undefined, 'nothing recorded: nothing to compare');
 
 console.log('sweep-plan.spec: ok');
+
+// MAME's gate (#311): a frame that matched MAME and no longer does, with
+// every golden fingerprint the same, is its own class; under a moved picture
+// it rides along.
+const mameGate = {
+  contract: 'dkong', mame: '0.289', picture: { rotate: 0, scale: 1, offset: 0 },
+  frames: { 300: { picture: 'a', ram: 'b' }, 600: { picture: 'c', ram: 'd' } },
+};
+const mameRun = (measured: Record<string, { picture?: string; ram?: string }>, change: (result: GameAcceptanceGolden) => void = () => {}) => {
+  const base = run(change, { mameGate });
+  return { ...base, result: { ...base.result!, mame: measured } };
+};
+assert.deepEqual(classify(mameRun(mameGate.frames)), { key: 'dkong', class: 'unchanged' });
+const away = classify(mameRun({ 300: { picture: 'a', ram: 'b' }, 600: { picture: 'c', ram: 'x' } }));
+assert.deepEqual(away, { key: 'dkong', class: 'mame', mameMoved: ['ram 600'] });
+assert.match(describe(away), /^MAME\s+dkong\s+away from MAME: ram 600/);
+const withVideo = classify(mameRun({}, result => { result.checkpoints.play!.video = 'x'; }));
+assert.equal(withVideo.class, 'video');
+assert.deepEqual(withVideo.mameMoved, ['picture 300', 'ram 300', 'picture 600', 'ram 600']);

@@ -1,0 +1,61 @@
+{
+  "contract": "gunsmoke",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 270,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [53248, 54271],
+          [54272, 55295],
+          [55296, 55297],
+          [55298, 55298],
+          [57344, 61439],
+          [61440, 65535]
+        ]
+      },
+      {
+        "tag": "audiocpu",
+        "ranges": [
+          [49152, 51199]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "ce2f9e536874de94",
+      "ram": "734b627fc63a1a8a"
+    },
+    "600": {
+      "picture": "313c41cbb326415a",
+      "ram": "36e56eb3857d9fc6"
+    },
+    "900": {
+      "picture": "59db2f20363edc4c",
+      "ram": "9d6ea5cf5bb6f667"
+    },
+    "1200": {
+      "picture": "cabb0c652b695a16",
+      "ram": "067c4fbd1500e581"
+    },
+    "1500": {
+      "picture": "655e98b67d1a0602",
+      "ram": "fa3a5e7288c2687b"
+    },
+    "1800": {
+      "picture": "46ae796d6bf6f65a",
+      "ram": "b7cd90bd6789c09a"
+    },
+    "2000": {
+      "picture": "f5319d1a2941330f",
+      "ram": "a5f452b4ef090fa8"
+    }
+  }
+}

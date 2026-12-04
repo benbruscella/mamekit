@@ -1,0 +1,40 @@
+{
+  "contract": "popeye",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [34816, 35839],
+          [35840, 36479],
+          [36480, 36863]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "fb544e363672288e",
+      "ram": "cbc5768c10cb4fa5"
+    },
+    "600": {
+      "picture": "1df368abefc4b31e",
+      "ram": "a82cb4d9da2e7c56"
+    },
+    "900": {
+      "picture": "a43f01adc989b207",
+      "ram": "e1550b554cc7d678"
+    },
+    "1200": {
+      "picture": "d69469de67bcafa8",
+      "ram": "e3be0484a5eb9c61"
+    }
+  }
+}

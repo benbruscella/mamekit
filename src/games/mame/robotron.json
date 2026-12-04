@@ -1,0 +1,62 @@
+{
+  "contract": "robotron",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [0, 49151],
+          [49152, 49167],
+          [52224, 53247]
+        ]
+      },
+      {
+        "tag": "soundcpu",
+        "ranges": [
+          [0, 127],
+          [128, 255]
+        ]
+      }
+    ],
+    "skip": [
+      [49152, 49168]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "a67b521613296ecb",
+      "ram": "c932ba6ea0fc796b"
+    },
+    "600": {
+      "picture": "cad9bf9e836b73b1",
+      "ram": "db6a598b8700a3d1"
+    },
+    "900": {
+      "picture": "a67b521613296ecb",
+      "ram": "799d936e316cda90"
+    },
+    "1200": {
+      "picture": "cad9bf9e836b73b1",
+      "ram": "22f09d2d6e592e95"
+    },
+    "1500": {
+      "picture": "4789ca1983b58e56",
+      "ram": "341d00a3100b08b8"
+    },
+    "1800": {
+      "picture": "ebac40200ec1e562",
+      "ram": "0e676ad630cad03e"
+    },
+    "2100": {
+      "picture": "f3a31101dadc3424",
+      "ram": "9ce8418d2a280c34"
+    }
+  }
+}

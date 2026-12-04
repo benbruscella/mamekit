@@ -1,0 +1,51 @@
+{
+  "contract": "travrusa",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 270,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [32768, 36863],
+          [51200, 51711],
+          [57344, 61439]
+        ]
+      }
+    ],
+    "skip": [
+      [4096, 4608]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "e5878b94b20e9133",
+      "ram": "100d687bc4330046"
+    },
+    "600": {
+      "picture": "9ae1c191cffd163b",
+      "ram": "321aea7662891a65"
+    },
+    "900": {
+      "picture": "cba065a4b2d58cfb",
+      "ram": "d51cca2684816505"
+    },
+    "1200": {
+      "picture": "b18f3266bfcc2149",
+      "ram": "27ca8616f8ba0420"
+    },
+    "1500": {
+      "picture": "d551473ee4d66c01",
+      "ram": "5b574bbb691b33e2"
+    },
+    "1800": {
+      "picture": "4c4c7dae7f37cf39",
+      "ram": "72271f95d8eba811"
+    }
+  }
+}

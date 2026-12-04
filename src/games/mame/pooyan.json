@@ -1,0 +1,40 @@
+{
+  "contract": "pooyan",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 90,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [32768, 33791],
+          [33792, 34815],
+          [34816, 36863],
+          [36864, 37119],
+          [37888, 38143]
+        ]
+      },
+      {
+        "tag": "timeplt_audio:tpsound",
+        "ranges": [
+          [12288, 13311]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "e1f80349534fd222",
+      "ram": "f7db5228024e6af8"
+    },
+    "600": {
+      "picture": "01137b536d368b3b",
+      "ram": "9f0651a9f1e8efac"
+    }
+  }
+}

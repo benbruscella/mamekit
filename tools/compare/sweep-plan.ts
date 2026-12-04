@@ -6,6 +6,7 @@
 
 import type { GameAcceptanceGolden } from '../../src/games/types.ts';
 import { compareWork, describeChange, type ContractWork } from '../../src/games/work-counts.ts';
+import { gateMoves, type GateMeasured, type MameGate } from '../../src/games/mame-gate.ts';
 
 /**
  * In the order a sweep lists them, worst first:
@@ -17,21 +18,26 @@ import { compareWork, describeChange, type ContractWork } from '../../src/games/
  *   stamps    only where the sound's writes landed in time changed: the same
  *             number of writes, the same level, other hashes (a scheduler change)
  *   regions   a ROM region's hash changed (the ROMs or their loading)
+ *   mame      every golden fingerprint is the golden's, but a frame that
+ *             matched MAME no longer does (src/games/mame/, #311): RAM between
+ *             checkpoints, which no golden reads
  *   work      every fingerprint is the golden's, but a work count rose past
  *             the gate's tolerance (src/games/work-counts.ts, #314)
  *   unchanged every fingerprint is the golden's
  */
-export const SWEEP_CLASSES = ['failed', 'video', 'state', 'audio', 'stamps', 'regions', 'work', 'unchanged'] as const;
+export const SWEEP_CLASSES = ['failed', 'video', 'state', 'audio', 'stamps', 'regions', 'mame', 'work', 'unchanged'] as const;
 export type SweepClass = typeof SWEEP_CLASSES[number];
 
 export interface SweepRun {
   key: string;
   /** The run's fingerprints, or why there are none. */
-  result?: GameAcceptanceGolden & { work?: ContractWork };
+  result?: GameAcceptanceGolden & { work?: ContractWork; mame?: GateMeasured };
   error?: string;
   golden?: GameAcceptanceGolden;
   /** The work counts recorded beside the golden (src/games/work/). */
   recordedWork?: ContractWork;
+  /** MAME's own hashes for it (src/games/mame/), when it has them. */
+  mameGate?: MameGate;
   emulatedFps?: number;
   minimumFps?: number;
   durationMs: number;
@@ -54,6 +60,8 @@ export interface SweepVerdict {
   workRose?: string[];
   /** And falls, worth re-recording. */
   workFell?: number;
+  /** Frames that matched MAME and no longer do: `picture 600`, `ram 900`. */
+  mameMoved?: string[];
   detail?: string;
 }
 
@@ -72,6 +80,8 @@ export function classify(run: SweepRun): SweepVerdict {
     ...(work?.rises.length ? { workRose: work.rises.map(describeChange) } : {}),
     ...(work?.falls.length ? { workFell: work.falls.length } : {}),
   };
+  const moved = run.mameGate && run.result ? gateMoves(run.mameGate, run.result.mame ?? {}) : [];
+  if (moved.length) Object.assign(base, { mameMoved: moved.map(move => `${move.measure} ${move.frame}`) });
   if (!run.result) return { ...base, class: 'failed', detail: run.error ?? 'no result' };
   if (!run.golden) return { ...base, class: 'failed', detail: 'no golden recorded' };
   const now = run.result;
@@ -92,6 +102,7 @@ export function classify(run: SweepRun): SweepVerdict {
   if (now.audio.writeHash !== was.audio.writeHash || now.audio.pcmHash !== was.audio.pcmHash) return { ...base, class: 'stamps' };
   const regions = Object.keys({ ...was.regions, ...now.regions }).filter(name => now.regions[name] !== was.regions[name]);
   if (regions.length) return { ...base, class: 'regions', detail: regions.join(', ') };
+  if (moved.length) return { ...base, class: 'mame' };
   if (base.workRose) return { ...base, class: 'work' };
   return { ...base, class: 'unchanged' };
 }
@@ -103,6 +114,7 @@ export function describe(verdict: SweepVerdict): string {
   if (verdict.writes) parts.push(`writes ${verdict.writes > 0 ? '+' : ''}${verdict.writes}`);
   if (verdict.rmsDb !== undefined) parts.push(`rms ${verdict.rmsDb > 0 ? '+' : ''}${verdict.rmsDb} dB`);
   if (verdict.workRose?.length) parts.push(`work rose: ${verdict.workRose[0]}${verdict.workRose.length > 1 ? ` (+${verdict.workRose.length - 1} more)` : ''}`);
+  if (verdict.mameMoved?.length) parts.push(`away from MAME: ${verdict.mameMoved.slice(0, 3).join(', ')}${verdict.mameMoved.length > 3 ? ` (+${verdict.mameMoved.length - 3} more)` : ''}`);
   if (verdict.workFell) parts.push(`work fell on ${verdict.workFell} count${verdict.workFell > 1 ? 's' : ''}`);
   if (verdict.slow) parts.push('(below its fps threshold)');
   if (verdict.detail) parts.push(`: ${verdict.detail.split('\n')[0]!.slice(0, 200)}`);

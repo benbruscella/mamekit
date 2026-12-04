@@ -1,0 +1,40 @@
+{
+  "contract": "zaxxon",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 90,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [24576, 28671],
+          [32768, 33791],
+          [40960, 41215]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "6b0bef4365330cd9",
+      "ram": "bfd4da89145eecbd"
+    },
+    "600": {
+      "picture": "ece387736696657e",
+      "ram": "0282af7d7d6a107e"
+    },
+    "900": {
+      "picture": "c353aefc69a7d69a",
+      "ram": "11f14dcf6b5e321b"
+    },
+    "1200": {
+      "picture": "a46ebd328668a1d6",
+      "ram": "7382f67a355d64cb"
+    }
+  }
+}

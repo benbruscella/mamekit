@@ -268,6 +268,45 @@ export interface BoardProcessorFixture {
   processor(type: string, bus: CpuBus): Cpu | undefined;
 }
 
+/**
+ * A device timer armed inside a round (MAME's emu_timer::adjust), `seconds`
+ * from where the devices stand and `fromBase` from the round's base. One due
+ * before the round's bound lowers it; it aborts the running slice only as the
+ * new head of the timer list: pending work (a synchronize an earlier
+ * processor in the round posted) at or before it is a head already, and the
+ * slice runs on to that (#296, #297). Undefined: the timer changes nothing.
+ */
+export function timerArmedInRound(
+  seconds: number,
+  fromBase: number,
+  budget: number,
+  frameSeconds: number,
+  work: readonly { at: number }[],
+  roundBase: number,
+): { budget: number; aborts: boolean } | undefined {
+  if (!(seconds + 1e-9 < budget)) return undefined;
+  if (!(seconds < frameSeconds)) return undefined;
+  const lowered = Math.max(0, seconds - 1e-9);
+  for (let index = 0; index < work.length; index++) {
+    if (work[index]!.at - roundBase <= fromBase) return { budget: lowered, aborts: false };
+  }
+  return { budget: lowered, aborts: true };
+}
+
+/**
+ * Device time asked for while a frame waits to be presented: what is
+ * delivered, and what is held for after the presentation. Device time stops
+ * `allowed` short of the snapshot (MAME takes it before any device timer due
+ * at that instant, #184), except while firing timers already due at the
+ * round's base: those are not device time moving on, and held, Gauntlet's
+ * TMS5220 READY timer fired 0.9 ms late (#296).
+ */
+export function presentationHold(seconds: number, allowed: number, firingDueAtBase: boolean): { seconds: number; held: number } {
+  if (firingDueAtBase || !(seconds > allowed)) return { seconds, held: 0 };
+  const delivered = Math.max(0, allowed);
+  return { seconds: delivered, held: seconds - delivered };
+}
+
 export function createGeneratedBoard(
   machine: BoardIr,
   config: BoardConfig,
@@ -1735,14 +1774,11 @@ class IrBoard implements Board {
         // device must stand there too, held time first.
         seconds += this.heldDeviceSeconds;
         this.heldDeviceSeconds = 0;
-      } else if (this.frameRunner?.awaitingPresent && !this.firingTimersDueAtBase) {
-        const allowed = this.secondsToPresent() - PRESENT_MARGIN_SECONDS;
-        if (seconds > allowed) {
-          const delivered = Math.max(0, allowed);
-          this.heldDeviceSeconds += seconds - delivered;
-          seconds = delivered;
-          if (!(seconds > 0)) return;
-        }
+      } else if (this.frameRunner?.awaitingPresent) {
+        const delivery = presentationHold(seconds, this.secondsToPresent() - PRESENT_MARGIN_SECONDS, this.firingTimersDueAtBase);
+        this.heldDeviceSeconds += delivery.held;
+        seconds = delivery.seconds;
+        if (delivery.held && !(seconds > 0)) return;
       }
       seconds = Math.min(seconds, this.roundTimerBudget);
       this.roundTimerBudget -= seconds;
@@ -3789,14 +3825,11 @@ class IrBoard implements Board {
     // flag clear once more. Ended there, ours next ran only to the latch
     // write, and read the flag set (#296).
     const armedTimer = (seconds: number, fromBase = seconds + this.roundDeviceOffset + this.roundDelivered): void => {
-      if (!(seconds + 1e-9 < this.roundTimerBudget)) return;
-      if (!(seconds < (this.frameRunner?.frameSeconds ?? Infinity))) return;
-      this.roundTimerBudget = Math.max(0, seconds - 1e-9);
-      const work = this.scheduledWork;
-      for (let index = 0; index < work.length; index++) {
-        if (work[index]!.at - this.roundBaseSeconds <= fromBase) return;
-      }
-      this.frameRunner?.requestSynchronize();
+      const armed = timerArmedInRound(seconds, fromBase, this.roundTimerBudget,
+        this.frameRunner?.frameSeconds ?? Infinity, this.scheduledWork, this.roundBaseSeconds);
+      if (!armed) return;
+      this.roundTimerBudget = armed.budget;
+      if (armed.aborts) this.frameRunner?.requestSynchronize();
     };
     // The same for a timer the driver arms (roundTimerMembers), which is
     // measured from the round's base: the devices have been given

@@ -1,0 +1,40 @@
+{
+  "contract": "carnival",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 270,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [32768, 33791],
+          [33792, 34815],
+          [34816, 36863]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "fdeb049653bac7fe",
+      "ram": "017fdc235eb254bd"
+    },
+    "600": {
+      "picture": "5c85951e0cc3762d",
+      "ram": "7965fc2d8ea67cf7"
+    },
+    "900": {
+      "picture": "21b4f4e95f8003fd",
+      "ram": "ae3dd21319cc4cf7"
+    },
+    "1200": {
+      "picture": "1108c98c88d9e1d9",
+      "ram": "e1120362a430f5ba"
+    }
+  }
+}

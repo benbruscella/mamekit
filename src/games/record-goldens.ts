@@ -5,6 +5,7 @@ import type { GameAcceptanceGolden } from './types.ts';
 import { runGameAcceptance, type GameAcceptanceResult } from './acceptance-harness.ts';
 import { compareWork, describeChange, readContractWork, writeContractWork } from './work-counts.ts';
 import { loadRegisteredGameContracts } from './contracts.ts';
+import { departFrom, gateMoves, readMameGate, writeMameGate } from './mame-gate.ts';
 import ts from 'typescript';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -120,7 +121,7 @@ function sweepGolden(dir: string, key: string): GameAcceptanceResult {
   return run.result;
 }
 
-async function record(games: readonly string[], formatOnly = false, sweepDir?: string): Promise<void> {
+async function record(games: readonly string[], formatOnly = false, sweepDir?: string, awayFromMame?: string): Promise<void> {
   if (sweepDir && !games.length) throw new Error('--from-sweep records the contracts it is given: name them');
   const loaded = await loadRegisteredGameContracts(['accepted', 'candidate']);
   const contracts = loaded.map(entry => entry.contract);
@@ -132,6 +133,7 @@ async function record(games: readonly string[], formatOnly = false, sweepDir?: s
 
   const swings: { game: string; before: number; after: number }[] = [];
   const workRises: string[] = [];
+  const refused: string[] = [];
   for (const contract of selected) {
     const registration = loaded.find(entry => entry.contract === contract)!.registration;
     const golden: GameAcceptanceResult | undefined = formatOnly
@@ -142,6 +144,26 @@ async function record(games: readonly string[], formatOnly = false, sweepDir?: s
           registerCandidate: registration.lifecycle === 'candidate',
         });
     if (!golden) throw new Error(`${contract.game}: no acceptance golden is recorded`);
+    // MAME's own hashes (#311): a run that no longer matches MAME where it
+    // did is not recorded over, unless the departure is given a reason. Then
+    // the frames that moved leave the gate and the reason stays in its file.
+    const key = contractKey(contract);
+    const gate = formatOnly ? undefined : readMameGate(projectRoot, key);
+    if (gate) {
+      if (!golden.mame) throw new Error(`${key}: the run measured nothing for its MAME gate (a dist built before #311?)`);
+      const moves = gateMoves(gate, golden.mame);
+      if (moves.length && !awayFromMame) {
+        const listed = moves.map(move => `${move.measure} ${move.frame}`).join(', ');
+        console.error(`${key}: REFUSED: the run moves away from MAME ${gate.mame} where it matched (${listed}). ` +
+          `Nothing written. If the move is intended: --away-from-mame "<why, #issue>"`);
+        refused.push(key);
+        continue;
+      }
+      if (moves.length) {
+        writeMameGate(projectRoot, departFrom(gate, moves, awayFromMame!, new Date().toISOString().slice(0, 10)));
+        console.warn(`${key}: gave up ${moves.length} MAME-matched hash(es): ${awayFromMame}`);
+      }
+    }
     // A re-record is how a real regression gets blessed. Gyruss lost half its
     // sound writes to a scheduling change and Juno First a third, and both
     // were recorded straight over because the picture was untouched and no
@@ -174,7 +196,7 @@ async function record(games: readonly string[], formatOnly = false, sweepDir?: s
     }
     const sourcePath = registration.modulePath;
     const source = readFileSync(sourcePath, 'utf8');
-    const { work: _work, ...fingerprints } = golden;
+    const { work: _work, mame: _mame, ...fingerprints } = golden;
     const updated = replaceGolden(source, fingerprints, contract.scenarioId);
     if (updated !== source) writeFileSync(sourcePath, updated);
     console.log(`${contractKey(contract)}: ${formatOnly ? 'formatted' : 'recorded'}`);
@@ -200,6 +222,11 @@ async function record(games: readonly string[], formatOnly = false, sweepDir?: s
     );
     process.exitCode = 1;
   }
+  if (refused.length) {
+    console.error(`\n${refused.length} contract(s) not recorded because they move away from MAME (src/games/mame/, #311): ` +
+      `${refused.join(', ')}`);
+    process.exitCode = 1;
+  }
   // The same for work: a rise recorded is a slowdown accepted.
   if (workRises.length) {
     console.error(`\n${workRises.length} work count(s) rose past the gate's tolerance and were recorded:`);
@@ -218,5 +245,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const formatOnly = args.includes('--format-only');
   const from = args.indexOf('--from-sweep');
   const sweepDir = from >= 0 ? args.splice(from, 2)[1] : undefined;
-  await record(args.filter(arg => arg !== '--format-only'), formatOnly, sweepDir);
+  const away = args.indexOf('--away-from-mame');
+  const awayFromMame = away >= 0 ? args.splice(away, 2)[1] : undefined;
+  if (away >= 0 && !awayFromMame?.trim()) throw new Error('--away-from-mame needs the reason the run moves away from MAME');
+  await record(args.filter(arg => arg !== '--format-only'), formatOnly, sweepDir, awayFromMame);
 }

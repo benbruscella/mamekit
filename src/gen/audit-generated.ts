@@ -5,6 +5,7 @@ import type { BoardIr } from '../ir/board.ts';
 import { decodeBoardIr } from '../ir/decode.ts';
 import { validateBoardIr } from '../ir/validate.ts';
 import { buildClosureFailures, readBuildManifest } from './build-manifest.ts';
+import { configurationFailures, droppedConfigurationIn } from './configuration-calls.ts';
 import { gameDataPath, generatedGameOutputs } from './output-layout.ts';
 import { CANDIDATE_TARGETS } from './targets.ts';
 
@@ -61,6 +62,15 @@ export function auditGenerated(outRoot: string): GeneratedAudit {
   // check exists to prevent.
   for (const failure of buildClosureFailures(
     outRoot,
+    generatedTargets.map(target => target.game),
+  )) {
+    failures.push(failure);
+  }
+
+  // A machine configuration call nothing takes (#311): generated, consumed
+  // as declared, or listed for that machine in configuration-calls.ts.
+  for (const failure of configurationFailures(
+    droppedConfigurationIn(outRoot),
     generatedTargets.map(target => target.game),
   )) {
     failures.push(failure);

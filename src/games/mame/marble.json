@@ -1,0 +1,52 @@
+{
+  "contract": "marble",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [4194304, 4202495],
+          [10485760, 10493951],
+          [10493952, 10498047],
+          [10498048, 10502143],
+          [11534336, 11536383]
+        ]
+      },
+      {
+        "tag": "audiocpu",
+        "ranges": [
+          [0, 4095]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "20209fcf1d7582a5",
+      "ram": "2ba0888bec3da803"
+    },
+    "600": {
+      "picture": "a2da91ab4041d563",
+      "ram": "d7509506b230d538"
+    },
+    "900": {
+      "picture": "d11150aac262b15c",
+      "ram": "c7260703f8bfed8d"
+    },
+    "1200": {
+      "picture": "42dd8cdf793d70cd",
+      "ram": "4fbdb5ab2418907a"
+    },
+    "1500": {
+      "picture": "51ca5f12520cd318",
+      "ram": "cf6e1726268e7464"
+    }
+  }
+}

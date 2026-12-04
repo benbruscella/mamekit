@@ -1,0 +1,38 @@
+{
+  "contract": "a2600:combat",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [128, 255]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "b9afd194e6a1cca7",
+      "ram": "f9dade55dbad3cd7"
+    },
+    "600": {
+      "picture": "22a02cee0b29016f",
+      "ram": "c64337e0a33d396c"
+    },
+    "900": {
+      "picture": "0744265ddad2cab5",
+      "ram": "c50e299248e6b1d0"
+    },
+    "1200": {
+      "picture": "1034c4d115037d94",
+      "ram": "06fa85befd033fb3"
+    }
+  }
+}

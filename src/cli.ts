@@ -383,6 +383,13 @@ async function emitClosureFromGraphs(targets: readonly string[], root = outRoot)
   }
   const { refreshRuntimeReports } = await import('./gen/runtime-report.ts');
   const refreshedReports = refreshRuntimeReports(root);
+  // Configuration calls nothing takes (#311): audit:generated fails on one
+  // not listed for its machine; here each is named as it is generated.
+  const { droppedConfigurationIn } = await import('./gen/configuration-calls.ts');
+  for (const call of droppedConfigurationIn(root)) {
+    console.log(`dropped configuration call: ${call.game} ${call.tag}->${call.method}() on ${call.type}` +
+      (call.consumerFailed ? ` (declared consumer does not hold: ${call.consumerFailed})` : ''));
+  }
   // Outside the per-target cache, like the runtime reports: a tool run since
   // the last generation must show, and a cached meta.json would hide it.
   const { refreshOracleResults } = await import('./gen/oracle-result.ts');

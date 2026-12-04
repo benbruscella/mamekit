@@ -1,0 +1,48 @@
+{
+  "contract": "timeplt",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 90,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [40960, 41983],
+          [41984, 43007],
+          [43008, 45055],
+          [45056, 45311],
+          [46080, 46335]
+        ]
+      },
+      {
+        "tag": "timeplt_audio:tpsound",
+        "ranges": [
+          [12288, 13311]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "b373aa7531f20cf8",
+      "ram": "5c49f1b48b7e02b1"
+    },
+    "600": {
+      "picture": "616a406558187c24",
+      "ram": "327cd0e38a04fe5d"
+    },
+    "900": {
+      "picture": "453af4a5a12f8fb8",
+      "ram": "0ce2efa60e8c07f5"
+    },
+    "1200": {
+      "picture": "92fee39f9c7b5d24",
+      "ram": "92dff6fe98a0def0"
+    }
+  }
+}

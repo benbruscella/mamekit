@@ -66,7 +66,8 @@ a new MAME release), those are the complete current documentation set.
   `record` / `compare` / `show` (baselines), `diverge <target>` (the first
   differing bus access), `sweep` (every contract, classified by what moved),
   `levels <target>` (each sound chip's level over time),
-  `help <command>` (options). `compare` says `worse`
+  `gate [<target>]` (MAME's own hashes, `src/games/mame/`, the CI gate
+  against MAME), `help <command>` (options). `compare` says `worse`
   only past a measure's tolerance; `moved` is within it.
   `trace <target>` (or `trace --all`, once per MAME release) builds the
   instrumented MAME (`tools/mame-patches`, in a worktree: `MAME_SRC` is never

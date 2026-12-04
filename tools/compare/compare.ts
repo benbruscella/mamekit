@@ -6,6 +6,7 @@
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
+import { turnedPicture, widenedPicture } from '../../src/games/mame-gate.ts';
 import { ramBytesPerFrame, ramItemLabel, type RamItem, type RamPlan, type TimelineInput } from './plan.ts';
 
 export interface Picture {
@@ -18,49 +19,15 @@ export interface Picture {
 /**
  * Our framebuffer is the screen's native orientation in canvas byte order
  * (R, G, B, A); MAME's snapshot is the presented picture, rotated by the
- * driver's ROT flag. Ours is turned clockwise by that flag to meet it.
+ * driver's ROT flag. Ours is turned clockwise by that flag to meet it, as
+ * MAME's gate does (src/games/mame-gate.ts).
  */
 export function oursPicture(path: string, width: number, height: number, rotate: number): Picture {
-  const rgba = readFileSync(path);
-  const turned = rotate === 90 || rotate === 270;
-  const out = { width: turned ? height : width, height: turned ? width : height, rgb: new Uint8Array(width * height * 3) };
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const [tx, ty] = rotate === 90 ? [height - 1 - y, x]
-        : rotate === 180 ? [width - 1 - x, height - 1 - y]
-        : rotate === 270 ? [y, width - 1 - x]
-        : [x, y];
-      const from = (y * width + x) * 4;
-      const to = (ty * out.width + tx) * 3;
-      out.rgb[to] = rgba[from]!;
-      out.rgb[to + 1] = rgba[from + 1]!;
-      out.rgb[to + 2] = rgba[from + 2]!;
-    }
-  }
-  return out;
+  return turnedPicture(readFileSync(path), width, height, rotate);
 }
 
-/**
- * Ours at MAME's resolution, where MAME draws the board's horizontal axis
- * `scale` times wider (GALAXIAN_XSCALE): each of our pixels repeated along
- * that axis, which a quarter turn has made the picture's vertical one. MAME's
- * picture is never shrunk to ours instead, since that would average away what
- * MAME puts on only some of a pixel's copies (Tutankham's stars).
- */
-export function scaledPicture(picture: Picture, scale: number, rotate: number): Picture {
-  if (scale === 1) return picture;
-  const vertical = rotate === 90 || rotate === 270;
-  const width = vertical ? picture.width : picture.width * scale;
-  const height = vertical ? picture.height * scale : picture.height;
-  const rgb = new Uint8Array(width * height * 3);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const from = ((vertical ? Math.floor(y / scale) : y) * picture.width + (vertical ? x : Math.floor(x / scale))) * 3;
-      rgb.set(picture.rgb.subarray(from, from + 3), (y * width + x) * 3);
-    }
-  }
-  return { width, height, rgb };
-}
+/** Ours at MAME's resolution (src/games/mame-gate.ts widenedPicture). */
+export const scaledPicture = widenedPicture;
 
 /** MAME's snapshot_pixels: rgb_t words, 0xAARRGGBB, little-endian. */
 export function mamePicture(path: string, width: number, height: number): Picture {
@@ -271,7 +238,7 @@ export interface RamResult {
  * gigabyte on CPS-1 (264 KB a frame, 3600 frames), and several runs compare at
  * once: only the few frames the offsets reach are ever held.
  */
-class FrameDump {
+export class FrameDump {
   private readonly parts: { fd: number; size: number }[] = [];
   private readonly index = new Map<number, number>();
   private readonly held = new Map<number, Buffer>();
@@ -339,6 +306,30 @@ function matchedItems(dir: string, items: readonly RamItem[]): boolean[] {
   return found;
 }
 
+/**
+ * A frame's bytes the comparison leaves out, 1 for each: those MAME's side
+ * cannot read back (plan.ts boardWriteOnly), and a member MAME keeps no save
+ * item for (a ROM, a view of a share). MAME's gate leaves out the same.
+ */
+export function skippedRam(dir: string, ram: RamPlan, unread: readonly { tag: string; start: number; end: number }[] = []): Uint8Array {
+  const items = ram.items ?? [];
+  const rangeBytes = ramBytesPerFrame(ram.cpus);
+  const skipped = new Uint8Array(ramBytesPerFrame(ram.cpus, items));
+  if (unread.length) {
+    for (let index = 0; index < rangeBytes; index++) {
+      const { cpu, address } = addressAt(ram, index);
+      if (unread.some(range => range.tag === cpu && address >= range.start && address <= range.end)) skipped[index] = 1;
+    }
+  }
+  const matched = matchedItems(dir, items);
+  let itemAt = rangeBytes;
+  items.forEach((item, index) => {
+    if (!matched[index]) skipped.fill(1, itemAt, itemAt + item.bytes);
+    itemAt += item.bytes;
+  });
+  return skipped;
+}
+
 export function compareRam(
   dir: string,
   ram: RamPlan,
@@ -359,21 +350,8 @@ export function compareRam(
     { path: join(dir, 'mame-items.bin'), size: size - rangeBytes },
   ], mameFrames, span + 2);
   try {
-    // Bytes MAME's side cannot read back (plan.ts boardWriteOnly) are not compared,
-    // nor a member MAME keeps no save item for (a ROM, a view of a share).
-    const skipped = new Uint8Array(size);
-    if (unread.length) {
-      for (let index = 0; index < rangeBytes; index++) {
-        const { cpu, address } = addressAt(ram, index);
-        if (unread.some(range => range.tag === cpu && address >= range.start && address <= range.end)) skipped[index] = 1;
-      }
-    }
+    const skipped = skippedRam(dir, ram, unread);
     const matched = matchedItems(dir, items);
-    let itemAt = rangeBytes;
-    items.forEach((item, index) => {
-      if (!matched[index]) skipped.fill(1, itemAt, itemAt + item.bytes);
-      itemAt += item.bytes;
-    });
     const comparedBytes = size - items.reduce((sum, item, index) => sum + (matched[index] ? 0 : item.bytes), 0);
     const count = (left: Buffer, right: Buffer) => {
       // Most frames of most runs are identical: one memcmp, no walk.

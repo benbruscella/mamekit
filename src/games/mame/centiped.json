@@ -1,0 +1,28 @@
+{
+  "contract": "centiped",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 270,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [0, 1023],
+          [1024, 1983],
+          [1984, 2047]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "413a02fb1c1562e4",
+      "ram": "2c0a911c9a957dc4"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "contract": "spyhunt",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 90,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [57344, 59391],
+          [59392, 60415],
+          [61440, 63487],
+          [63488, 63999]
+        ]
+      },
+      {
+        "tag": "ssio:cpu",
+        "ranges": [
+          [32768, 33791]
+        ]
+      },
+      {
+        "tag": "csd:cpu",
+        "ranges": [
+          [114688, 118783]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "10201fe86c094bf4",
+      "ram": "688a0b0f1195d13b"
+    },
+    "600": {
+      "picture": "e586a81db6ce029e",
+      "ram": "b8e6a2b6be75ca7f"
+    },
+    "900": {
+      "picture": "762f8a07c27719f5",
+      "ram": "37201c84a65d7b99"
+    },
+    "1200": {
+      "picture": "171d3aead0d5cd60",
+      "ram": "d810c7f6aae6ff11"
+    }
+  }
+}

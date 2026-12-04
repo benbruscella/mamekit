@@ -1,0 +1,30 @@
+{
+  "contract": "snes:smw",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 1
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [8257536, 8388607]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "ae05ef64cf23568f",
+      "ram": "65d37d954a459ed2"
+    },
+    "600": {
+      "picture": "6f4f597c9a972a8b",
+      "ram": "610babb9f0299c7a"
+    }
+  }
+}

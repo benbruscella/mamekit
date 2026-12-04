@@ -229,6 +229,11 @@ All three move together.
    release is not a baseline for the new one: record again (`mamekit record`,
    which needs the owner's OK: it is hours of MAME).
 4. **Facts.** `npm run audit:facts`, then generation and the usual gates.
+   **MAME's gate** (`src/games/mame/`) holds the old release's hashes, and
+   each file names its release: write them again with `mamekit gate` once the
+   baseline is recorded (its runs fill the cache the gate reads). A frame the
+   new MAME draws differently is MAME's change, not ours, so take it from the
+   new release rather than departing from it.
 5. **The instrumented build.** `npm run mamekit -- trace <target>` makes a new
    worktree at the new release and applies the patch with a three-way merge.
    - If it applies: done.

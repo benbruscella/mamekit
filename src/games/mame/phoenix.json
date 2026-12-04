@@ -1,0 +1,57 @@
+{
+  "contract": "phoenix",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 90,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [],
+    "items": [
+      {
+        "device": "",
+        "name": "m_bgtiles",
+        "bytes": 4096
+      },
+      {
+        "device": "",
+        "name": "m_fgtiles",
+        "bytes": 4096
+      },
+      {
+        "device": "",
+        "name": "m_proms",
+        "bytes": 512
+      },
+      {
+        "device": "",
+        "name": "m_videoram_pg",
+        "bytes": 8192,
+        "parts": 2
+      }
+    ],
+    "skip": [
+      [0, 8704]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "14e1de2a5d28850c",
+      "ram": "e10974931222e7b4"
+    },
+    "600": {
+      "picture": "2bfbe1aa716de769",
+      "ram": "16b40ac2b5078940"
+    },
+    "900": {
+      "picture": "f397cf5477c80f52",
+      "ram": "5e7ba422fcb857a2"
+    },
+    "1200": {
+      "picture": "a4839763fd9e5b75",
+      "ram": "4c764bbd7c7f1fe4"
+    }
+  }
+}

@@ -18,7 +18,7 @@
     "audit:generated": "node src/gen/audit-generated.ts",
     "audit:facts": "node src/gen/audit-facts.ts",
     "audit:semantics": "node src/gen/semantic-baseline.ts",
-    "record:semantics": "node src/gen/semantic-baseline.ts --record",
+    "record:semantics": "node src/games/record-semantics.ts",
     "audit:game-package": "node tools/audit-game-package.ts",
     "game:init": "node bin/mamekit.js init-game",
     "game:dev": "node bin/mamekit.js dev-game",

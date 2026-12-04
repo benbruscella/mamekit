@@ -1,0 +1,47 @@
+{
+  "contract": "gameboy:sml2",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [49152, 57343],
+          [65408, 65534]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "2a58bb013881ec82",
+      "ram": "93a50352c21f1d6d"
+    },
+    "600": {
+      "picture": "4051be084808fd2d",
+      "ram": "0e7abf9be47756c9"
+    },
+    "900": {
+      "picture": "844b544870f3ac6f",
+      "ram": "05e0ca1c70f3f063"
+    },
+    "1200": {
+      "picture": "52f6ba5ae6a0e26b",
+      "ram": "74795efd5e6d9fb9"
+    },
+    "1500": {
+      "picture": "6df3a7b3d150813b",
+      "ram": "a0c8ab71f428683b"
+    },
+    "1800": {
+      "picture": "af783cf5616a7d74",
+      "ram": "087210a0dd1d553a"
+    }
+  }
+}

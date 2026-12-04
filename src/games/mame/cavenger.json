@@ -1,0 +1,38 @@
+{
+  "contract": "cavenger",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [24576, 28671]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "2faf1ecfa900c307",
+      "ram": "1da943c89dbc9308"
+    },
+    "600": {
+      "picture": "06a6960f51b92f1c",
+      "ram": "d012e9f55c73e83d"
+    },
+    "900": {
+      "picture": "8a3643a8546e9871",
+      "ram": "241b857890670d70"
+    },
+    "1200": {
+      "picture": "6f736a96041f33fc",
+      "ram": "679947c587509944"
+    }
+  }
+}

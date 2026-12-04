@@ -1,0 +1,61 @@
+{
+  "contract": "crush",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 90,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [16384, 17407],
+          [17408, 18431],
+          [19456, 20463],
+          [20464, 20479],
+          [20576, 20591]
+        ]
+      }
+    ],
+    "skip": [
+      [3072, 3088]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "0f889247f4d97c02",
+      "ram": "d82ff4a930738d4f"
+    },
+    "600": {
+      "picture": "b088d39e7eec9d9b",
+      "ram": "f7c98bb5977b6ee8"
+    },
+    "900": {
+      "picture": "37480b0fa10cb3c4",
+      "ram": "d589e4c5c6bd1e32"
+    },
+    "1200": {
+      "picture": "0cf29e6f042285c2",
+      "ram": "9e6aa2e6dacfd959"
+    },
+    "1500": {
+      "picture": "ef5509391a6451c7",
+      "ram": "2981719db1f21caa"
+    },
+    "1800": {
+      "picture": "fce97a1577279c3b",
+      "ram": "1997b5b55432f8d1"
+    },
+    "2100": {
+      "picture": "ed2fb2adca3011e5",
+      "ram": "14db4c7ddd2c5904"
+    },
+    "2400": {
+      "picture": "48b3887fcd383f5f",
+      "ram": "46dcb441dc09f0ab"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "contract": "c64p:ultimax",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [],
+    "items": [
+      {
+        "device": "",
+        "name": "color_ram",
+        "share": true,
+        "bytes": 1024
+      },
+      {
+        "device": "",
+        "name": "m_basic",
+        "bytes": 8192
+      },
+      {
+        "device": "",
+        "name": "m_kernal",
+        "bytes": 8192
+      },
+      {
+        "device": "",
+        "name": "m_charom",
+        "bytes": 4096
+      },
+      {
+        "device": "",
+        "name": "m_uprom",
+        "bytes": 8192
+      },
+      {
+        "device": "",
+        "name": "m_exp_uprom",
+        "bytes": 8192
+      },
+      {
+        "device": "ram",
+        "name": "m_pointer",
+        "bytes": 65536
+      }
+    ],
+    "skip": [
+      [1024, 37888]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "a0848565c5bff22a",
+      "ram": "f0d1c0ab6a3fc1dd"
+    },
+    "600": {
+      "picture": "2effe4f633ad41e1",
+      "ram": "41b11a2efd802b99"
+    }
+  }
+}

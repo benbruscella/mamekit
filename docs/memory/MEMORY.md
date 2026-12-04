@@ -7,7 +7,7 @@
 - [Use the user's tree](dont-wipe-served-dist.md) · [Run data commands yourself](run-data-commands-yourself.md) · [Serve from dist](serve-from-dist.md) — no side trees; dry-run .data tooling; `npm run serve`
 - [Use sweep, not the matrix](use-sweep-not-matrix.md) — parallel sweep + `record-goldens --from-sweep`; the user finds validation too slow
 - [gen:all at the end](gen-all-at-end.md) · [CI local checks](ci-local-checks.md) · [Frugal blast radius](frugal-blast-radius.md) — single-target while iterating; `test:current`; derive impacted games
-- [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — #247 closed 2026-12-01; new findings get their own issue (#309 accuracy, #310 speed, #311 tooling); PRs and commits never name #247, sub-issues stay attached
+- [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — #247 closed 2026-12-01; new findings get their own issue (#309 accuracy, #310 speed, #311 tooling, #317 browser sound counts); PRs and commits never name #247, sub-issues stay attached
 - [Attribution from release notes](attribution-from-release-notes.md) — MAMEDEV notes + copyright-holders, never git log
 - [Don't skim, do good](dont-skim-do-good.md) — offered thorough vs "accept as explained", the user wants the thorough fix and unproven claims proved
 - [Instrumented MAME is a patch](instrumented-mame-patch.md) — round-log patch kept in mamekit, built in a disposable worktree at the tag; MAME_SRC never touched; stock MAME_BIN stays the oracle; release-bump steps
@@ -50,6 +50,7 @@
 - [Epic 178 closed](epic-178-closed.md) · [Unresolved-call census (#178)](unresolved-call-census-178.md) · [CPU cores #249](cpu-cores-249.md) · [68705 generated (#176)](m68705-generated-176.md) · [Closure pool #265](closure-pool-265.md)
 
 ## Performance
+- [Gates #311](gates-311.md) — MAME hashes in src/games/mame/, meter must be uncounted, sweep breaks on mid-run regen, remove_*_callback in two places, composite children via CALLS
 - [Speed gates #314](speed-gates-314.md) — merged #315; fps only warns; work counts in src/games/work/ are the gate (5% + 1,000); perf counters need sudo on CI
 - [Speed #309](speed-309.md) — local matrix pass ≠ CI floors; diff against a main worktree with --cpu-prof; card-scope bindings, hi/lo attotime, flat timer list, sound_stream object ref
 - [Interpreter share is the budget](interpreter-share-is-the-budget.md) · [Emulation hot paths](emulation-hot-paths.md) · [Runtime cost of declared types](runtime-cost-of-declared-types.md) · [Dictionary-mode call tables](dictionary-mode-call-tables.md) · [SNES speed #174](snes-speed-174.md)
