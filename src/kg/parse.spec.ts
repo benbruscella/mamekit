@@ -1211,5 +1211,37 @@ ROM_END
 eq('ROM symbol aliases preserve PAL firmware requirements', aliasedFirmware.find(set => set.name === 'pal')?.regions,
   aliasedFirmware.find(set => set.name === 'base')?.regions);
 
+{
+  // The Master System's control port names its default card by a bus
+  // constant (controllers.cpp: SMS_CTRL_OPTION_JOYPAD = "mspad"); the graph
+  // resolves the name. An empty slot (`nullptr`) is no slot default at all.
+  // sms.cpp's raw-screen helper re-sets the rate after set_raw, keeping the
+  // remainder set_raw's u32 clock drops; that rate is the frame period.
+  const [config] = parseMachineConfigs(`
+void sms_state::sms2(machine_config &config)
+{
+	SMS_CONTROL_PORT(config, m_port_ctrl1, sms_control_port_devices, SMS_CTRL_OPTION_JOYPAD);
+	SMS_CONTROL_PORT(config, m_port_gg_ext, sms_control_port_devices, nullptr);
+	NES_CONTROL_PORT(config, m_ctrl1, nes_control_port1_devices, "joypad");
+	SCREEN(config, m_main_scr, SCREEN_TYPE_RASTER);
+	m_main_scr->set_raw(XTAL(10'738'635)/2, 342, 46, 312, 262, 27, 251);
+	m_main_scr->set_refresh_hz(XTAL(10'738'635)/2 / (342 * 262));
+}`, { m_port_ctrl1: 'ctrl1', m_port_gg_ext: 'ext', m_ctrl1: 'nes1', m_main_scr: 'screen' }, {});
+  const device = (tag: string) => config?.devices.find(candidate => candidate.tag === tag);
+  eq('a constant-named default card is kept by name', [device('ctrl1')?.slotDefaultName, device('ctrl1')?.slotDefault],
+    ['SMS_CTRL_OPTION_JOYPAD', undefined]);
+  eq('an empty slot names no card', [device('ext')?.slotOptions, device('ext')?.slotDefaultName], [undefined, undefined]);
+  eq('a quoted default card is unchanged', device('nes1')?.slotDefault, 'joypad');
+  eq('a refresh rate set after set_raw stands', device('screen')?.screenRefreshHz, 5369317.5 / (342 * 262));
+  const [reversed] = parseMachineConfigs(`
+void x_state::x(machine_config &config)
+{
+	SCREEN(config, m_screen, SCREEN_TYPE_RASTER);
+	m_screen->set_refresh_hz(60);
+	m_screen->set_raw(XTAL(10'738'635)/2, 342, 46, 312, 262, 27, 251);
+}`, { m_screen: 'screen' }, {});
+  eq('set_raw replaces a rate set before it', reversed?.devices[0]?.screenRefreshHz, undefined);
+}
+
 console.log(`\nparse.spec: ${totalPass} passed, ${totalFail} failed`);
 if (totalFail > 0) process.exitCode = 1;

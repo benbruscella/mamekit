@@ -147,6 +147,20 @@ function sfcGrip(): string {
   return ridges;
 }
 
+/**
+ * The Master System cartridge's grip: horizontal ribs across the lower face,
+ * below the label, stepped in from the shell's edges where the face is flat.
+ */
+function smsGrip(): string {
+  let ribs = '';
+  for (let index = 0; index < 8; index++) {
+    const y = 204 + index * 4.6;
+    ribs += `<rect x="34" y="${y}" width="132" height="2.2" rx="1" fill="rgba(0,0,0,.42)"/>`
+      + `<rect x="34" y="${y + 2.2}" width="132" height="1" rx=".5" fill="rgba(255,255,255,.09)"/>`;
+  }
+  return ribs;
+}
+
 const CART_SHELLS: Record<string, CartShell> = {
   nes: {
     label: { x: 53.5, y: 15.5, w: 133, h: 151 },
@@ -228,11 +242,32 @@ const CART_SHELLS: Record<string, CartShell> = {
     <rect x="6" y="198" width="188" height="1.8" fill="rgba(0,0,0,.24)"/>
     <rect x="6" y="199.8" width="188" height="1.2" fill="rgba(255,255,255,.20)"/>`,
   },
+  // The Master System cartridge: an upright black shell, a portrait label over
+  // the top of the face (a box scan fits it with little cropping), a raised
+  // lip along the top edge and a ribbed grip on the face below the label.
+  sms: {
+    label: { x: 34, y: 20, w: 132, h: 150 },
+    artHeight: 174,
+    art: { x: 34, y: 30, w: 132, h: 64 },
+    title: { x: 41, y: 118, wrap: 15 },
+    bodyTop: '#36363a',
+    bodyBottom: '#161618',
+    moulding: 'rgba(228,228,232,.34)',
+    chrome: () => `
+    <path d="M30 4 h140 l8 8 v226 a8 8 0 0 1-8 8 h-140 a8 8 0 0 1-8-8 v-226 z" fill="url(#cb)"/>
+    <path d="M30 4 h140 l8 8 v4 h-156 v-4 z" fill="rgba(255,255,255,.07)"/>
+    <rect x="22" y="16" width="156" height="1.4" fill="rgba(0,0,0,.45)"/>
+    <rect x="26" y="7" width="148" height="1.6" rx=".8" fill="rgba(255,255,255,.20)"/>
+    <rect x="28" y="198" width="144" height="42" rx="3" fill="rgba(0,0,0,.22)"/>
+    <rect x="28" y="198" width="144" height="1.2" fill="rgba(0,0,0,.5)"/>
+    ${smsGrip()}`,
+  },
 };
 
 /**
  * The shell this room draws, chosen once from the software list's own cartridge
- * interface -- `a2600_cart`, `nes_cart`, `coleco_cart`, `gameboy_cart`, `snes_cart` -- so the
+ * interface -- `a2600_cart`, `nes_cart`, `coleco_cart`, `gameboy_cart`, `snes_cart`,
+ * `sms_cart` -- so the
  * drawing follows MAME's own name for the slot rather than a hand-kept console
  * list.
  */
@@ -243,6 +278,7 @@ export const shellForInterface = (name: string | undefined): CartShell =>
   name === 'a2600_cart' ? CART_SHELLS.vcs!
     : name === 'gameboy_cart' ? CART_SHELLS.dmg!
     : name === 'snes_cart' ? CART_SHELLS.sfc!
+    : name === 'sms_cart' ? CART_SHELLS.sms!
     : CART_SHELLS.nes!;
 
 /** viewBox units as a percentage, for overlaying HTML on the drawn cartridge */

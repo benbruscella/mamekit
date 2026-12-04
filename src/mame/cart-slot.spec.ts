@@ -63,6 +63,17 @@ assert.deepEqual(cartSlotFacts(mameSource, 'A78_CART_SLOT', 'cartslot'), {
   romRegion: 'cartslot:cart:rom',
 });
 
+// The Master System's slot is one of eight declared in sega8_slot.h, and its
+// default card (`get_default_card_software`) is inherited from
+// sega8_cart_slot_device: the facts follow the class chain.
+assert.deepEqual(cartSlotFacts(mameSource, 'SMS_CART_SLOT', 'slot'), {
+  type: 'SMS_CART_SLOT',
+  interface: 'sms_cart',
+  extensions: ['.bin', '.sms'],
+  defaultOption: 'rom',
+  romRegion: 'slot:cart:rom',
+});
+
 // A slot that is not a software-list image device states none of this.
 assert.equal(cartSlotFacts(mameSource, 'VCS_CONTROL_PORT', 'joyport1'), undefined);
 assert.equal(cartSlotFacts(mameSource, 'NOT_A_DEVICE', 'x'), undefined);

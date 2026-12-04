@@ -1095,6 +1095,9 @@ class IrBoard implements Board {
           // screen_device::frame_period(), in the seconds an attotime is held
           // in: the SNES PPU's device_reset times its first frame by it.
           frame_period: () => this.lineSeconds() * Math.max(1, machine.execution.screen.vtotal),
+          // screen_device::scan_period(), `m_scantime`: one line. The Sega
+          // VDP's device_start runs its line timer at that period.
+          scan_period: () => this.lineSeconds(),
           priority: () => this.videoPrimitives?.screenPriority?.() ?? 0,
           // MAME `screen_device::visible_area()`: the window inside the raster
           // that reaches the display, in the same coordinates a device plots.
@@ -8019,6 +8022,10 @@ export function bindGeneratedInputState(
       // answers defval, not the input layer's idle 0xff (friskyt has no DEBUG
       // port, and seicross's portb_r reads it as read_safe(0)).
       read_safe: (fallback = 0) => inputs.has?.(tag) === false ? fallback : inputs.read(tag),
+      // optional_ioport::found(): the machine declares the port. The Master
+      // System driver asks `m_port_rapid.found()` before it reads the Japanese
+      // rapid-fire unit only smsj's ports have.
+      found: () => (inputs.has?.(tag) === false ? 0 : 1),
       write: (value: number, mask = 0xffffffff) => {
         for (const output of input.outputs ?? []) {
           if ((mask & output.mask) === 0) continue;

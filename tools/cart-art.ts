@@ -64,6 +64,8 @@ import { DATA_DIR } from '../src/paths.ts';
 const REPOS: Record<string, string> = {
   nes: 'libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System',
   snes: 'libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System',
+  // No-Intro files the Master System and the Mark III as one system.
+  sms: 'libretro-thumbnails/Sega_-_Master_System_-_Mark_III',
 };
 const BOXART_DIR = 'Named_Boxarts';
 /**
@@ -87,8 +89,6 @@ const ROMAN: Record<string, string> = {
   x: '10', xi: '11', xii: '12',
 };
 
-/** Blob host for the scans themselves; the API tree is only used to enumerate. */
-
 const root = resolve(import.meta.dirname, '..');
 const argv = process.argv.slice(2);
 const list = flagValue('--list') ?? 'nes';
@@ -96,6 +96,10 @@ const REPO = REPOS[list] ?? (() => { throw new Error(`no libretro-thumbnails col
 // The thumbnail host names each collection as the repository does, with
 // spaces for its underscores: "Nintendo - Super Nintendo Entertainment System".
 const CDN = `https://thumbnails.libretro.com/${REPO.split('/')[1]!.replace(/_/g, ' ')}`;
+// The scans themselves, from the repository the API tree enumerates. The
+// thumbnail host above stopped serving its collections (its index is empty and
+// every scan answers 404), so it is only the fallback now.
+const RAW = `https://raw.githubusercontent.com/${REPO}/master`;
 const checkOnly = argv.includes('--check');
 const force = argv.includes('--force');
 const scope = flagValue('--scope') ?? 'supported';
@@ -145,6 +149,21 @@ const family = new Map<string, SoftEntry[]>();
 for (const entry of catalog.entries) {
   const parent = entry.cloneof ?? entry.name;
   family.set(parent, [...(family.get(parent) ?? []), entry]);
+}
+/**
+ * Each title the list itself holds, by comparable key, with the clone
+ * families that hold it. A scan bearing exactly one of those titles is that
+ * entry's box, so the loose tier may not hand it to another game whose name
+ * merely starts the same way: "Sonic The Hedgehog Chaos" took the first Sonic
+ * the Hedgehog's box, though the collection has Sonic Chaos's own.
+ */
+const titleOwners = new Map<string, Set<string>>();
+for (const entry of catalog.entries) {
+  const key = words(stripSet(entry.description)).join('');
+  if (!key) continue;
+  const owners = titleOwners.get(key) ?? new Set<string>();
+  owners.add(entry.cloneof ?? entry.name);
+  titleOwners.set(key, owners);
 }
 
 /**
@@ -285,7 +304,8 @@ async function worker(): Promise<void> {
     const tmp = join(tmpDir, `${dump.name}.png`);
     const dest = join(artDir, `${dump.name}.sticker.webp`);
     try {
-      const png = await download(`${CDN}/${BOXART_DIR}/${pick.file}`);
+      const png = await download(`${RAW}/${BOXART_DIR}/${pick.file}`, 1, true) ??
+        await download(`${CDN}/${BOXART_DIR}/${pick.file}`);
       if (!png || !isPng(png)) throw new Error('did not come back as a PNG');
       writeFileSync(tmp, png);
       // Never upscale: a scan already narrower than the label gains nothing but
@@ -373,9 +393,23 @@ function stripSet(description: string): string {
   return description.replace(/\s*[([].*$/s, '').trim();
 }
 
-function describe(file: string): Boxart {
+/**
+ * A scan as one entry per title it carries. No-Intro names a cartridge sold
+ * under two titles with " / " between them, and libretro's filenames turn the
+ * slash into " _ ": "World Cup Italia '90 _ Super Futebol II (Europe,
+ * Brazil)". As one title, neither half matched MAME's own name for either
+ * release, because the other half's words (and its sequel numeral) came along.
+ * The same " _ " is also an ampersand ("Fire _ Ice" is Fire & Ice), so each
+ * half is offered beside the whole title, never instead of it.
+ */
+function describeTitles(file: string): Boxart[] {
+  const whole = file.replace(/\.png$/i, '').replace(/\s*[([].*$/, '');
+  const halves = whole.split(/\s+_\s+/).filter(Boolean);
+  return [whole, ...(halves.length > 1 ? halves : [])].map(title => describe(file, title));
+}
+
+function describe(file: string, title = file.replace(/\.png$/i, '').replace(/\s*[([].*$/, '')): Boxart {
   const stem = file.replace(/\.png$/i, '');
-  const title = stem.replace(/\s*[([].*$/, '');
   const parts = words(title);
   return {
     file,
@@ -416,6 +450,8 @@ function bestBoxart(entry: SoftEntry, index: Boxart[], tier: 'direct' | 'subset'
     ? index.filter(candidate => candidate.key === want.key)
     : index.filter(candidate => {
         if (candidate.numbers !== want.numbers) return false;
+        const owners = titleOwners.get(candidate.key);
+        if (owners && !owners.has(entry.cloneof ?? entry.name)) return false;
         const [short, long] = candidate.words.length <= want.words.length
           ? [candidate.words, want.words] : [want.words, candidate.words];
         if (short.length < 2 && !/^\d+$/.test(short[0]) && short[0].length < 10) return false;
@@ -489,7 +525,7 @@ function writeMapping(): void {
  */
 async function boxartIndex(): Promise<Boxart[]> {
   if (existsSync(cacheFile)) {
-    return (JSON.parse(readFileSync(cacheFile, 'utf8')) as { files: string[] }).files.map(describe);
+    return (JSON.parse(readFileSync(cacheFile, 'utf8')) as { files: string[] }).files.flatMap(describeTitles);
   }
   const treeUrl = `https://api.github.com/repos/${REPO}/git/trees/master`;
   const rootTree = await fetchJson<{ tree: { path: string; type: string; sha: string }[] }>(treeUrl);
@@ -504,7 +540,7 @@ async function boxartIndex(): Promise<Boxart[]> {
     .map(node => node.path);
   mkdirSync(join(cacheFile, '..'), { recursive: true });
   writeFileSync(cacheFile, JSON.stringify({ repo: REPO, sha: boxes.sha, files }));
-  return files.map(describe);
+  return files.flatMap(describeTitles);
 }
 
 // --- plumbing -------------------------------------------------------------------------
@@ -519,15 +555,16 @@ async function fetchJson<T>(url: string): Promise<T | undefined> {
 }
 
 /** One scan, retried: a thousand requests will not all land first time. */
-async function download(url: string, attempt = 1): Promise<Uint8Array | undefined> {
+async function download(url: string, attempt = 1, quiet = false): Promise<Uint8Array | undefined> {
   const encoded = url.split('/').map(part => part.includes(':') ? part : encodeURIComponent(part)).join('/');
   const response = await fetch(encoded).catch(() => null);
   if (!response?.ok) {
-    if (attempt < 3) {
+    // A missing file is not a flaky request: asking twice more changes nothing.
+    if (attempt < 3 && response?.status !== 404) {
       await new Promise(resolve => setTimeout(resolve, 400 * attempt));
-      return download(url, attempt + 1);
+      return download(url, attempt + 1, quiet);
     }
-    console.error(`  ! ${encoded} -> ${response?.status ?? 'network error'}`);
+    if (!quiet) console.error(`  ! ${encoded} -> ${response?.status ?? 'network error'}`);
     return undefined;
   }
   return new Uint8Array(await response.arrayBuffer());
