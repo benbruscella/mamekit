@@ -9,7 +9,7 @@
       "rounds": 13348,
       "timers": 566,
       "handlerCalls": 0,
-      "interpreted": 254,
+      "interpreted": 252,
       "streams": {
         "ymsnd": {
           "updates": 4,
@@ -34,8 +34,6 @@
         "m72_state.register_savestate": 1,
         "m72_state.synch_callback": 1,
         "m72_state.video_start_m72": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1,
         "ymfm_saved_state.save": 232
       }
     },
@@ -47,7 +45,7 @@
       "rounds": 801141,
       "timers": 34081,
       "handlerCalls": 11,
-      "interpreted": 258,
+      "interpreted": 256,
       "streams": {
         "ymsnd": {
           "updates": 240,
@@ -73,8 +71,6 @@
         "m72_state.register_savestate": 1,
         "m72_state.synch_callback": 1,
         "m72_state.video_start_m72": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1,
         "ymfm_saved_state.save": 232
       }
     },
@@ -86,7 +82,7 @@
       "rounds": 2418699,
       "timers": 102241,
       "handlerCalls": 1338364,
-      "interpreted": 258,
+      "interpreted": 256,
       "streams": {
         "ymsnd": {
           "updates": 720,
@@ -112,8 +108,6 @@
         "m72_state.register_savestate": 1,
         "m72_state.synch_callback": 1,
         "m72_state.video_start_m72": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1,
         "ymfm_saved_state.save": 232
       }
     },
@@ -125,7 +119,7 @@
       "rounds": 4021227,
       "timers": 170415,
       "handlerCalls": 1576624,
-      "interpreted": 375,
+      "interpreted": 280,
       "streams": {
         "ymsnd": {
           "updates": 1478,
@@ -155,8 +149,6 @@
         "m72_state.register_savestate": 1,
         "m72_state.synch_callback": 1,
         "m72_state.video_start_m72": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 94,
         "ymfm_saved_state.save": 232
       }
     },
@@ -168,7 +160,7 @@
       "rounds": 7881465,
       "timers": 343076,
       "handlerCalls": 1637132,
-      "interpreted": 4681,
+      "interpreted": 3145,
       "streams": {
         "ymsnd": {
           "updates": 7812,
@@ -198,8 +190,6 @@
         "m72_state.register_savestate": 1,
         "m72_state.synch_callback": 1,
         "m72_state.video_start_m72": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1535,
         "ymfm_saved_state.save": 232
       }
     },
@@ -211,7 +201,7 @@
       "rounds": 11744278,
       "timers": 515738,
       "handlerCalls": 1759094,
-      "interpreted": 10420,
+      "interpreted": 6013,
       "streams": {
         "ymsnd": {
           "updates": 18899,
@@ -241,8 +231,6 @@
         "m72_state.register_savestate": 1,
         "m72_state.synch_callback": 1,
         "m72_state.video_start_m72": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 4406,
         "ymfm_saved_state.save": 232
       }
     },
@@ -254,7 +242,7 @@
       "rounds": 15607803,
       "timers": 688399,
       "handlerCalls": 1850708,
-      "interpreted": 16171,
+      "interpreted": 8890,
       "streams": {
         "ymsnd": {
           "updates": 29920,
@@ -284,8 +272,6 @@
         "m72_state.register_savestate": 1,
         "m72_state.synch_callback": 1,
         "m72_state.video_start_m72": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 7280,
         "ymfm_saved_state.save": 232
       }
     },
@@ -297,7 +283,7 @@
       "rounds": 17878367,
       "timers": 803507,
       "handlerCalls": 1918364,
-      "interpreted": 21159,
+      "interpreted": 10826,
       "streams": {
         "ymsnd": {
           "updates": 40832,
@@ -327,8 +313,6 @@
         "m72_state.register_savestate": 1,
         "m72_state.synch_callback": 1,
         "m72_state.video_start_m72": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 10332,
         "ymfm_saved_state.save": 232
       }
     },
@@ -340,7 +324,7 @@
       "rounds": 17963292,
       "timers": 918615,
       "handlerCalls": 1970887,
-      "interpreted": 25642,
+      "interpreted": 12754,
       "streams": {
         "ymsnd": {
           "updates": 50301,
@@ -370,8 +354,6 @@
         "m72_state.register_savestate": 1,
         "m72_state.synch_callback": 1,
         "m72_state.video_start_m72": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 12887,
         "ymfm_saved_state.save": 232
       }
     },
@@ -383,7 +365,7 @@
       "rounds": 17997044,
       "timers": 964658,
       "handlerCalls": 1996136,
-      "interpreted": 27001,
+      "interpreted": 13750,
       "streams": {
         "ymsnd": {
           "updates": 51859,
@@ -414,8 +396,6 @@
         "m72_state.register_savestate": 1,
         "m72_state.synch_callback": 1,
         "m72_state.video_start_m72": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 13250,
         "ymfm_saved_state.save": 464
       }
     }

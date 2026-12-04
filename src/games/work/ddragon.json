@@ -10,7 +10,7 @@
       "rounds": 2043,
       "timers": 1097,
       "handlerCalls": 129,
-      "interpreted": 559,
+      "interpreted": 532,
       "streams": {
         "adpcm1": {
           "updates": 4,
@@ -54,8 +54,6 @@
         "ddragon_state.machine_reset": 1,
         "ddragon_state.machine_start": 1,
         "ddragon_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 26,
         "ymfm_saved_state.save": 232
       }
     },
@@ -68,7 +66,7 @@
       "rounds": 124789,
       "timers": 66315,
       "handlerCalls": 26030,
-      "interpreted": 17641,
+      "interpreted": 16588,
       "streams": {
         "adpcm1": {
           "updates": 240,
@@ -112,8 +110,6 @@
         "ddragon_state.machine_reset": 1,
         "ddragon_state.machine_start": 1,
         "ddragon_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1052,
         "ymfm_saved_state.save": 232
       }
     },
@@ -126,7 +122,7 @@
       "rounds": 375598,
       "timers": 198961,
       "handlerCalls": 608835,
-      "interpreted": 52367,
+      "interpreted": 49228,
       "streams": {
         "adpcm1": {
           "updates": 720,
@@ -170,8 +166,6 @@
         "ddragon_state.machine_reset": 1,
         "ddragon_state.machine_start": 1,
         "ddragon_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 3138,
         "ymfm_saved_state.save": 232
       }
     },
@@ -184,7 +178,7 @@
       "rounds": 628199,
       "timers": 331607,
       "handlerCalls": 1217729,
-      "interpreted": 87332,
+      "interpreted": 81871,
       "streams": {
         "adpcm1": {
           "updates": 1200,
@@ -229,8 +223,6 @@
         "ddragon_state.machine_reset": 1,
         "ddragon_state.machine_start": 1,
         "ddragon_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 5460,
         "ymfm_saved_state.save": 232
       }
     },
@@ -243,7 +235,7 @@
       "rounds": 1267486,
       "timers": 663223,
       "handlerCalls": 1488608,
-      "interpreted": 174247,
+      "interpreted": 163492,
       "streams": {
         "adpcm1": {
           "updates": 10576,
@@ -285,12 +277,9 @@
         "MC6809.reset_state": 1,
         "ddragon_state.ddragon_adpcm_int_0": 81599,
         "ddragon_state.ddragon_adpcm_int_1": 81599,
-        "ddragon_state.ddragon_adpcm_w": 15,
         "ddragon_state.machine_reset": 1,
         "ddragon_state.machine_start": 1,
         "ddragon_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 10739,
         "ymfm_saved_state.save": 232
       }
     },
@@ -303,7 +292,7 @@
       "rounds": 1908621,
       "timers": 994839,
       "handlerCalls": 1634070,
-      "interpreted": 261106,
+      "interpreted": 245102,
       "streams": {
         "adpcm1": {
           "updates": 56007,
@@ -345,12 +334,9 @@
         "MC6809.reset_state": 1,
         "ddragon_state.ddragon_adpcm_int_0": 122399,
         "ddragon_state.ddragon_adpcm_int_1": 122399,
-        "ddragon_state.ddragon_adpcm_w": 48,
         "ddragon_state.machine_reset": 1,
         "ddragon_state.machine_start": 1,
         "ddragon_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 15955,
         "ymfm_saved_state.save": 232
       }
     },
@@ -363,7 +349,7 @@
       "rounds": 2568684,
       "timers": 1326455,
       "handlerCalls": 1827858,
-      "interpreted": 349121,
+      "interpreted": 326941,
       "streams": {
         "adpcm1": {
           "updates": 93029,
@@ -407,12 +393,9 @@
         "MC6809.reset_state": 1,
         "ddragon_state.ddragon_adpcm_int_0": 163199,
         "ddragon_state.ddragon_adpcm_int_1": 163199,
-        "ddragon_state.ddragon_adpcm_w": 62,
         "ddragon_state.machine_reset": 1,
         "ddragon_state.machine_start": 1,
         "ddragon_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 22117,
         "ymfm_saved_state.save": 464
       }
     }

@@ -9,7 +9,7 @@
       "rounds": 5,
       "timers": 3,
       "handlerCalls": 0,
-      "interpreted": 221,
+      "interpreted": 217,
       "streams": {
         "ym1": {
           "updates": 2,
@@ -32,8 +32,6 @@
         "gunsmoke_state.machine_reset": 1,
         "gunsmoke_state.machine_start": 1,
         "gunsmoke_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 202
       }
     },
@@ -45,7 +43,7 @@
       "rounds": 782,
       "timers": 298,
       "handlerCalls": 11925,
-      "interpreted": 397,
+      "interpreted": 393,
       "streams": {
         "ym1": {
           "updates": 2627,
@@ -70,8 +68,6 @@
         "gunsmoke_state.machine_reset": 1,
         "gunsmoke_state.machine_start": 1,
         "gunsmoke_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 202
       }
     },
@@ -83,7 +79,7 @@
       "rounds": 2510,
       "timers": 898,
       "handlerCalls": 35017,
-      "interpreted": 877,
+      "interpreted": 873,
       "streams": {
         "ym1": {
           "updates": 9979,
@@ -108,8 +104,6 @@
         "gunsmoke_state.machine_reset": 1,
         "gunsmoke_state.machine_start": 1,
         "gunsmoke_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 202
       }
     },
@@ -121,7 +115,7 @@
       "rounds": 4231,
       "timers": 1498,
       "handlerCalls": 62164,
-      "interpreted": 1359,
+      "interpreted": 1355,
       "streams": {
         "ym1": {
           "updates": 17329,
@@ -146,8 +140,6 @@
         "gunsmoke_state.machine_reset": 1,
         "gunsmoke_state.machine_start": 1,
         "gunsmoke_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 202
       }
     },
@@ -159,7 +151,7 @@
       "rounds": 8492,
       "timers": 2998,
       "handlerCalls": 119829,
-      "interpreted": 3185,
+      "interpreted": 2860,
       "streams": {
         "ym1": {
           "updates": 36051,
@@ -184,8 +176,6 @@
         "gunsmoke_state.machine_reset": 1,
         "gunsmoke_state.machine_start": 1,
         "gunsmoke_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 323,
         "ymfm_saved_state.save": 202
       }
     },
@@ -197,7 +187,7 @@
       "rounds": 12497,
       "timers": 4498,
       "handlerCalls": 183532,
-      "interpreted": 6738,
+      "interpreted": 5503,
       "streams": {
         "ym1": {
           "updates": 55096,
@@ -222,8 +212,6 @@
         "gunsmoke_state.machine_reset": 1,
         "gunsmoke_state.machine_start": 1,
         "gunsmoke_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 1233,
         "ymfm_saved_state.save": 202
       }
     },
@@ -235,7 +223,7 @@
       "rounds": 16493,
       "timers": 5998,
       "handlerCalls": 244325,
-      "interpreted": 10449,
+      "interpreted": 8213,
       "streams": {
         "ym1": {
           "updates": 74307,
@@ -260,8 +248,6 @@
         "gunsmoke_state.machine_reset": 1,
         "gunsmoke_state.machine_start": 1,
         "gunsmoke_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2234,
         "ymfm_saved_state.save": 202
       }
     },
@@ -273,7 +259,7 @@
       "rounds": 23731,
       "timers": 8698,
       "handlerCalls": 355722,
-      "interpreted": 16389,
+      "interpreted": 13393,
       "streams": {
         "ym1": {
           "updates": 107284,
@@ -298,8 +284,6 @@
         "gunsmoke_state.machine_reset": 1,
         "gunsmoke_state.machine_start": 1,
         "gunsmoke_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2994,
         "ymfm_saved_state.save": 202
       }
     },
@@ -311,7 +295,7 @@
       "rounds": 24813,
       "timers": 9098,
       "handlerCalls": 372129,
-      "interpreted": 17406,
+      "interpreted": 14301,
       "streams": {
         "ym1": {
           "updates": 112190,
@@ -336,8 +320,6 @@
         "gunsmoke_state.machine_reset": 1,
         "gunsmoke_state.machine_start": 1,
         "gunsmoke_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 3103,
         "ymfm_saved_state.save": 202
       }
     },
@@ -349,7 +331,7 @@
       "rounds": 25856,
       "timers": 9498,
       "handlerCalls": 388508,
-      "interpreted": 18393,
+      "interpreted": 15222,
       "streams": {
         "ym1": {
           "updates": 116970,
@@ -374,8 +356,6 @@
         "gunsmoke_state.machine_reset": 1,
         "gunsmoke_state.machine_start": 1,
         "gunsmoke_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 3169,
         "ymfm_saved_state.save": 202
       }
     },
@@ -387,7 +367,7 @@
       "rounds": 27155,
       "timers": 9998,
       "handlerCalls": 409249,
-      "interpreted": 20008,
+      "interpreted": 16700,
       "streams": {
         "ym1": {
           "updates": 123108,
@@ -413,8 +393,6 @@
         "gunsmoke_state.machine_reset": 1,
         "gunsmoke_state.machine_start": 1,
         "gunsmoke_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 3306,
         "ymfm_saved_state.save": 404
       }
     }

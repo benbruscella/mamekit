@@ -9,7 +9,7 @@
       "rounds": 3,
       "timers": 0,
       "handlerCalls": 6258,
-      "interpreted": 341,
+      "interpreted": 250,
       "streams": {
         "2151": {
           "updates": 217,
@@ -35,8 +35,6 @@
         "cps_state.machine_reset_cps": 1,
         "cps_state.screen_update_cps1": 1,
         "cps_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 90,
         "ymfm_saved_state.save": 232
       }
     },
@@ -48,7 +46,7 @@
       "rounds": 5138,
       "timers": 2745,
       "handlerCalls": 467961,
-      "interpreted": 7659,
+      "interpreted": 3549,
       "streams": {
         "2151": {
           "updates": 10852,
@@ -74,12 +72,9 @@
         "cps_state.cps1_coinctrl_w": 196,
         "cps_state.cps1_cps_b_r": 389,
         "cps_state.cps1_cps_b_w": 1166,
-        "cps_state.cps1_soundlatch_w": 1,
         "cps_state.machine_reset_cps": 1,
         "cps_state.screen_update_cps1": 300,
         "cps_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 4108,
         "ymfm_saved_state.save": 232
       }
     },
@@ -91,7 +86,7 @@
       "rounds": 21015,
       "timers": 11013,
       "handlerCalls": 1081507,
-      "interpreted": 33885,
+      "interpreted": 16328,
       "streams": {
         "2151": {
           "updates": 46259,
@@ -117,13 +112,9 @@
         "cps_state.cps1_coinctrl_w": 1096,
         "cps_state.cps1_cps_b_r": 2191,
         "cps_state.cps1_cps_b_w": 6566,
-        "cps_state.cps1_soundlatch2_w": 18,
-        "cps_state.cps1_soundlatch_w": 19,
         "cps_state.machine_reset_cps": 1,
         "cps_state.screen_update_cps1": 1200,
         "cps_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 17519,
         "ymfm_saved_state.save": 232
       }
     },
@@ -135,7 +126,7 @@
       "rounds": 31537,
       "timers": 16525,
       "handlerCalls": 1275019,
-      "interpreted": 52702,
+      "interpreted": 24840,
       "streams": {
         "2151": {
           "updates": 74401,
@@ -161,13 +152,9 @@
         "cps_state.cps1_coinctrl_w": 1696,
         "cps_state.cps1_cps_b_r": 3391,
         "cps_state.cps1_cps_b_w": 10166,
-        "cps_state.cps1_soundlatch2_w": 18,
-        "cps_state.cps1_soundlatch_w": 19,
         "cps_state.machine_reset_cps": 1,
         "cps_state.screen_update_cps1": 1800,
         "cps_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 27824,
         "ymfm_saved_state.save": 232
       }
     },
@@ -179,7 +166,7 @@
       "rounds": 42089,
       "timers": 22037,
       "handlerCalls": 1469886,
-      "interpreted": 71936,
+      "interpreted": 33352,
       "streams": {
         "2151": {
           "updates": 103704,
@@ -205,13 +192,9 @@
         "cps_state.cps1_coinctrl_w": 2296,
         "cps_state.cps1_cps_b_r": 4591,
         "cps_state.cps1_cps_b_w": 13766,
-        "cps_state.cps1_soundlatch2_w": 18,
-        "cps_state.cps1_soundlatch_w": 19,
         "cps_state.machine_reset_cps": 1,
         "cps_state.screen_update_cps1": 2400,
         "cps_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 38546,
         "ymfm_saved_state.save": 232
       }
     },
@@ -223,7 +206,7 @@
       "rounds": 52636,
       "timers": 27549,
       "handlerCalls": 1845814,
-      "interpreted": 92256,
+      "interpreted": 41872,
       "streams": {
         "2151": {
           "updates": 135563,
@@ -249,13 +232,9 @@
         "cps_state.cps1_coinctrl_w": 2896,
         "cps_state.cps1_cps_b_r": 5791,
         "cps_state.cps1_cps_b_w": 17366,
-        "cps_state.cps1_soundlatch2_w": 33,
-        "cps_state.cps1_soundlatch_w": 34,
         "cps_state.machine_reset_cps": 1,
         "cps_state.screen_update_cps1": 3000,
         "cps_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 50316,
         "ymfm_saved_state.save": 232
       }
     },
@@ -267,7 +246,7 @@
       "rounds": 63314,
       "timers": 33062,
       "handlerCalls": 2233557,
-      "interpreted": 111035,
+      "interpreted": 50634,
       "streams": {
         "2151": {
           "updates": 162413,
@@ -294,13 +273,9 @@
         "cps_state.cps1_coinctrl_w": 3496,
         "cps_state.cps1_cps_b_r": 6991,
         "cps_state.cps1_cps_b_w": 20966,
-        "cps_state.cps1_soundlatch2_w": 65,
-        "cps_state.cps1_soundlatch_w": 66,
         "cps_state.machine_reset_cps": 1,
         "cps_state.screen_update_cps1": 3600,
         "cps_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 60269,
         "ymfm_saved_state.save": 464
       }
     }

@@ -10,7 +10,7 @@
       "rounds": 16136,
       "timers": 0,
       "handlerCalls": 3382,
-      "interpreted": 563,
+      "interpreted": 507,
       "streams": {
         "dac": {
           "updates": 10,
@@ -53,8 +53,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 55,
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
@@ -73,7 +71,7 @@
       "rounds": 47788,
       "timers": 176,
       "handlerCalls": 193494,
-      "interpreted": 4295,
+      "interpreted": 4122,
       "streams": {
         "dac": {
           "updates": 246,
@@ -117,8 +115,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 172,
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
@@ -141,7 +137,7 @@
       "rounds": 112164,
       "timers": 535,
       "handlerCalls": 435223,
-      "interpreted": 10366,
+      "interpreted": 9954,
       "streams": {
         "dac": {
           "updates": 726,
@@ -185,8 +181,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 411,
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
@@ -209,7 +203,7 @@
       "rounds": 176543,
       "timers": 893,
       "handlerCalls": 677046,
-      "interpreted": 16604,
+      "interpreted": 15954,
       "streams": {
         "dac": {
           "updates": 1206,
@@ -253,8 +247,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 649,
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
@@ -277,7 +269,7 @@
       "rounds": 431958,
       "timers": 1790,
       "handlerCalls": 1382404,
-      "interpreted": 31818,
+      "interpreted": 28701,
       "streams": {
         "dac": {
           "updates": 12254,
@@ -322,8 +314,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 3116,
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
@@ -346,7 +336,7 @@
       "rounds": 593196,
       "timers": 2686,
       "handlerCalls": 1957802,
-      "interpreted": 51456,
+      "interpreted": 41543,
       "streams": {
         "dac": {
           "updates": 13454,
@@ -391,8 +381,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 9912,
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
@@ -415,7 +403,7 @@
       "rounds": 754524,
       "timers": 3582,
       "handlerCalls": 2359604,
-      "interpreted": 79355,
+      "interpreted": 54676,
       "streams": {
         "dac": {
           "updates": 14654,
@@ -461,8 +449,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 24678,
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,

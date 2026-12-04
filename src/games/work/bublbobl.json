@@ -11,7 +11,7 @@
       "rounds": 108,
       "timers": 0,
       "handlerCalls": 4,
-      "interpreted": 337,
+      "interpreted": 331,
       "streams": {
         "ym2203": {
           "updates": 4,
@@ -52,10 +52,6 @@
         "bublbobl_state.machine_start_common": 1,
         "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
         "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
-        "opl_registers_base<1>.operator_map": 1,
-        "opl_registers_base<1>.write": 2,
-        "opn_registers_base<false>.operator_map": 1,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 250
       }
     },
@@ -69,7 +65,7 @@
       "rounds": 19186,
       "timers": 691,
       "handlerCalls": 95631,
-      "interpreted": 6593,
+      "interpreted": 5148,
       "streams": {
         "ym2203": {
           "updates": 84501,
@@ -112,10 +108,6 @@
         "bublbobl_state.machine_start_common": 1,
         "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
         "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
-        "opl_registers_base<1>.operator_map": 1,
-        "opl_registers_base<1>.write": 287,
-        "opn_registers_base<false>.operator_map": 1,
-        "opn_registers_base<false>.write": 1156,
         "ymfm_saved_state.save": 250
       }
     },
@@ -129,7 +121,7 @@
       "rounds": 34773,
       "timers": 1401,
       "handlerCalls": 161103,
-      "interpreted": 13991,
+      "interpreted": 11028,
       "streams": {
         "ym2203": {
           "updates": 161887,
@@ -172,10 +164,6 @@
         "bublbobl_state.machine_start_common": 1,
         "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
         "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
-        "opl_registers_base<1>.operator_map": 1,
-        "opl_registers_base<1>.write": 1342,
-        "opn_registers_base<false>.operator_map": 1,
-        "opn_registers_base<false>.write": 1619,
         "ymfm_saved_state.save": 250
       }
     },
@@ -189,7 +177,7 @@
       "rounds": 50373,
       "timers": 2109,
       "handlerCalls": 233812,
-      "interpreted": 21172,
+      "interpreted": 16908,
       "streams": {
         "ym2203": {
           "updates": 248223,
@@ -232,10 +220,6 @@
         "bublbobl_state.machine_start_common": 1,
         "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
         "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
-        "opl_registers_base<1>.operator_map": 1,
-        "opl_registers_base<1>.write": 2416,
-        "opn_registers_base<false>.operator_map": 1,
-        "opn_registers_base<false>.write": 1846,
         "ymfm_saved_state.save": 250
       }
     },
@@ -249,7 +233,7 @@
       "rounds": 81590,
       "timers": 3529,
       "handlerCalls": 377493,
-      "interpreted": 35514,
+      "interpreted": 28674,
       "streams": {
         "ym2203": {
           "updates": 418406,
@@ -292,10 +276,6 @@
         "bublbobl_state.machine_start_common": 1,
         "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
         "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
-        "opl_registers_base<1>.operator_map": 1,
-        "opl_registers_base<1>.write": 4540,
-        "opn_registers_base<false>.operator_map": 1,
-        "opn_registers_base<false>.write": 2298,
         "ymfm_saved_state.save": 250
       }
     },
@@ -309,7 +289,7 @@
       "rounds": 124045,
       "timers": 5303,
       "handlerCalls": 535276,
-      "interpreted": 62175,
+      "interpreted": 50994,
       "streams": {
         "ym2203": {
           "updates": 599659,
@@ -352,10 +332,6 @@
         "bublbobl_state.machine_start_common": 1,
         "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
         "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
-        "opl_registers_base<1>.operator_map": 1,
-        "opl_registers_base<1>.write": 8315,
-        "opn_registers_base<false>.operator_map": 1,
-        "opn_registers_base<false>.write": 2864,
         "ymfm_saved_state.save": 250
       }
     },
@@ -369,7 +345,7 @@
       "rounds": 167100,
       "timers": 7077,
       "handlerCalls": 689974,
-      "interpreted": 91367,
+      "interpreted": 75727,
       "streams": {
         "ym2203": {
           "updates": 776711,
@@ -412,10 +388,6 @@
         "bublbobl_state.machine_start_common": 1,
         "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
         "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
-        "opl_registers_base<1>.operator_map": 1,
-        "opl_registers_base<1>.write": 12126,
-        "opn_registers_base<false>.operator_map": 1,
-        "opn_registers_base<false>.write": 3512,
         "ymfm_saved_state.save": 250
       }
     },
@@ -429,7 +401,7 @@
       "rounds": 252500,
       "timers": 10625,
       "handlerCalls": 971897,
-      "interpreted": 147510,
+      "interpreted": 121463,
       "streams": {
         "ym2203": {
           "updates": 1094398,
@@ -473,10 +445,6 @@
         "bublbobl_state.machine_start_common": 1,
         "fm_engine_base<opl_registers>.opl_registers::channel_offset": 9,
         "fm_engine_base<opl_registers>.opl_registers::operator_offset": 18,
-        "opl_registers_base<1>.operator_map": 1,
-        "opl_registers_base<1>.write": 20986,
-        "opn_registers_base<false>.operator_map": 1,
-        "opn_registers_base<false>.write": 5059,
         "ymfm_saved_state.save": 500
       }
     }

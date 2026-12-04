@@ -9,7 +9,7 @@
       "rounds": 8755,
       "timers": 4353,
       "handlerCalls": 34,
-      "interpreted": 6411,
+      "interpreted": 6409,
       "streams": {
         "k053260": {
           "updates": 5,
@@ -46,8 +46,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1,
         "simpsons_state.coin_counter_w": 1,
         "simpsons_state.machine_reset": 1,
         "simpsons_state.machine_start": 1,
@@ -64,7 +62,7 @@
       "rounds": 474805,
       "timers": 227432,
       "handlerCalls": 261806,
-      "interpreted": 191233,
+      "interpreted": 191231,
       "streams": {
         "k053260": {
           "updates": 241,
@@ -101,8 +99,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1,
         "simpsons_state.coin_counter_w": 1,
         "simpsons_state.machine_reset": 1,
         "simpsons_state.machine_start": 1,
@@ -120,7 +116,7 @@
       "rounds": 1425283,
       "timers": 681604,
       "handlerCalls": 576311,
-      "interpreted": 368568,
+      "interpreted": 367127,
       "streams": {
         "k053260": {
           "updates": 951,
@@ -157,8 +153,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1440,
         "simpsons_state.coin_counter_w": 1,
         "simpsons_state.machine_reset": 1,
         "simpsons_state.machine_start": 1,
@@ -176,7 +170,7 @@
       "rounds": 2370000,
       "timers": 1136337,
       "handlerCalls": 740304,
-      "interpreted": 372002,
+      "interpreted": 367522,
       "streams": {
         "k053260": {
           "updates": 1932,
@@ -213,8 +207,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 4479,
         "simpsons_state.coin_counter_w": 1,
         "simpsons_state.machine_reset": 1,
         "simpsons_state.machine_start": 1,
@@ -232,7 +224,7 @@
       "rounds": 4756573,
       "timers": 2273168,
       "handlerCalls": 1177908,
-      "interpreted": 392600,
+      "interpreted": 380527,
       "streams": {
         "k053260": {
           "updates": 4406,
@@ -269,8 +261,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 12072,
         "simpsons_state.coin_counter_w": 1,
         "simpsons_state.machine_reset": 1,
         "simpsons_state.machine_start": 1,
@@ -288,7 +278,7 @@
       "rounds": 7135487,
       "timers": 3409997,
       "handlerCalls": 1612270,
-      "interpreted": 428456,
+      "interpreted": 408795,
       "streams": {
         "k053260": {
           "updates": 15989,
@@ -325,8 +315,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 19660,
         "simpsons_state.coin_counter_w": 2,
         "simpsons_state.machine_reset": 1,
         "simpsons_state.machine_start": 1,
@@ -345,7 +333,7 @@
       "rounds": 9521426,
       "timers": 4546794,
       "handlerCalls": 1898682,
-      "interpreted": 484814,
+      "interpreted": 455252,
       "streams": {
         "k053260": {
           "updates": 21688,
@@ -384,8 +372,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 29561,
         "simpsons_state.coin_counter_w": 2,
         "simpsons_state.machine_reset": 1,
         "simpsons_state.machine_start": 1,

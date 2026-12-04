@@ -9,7 +9,7 @@
       "rounds": 969,
       "timers": 290,
       "handlerCalls": 75587,
-      "interpreted": 256,
+      "interpreted": 253,
       "streams": {
         "adpcm:dac": {
           "updates": 4,
@@ -41,8 +41,6 @@
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
         "midtunit_base_state.machine_start__base": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 2,
         "williams_adpcm_sound_device.device_start": 1,
         "ymfm_saved_state.save": 232
       }
@@ -55,7 +53,7 @@
       "rounds": 161603,
       "timers": 64122,
       "handlerCalls": 1799162,
-      "interpreted": 55041,
+      "interpreted": 3717,
       "streams": {
         "adpcm:dac": {
           "updates": 480,
@@ -88,8 +86,6 @@
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
         "midtunit_base_state.machine_start__base": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 51323,
         "williams_adpcm_sound_device.device_start": 1,
         "ymfm_saved_state.save": 232
       }
@@ -102,7 +98,7 @@
       "rounds": 393755,
       "timers": 162303,
       "handlerCalls": 3578448,
-      "interpreted": 123481,
+      "interpreted": 14231,
       "streams": {
         "adpcm:dac": {
           "updates": 1200,
@@ -137,8 +133,6 @@
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
         "midtunit_base_state.machine_start__base": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 109249,
         "williams_adpcm_sound_device.device_start": 1,
         "ymfm_saved_state.save": 232
       }
@@ -151,7 +145,7 @@
       "rounds": 811720,
       "timers": 332123,
       "handlerCalls": 4210755,
-      "interpreted": 271242,
+      "interpreted": 51996,
       "streams": {
         "adpcm:dac": {
           "updates": 3196,
@@ -186,8 +180,6 @@
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
         "midtunit_base_state.machine_start__base": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 219245,
         "williams_adpcm_sound_device.device_start": 1,
         "ymfm_saved_state.save": 232
       }
@@ -200,7 +192,7 @@
       "rounds": 1404796,
       "timers": 544053,
       "handlerCalls": 5729743,
-      "interpreted": 456035,
+      "interpreted": 87348,
       "streams": {
         "adpcm:dac": {
           "updates": 4396,
@@ -235,8 +227,6 @@
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
         "midtunit_base_state.machine_start__base": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 368686,
         "williams_adpcm_sound_device.device_start": 1,
         "ymfm_saved_state.save": 232
       }
@@ -249,7 +239,7 @@
       "rounds": 2015185,
       "timers": 762000,
       "handlerCalls": 7019257,
-      "interpreted": 642859,
+      "interpreted": 124732,
       "streams": {
         "adpcm:dac": {
           "updates": 5596,
@@ -284,8 +274,6 @@
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
         "midtunit_base_state.machine_start__base": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 518126,
         "williams_adpcm_sound_device.device_start": 1,
         "ymfm_saved_state.save": 232
       }
@@ -298,7 +286,7 @@
       "rounds": 3076454,
       "timers": 1169279,
       "handlerCalls": 9483730,
-      "interpreted": 951324,
+      "interpreted": 198217,
       "streams": {
         "adpcm:dac": {
           "updates": 7996,
@@ -334,8 +322,6 @@
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
         "midtunit_base_state.machine_start__base": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 753106,
         "williams_adpcm_sound_device.device_start": 1,
         "ymfm_saved_state.save": 232
       }
@@ -348,7 +334,7 @@
       "rounds": 4010336,
       "timers": 1562629,
       "handlerCalls": 11089234,
-      "interpreted": 1183598,
+      "interpreted": 275250,
       "streams": {
         "adpcm:dac": {
           "updates": 296113,
@@ -385,8 +371,6 @@
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
         "midtunit_base_state.machine_start__base": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 908347,
         "williams_adpcm_sound_device.device_start": 1,
         "ymfm_saved_state.save": 464
       }

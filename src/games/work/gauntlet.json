@@ -9,7 +9,7 @@
       "rounds": 22,
       "timers": 14,
       "handlerCalls": 4550,
-      "interpreted": 335,
+      "interpreted": 333,
       "streams": {
         "pokey": {
           "updates": 3,
@@ -55,8 +55,6 @@
         "gauntlet_state.coin_counter_w_0": 1,
         "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1,
         "sparse_dirty_bitmap.clean": 4,
         "sparse_dirty_bitmap.iterate_dirty_rects": 8,
         "test.__construct_2": 27,
@@ -71,7 +69,7 @@
       "rounds": 1334,
       "timers": 840,
       "handlerCalls": 97620,
-      "interpreted": 1405,
+      "interpreted": 1403,
       "streams": {
         "pokey": {
           "updates": 180,
@@ -118,8 +116,6 @@
         "gauntlet_state.coin_counter_w_0": 1,
         "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1,
         "sparse_dirty_bitmap.clean": 240,
         "sparse_dirty_bitmap.iterate_dirty_rects": 480,
         "test.__construct_2": 27,
@@ -134,7 +130,7 @@
       "rounds": 6622,
       "timers": 4200,
       "handlerCalls": 98720,
-      "interpreted": 5725,
+      "interpreted": 5723,
       "streams": {
         "pokey": {
           "updates": 900,
@@ -181,8 +177,6 @@
         "gauntlet_state.coin_counter_w_0": 1,
         "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1,
         "sparse_dirty_bitmap.clean": 1200,
         "sparse_dirty_bitmap.iterate_dirty_rects": 2400,
         "test.__construct_2": 27,
@@ -197,7 +191,7 @@
       "rounds": 53593,
       "timers": 8985,
       "handlerCalls": 226195,
-      "interpreted": 15056,
+      "interpreted": 14380,
       "streams": {
         "pokey": {
           "updates": 1503,
@@ -245,8 +239,6 @@
         "gauntlet_state.coin_counter_w_0": 3,
         "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 675,
         "sparse_dirty_bitmap.clean": 2000,
         "sparse_dirty_bitmap.dirty": 4790,
         "sparse_dirty_bitmap.iterate_dirty_rects": 4000,
@@ -262,7 +254,7 @@
       "rounds": 165969,
       "timers": 35443,
       "handlerCalls": 389654,
-      "interpreted": 27881,
+      "interpreted": 25352,
       "streams": {
         "pokey": {
           "updates": 2131,
@@ -310,8 +302,6 @@
         "gauntlet_state.coin_counter_w_0": 3,
         "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 2528,
         "sparse_dirty_bitmap.clean": 2800,
         "sparse_dirty_bitmap.dirty": 11760,
         "sparse_dirty_bitmap.iterate_dirty_rects": 5600,
@@ -327,7 +317,7 @@
       "rounds": 364573,
       "timers": 89949,
       "handlerCalls": 629296,
-      "interpreted": 53316,
+      "interpreted": 48840,
       "streams": {
         "pokey": {
           "updates": 3305,
@@ -375,8 +365,6 @@
         "gauntlet_state.coin_counter_w_0": 3,
         "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 4475,
         "sparse_dirty_bitmap.clean": 4000,
         "sparse_dirty_bitmap.dirty": 29240,
         "sparse_dirty_bitmap.iterate_dirty_rects": 8000,
@@ -392,7 +380,7 @@
       "rounds": 510459,
       "timers": 109522,
       "handlerCalls": 954990,
-      "interpreted": 139149,
+      "interpreted": 132725,
       "streams": {
         "pokey": {
           "updates": 4520,
@@ -440,8 +428,6 @@
         "gauntlet_state.coin_counter_w_0": 3,
         "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 6423,
         "sparse_dirty_bitmap.clean": 5600,
         "sparse_dirty_bitmap.dirty": 105119,
         "sparse_dirty_bitmap.iterate_dirty_rects": 11200,
@@ -457,7 +443,7 @@
       "rounds": 637539,
       "timers": 119922,
       "handlerCalls": 1284400,
-      "interpreted": 257895,
+      "interpreted": 250672,
       "streams": {
         "pokey": {
           "updates": 5720,
@@ -507,8 +493,6 @@
         "gauntlet_state.coin_counter_w_0": 3,
         "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 7222,
         "sparse_dirty_bitmap.clean": 7200,
         "sparse_dirty_bitmap.dirty": 214827,
         "sparse_dirty_bitmap.iterate_dirty_rects": 14400,

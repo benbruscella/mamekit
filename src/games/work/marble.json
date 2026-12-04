@@ -9,7 +9,7 @@
       "rounds": 10,
       "timers": 4,
       "handlerCalls": 4642,
-      "interpreted": 339,
+      "interpreted": 337,
       "streams": {
         "pokey": {
           "updates": 3,
@@ -54,8 +54,6 @@
         "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1,
         "sparse_dirty_bitmap.clean": 4,
         "sparse_dirty_bitmap.iterate_dirty_rects": 8,
         "test.__construct_2": 27,
@@ -70,7 +68,7 @@
       "rounds": 737,
       "timers": 299,
       "handlerCalls": 72579,
-      "interpreted": 1407,
+      "interpreted": 1405,
       "streams": {
         "pokey": {
           "updates": 180,
@@ -116,8 +114,6 @@
         "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 1,
         "sparse_dirty_bitmap.clean": 240,
         "sparse_dirty_bitmap.iterate_dirty_rects": 480,
         "test.__construct_2": 27,
@@ -132,7 +128,7 @@
       "rounds": 17811,
       "timers": 1729,
       "handlerCalls": 107879,
-      "interpreted": 6378,
+      "interpreted": 5903,
       "streams": {
         "pokey": {
           "updates": 900,
@@ -179,8 +175,6 @@
         "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 474,
         "sparse_dirty_bitmap.clean": 1202,
         "sparse_dirty_bitmap.iterate_dirty_rects": 2404,
         "test.__construct_2": 27,
@@ -195,7 +189,7 @@
       "rounds": 119847,
       "timers": 4479,
       "handlerCalls": 312829,
-      "interpreted": 22859,
+      "interpreted": 15008,
       "streams": {
         "pokey": {
           "updates": 1800,
@@ -243,8 +237,6 @@
         "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 7850,
         "sparse_dirty_bitmap.clean": 2402,
         "sparse_dirty_bitmap.dirty": 2278,
         "sparse_dirty_bitmap.iterate_dirty_rects": 4804,
@@ -260,7 +252,7 @@
       "rounds": 202650,
       "timers": 7229,
       "handlerCalls": 507091,
-      "interpreted": 41335,
+      "interpreted": 24181,
       "streams": {
         "pokey": {
           "updates": 2702,
@@ -308,8 +300,6 @@
         "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 17153,
         "sparse_dirty_bitmap.clean": 3602,
         "sparse_dirty_bitmap.dirty": 5087,
         "sparse_dirty_bitmap.iterate_dirty_rects": 7204,
@@ -325,7 +315,7 @@
       "rounds": 288563,
       "timers": 9979,
       "handlerCalls": 702506,
-      "interpreted": 61131,
+      "interpreted": 35302,
       "streams": {
         "pokey": {
           "updates": 3602,
@@ -373,8 +363,6 @@
         "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 25828,
         "sparse_dirty_bitmap.clean": 4802,
         "sparse_dirty_bitmap.dirty": 9833,
         "sparse_dirty_bitmap.iterate_dirty_rects": 9604,
@@ -390,7 +378,7 @@
       "rounds": 382787,
       "timers": 12730,
       "handlerCalls": 913569,
-      "interpreted": 77517,
+      "interpreted": 44893,
       "streams": {
         "pokey": {
           "updates": 4503,
@@ -438,8 +426,6 @@
         "atarisy1_state.coin_counter_right_w": 3,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 32623,
         "sparse_dirty_bitmap.clean": 6004,
         "sparse_dirty_bitmap.dirty": 12544,
         "sparse_dirty_bitmap.iterate_dirty_rects": 12008,
@@ -455,7 +441,7 @@
       "rounds": 467092,
       "timers": 15480,
       "handlerCalls": 1093446,
-      "interpreted": 96113,
+      "interpreted": 54305,
       "streams": {
         "pokey": {
           "updates": 5410,
@@ -503,8 +489,6 @@
         "atarisy1_state.coin_counter_right_w": 3,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 41807,
         "sparse_dirty_bitmap.clean": 7204,
         "sparse_dirty_bitmap.dirty": 15630,
         "sparse_dirty_bitmap.iterate_dirty_rects": 14408,
@@ -520,7 +504,7 @@
       "rounds": 555024,
       "timers": 18230,
       "handlerCalls": 1277261,
-      "interpreted": 116190,
+      "interpreted": 64321,
       "streams": {
         "pokey": {
           "updates": 6310,
@@ -568,8 +552,6 @@
         "atarisy1_state.coin_counter_right_w": 3,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 51868,
         "sparse_dirty_bitmap.clean": 8404,
         "sparse_dirty_bitmap.dirty": 19306,
         "sparse_dirty_bitmap.iterate_dirty_rects": 16808,
@@ -585,7 +567,7 @@
       "rounds": 648426,
       "timers": 20980,
       "handlerCalls": 1461881,
-      "interpreted": 136507,
+      "interpreted": 73675,
       "streams": {
         "pokey": {
           "updates": 7217,
@@ -635,8 +617,6 @@
         "atarisy1_state.coin_counter_right_w": 3,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
-        "opm_registers.operator_map": 1,
-        "opm_registers.write": 62831,
         "sparse_dirty_bitmap.clean": 9604,
         "sparse_dirty_bitmap.dirty": 22060,
         "sparse_dirty_bitmap.iterate_dirty_rects": 19208,

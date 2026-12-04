@@ -10,7 +10,7 @@
       "rounds": 1764,
       "timers": 850,
       "handlerCalls": 24,
-      "interpreted": 215,
+      "interpreted": 213,
       "streams": {
         "ymsnd": {
           "updates": 4,
@@ -37,8 +37,6 @@
         "Z80.set_service_attention_5_0": 2,
         "fm_engine_base<opl2_registers>.opl2_registers::channel_offset": 9,
         "fm_engine_base<opl2_registers>.opl2_registers::operator_offset": 18,
-        "opl_registers_base<2>.operator_map": 1,
-        "opl_registers_base<2>.write": 1,
         "toaplan_dsp_device.device_reset": 1,
         "toaplan_dsp_device.device_start": 1,
         "twincobr_state.log_vram": 1,
@@ -65,7 +63,7 @@
       "rounds": 136645,
       "timers": 65854,
       "handlerCalls": 24,
-      "interpreted": 333,
+      "interpreted": 331,
       "streams": {
         "ymsnd": {
           "updates": 239,
@@ -92,8 +90,6 @@
         "Z80.set_service_attention_5_0": 2,
         "fm_engine_base<opl2_registers>.opl2_registers::channel_offset": 9,
         "fm_engine_base<opl2_registers>.opl2_registers::operator_offset": 18,
-        "opl_registers_base<2>.operator_map": 1,
-        "opl_registers_base<2>.write": 1,
         "toaplan_dsp_device.device_reset": 1,
         "toaplan_dsp_device.device_start": 1,
         "twincobr_state.log_vram": 60,
@@ -120,7 +116,7 @@
       "rounds": 1309456,
       "timers": 662767,
       "handlerCalls": 572486,
-      "interpreted": 57804,
+      "interpreted": 9540,
       "streams": {
         "ymsnd": {
           "updates": 98982,
@@ -147,8 +143,6 @@
         "Z80.set_service_attention_5_0": 2,
         "fm_engine_base<opl2_registers>.opl2_registers::channel_offset": 9,
         "fm_engine_base<opl2_registers>.opl2_registers::operator_offset": 18,
-        "opl_registers_base<2>.operator_map": 1,
-        "opl_registers_base<2>.write": 48263,
         "toaplan_dsp_device.device_reset": 1,
         "toaplan_dsp_device.device_start": 1,
         "toaplan_dsp_device.dsp_addrsel_w": 38,
@@ -178,7 +172,7 @@
       "rounds": 3245733,
       "timers": 1657961,
       "handlerCalls": 1763255,
-      "interpreted": 161620,
+      "interpreted": 11340,
       "streams": {
         "ymsnd": {
           "updates": 306743,
@@ -205,8 +199,6 @@
         "Z80.set_service_attention_5_0": 2,
         "fm_engine_base<opl2_registers>.opl2_registers::channel_offset": 9,
         "fm_engine_base<opl2_registers>.opl2_registers::operator_offset": 18,
-        "opl_registers_base<2>.operator_map": 1,
-        "opl_registers_base<2>.write": 150279,
         "toaplan_dsp_device.device_reset": 1,
         "toaplan_dsp_device.device_start": 1,
         "toaplan_dsp_device.dsp_addrsel_w": 38,
@@ -236,7 +228,7 @@
       "rounds": 5186842,
       "timers": 2653156,
       "handlerCalls": 2690623,
-      "interpreted": 265497,
+      "interpreted": 13142,
       "streams": {
         "ymsnd": {
           "updates": 514618,
@@ -263,8 +255,6 @@
         "Z80.set_service_attention_5_0": 2,
         "fm_engine_base<opl2_registers>.opl2_registers::channel_offset": 9,
         "fm_engine_base<opl2_registers>.opl2_registers::operator_offset": 18,
-        "opl_registers_base<2>.operator_map": 1,
-        "opl_registers_base<2>.write": 252354,
         "toaplan_dsp_device.device_reset": 1,
         "toaplan_dsp_device.device_start": 1,
         "toaplan_dsp_device.dsp_addrsel_w": 38,
@@ -294,7 +284,7 @@
       "rounds": 6501146,
       "timers": 3316619,
       "handlerCalls": 3526044,
-      "interpreted": 455397,
+      "interpreted": 134944,
       "streams": {
         "ymsnd": {
           "updates": 653473,
@@ -321,8 +311,6 @@
         "Z80.set_service_attention_5_0": 2,
         "fm_engine_base<opl2_registers>.opl2_registers::channel_offset": 9,
         "fm_engine_base<opl2_registers>.opl2_registers::operator_offset": 18,
-        "opl_registers_base<2>.operator_map": 1,
-        "opl_registers_base<2>.write": 320452,
         "toaplan_dsp_device.device_reset": 1,
         "toaplan_dsp_device.device_start": 1,
         "toaplan_dsp_device.dsp_addrsel_w": 56315,
@@ -352,7 +340,7 @@
       "rounds": 7148146,
       "timers": 3648350,
       "handlerCalls": 3794610,
-      "interpreted": 490589,
+      "interpreted": 135837,
       "streams": {
         "ymsnd": {
           "updates": 723403,
@@ -379,8 +367,6 @@
         "Z80.set_service_attention_5_0": 2,
         "fm_engine_base<opl2_registers>.opl2_registers::channel_offset": 9,
         "fm_engine_base<opl2_registers>.opl2_registers::operator_offset": 18,
-        "opl_registers_base<2>.operator_map": 1,
-        "opl_registers_base<2>.write": 354751,
         "toaplan_dsp_device.device_reset": 1,
         "toaplan_dsp_device.device_start": 1,
         "toaplan_dsp_device.dsp_addrsel_w": 56315,
@@ -410,7 +396,7 @@
       "rounds": 7795100,
       "timers": 3980082,
       "handlerCalls": 4056255,
-      "interpreted": 525906,
+      "interpreted": 136888,
       "streams": {
         "ymsnd": {
           "updates": 793252,
@@ -438,8 +424,6 @@
         "Z80.set_service_attention_5_0": 2,
         "fm_engine_base<opl2_registers>.opl2_registers::channel_offset": 9,
         "fm_engine_base<opl2_registers>.opl2_registers::operator_offset": 18,
-        "opl_registers_base<2>.operator_map": 1,
-        "opl_registers_base<2>.write": 389017,
         "toaplan_dsp_device.device_reset": 1,
         "toaplan_dsp_device.device_start": 1,
         "toaplan_dsp_device.dsp_addrsel_w": 56315,

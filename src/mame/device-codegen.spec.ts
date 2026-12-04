@@ -1250,3 +1250,62 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
   entryMethods.execute_set_input!(entryRuntime, 0, 1);
   assert.equal(entryRuntime.members.m_budget, 0x40);
 }
+
+// A declared signed operand of 32 bits or fewer shifts with `>>` in place
+// (it is held narrowed, so in int32 range), as `>>=` already did; only an
+// undeclared one asks the runtime.
+{
+  const shifted = generatedDeviceMethodsSource({
+    ...definition,
+    methods: [{
+      name: 'shift_r',
+      parameters: 'offs_t offset',
+      source: { file: 'src/devices/test.cpp', line: 30 },
+      program: compileMameHandler('int32_t v = -16; s16 w = offset; return (v >> 2) + (w >> 1) + ((offset * 2) >> 1);'),
+    }],
+  });
+  assert.match(shifted.source, /\(\(v\) >> \(2\)\)/, 'a declared int32_t shifts in place');
+  assert.match(shifted.source, /\(\(w\) >> \(1\)\)/, 'a declared s16 shifts in place');
+  assert.match(shifted.source, /runtime\.shiftRight\(\(\(offset\) \* \(2\)\)/, 'an undeclared operand still asks the runtime');
+  const shiftMethods = Function(`return ${shifted.source}`)() as Record<string, (runtime: unknown, ...args: unknown[]) => unknown>;
+  assert.equal(shiftMethods.shift_r!({ members: {}, shiftRight: (a: number, b: number) => a >>> b }, 6), -4 + 3 + 6);
+}
+
+// A method that writes through its references is kept out of the map an
+// interpreted caller reaches, and published apart with how it takes them:
+// a holder's call (ymfm's `m_regs.write(index, data, channel, opmask)`, every
+// register write) hands lvalues, and generated-device.ts runs the emitted
+// method when every reference arrives as one.
+{
+  const referenced = generatedDeviceMethodsSource({
+    ...definition,
+    hotMethods: ['regwrite', 'bump'],
+    methods: [
+      {
+        name: 'regwrite',
+        parameters: 'uint16_t index, uint8_t data, uint32_t &channel, uint32_t &opmask',
+        source: { file: 'src/devices/test.cpp', line: 40 },
+        program: compileMameHandler('m_total = data; if (index == 8) { channel = data & 7; opmask = data >> 3; return true; } return false;'),
+      },
+      {
+        name: 'bump',
+        parameters: 'uint32_t &value',
+        source: { file: 'src/devices/test.cpp', line: 41 },
+        program: compileMameHandler('value = value + 1;'),
+      },
+    ],
+  });
+  type Abi = { call: (runtime: unknown, ...args: unknown[]) => unknown; lvalues: number[]; returned: number; arity: number };
+  const table = Function(`return ${referenced.source}`)() as Record<string | symbol, unknown>;
+  assert.equal(table.regwrite, undefined, 'not in the map');
+  const abi = (table[Symbol.for('mamekit.referenceMethods')] ?? {}) as Record<string, Abi>;
+  assert.deepEqual([abi.regwrite?.lvalues, abi.regwrite?.returned, abi.regwrite?.arity], [[2, 3], -1, 4], 'regwrite takes channel and opmask as lvalues');
+  assert.deepEqual([abi.bump?.lvalues, abi.bump?.returned, abi.bump?.arity], [[], 0, 1], 'bump takes value by value and answers it');
+  let channel = 0;
+  let opmask = 0;
+  const lvalue = (get: () => number, set: (value: number) => void) => ({ generatedLValue: true, get, set });
+  const keyed = abi.regwrite!.call({ members: { m_total: 0, m_budget: 0 } }, 8, 0x2b,
+    lvalue(() => channel, value => { channel = value; }), lvalue(() => opmask, value => { opmask = value; }));
+  assert.deepEqual([keyed, channel, opmask], [1, 3, 5], 'its writes land in the caller\'s storage');
+  assert.equal(abi.bump!.call({ members: {} }, 41), 42);
+}

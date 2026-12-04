@@ -9,7 +9,7 @@
       "rounds": 12,
       "timers": 4,
       "handlerCalls": 0,
-      "interpreted": 228,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 3,
@@ -37,9 +37,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4,
         "ymfm_saved_state.save": 202
       }
     },
@@ -51,7 +48,7 @@
       "rounds": 1077,
       "timers": 300,
       "handlerCalls": 4108,
-      "interpreted": 228,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 172,
@@ -79,9 +76,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4,
         "ymfm_saved_state.save": 202
       }
     },
@@ -93,7 +87,7 @@
       "rounds": 5512,
       "timers": 1506,
       "handlerCalls": 39081,
-      "interpreted": 228,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 844,
@@ -121,9 +115,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4,
         "ymfm_saved_state.save": 202
       }
     },
@@ -135,7 +126,7 @@
       "rounds": 8396,
       "timers": 2409,
       "handlerCalls": 92614,
-      "interpreted": 839,
+      "interpreted": 831,
       "streams": {
         "ym1": {
           "updates": 10092,
@@ -164,9 +155,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4,
         "ymfm_saved_state.save": 202
       }
     },
@@ -178,7 +166,7 @@
       "rounds": 15004,
       "timers": 4520,
       "handlerCalls": 234621,
-      "interpreted": 2530,
+      "interpreted": 2522,
       "streams": {
         "ym1": {
           "updates": 35494,
@@ -207,9 +195,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4,
         "ymfm_saved_state.save": 202
       }
     },
@@ -221,7 +206,7 @@
       "rounds": 19940,
       "timers": 6027,
       "handlerCalls": 345043,
-      "interpreted": 4905,
+      "interpreted": 3722,
       "streams": {
         "ym1": {
           "updates": 55504,
@@ -250,9 +235,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 1179,
         "ymfm_saved_state.save": 202
       }
     },
@@ -264,7 +246,7 @@
       "rounds": 29813,
       "timers": 9042,
       "handlerCalls": 550593,
-      "interpreted": 8482,
+      "interpreted": 6131,
       "streams": {
         "ym1": {
           "updates": 93421,
@@ -293,9 +275,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2347,
         "ymfm_saved_state.save": 202
       }
     },
@@ -307,7 +286,7 @@
       "rounds": 39525,
       "timers": 12056,
       "handlerCalls": 758199,
-      "interpreted": 12221,
+      "interpreted": 8538,
       "streams": {
         "ym1": {
           "updates": 131500,
@@ -336,9 +315,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 3679,
         "ymfm_saved_state.save": 202
       }
     },
@@ -350,7 +326,7 @@
       "rounds": 49461,
       "timers": 15071,
       "handlerCalls": 959109,
-      "interpreted": 15884,
+      "interpreted": 11154,
       "streams": {
         "ym1": {
           "updates": 169305,
@@ -381,9 +357,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4726,
         "ymfm_saved_state.save": 404
       }
     }

@@ -321,6 +321,22 @@ export function generatedDeviceMethodsSource(
     .filter(method => codegenWrappedParameters(method).length === 0)
     .map(method =>
       `${JSON.stringify(method.name)}: method_${safeName(method.name)}`).join(',\n    ');
+  // Those methods again, each with its ABI, apart from the map: a caller that
+  // holds the object (ymfm's engine calls `m_regs.write(index, data,
+  // keyon_channel, keyon_opmask)` on every register write) hands each
+  // reference as an lvalue, as either executor builds one, and the runtime
+  // calls the emitted method when every reference arrives so
+  // (generated-device.ts, REFERENCE_METHODS). Any other call stays with the
+  // interpreter.
+  const referenceEntries = supported
+    .filter(method => codegenWrappedParameters(method).length > 0 && methodCounts.get(method.name) === 1)
+    .map(method => {
+      const { lvalues, returned, arity } = referenceAbi(method);
+      return `${JSON.stringify(method.name)}: { call: method_${safeName(method.name)}, lvalues: [${lvalues.join(', ')}], returned: ${returned}, arity: ${arity} }`;
+    });
+  const referenceTable = referenceEntries.length
+    ? `\n  Object.defineProperty(__methodTable, Symbol.for('mamekit.referenceMethods'), { value: {\n    ${referenceEntries.join(',\n    ')}\n  } });`
+    : '';
   // std::min and std::max as <algorithm> defines them: the first argument
   // unless the second compares less (or greater). Math.min answers NaN for a
   // NaN argument where C++ answers the other one -- DISCRETE's RC integrator
@@ -417,7 +433,7 @@ ${functions}
   // CALL_METHOD's direct targets: each emitted method by its name.
   const __methodTable${typescript ? ': Record<string, any>' : ''} = {
     ${entries}
-  };
+  };${referenceTable}
   return __methodTable;
 })()`;
   return { source, methods: [...supportedNames], links: [...links].sort() };
@@ -1185,10 +1201,7 @@ function emitMethod(
     locals: new Map(parameters.map(parameter => [parameter.name, parameter.valueType])),
     wrappedReferences: new Set(
       parameters
-        .filter(parameter =>
-          isMutableReference(parameter.valueType) &&
-          parameter.name !== returnedReference &&
-          assignsIdentifier(method.program.operations, parameter.name, !isObjectReference(parameter.valueType)))
+        .filter(parameter => isWrappedReference(method, parameter, returnedReference))
         .map(parameter => parameter.name),
     ),
     returnedReference,
@@ -2096,6 +2109,12 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
     // of times a second.
     if (expression.operator === '>>' && /^(?:const\s+)?(?:uint(?:8|16|32)_t|u(?:8|16|32)|unsigned(?:\s+int)?|offs_t)$/.test(leftType ?? '')) {
       return `((${left}) >>> (${right}))`;
+    }
+    // A declared signed operand of 32 bits or fewer is held narrowed, so it is
+    // in int32 range and `>>` is the interpreter's shift (arithmetic when
+    // negative, and the same as logical when not), as `>>=` already does.
+    if (expression.operator === '>>' && /^(?:const\s+)?(?:int(?:8|16|32)_t|s(?:8|16|32)|int|signed(?:\s+int)?)$/.test(leftType ?? '')) {
+      return `((${left}) >> (${right}))`;
     }
     if (expression.operator === '>>') return `runtime.shiftRight(${left}, ${right})`;
     // `rectangle & rectangle` is an intersection.
@@ -3577,6 +3596,32 @@ function emitReferenceArgument(
       : '';
   return `({ generatedLValue: true, get: () => ${emitExpression(expression, context)}, ` +
     `set: (value${annotation}) => { ${target.code} = ${wrapTarget('value', target)}; }${address} })`;
+}
+
+/**
+ * How an emitted method takes its C++ references: the parameters it reads
+ * and writes as lvalues (`.get()`/`.set()`), and the one it takes by value
+ * and hands back as its result (singleReturnedReference), or -1. The emitted
+ * method's own context (wrappedReferences) is built from the same rule.
+ */
+function referenceAbi(method: GeneratedDeviceMethod): { lvalues: number[]; returned: number; arity: number } {
+  const parameters = tryParseParameters(method.parameters) ?? [];
+  const returnedReference = singleReturnedReference(method);
+  return {
+    lvalues: parameters.flatMap((parameter, index) => isWrappedReference(method, parameter, returnedReference) ? [index] : []),
+    returned: returnedReference === undefined ? -1 : parameters.findIndex(parameter => parameter.name === returnedReference),
+    arity: parameters.length,
+  };
+}
+
+function isWrappedReference(
+  method: GeneratedDeviceMethod,
+  parameter: { name: string; valueType: string },
+  returnedReference: string | undefined,
+): boolean {
+  return isMutableReference(parameter.valueType) &&
+    parameter.name !== returnedReference &&
+    assignsIdentifier(method.program.operations, parameter.name, !isObjectReference(parameter.valueType));
 }
 
 /**
