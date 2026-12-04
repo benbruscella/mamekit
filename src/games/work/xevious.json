@@ -162,7 +162,7 @@
       "rounds": 146029,
       "timers": 13201,
       "handlerCalls": 709431,
-      "interpreted": 2937,
+      "interpreted": 2451,
       "streams": {
         "discrete": {
           "updates": 4800,
@@ -201,7 +201,6 @@
         "Z80.set_service_attention_5_0": 7,
         "galaga_state.machine_reset": 1,
         "galaga_state.machine_start": 1,
-        "galaga_state.out": 486,
         "xevious_state.video_start": 1
       }
     },
@@ -214,7 +213,7 @@
       "rounds": 223555,
       "timers": 21001,
       "handlerCalls": 771655,
-      "interpreted": 4737,
+      "interpreted": 3651,
       "streams": {
         "discrete": {
           "updates": 7200,
@@ -253,7 +252,6 @@
         "Z80.set_service_attention_5_0": 7,
         "galaga_state.machine_reset": 1,
         "galaga_state.machine_start": 1,
-        "galaga_state.out": 1086,
         "xevious_state.video_start": 1
       }
     },
@@ -266,7 +264,7 @@
       "rounds": 262296,
       "timers": 24914,
       "handlerCalls": 812774,
-      "interpreted": 5637,
+      "interpreted": 4251,
       "streams": {
         "discrete": {
           "updates": 8984,
@@ -305,7 +303,6 @@
         "Z80.set_service_attention_5_0": 7,
         "galaga_state.machine_reset": 1,
         "galaga_state.machine_start": 1,
-        "galaga_state.out": 1386,
         "xevious_state.video_start": 1
       }
     },
@@ -318,7 +315,7 @@
       "rounds": 301021,
       "timers": 28814,
       "handlerCalls": 836841,
-      "interpreted": 6537,
+      "interpreted": 4851,
       "streams": {
         "discrete": {
           "updates": 10184,
@@ -357,7 +354,6 @@
         "Z80.set_service_attention_5_0": 7,
         "galaga_state.machine_reset": 1,
         "galaga_state.machine_start": 1,
-        "galaga_state.out": 1686,
         "xevious_state.video_start": 1
       }
     },
@@ -370,7 +366,7 @@
       "rounds": 339791,
       "timers": 32714,
       "handlerCalls": 860697,
-      "interpreted": 7437,
+      "interpreted": 5451,
       "streams": {
         "discrete": {
           "updates": 11384,
@@ -409,7 +405,6 @@
         "Z80.set_service_attention_5_0": 7,
         "galaga_state.machine_reset": 1,
         "galaga_state.machine_start": 1,
-        "galaga_state.out": 1986,
         "xevious_state.video_start": 1
       }
     },
@@ -422,7 +417,7 @@
       "rounds": 378498,
       "timers": 36614,
       "handlerCalls": 884745,
-      "interpreted": 8340,
+      "interpreted": 6054,
       "streams": {
         "discrete": {
           "updates": 12584,
@@ -462,7 +457,6 @@
         "Z80.set_service_attention_5_0": 7,
         "galaga_state.machine_reset": 1,
         "galaga_state.machine_start": 1,
-        "galaga_state.out": 2286,
         "xevious_state.video_start": 1
       }
     }

@@ -9,7 +9,7 @@
       "rounds": 440,
       "timers": 261,
       "handlerCalls": 5,
-      "interpreted": 225,
+      "interpreted": 220,
       "streams": {
         "ym1": {
           "updates": 4,
@@ -29,12 +29,9 @@
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 3,
         "Z80.set_service_attention_5_0": 3,
-        "commando_state.control_w": 1,
         "commando_state.machine_reset": 1,
         "commando_state.machine_start": 1,
         "commando_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 202
       }
     },
@@ -46,7 +43,7 @@
       "rounds": 27901,
       "timers": 15719,
       "handlerCalls": 11275,
-      "interpreted": 428,
+      "interpreted": 220,
       "streams": {
         "ym1": {
           "updates": 2395,
@@ -62,17 +59,13 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 148,
         "Z80.device_reset": 3,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 3,
         "Z80.set_service_attention_5_0": 3,
-        "commando_state.control_w": 56,
         "commando_state.machine_reset": 1,
         "commando_state.machine_start": 1,
         "commando_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 202
       }
     },
@@ -84,7 +77,7 @@
       "rounds": 137857,
       "timers": 78599,
       "handlerCalls": 56692,
-      "interpreted": 1628,
+      "interpreted": 220,
       "streams": {
         "ym1": {
           "updates": 17288,
@@ -100,17 +93,13 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 1108,
         "Z80.device_reset": 3,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 3,
         "Z80.set_service_attention_5_0": 3,
-        "commando_state.control_w": 296,
         "commando_state.machine_reset": 1,
         "commando_state.machine_start": 1,
         "commando_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 202
       }
     },
@@ -122,7 +111,7 @@
       "rounds": 220261,
       "timers": 125759,
       "handlerCalls": 90754,
-      "interpreted": 2528,
+      "interpreted": 220,
       "streams": {
         "ym1": {
           "updates": 28459,
@@ -138,17 +127,13 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 1828,
         "Z80.device_reset": 3,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 3,
         "Z80.set_service_attention_5_0": 3,
-        "commando_state.control_w": 476,
         "commando_state.machine_reset": 1,
         "commando_state.machine_start": 1,
         "commando_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 202
       }
     },
@@ -160,7 +145,7 @@
       "rounds": 332070,
       "timers": 188639,
       "handlerCalls": 143184,
-      "interpreted": 3725,
+      "interpreted": 220,
       "streams": {
         "ym1": {
           "updates": 43087,
@@ -176,17 +161,13 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 2788,
         "Z80.device_reset": 3,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 3,
         "Z80.set_service_attention_5_0": 3,
-        "commando_state.control_w": 713,
         "commando_state.machine_reset": 1,
         "commando_state.machine_start": 1,
         "commando_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 202
       }
     },
@@ -198,7 +179,7 @@
       "rounds": 556411,
       "timers": 314399,
       "handlerCalls": 234444,
-      "interpreted": 6125,
+      "interpreted": 220,
       "streams": {
         "ym1": {
           "updates": 72247,
@@ -214,17 +195,13 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 4708,
         "Z80.device_reset": 3,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 3,
         "Z80.set_service_attention_5_0": 3,
-        "commando_state.control_w": 1193,
         "commando_state.machine_reset": 1,
         "commando_state.machine_start": 1,
         "commando_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 202
       }
     },
@@ -236,7 +213,7 @@
       "rounds": 836819,
       "timers": 471599,
       "handlerCalls": 348528,
-      "interpreted": 9329,
+      "interpreted": 424,
       "streams": {
         "ym1": {
           "updates": 108697,
@@ -252,18 +229,14 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 7108,
         "Z80.device_pre_save": 2,
         "Z80.device_reset": 3,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 3,
         "Z80.set_service_attention_5_0": 3,
-        "commando_state.control_w": 1793,
         "commando_state.machine_reset": 1,
         "commando_state.machine_start": 1,
         "commando_state.video_start": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2,
         "ymfm_saved_state.save": 404
       }
     }

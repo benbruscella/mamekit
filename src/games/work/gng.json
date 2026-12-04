@@ -126,7 +126,7 @@
       "rounds": 8396,
       "timers": 2409,
       "handlerCalls": 92614,
-      "interpreted": 831,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 10092,
@@ -142,7 +142,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 610,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_reset": 1,
@@ -166,7 +165,7 @@
       "rounds": 15004,
       "timers": 4520,
       "handlerCalls": 234621,
-      "interpreted": 2522,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 35494,
@@ -182,7 +181,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 2301,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_reset": 1,
@@ -206,7 +204,7 @@
       "rounds": 19940,
       "timers": 6027,
       "handlerCalls": 345043,
-      "interpreted": 3722,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 55504,
@@ -222,7 +220,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 3501,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_reset": 1,
@@ -246,7 +243,7 @@
       "rounds": 29813,
       "timers": 9042,
       "handlerCalls": 550593,
-      "interpreted": 6131,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 93421,
@@ -262,7 +259,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 5910,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_reset": 1,
@@ -286,7 +282,7 @@
       "rounds": 39525,
       "timers": 12056,
       "handlerCalls": 758199,
-      "interpreted": 8538,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 131500,
@@ -302,7 +298,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 8317,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_reset": 1,
@@ -326,7 +321,7 @@
       "rounds": 49461,
       "timers": 15071,
       "handlerCalls": 959109,
-      "interpreted": 11154,
+      "interpreted": 425,
       "streams": {
         "ym1": {
           "updates": 169305,
@@ -342,7 +337,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 10729,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_pre_save": 1,

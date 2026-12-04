@@ -9,7 +9,7 @@
       "rounds": 412,
       "timers": 242,
       "handlerCalls": 7760,
-      "interpreted": 311,
+      "interpreted": 297,
       "streams": {
         "ymsnd": {
           "updates": 71,
@@ -60,14 +60,9 @@
         "neogeo_base_state.start_interrupt_timers": 1,
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
-        "ng_memcard_device.lock1_w": 1,
-        "ng_memcard_device.regsel_w": 1,
-        "ng_memcard_device.unlock2_w": 1,
         "ngarcade_base_state.banked_vectors_r": 4,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
-        "opn_registers_base<true>.operator_map": 1,
-        "opn_registers_base<true>.write": 10,
         "ymfm_saved_state.save": 232
       }
     },
@@ -79,7 +74,7 @@
       "rounds": 137212,
       "timers": 86900,
       "handlerCalls": 2064784,
-      "interpreted": 730106,
+      "interpreted": 365206,
       "streams": {
         "ymsnd": {
           "updates": 6263,
@@ -90,7 +85,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 364229,
         "HC259.device_reset": 1,
         "HC259.device_start": 1,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
@@ -133,15 +127,10 @@
         "neogeo_base_state.start_interrupt_timers": 1,
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
-        "ng_memcard_device.lock1_w": 2,
         "ng_memcard_device.present": 54,
-        "ng_memcard_device.regsel_w": 1,
-        "ng_memcard_device.unlock2_w": 1,
         "ngarcade_base_state.banked_vectors_r": 294,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
-        "opn_registers_base<true>.operator_map": 1,
-        "opn_registers_base<true>.write": 666,
         "ymfm_saved_state.save": 232
       }
     },
@@ -153,7 +142,7 @@
       "rounds": 561653,
       "timers": 330649,
       "handlerCalls": 2492087,
-      "interpreted": 742274,
+      "interpreted": 374488,
       "streams": {
         "ymsnd": {
           "updates": 18599,
@@ -164,7 +153,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 364977,
         "HC259.device_reset": 1,
         "HC259.device_start": 1,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
@@ -207,15 +195,10 @@
         "neogeo_base_state.start_interrupt_timers": 1,
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
-        "ng_memcard_device.lock1_w": 2,
         "ng_memcard_device.present": 1854,
-        "ng_memcard_device.regsel_w": 1,
-        "ng_memcard_device.unlock2_w": 1,
         "ngarcade_base_state.banked_vectors_r": 1494,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
-        "opn_registers_base<true>.operator_map": 1,
-        "opn_registers_base<true>.write": 2804,
         "ymfm_saved_state.save": 232
       }
     },
@@ -227,7 +210,7 @@
       "rounds": 775032,
       "timers": 452523,
       "handlerCalls": 2942783,
-      "interpreted": 748590,
+      "interpreted": 379325,
       "streams": {
         "ymsnd": {
           "updates": 25334,
@@ -238,7 +221,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 365567,
         "HC259.device_reset": 1,
         "HC259.device_start": 1,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
@@ -281,15 +263,10 @@
         "neogeo_base_state.start_interrupt_timers": 1,
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
-        "ng_memcard_device.lock1_w": 2,
         "ng_memcard_device.present": 2644,
-        "ng_memcard_device.regsel_w": 1,
-        "ng_memcard_device.unlock2_w": 1,
         "ngarcade_base_state.banked_vectors_r": 2084,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
-        "opn_registers_base<true>.operator_map": 1,
-        "opn_registers_base<true>.write": 3693,
         "ymfm_saved_state.save": 232
       }
     },
@@ -301,7 +278,7 @@
       "rounds": 1200320,
       "timers": 696271,
       "handlerCalls": 3222168,
-      "interpreted": 760489,
+      "interpreted": 388325,
       "streams": {
         "ymsnd": {
           "updates": 41752,
@@ -312,7 +289,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 366775,
         "HC259.device_reset": 1,
         "HC259.device_start": 1,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
@@ -355,15 +331,10 @@
         "neogeo_base_state.start_interrupt_timers": 1,
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
-        "ng_memcard_device.lock1_w": 2,
         "ng_memcard_device.present": 3844,
-        "ng_memcard_device.regsel_w": 1,
-        "ng_memcard_device.unlock2_w": 1,
         "ngarcade_base_state.banked_vectors_r": 3284,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
-        "opn_registers_base<true>.operator_map": 1,
-        "opn_registers_base<true>.write": 5384,
         "ymfm_saved_state.save": 232
       }
     },
@@ -375,7 +346,7 @@
       "rounds": 1625577,
       "timers": 940020,
       "handlerCalls": 3495789,
-      "interpreted": 772387,
+      "interpreted": 397325,
       "streams": {
         "ymsnd": {
           "updates": 58090,
@@ -386,7 +357,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 367982,
         "HC259.device_reset": 1,
         "HC259.device_start": 1,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
@@ -429,15 +399,10 @@
         "neogeo_base_state.start_interrupt_timers": 1,
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
-        "ng_memcard_device.lock1_w": 2,
         "ng_memcard_device.present": 5044,
-        "ng_memcard_device.regsel_w": 1,
-        "ng_memcard_device.unlock2_w": 1,
         "ngarcade_base_state.banked_vectors_r": 4484,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
-        "opn_registers_base<true>.operator_map": 1,
-        "opn_registers_base<true>.write": 7075,
         "ymfm_saved_state.save": 232
       }
     },
@@ -449,7 +414,7 @@
       "rounds": 1910310,
       "timers": 1102519,
       "handlerCalls": 3676773,
-      "interpreted": 781202,
+      "interpreted": 403327,
       "streams": {
         "ymsnd": {
           "updates": 74272,
@@ -460,7 +425,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 368787,
         "HC259.device_reset": 1,
         "HC259.device_start": 1,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
@@ -503,15 +467,10 @@
         "neogeo_base_state.start_interrupt_timers": 1,
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
-        "ng_memcard_device.lock1_w": 2,
         "ng_memcard_device.present": 5845,
-        "ng_memcard_device.regsel_w": 1,
-        "ng_memcard_device.unlock2_w": 1,
         "ngarcade_base_state.banked_vectors_r": 5284,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
-        "opn_registers_base<true>.operator_map": 1,
-        "opn_registers_base<true>.write": 9083,
         "ymfm_saved_state.save": 232
       }
     },
@@ -523,7 +482,7 @@
       "rounds": 2053912,
       "timers": 1183768,
       "handlerCalls": 3730681,
-      "interpreted": 786158,
+      "interpreted": 406560,
       "streams": {
         "ymsnd": {
           "updates": 84234,
@@ -534,7 +493,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 369191,
         "HC259.device_reset": 1,
         "HC259.device_start": 1,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
@@ -578,15 +536,10 @@
         "neogeo_base_state.start_interrupt_timers": 1,
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
-        "ng_memcard_device.lock1_w": 2,
         "ng_memcard_device.present": 6245,
-        "ng_memcard_device.regsel_w": 1,
-        "ng_memcard_device.unlock2_w": 1,
         "ngarcade_base_state.banked_vectors_r": 5684,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
-        "opn_registers_base<true>.operator_map": 1,
-        "opn_registers_base<true>.write": 10402,
         "ymfm_saved_state.save": 464
       }
     }

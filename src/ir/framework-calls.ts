@@ -130,6 +130,15 @@ export function isNoEffectStatement(name: string): boolean {
   return NO_EFFECT_ROOTS.has(callRoot(name));
 }
 
+/**
+ * A framework chain (`machine().bookkeeping().coin_counter_w`) ending in a
+ * method declared without effect: a statement making it can be left out,
+ * when its arguments have no effect of their own.
+ */
+export function isNoEffectFrameworkChain(name: string): boolean {
+  return isFrameworkAccessor(callRoot(name)) && NO_EFFECT_METHODS.has(callMethod(name));
+}
+
 /** True when MAMEKIT answers this call on purpose without executing it. */
 export function isDeclaredFrameworkNoOp(name: string): boolean {
   return NO_EFFECT_ROOTS.has(callRoot(name)) ||

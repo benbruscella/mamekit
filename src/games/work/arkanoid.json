@@ -55,7 +55,7 @@
       "rounds": 10952,
       "timers": 59,
       "handlerCalls": 170307,
-      "interpreted": 156,
+      "interpreted": 151,
       "streams": {
         "aysnd": {
           "updates": 240,
@@ -89,7 +89,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 5,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
@@ -104,7 +103,7 @@
       "rounds": 57508,
       "timers": 299,
       "handlerCalls": 916650,
-      "interpreted": 636,
+      "interpreted": 631,
       "streams": {
         "aysnd": {
           "updates": 1200,
@@ -138,7 +137,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 5,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
@@ -153,7 +151,7 @@
       "rounds": 111029,
       "timers": 599,
       "handlerCalls": 1689263,
-      "interpreted": 1349,
+      "interpreted": 1231,
       "streams": {
         "aysnd": {
           "updates": 2404,
@@ -187,7 +185,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 118,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
@@ -202,7 +199,7 @@
       "rounds": 143530,
       "timers": 899,
       "handlerCalls": 1692563,
-      "interpreted": 2549,
+      "interpreted": 1831,
       "streams": {
         "aysnd": {
           "updates": 3604,
@@ -236,7 +233,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 718,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
@@ -251,7 +247,7 @@
       "rounds": 175846,
       "timers": 1199,
       "handlerCalls": 1720451,
-      "interpreted": 3750,
+      "interpreted": 2431,
       "streams": {
         "aysnd": {
           "updates": 5481,
@@ -285,7 +281,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 1319,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
@@ -300,7 +295,7 @@
       "rounds": 208176,
       "timers": 1499,
       "handlerCalls": 1749802,
-      "interpreted": 4950,
+      "interpreted": 3031,
       "streams": {
         "aysnd": {
           "updates": 7228,
@@ -334,7 +329,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 1919,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
@@ -349,7 +343,7 @@
       "rounds": 241438,
       "timers": 1799,
       "handlerCalls": 1812514,
-      "interpreted": 6150,
+      "interpreted": 3631,
       "streams": {
         "aysnd": {
           "updates": 8933,
@@ -383,7 +377,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 2519,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
@@ -398,7 +391,7 @@
       "rounds": 263085,
       "timers": 1999,
       "handlerCalls": 1834190,
-      "interpreted": 6952,
+      "interpreted": 4032,
       "streams": {
         "aysnd": {
           "updates": 10130,
@@ -433,7 +426,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 2920,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,

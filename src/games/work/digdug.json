@@ -136,7 +136,7 @@
       "rounds": 160216,
       "timers": 17934,
       "handlerCalls": 323225,
-      "interpreted": 1212,
+      "interpreted": 683,
       "streams": {
         "namco": {
           "updates": 4800,
@@ -166,8 +166,7 @@
         "digdug_state.video_start": 1,
         "galaga_state.machine_reset": 1,
         "galaga_state.machine_start": 1,
-        "galaga_state.machine_start__base": 1,
-        "galaga_state.out": 529
+        "galaga_state.machine_start__base": 1
       }
     },
     "1800": {
@@ -179,7 +178,7 @@
       "rounds": 245717,
       "timers": 28389,
       "handlerCalls": 369078,
-      "interpreted": 1812,
+      "interpreted": 683,
       "streams": {
         "namco": {
           "updates": 7200,
@@ -209,8 +208,7 @@
         "digdug_state.video_start": 1,
         "galaga_state.machine_reset": 1,
         "galaga_state.machine_start": 1,
-        "galaga_state.machine_start__base": 1,
-        "galaga_state.out": 1129
+        "galaga_state.machine_start__base": 1
       }
     },
     "2000": {
@@ -222,7 +220,7 @@
       "rounds": 273245,
       "timers": 31532,
       "handlerCalls": 431888,
-      "interpreted": 2012,
+      "interpreted": 683,
       "streams": {
         "namco": {
           "updates": 8812,
@@ -252,8 +250,7 @@
         "digdug_state.video_start": 1,
         "galaga_state.machine_reset": 1,
         "galaga_state.machine_start": 1,
-        "galaga_state.machine_start__base": 1,
-        "galaga_state.out": 1329
+        "galaga_state.machine_start__base": 1
       }
     },
     "2200": {
@@ -265,7 +262,7 @@
       "rounds": 301981,
       "timers": 35132,
       "handlerCalls": 455331,
-      "interpreted": 2212,
+      "interpreted": 683,
       "streams": {
         "namco": {
           "updates": 11012,
@@ -295,8 +292,7 @@
         "digdug_state.video_start": 1,
         "galaga_state.machine_reset": 1,
         "galaga_state.machine_start": 1,
-        "galaga_state.machine_start__base": 1,
-        "galaga_state.out": 1529
+        "galaga_state.machine_start__base": 1
       }
     },
     "2400": {
@@ -308,7 +304,7 @@
       "rounds": 330680,
       "timers": 38732,
       "handlerCalls": 479284,
-      "interpreted": 2415,
+      "interpreted": 686,
       "streams": {
         "namco": {
           "updates": 12111,
@@ -339,8 +335,7 @@
         "digdug_state.video_start": 1,
         "galaga_state.machine_reset": 1,
         "galaga_state.machine_start": 1,
-        "galaga_state.machine_start__base": 1,
-        "galaga_state.out": 1729
+        "galaga_state.machine_start__base": 1
       }
     }
   }

@@ -11,7 +11,7 @@
       "rounds": 108,
       "timers": 0,
       "handlerCalls": 4,
-      "interpreted": 331,
+      "interpreted": 330,
       "streams": {
         "ym2203": {
           "updates": 4,
@@ -26,7 +26,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 1,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
         "INPUT_MERGER_ANY_HIGH.device_start": 1,
         "M6801U4.device_reset": 3,
@@ -65,7 +64,7 @@
       "rounds": 19186,
       "timers": 691,
       "handlerCalls": 95631,
-      "interpreted": 5148,
+      "interpreted": 615,
       "streams": {
         "ym2203": {
           "updates": 84501,
@@ -80,7 +79,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 7,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
         "INPUT_MERGER_ANY_HIGH.device_start": 1,
         "M6801U4.device_reset": 6,
@@ -101,7 +99,6 @@
         "Z80.interface_post_reset": 10,
         "Z80.set_service_attention_5_0": 10,
         "bublbobl_state.bublbobl_bankswitch_w": 28,
-        "bublbobl_state.bublbobl_mcu_port1_w": 4526,
         "bublbobl_state.machine_reset_bublbobl": 1,
         "bublbobl_state.machine_reset_common": 1,
         "bublbobl_state.machine_start_bublbobl": 1,
@@ -121,7 +118,7 @@
       "rounds": 34773,
       "timers": 1401,
       "handlerCalls": 161103,
-      "interpreted": 11028,
+      "interpreted": 855,
       "streams": {
         "ym2203": {
           "updates": 161887,
@@ -136,7 +133,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 7,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
         "INPUT_MERGER_ANY_HIGH.device_start": 1,
         "M6801U4.device_reset": 6,
@@ -157,7 +153,6 @@
         "Z80.interface_post_reset": 10,
         "Z80.set_service_attention_5_0": 10,
         "bublbobl_state.bublbobl_bankswitch_w": 28,
-        "bublbobl_state.bublbobl_mcu_port1_w": 10166,
         "bublbobl_state.machine_reset_bublbobl": 1,
         "bublbobl_state.machine_reset_common": 1,
         "bublbobl_state.machine_start_bublbobl": 1,
@@ -177,7 +172,7 @@
       "rounds": 50373,
       "timers": 2109,
       "handlerCalls": 233812,
-      "interpreted": 16908,
+      "interpreted": 1095,
       "streams": {
         "ym2203": {
           "updates": 248223,
@@ -192,7 +187,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 7,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
         "INPUT_MERGER_ANY_HIGH.device_start": 1,
         "M6801U4.device_reset": 6,
@@ -213,7 +207,6 @@
         "Z80.interface_post_reset": 10,
         "Z80.set_service_attention_5_0": 10,
         "bublbobl_state.bublbobl_bankswitch_w": 28,
-        "bublbobl_state.bublbobl_mcu_port1_w": 15806,
         "bublbobl_state.machine_reset_bublbobl": 1,
         "bublbobl_state.machine_reset_common": 1,
         "bublbobl_state.machine_start_bublbobl": 1,
@@ -233,7 +226,7 @@
       "rounds": 81590,
       "timers": 3529,
       "handlerCalls": 377493,
-      "interpreted": 28674,
+      "interpreted": 1581,
       "streams": {
         "ym2203": {
           "updates": 418406,
@@ -248,7 +241,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 7,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
         "INPUT_MERGER_ANY_HIGH.device_start": 1,
         "M6801U4.device_reset": 6,
@@ -269,7 +261,6 @@
         "Z80.interface_post_reset": 10,
         "Z80.set_service_attention_5_0": 10,
         "bublbobl_state.bublbobl_bankswitch_w": 34,
-        "bublbobl_state.bublbobl_mcu_port1_w": 27086,
         "bublbobl_state.machine_reset_bublbobl": 1,
         "bublbobl_state.machine_reset_common": 1,
         "bublbobl_state.machine_start_bublbobl": 1,
@@ -289,7 +280,7 @@
       "rounds": 124045,
       "timers": 5303,
       "handlerCalls": 535276,
-      "interpreted": 50994,
+      "interpreted": 4317,
       "streams": {
         "ym2203": {
           "updates": 599659,
@@ -304,7 +295,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 7,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
         "INPUT_MERGER_ANY_HIGH.device_start": 1,
         "M6801U4.device_reset": 6,
@@ -325,7 +315,6 @@
         "Z80.interface_post_reset": 10,
         "Z80.set_service_attention_5_0": 10,
         "bublbobl_state.bublbobl_bankswitch_w": 2170,
-        "bublbobl_state.bublbobl_mcu_port1_w": 46670,
         "bublbobl_state.machine_reset_bublbobl": 1,
         "bublbobl_state.machine_reset_common": 1,
         "bublbobl_state.machine_start_bublbobl": 1,
@@ -345,7 +334,7 @@
       "rounds": 167100,
       "timers": 7077,
       "handlerCalls": 689974,
-      "interpreted": 75727,
+      "interpreted": 7317,
       "streams": {
         "ym2203": {
           "updates": 776711,
@@ -360,7 +349,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 8,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
         "INPUT_MERGER_ANY_HIGH.device_start": 1,
         "M6801U4.device_reset": 6,
@@ -381,7 +369,6 @@
         "Z80.interface_post_reset": 10,
         "Z80.set_service_attention_5_0": 10,
         "bublbobl_state.bublbobl_bankswitch_w": 4570,
-        "bublbobl_state.bublbobl_mcu_port1_w": 68402,
         "bublbobl_state.machine_reset_bublbobl": 1,
         "bublbobl_state.machine_reset_common": 1,
         "bublbobl_state.machine_start_bublbobl": 1,
@@ -401,7 +388,7 @@
       "rounds": 252500,
       "timers": 10625,
       "handlerCalls": 971897,
-      "interpreted": 121463,
+      "interpreted": 13076,
       "streams": {
         "ym2203": {
           "updates": 1094398,
@@ -416,7 +403,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 11,
         "INPUT_MERGER_ALL_HIGH.device_start": 1,
         "INPUT_MERGER_ANY_HIGH.device_start": 1,
         "M6801U4.device_reset": 6,
@@ -438,7 +424,6 @@
         "Z80.interface_post_reset": 10,
         "Z80.set_service_attention_5_0": 10,
         "bublbobl_state.bublbobl_bankswitch_w": 8876,
-        "bublbobl_state.bublbobl_mcu_port1_w": 108376,
         "bublbobl_state.machine_reset_bublbobl": 1,
         "bublbobl_state.machine_reset_common": 1,
         "bublbobl_state.machine_start_bublbobl": 1,

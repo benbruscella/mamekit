@@ -43,7 +43,7 @@
       "rounds": 152144,
       "timers": 118,
       "handlerCalls": 4294,
-      "interpreted": 804,
+      "interpreted": 692,
       "streams": {
         "discrete": {
           "updates": 240,
@@ -65,7 +65,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "dkong_state.dkong_in2_r": 112,
         "dkong_state.machine_start_dkong2b": 1,
         "dkong_state.p8257_drq_w": 168,
         "dkong_state.video_start_dkong": 1,
@@ -80,7 +79,7 @@
       "rounds": 464617,
       "timers": 358,
       "handlerCalls": 6407,
-      "interpreted": 2484,
+      "interpreted": 2132,
       "streams": {
         "discrete": {
           "updates": 720,
@@ -102,7 +101,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "dkong_state.dkong_in2_r": 352,
         "dkong_state.machine_start_dkong2b": 1,
         "dkong_state.p8257_drq_w": 528,
         "dkong_state.video_start_dkong": 1,
@@ -117,7 +115,7 @@
       "rounds": 776991,
       "timers": 598,
       "handlerCalls": 8521,
-      "interpreted": 4164,
+      "interpreted": 3572,
       "streams": {
         "discrete": {
           "updates": 1200,
@@ -139,7 +137,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "dkong_state.dkong_in2_r": 592,
         "dkong_state.machine_start_dkong2b": 1,
         "dkong_state.p8257_drq_w": 888,
         "dkong_state.video_start_dkong": 1,
@@ -154,7 +151,7 @@
       "rounds": 1559862,
       "timers": 1198,
       "handlerCalls": 26539,
-      "interpreted": 8394,
+      "interpreted": 7172,
       "streams": {
         "discrete": {
           "updates": 32895,
@@ -176,7 +173,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "dkong_state.dkong_in2_r": 1222,
         "dkong_state.machine_start_dkong2b": 1,
         "dkong_state.p8257_drq_w": 1788,
         "dkong_state.video_start_dkong": 1,
@@ -191,7 +187,7 @@
       "rounds": 3118740,
       "timers": 2398,
       "handlerCalls": 56754,
-      "interpreted": 16794,
+      "interpreted": 14372,
       "streams": {
         "discrete": {
           "updates": 92831,
@@ -213,7 +209,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "dkong_state.dkong_in2_r": 2422,
         "dkong_state.machine_start_dkong2b": 1,
         "dkong_state.p8257_drq_w": 3588,
         "dkong_state.video_start_dkong": 1,
@@ -228,7 +223,7 @@
       "rounds": 4682688,
       "timers": 3598,
       "handlerCalls": 85217,
-      "interpreted": 25153,
+      "interpreted": 21537,
       "streams": {
         "discrete": {
           "updates": 135135,
@@ -251,7 +246,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "dkong_state.dkong_in2_r": 3616,
         "dkong_state.machine_start_dkong2b": 1,
         "dkong_state.p8257_drq_w": 5379,
         "dkong_state.video_start_dkong": 1,

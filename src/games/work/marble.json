@@ -9,7 +9,7 @@
       "rounds": 10,
       "timers": 4,
       "handlerCalls": 4642,
-      "interpreted": 337,
+      "interpreted": 335,
       "streams": {
         "pokey": {
           "updates": 3,
@@ -50,8 +50,6 @@
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 4,
-        "atarisy1_state.coin_counter_left_w": 1,
-        "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 4,
@@ -68,7 +66,7 @@
       "rounds": 737,
       "timers": 299,
       "handlerCalls": 72579,
-      "interpreted": 1405,
+      "interpreted": 1403,
       "streams": {
         "pokey": {
           "updates": 180,
@@ -110,8 +108,6 @@
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 6,
-        "atarisy1_state.coin_counter_left_w": 1,
-        "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 240,
@@ -128,7 +124,7 @@
       "rounds": 17811,
       "timers": 1729,
       "handlerCalls": 107879,
-      "interpreted": 5903,
+      "interpreted": 5789,
       "streams": {
         "pokey": {
           "updates": 900,
@@ -145,7 +141,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 112,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "M6502.device_reset": 2,
@@ -171,8 +166,6 @@
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 64,
-        "atarisy1_state.coin_counter_left_w": 1,
-        "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 1202,
@@ -189,7 +182,7 @@
       "rounds": 119847,
       "timers": 4479,
       "handlerCalls": 312829,
-      "interpreted": 15008,
+      "interpreted": 14251,
       "streams": {
         "pokey": {
           "updates": 1800,
@@ -206,7 +199,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 755,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "M6502.device_reset": 2,
@@ -233,8 +225,6 @@
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 364,
-        "atarisy1_state.coin_counter_left_w": 1,
-        "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 2402,
@@ -252,7 +242,7 @@
       "rounds": 202650,
       "timers": 7229,
       "handlerCalls": 507091,
-      "interpreted": 24181,
+      "interpreted": 22786,
       "streams": {
         "pokey": {
           "updates": 2702,
@@ -269,7 +259,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 1393,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "M6502.device_reset": 2,
@@ -296,8 +285,6 @@
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 664,
-        "atarisy1_state.coin_counter_left_w": 1,
-        "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 3602,
@@ -315,7 +302,7 @@
       "rounds": 288563,
       "timers": 9979,
       "handlerCalls": 702506,
-      "interpreted": 35302,
+      "interpreted": 33270,
       "streams": {
         "pokey": {
           "updates": 3602,
@@ -332,7 +319,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 2030,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "M6502.device_reset": 2,
@@ -359,8 +345,6 @@
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 964,
-        "atarisy1_state.coin_counter_left_w": 1,
-        "atarisy1_state.coin_counter_right_w": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 4802,
@@ -378,7 +362,7 @@
       "rounds": 382787,
       "timers": 12730,
       "handlerCalls": 913569,
-      "interpreted": 44893,
+      "interpreted": 42243,
       "streams": {
         "pokey": {
           "updates": 4503,
@@ -395,7 +379,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 2646,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "M6502.device_reset": 2,
@@ -422,8 +405,6 @@
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 1344,
-        "atarisy1_state.coin_counter_left_w": 1,
-        "atarisy1_state.coin_counter_right_w": 3,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 6004,
@@ -441,7 +422,7 @@
       "rounds": 467092,
       "timers": 15480,
       "handlerCalls": 1093446,
-      "interpreted": 54305,
+      "interpreted": 51029,
       "streams": {
         "pokey": {
           "updates": 5410,
@@ -458,7 +439,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 3272,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "M6502.device_reset": 2,
@@ -485,8 +465,6 @@
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 1644,
-        "atarisy1_state.coin_counter_left_w": 1,
-        "atarisy1_state.coin_counter_right_w": 3,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 7204,
@@ -504,7 +482,7 @@
       "rounds": 555024,
       "timers": 18230,
       "handlerCalls": 1277261,
-      "interpreted": 64321,
+      "interpreted": 60405,
       "streams": {
         "pokey": {
           "updates": 6310,
@@ -521,7 +499,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 3912,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "M6502.device_reset": 2,
@@ -548,8 +525,6 @@
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 1944,
-        "atarisy1_state.coin_counter_left_w": 1,
-        "atarisy1_state.coin_counter_right_w": 3,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 8404,
@@ -567,7 +542,7 @@
       "rounds": 648426,
       "timers": 20980,
       "handlerCalls": 1461881,
-      "interpreted": 73675,
+      "interpreted": 69115,
       "streams": {
         "pokey": {
           "updates": 7217,
@@ -584,7 +559,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 4556,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "M6502.device_reset": 2,
@@ -613,8 +587,6 @@
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 2244,
-        "atarisy1_state.coin_counter_left_w": 1,
-        "atarisy1_state.coin_counter_right_w": 3,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 9604,

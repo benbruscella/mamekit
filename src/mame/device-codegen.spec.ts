@@ -1309,3 +1309,35 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
   assert.deepEqual([keyed, channel, opmask], [1, 3, 5], 'its writes land in the caller\'s storage');
   assert.equal(abi.bump!.call({ members: {} }, 41), 42);
 }
+
+// A driver latch's coin meters are declared without effect and its coin
+// lockout is a bound host service, so neither keeps the handler interpreted;
+// a meter whose argument has an effect of its own is still made. A read
+// handler without an address, `read()`, is an entry point.
+{
+  const coins = generatedDeviceMethodsSource({
+    ...definition,
+    methods: [
+      {
+        name: 'control_w',
+        parameters: 'uint8_t data',
+        source: { file: 'src/mame/test.cpp', line: 50 },
+        program: compileMameHandler('machine().bookkeeping().coin_counter_w(1, data & 0x01); machine().bookkeeping().coin_lockout_global_w(~data & 0x10); m_total = data;'),
+      },
+      {
+        name: 'read',
+        parameters: '',
+        source: { file: 'src/devices/test.cpp', line: 51 },
+        program: compileMameHandler('return m_total;'),
+      },
+    ],
+  });
+  assert.deepEqual([...coins.methods].sort(), ['control_w', 'read']);
+  assert.doesNotMatch(coins.source, /coin_counter_w"\)/, 'the meter is left out');
+  const coinMethods = Function(`return ${coins.source}`)() as Record<string, (runtime: unknown, ...args: unknown[]) => unknown>;
+  const lockouts: unknown[] = [];
+  const coinRuntime = { members: { m_total: 0 }, calls: { 'machine().bookkeeping().coin_lockout_global_w': (on: unknown) => { lockouts.push(on); return 0; } } };
+  coinMethods.control_w!(coinRuntime, 0x05);
+  assert.deepEqual([coinRuntime.members.m_total, lockouts], [5, [0x10]], 'the lockout is the board\'s binding');
+  assert.equal(coinMethods.read!(coinRuntime), 5);
+}

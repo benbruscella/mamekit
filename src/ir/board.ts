@@ -437,6 +437,11 @@ export const HOST_SERVICE_CALLS: readonly string[] = [
   // Taito SJ security interface's ten microseconds on each status poll.
   'machine().scheduler().perfect_quantum',
   'machine().scheduler().add_quantum',
+  // The coin lockouts, which the board binds as machine state (a locked-out
+  // coin reads as released). A driver's output latch sets them beside its
+  // bank and flip bits: Bubble Bobble's MCU port 1, every write it makes.
+  'machine().bookkeeping().coin_lockout_w',
+  'machine().bookkeeping().coin_lockout_global_w',
   // The scheduler's clock. Hardware that measures an interval differences two
   // readings of it, and a chip that does so on every register access -- the
   // Game Boy PPU brings its whole state machine up to date that way -- left

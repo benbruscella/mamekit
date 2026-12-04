@@ -2,7 +2,7 @@ import type { GeneratedExpression, GeneratedHandlerOperation } from '../ir/board
 import { applyGeneratedMacro, DEFAULT_CONSTANTS, deviceLambdaName, isFloatingExpression, isThisDereference, programLambdas, STRING_MUTATORS } from '../ir/execute.ts';
 import { HOST_SERVICE_CALLS, VIDEO_FRAMEWORK_CHAIN_CALLS } from '../ir/board.ts';
 import { cppDefaultArgument } from '../ir/execute.ts';
-import { isNoEffectStatement } from '../ir/framework-calls.ts';
+import { isNoEffectFrameworkChain, isNoEffectStatement } from '../ir/framework-calls.ts';
 import { childExpressions as childExpressionsOf, walkExpressions, walkOperations, operationExpressions } from '../ir/walk.ts';
 import { TYPE_WORDS } from './handler-ir.ts';
 import type {
@@ -893,7 +893,9 @@ function isBusEntryPoint(method: GeneratedDeviceMethod): boolean {
  */
 function isLineEntryPoint(method: GeneratedDeviceMethod): boolean {
   const parameters = method.parameters.trim();
-  return /^int\s+state$/.test(parameters) || (parameters === '' && /_r$/.test(method.name));
+  // A map's read handler that takes no address is spelled `read()` as often
+  // (generic_latch_8_device::read, the sound CPU's every latch poll).
+  return /^int\s+state$/.test(parameters) || (parameters === '' && /(?:_r|^read)$/.test(method.name));
 }
 
 /**
@@ -4749,7 +4751,14 @@ function noEffectChainRoot(expression: GeneratedExpression, compiled: ReadonlySe
   }
   if (!chained || link.kind !== 'call' || link.callee.kind !== 'identifier') return undefined;
   const name = link.callee.name;
-  return !compiled.has(name) && isNoEffectStatement(name) ? name : undefined;
+  if (!compiled.has(name) && isNoEffectStatement(name)) return name;
+  // A framework chain ending in a method declared without effect
+  // (`machine().bookkeeping().coin_counter_w(1, data & 1)`), when nothing in
+  // its arguments has an effect of its own: Gun.Smoke's control_w, every
+  // bank switch, stayed interpreted for its coin meters.
+  const whole = expression.kind === 'call' ? linkedMemberCallName(expression) : undefined;
+  return whole !== undefined && !compiled.has(name) && isNoEffectFrameworkChain(whole) &&
+    expression.kind === 'call' && expression.args.every(argument => !hasCall(argument)) ? whole : undefined;
 }
 
 /** MAME's memory finders, which C++ arithmetic treats as the pointer they hold. */

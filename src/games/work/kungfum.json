@@ -59,22 +59,22 @@
       "rounds": 44097,
       "timers": 34179,
       "handlerCalls": 22544,
-      "interpreted": 140,
+      "interpreted": 21,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 494,
+          "updates": 492,
           "samples": 238259
         },
         "irem_audio:ay_45m": {
-          "updates": 494,
+          "updates": 492,
           "samples": 238259
         },
         "irem_audio:msm1": {
-          "updates": 493,
+          "updates": 491,
           "samples": 817912
         },
         "irem_audio:msm2": {
-          "updates": 492,
+          "updates": 490,
           "samples": 817919
         }
       },
@@ -93,7 +93,6 @@
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "m62_state.m62_amplify_contrast": 1,
-        "m62_state.m62_flipscreen_w": 119,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -110,22 +109,22 @@
       "rounds": 109024,
       "timers": 85479,
       "handlerCalls": 49734,
-      "interpreted": 320,
+      "interpreted": 21,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 1214,
+          "updates": 1212,
           "samples": 595652
         },
         "irem_audio:ay_45m": {
-          "updates": 1214,
+          "updates": 1212,
           "samples": 595652
         },
         "irem_audio:msm1": {
-          "updates": 1213,
+          "updates": 1211,
           "samples": 2044792
         },
         "irem_audio:msm2": {
-          "updates": 1212,
+          "updates": 1210,
           "samples": 2044799
         }
       },
@@ -144,7 +143,6 @@
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "m62_state.m62_amplify_contrast": 1,
-        "m62_state.m62_flipscreen_w": 299,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -161,22 +159,22 @@
       "rounds": 216021,
       "timers": 170979,
       "handlerCalls": 95096,
-      "interpreted": 620,
+      "interpreted": 21,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 2414,
+          "updates": 2412,
           "samples": 1191306
         },
         "irem_audio:ay_45m": {
-          "updates": 2414,
+          "updates": 2412,
           "samples": 1191306
         },
         "irem_audio:msm1": {
-          "updates": 2413,
+          "updates": 2411,
           "samples": 4089592
         },
         "irem_audio:msm2": {
-          "updates": 2412,
+          "updates": 2410,
           "samples": 4089599
         }
       },
@@ -195,7 +193,6 @@
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "m62_state.m62_amplify_contrast": 1,
-        "m62_state.m62_flipscreen_w": 599,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -212,22 +209,22 @@
       "rounds": 326123,
       "timers": 256479,
       "handlerCalls": 168739,
-      "interpreted": 920,
+      "interpreted": 21,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 5150,
+          "updates": 5148,
           "samples": 1786961
         },
         "irem_audio:ay_45m": {
-          "updates": 5351,
+          "updates": 5349,
           "samples": 1786961
         },
         "irem_audio:msm1": {
-          "updates": 6524,
+          "updates": 6522,
           "samples": 6134392
         },
         "irem_audio:msm2": {
-          "updates": 5148,
+          "updates": 5146,
           "samples": 6134399
         }
       },
@@ -246,7 +243,6 @@
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "m62_state.m62_amplify_contrast": 1,
-        "m62_state.m62_flipscreen_w": 899,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -263,22 +259,22 @@
       "rounds": 435697,
       "timers": 341979,
       "handlerCalls": 259418,
-      "interpreted": 1220,
+      "interpreted": 21,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 7413,
+          "updates": 7411,
           "samples": 2382615
         },
         "irem_audio:ay_45m": {
-          "updates": 7642,
+          "updates": 7640,
           "samples": 2382615
         },
         "irem_audio:msm1": {
-          "updates": 9585,
+          "updates": 9583,
           "samples": 8179192
         },
         "irem_audio:msm2": {
-          "updates": 7345,
+          "updates": 7343,
           "samples": 8179199
         }
       },
@@ -297,7 +293,6 @@
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "m62_state.m62_amplify_contrast": 1,
-        "m62_state.m62_flipscreen_w": 1199,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -314,22 +309,22 @@
       "rounds": 543087,
       "timers": 427479,
       "handlerCalls": 420583,
-      "interpreted": 1520,
+      "interpreted": 21,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 12814,
+          "updates": 12812,
           "samples": 2978270
         },
         "irem_audio:ay_45m": {
-          "updates": 13261,
+          "updates": 13259,
           "samples": 2978270
         },
         "irem_audio:msm1": {
-          "updates": 14983,
+          "updates": 14981,
           "samples": 10223992
         },
         "irem_audio:msm2": {
-          "updates": 16839,
+          "updates": 16837,
           "samples": 10223999
         }
       },
@@ -348,7 +343,6 @@
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "m62_state.m62_amplify_contrast": 1,
-        "m62_state.m62_flipscreen_w": 1499,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -365,22 +359,22 @@
       "rounds": 652038,
       "timers": 512979,
       "handlerCalls": 535965,
-      "interpreted": 1821,
+      "interpreted": 22,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 14265,
+          "updates": 14263,
           "samples": 3573924
         },
         "irem_audio:ay_45m": {
-          "updates": 14772,
+          "updates": 14770,
           "samples": 3573924
         },
         "irem_audio:msm1": {
-          "updates": 16368,
+          "updates": 16366,
           "samples": 12268792
         },
         "irem_audio:msm2": {
-          "updates": 18224,
+          "updates": 18222,
           "samples": 12268799
         }
       },
@@ -400,7 +394,6 @@
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "m62_state.m62_amplify_contrast": 1,
-        "m62_state.m62_flipscreen_w": 1799,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,

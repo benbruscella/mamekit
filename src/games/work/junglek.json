@@ -9,7 +9,7 @@
       "rounds": 7,
       "timers": 0,
       "handlerCalls": 815,
-      "interpreted": 26,
+      "interpreted": 25,
       "streams": {
         "ay1": {
           "updates": 2,
@@ -47,7 +47,6 @@
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
-        "taitosj_state.bankswitch_w": 1,
         "taitosj_state.copy_layer__a5": 3,
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
@@ -64,7 +63,7 @@
       "rounds": 509,
       "timers": 96,
       "handlerCalls": 144284,
-      "interpreted": 582,
+      "interpreted": 323,
       "streams": {
         "ay1": {
           "updates": 120,
@@ -103,7 +102,6 @@
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
-        "taitosj_state.bankswitch_w": 259,
         "taitosj_state.copy_layer__a5": 180,
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
@@ -122,7 +120,7 @@
       "rounds": 1566,
       "timers": 290,
       "handlerCalls": 410872,
-      "interpreted": 1782,
+      "interpreted": 923,
       "streams": {
         "ay1": {
           "updates": 346,
@@ -161,7 +159,6 @@
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
-        "taitosj_state.bankswitch_w": 859,
         "taitosj_state.copy_layer__a5": 540,
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
@@ -180,7 +177,7 @@
       "rounds": 2616,
       "timers": 484,
       "handlerCalls": 677460,
-      "interpreted": 2982,
+      "interpreted": 1523,
       "streams": {
         "ay1": {
           "updates": 564,
@@ -219,7 +216,6 @@
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
-        "taitosj_state.bankswitch_w": 1459,
         "taitosj_state.copy_layer__a5": 900,
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
@@ -238,7 +234,7 @@
       "rounds": 4270,
       "timers": 775,
       "handlerCalls": 781691,
-      "interpreted": 4787,
+      "interpreted": 2426,
       "streams": {
         "ay1": {
           "updates": 895,
@@ -277,7 +273,6 @@
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
-        "taitosj_state.bankswitch_w": 2361,
         "taitosj_state.copy_layer__a5": 1440,
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
@@ -296,7 +291,7 @@
       "rounds": 5336,
       "timers": 970,
       "handlerCalls": 926348,
-      "interpreted": 5987,
+      "interpreted": 3026,
       "streams": {
         "ay1": {
           "updates": 1159,
@@ -335,7 +330,6 @@
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
-        "taitosj_state.bankswitch_w": 2961,
         "taitosj_state.copy_layer__a5": 1800,
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
@@ -354,7 +348,7 @@
       "rounds": 7882,
       "timers": 1455,
       "handlerCalls": 1593271,
-      "interpreted": 8989,
+      "interpreted": 4528,
       "streams": {
         "ay1": {
           "updates": 1844,
@@ -394,7 +388,6 @@
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
-        "taitosj_state.bankswitch_w": 4461,
         "taitosj_state.copy_layer__a5": 2700,
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,

@@ -195,7 +195,7 @@
       "rounds": 171976,
       "timers": 7673,
       "handlerCalls": 421045,
-      "interpreted": 760,
+      "interpreted": 650,
       "streams": {
         "discrete": {
           "updates": 1201,
@@ -213,7 +213,6 @@
       "interpretedByName": {
         "ADC0804.device_resolve_objects": 1,
         "ADC0804.device_start": 1,
-        "ADC0804.read": 110,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MB8843.device_reset": 6,
@@ -258,7 +257,7 @@
       "rounds": 389427,
       "timers": 31891,
       "handlerCalls": 825871,
-      "interpreted": 2230,
+      "interpreted": 1523,
       "streams": {
         "discrete": {
           "updates": 3410,
@@ -276,7 +275,6 @@
       "interpretedByName": {
         "ADC0804.device_resolve_objects": 1,
         "ADC0804.device_start": 1,
-        "ADC0804.read": 707,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MB8843.device_reset": 6,
@@ -322,7 +320,7 @@
       "rounds": 607472,
       "timers": 56195,
       "handlerCalls": 1124846,
-      "interpreted": 3729,
+      "interpreted": 2423,
       "streams": {
         "discrete": {
           "updates": 4896,
@@ -340,7 +338,6 @@
       "interpretedByName": {
         "ADC0804.device_resolve_objects": 1,
         "ADC0804.device_start": 1,
-        "ADC0804.read": 1306,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MB8843.device_reset": 6,
@@ -386,7 +383,7 @@
       "rounds": 825381,
       "timers": 80496,
       "handlerCalls": 1529155,
-      "interpreted": 5231,
+      "interpreted": 3324,
       "streams": {
         "discrete": {
           "updates": 9280,
@@ -404,7 +401,6 @@
       "interpretedByName": {
         "ADC0804.device_resolve_objects": 1,
         "ADC0804.device_start": 1,
-        "ADC0804.read": 1907,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MB8843.device_reset": 6,

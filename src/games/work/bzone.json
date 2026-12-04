@@ -8,7 +8,7 @@
       "rounds": 60,
       "timers": 6,
       "handlerCalls": 352,
-      "interpreted": 23,
+      "interpreted": 18,
       "streams": {
         "discrete": {
           "updates": 5,
@@ -32,7 +32,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "bzone_state.bzone_coin_counter_w": 5,
         "bzone_state.bzone_sounds_w": 5,
         "bzone_state.machine_start": 1
       }
@@ -44,7 +43,7 @@
       "rounds": 4494,
       "timers": 881,
       "handlerCalls": 12325,
-      "interpreted": 731,
+      "interpreted": 372,
       "streams": {
         "discrete": {
           "updates": 231,
@@ -68,7 +67,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "bzone_state.bzone_coin_counter_w": 359,
         "bzone_state.bzone_sounds_w": 359,
         "bzone_state.machine_start": 1
       }
@@ -80,7 +78,7 @@
       "rounds": 32812,
       "timers": 9520,
       "handlerCalls": 112494,
-      "interpreted": 3611,
+      "interpreted": 1812,
       "streams": {
         "discrete": {
           "updates": 1431,
@@ -104,7 +102,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "bzone_state.bzone_coin_counter_w": 1799,
         "bzone_state.bzone_sounds_w": 1799,
         "bzone_state.machine_start": 1
       }
@@ -116,7 +113,7 @@
       "rounds": 57648,
       "timers": 16712,
       "handlerCalls": 207626,
-      "interpreted": 6012,
+      "interpreted": 3013,
       "streams": {
         "discrete": {
           "updates": 2441,
@@ -140,7 +137,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "bzone_state.bzone_coin_counter_w": 2999,
         "bzone_state.bzone_sounds_w": 3000,
         "bzone_state.machine_start": 1
       }
@@ -152,7 +148,7 @@
       "rounds": 81893,
       "timers": 23924,
       "handlerCalls": 334661,
-      "interpreted": 8412,
+      "interpreted": 4213,
       "streams": {
         "discrete": {
           "updates": 3444,
@@ -176,7 +172,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "bzone_state.bzone_coin_counter_w": 4199,
         "bzone_state.bzone_sounds_w": 4200,
         "bzone_state.machine_start": 1
       }
@@ -188,7 +183,7 @@
       "rounds": 106355,
       "timers": 31141,
       "handlerCalls": 491767,
-      "interpreted": 10812,
+      "interpreted": 5413,
       "streams": {
         "discrete": {
           "updates": 4447,
@@ -212,7 +207,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "bzone_state.bzone_coin_counter_w": 5399,
         "bzone_state.bzone_sounds_w": 5400,
         "bzone_state.machine_start": 1
       }

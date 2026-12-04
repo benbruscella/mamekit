@@ -46,7 +46,7 @@
       "rounds": 5138,
       "timers": 2745,
       "handlerCalls": 467961,
-      "interpreted": 3549,
+      "interpreted": 2298,
       "streams": {
         "2151": {
           "updates": 10852,
@@ -61,7 +61,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 1251,
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
@@ -86,7 +85,7 @@
       "rounds": 21015,
       "timers": 11013,
       "handlerCalls": 1081507,
-      "interpreted": 16328,
+      "interpreted": 11300,
       "streams": {
         "2151": {
           "updates": 46259,
@@ -101,7 +100,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 5028,
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
@@ -126,7 +124,7 @@
       "rounds": 31537,
       "timers": 16525,
       "handlerCalls": 1275019,
-      "interpreted": 24840,
+      "interpreted": 17300,
       "streams": {
         "2151": {
           "updates": 74401,
@@ -141,7 +139,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 7540,
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
@@ -166,7 +163,7 @@
       "rounds": 42089,
       "timers": 22037,
       "handlerCalls": 1469886,
-      "interpreted": 33352,
+      "interpreted": 23300,
       "streams": {
         "2151": {
           "updates": 103704,
@@ -181,7 +178,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 10052,
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
@@ -206,7 +202,7 @@
       "rounds": 52636,
       "timers": 27549,
       "handlerCalls": 1845814,
-      "interpreted": 41872,
+      "interpreted": 29300,
       "streams": {
         "2151": {
           "updates": 135563,
@@ -221,7 +217,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 12572,
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
@@ -246,7 +241,7 @@
       "rounds": 63314,
       "timers": 33062,
       "handlerCalls": 2233557,
-      "interpreted": 50634,
+      "interpreted": 35533,
       "streams": {
         "2151": {
           "updates": 162413,
@@ -261,7 +256,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 15101,
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
