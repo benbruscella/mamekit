@@ -1,33 +1,34 @@
 ---
 name: e2e-live-audio-gap
-description: "e2e 'boots, takes a coin and is audible at full speed' fails for EVERY game on this machine; verified pre-existing against a clean base-tree worktree"
+description: "e2e 'audible at full speed': whole-run silence comes and goes on this Mac (rerun); single failures meant guessed input; crashes/boot timeouts under 4 workers pass on retry"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: edf49a13-39f7-4544-9704-bf4b77c183c1
+  modified: 2026-12-04T01:44:28.494Z
 ---
 
-`npm run test:e2e` fails the second arcade test — "boots, takes a coin and is
-audible at full speed" — for **all 51 machines**, with `no sound reached the
-speakers` (peak exactly 0) and sometimes `audio never started` on the retry.
-The first test, "plays its accepted contract on the app canvas", passes for all
-51: region hashes, every checkpoint, the sound-register write counts and the
-canvas snapshot all match. So the board and the audio *writes* are right; only
-the live wall-clock pass measures silence.
+The "boots, takes a coin and is audible at full speed" test sometimes fails
+for nearly every board in a full `npm run test:e2e` on this Mac (peak exactly
+0): Aug 2026, the #311 run, and one of three full runs on 2026-12-04 (#317).
+The next full run, same code, passed every board's audible test, as do single
+runs and four-worker runs of a dozen boards. So blanket silence across a whole
+run is this machine, not the code: rerun before investigating. Since #317 a
+silence failure prints `audioDiagnosis` (the board's nonzero writes, the
+AudioContext's state and whether its clock advanced), which says next time
+whether it is the board or the audio graph.
 
-**This is pre-existing, not a regression** (verified 2026-08-26): a `git
-worktree` of the base commit, clean-generated in place, fails identically for
-pacman. Headless Chromium itself can make sound here — a bare oscillator +
-AnalyserNode measures rms 0.25 — so it is the app's real-time path, not the
-environment's Web Audio.
+What it turned out to be when one failed:
+- **Guessed input**: the test pressed one coin, start and fire on a fixed
+  clock. Battlezone needs two coins per credit; Final Fight is silent until
+  frame 1,603, after its second start. The test now plays the contract's whole
+  schedule by the board's frame count (`boardFrame`) and stops once audible.
+- **Load**: under the default four workers a board can miss the 60 s boot
+  ("neither the drop screen nor the machine appeared"); rerun alone before
+  investigating.
 
-**How to check it quickly** without the whole suite: drive the app with
-playwright directly (script must live inside the repo so `playwright` resolves),
-boot a game through `[data-dropzone]` + the file chooser, wait for
-`window.mamekit.audio.monitor()` to be non-null, then read
-`window.mamekit.soundWrites`. On pacman after coin+start it reports
-`{total: ~10000, nonzero: 0}` — the board emits only zero-valued register
-writes in the live loop, while the qa-driven pass emits the golden's 2375
-nonzero ones. Input is not the cause: `?debug` shows Digit5/Digit1 reaching IN0
-and IN1 with the right masks.
+Netplay on this Mac needs `--disable-features=WebRtcHideLocalIpsWithMdns`
+(in `e2e/playwright.config.ts` since #317): macOS local network privacy keeps
+Chromium's mDNS host candidates from resolving and the room's connection fails.
 
-Don't treat this as caused by whatever you just changed; see
-[[frugal-blast-radius]] and [[acceptance-harness-coverage-gap]].
+Related: [[e2e-webserver-is-the-browser-check]], [[gates-311]].

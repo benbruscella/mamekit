@@ -155,7 +155,11 @@ each supported game it checks:
 - native framebuffer dimensions;
 - exact framebuffer hashes at each token's checkpoints;
 - exact CPU/device state hashes at the same checkpoints;
-- generated audio register write count and trace hash;
+- generated audio register write count and trace hash: the board's own
+  writes, the same ones the browser counts. A chip's stream the harness
+  watches for an audio requirement (`<tag>.stream`, or every chip under
+  `MAMEKIT_OBSERVE_STREAMS=1`) feeds that requirement and never these counts,
+  so watching a board doesn't change its golden (#317);
 - required named-device activity for composite paths, including source clock
   events where decoding depends on them;
 - generated PCM hash and RMS level;

@@ -2869,11 +2869,11 @@ function waitForZip(
     /** every zip that took part, as it arrived, for the ROM library */
     const zips: StoredZip[] = [...(kept?.zips ?? [])];
     if (kept) zone.verdict(checkRomSet(specs, files, critical), true);
-    const ingest = async (name: string, raw: Uint8Array): Promise<boolean> => {
+    const ingest = async (name: string, raw: Uint8Array, read?: Map<string, Uint8Array>): Promise<boolean> => {
       if (accepted) return true;
       zone.busy(name);
       let incoming: Map<string, Uint8Array>;
-      try { incoming = await readZip(raw); }
+      try { incoming = read ?? await readZip(raw); }
       catch { zone.error(`${name} isn’t a readable zip — try the original romset.`); return false; }
       // Often the same file name as the ROM set, which it must not replace.
       if (await sampleSet?.(incoming, raw, name)) {
@@ -2894,10 +2894,24 @@ function waitForZip(
       setTimeout(() => resolve({ files, zips, searched }), 1100); // let the verdict land before the screen lights up
       return true;
     };
-    const handle = async (file: File) => ingest(file.name, new Uint8Array(await file.arrayBuffer()));
+    // A machine's sample set dropped together with its ROMs is kept first:
+    // the zip that completes the ROM set boots the machine and ends the drop,
+    // and the boot reads the samples this browser keeps, so a sample set that
+    // came after the ROMs in the drop was never opened (#317).
     const handleMany = async (selected: Iterable<File>) => {
+      const dropped: { name: string; raw: Uint8Array; read?: Map<string, Uint8Array> }[] = [];
       for (const file of selected) {
-        if (await handle(file)) break;
+        const raw = new Uint8Array(await file.arrayBuffer());
+        dropped.push({ name: file.name, raw, read: await readZip(raw).catch(() => undefined) });
+      }
+      const roms: typeof dropped = [];
+      for (const zip of dropped) {
+        if (zip.read && await sampleSet?.(zip.read, zip.raw, zip.name)) continue;
+        roms.push(zip);
+      }
+      if (roms.length < dropped.length) zone.verdict(checkRomSet(specs, files, critical), true);
+      for (const zip of roms) {
+        if (await ingest(zip.name, zip.raw, zip.read)) break;
       }
     };
     pick.addEventListener('change', () => {

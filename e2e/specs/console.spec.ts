@@ -43,8 +43,8 @@ const availability: { carts: { name?: string; file: string; tier: string }[] } =
  * The dump the shelf offers for each supported title.
  *
  * A support entry names the softlist PARENT and the collection often holds a
- * different region of it — `smb` is the European Super Mario Bros. while the
- * dump on hand is `smb1`. The shelf keys its tile, its scan and its fetch
+ * different region of it (`gradius` is the European Gradius, the dump on hand
+ * `gradiusu`). The shelf keys its tile, its scan and its fetch
  * button off the dump, so that is what these assertions look for.
  */
 const supported = (config.cart?.games ?? []).map(title => {
@@ -103,9 +103,11 @@ test.describe('console room', () => {
     // Spot-check the shelf itself on one title per mapper family rather than
     // all fifty: the tile is built by one code path, and fifty searches is four
     // minutes of QA to prove the same thing once.
-    for (const name of ['smb1', 'gradiusu', 'cvaniau', 'zeldau', 'smb3']) {
-      const entry = supported.find(item => item.dump?.name === name);
-      expect(entry, `${name} is not a supported cartridge any more`).toBeTruthy();
+    // By supported title: which dump of it the shelf offers follows the
+    // collection (smb1 until smb.zip itself arrived, #317).
+    for (const title of ['smb', 'gradius', 'cvania', 'zelda', 'smb3']) {
+      const entry = supported.find(item => item.title === title && item.dump);
+      expect(entry, `${title} is not a supported cartridge with a dump any more`).toBeTruthy();
       await search.fill(entry!.dump!.description.replace(/\s*\(.*\)$/, ''));
       const tile = page.locator(`[data-catalog-cart="${entry!.dump!.name}"]`);
       await expect(tile).toBeVisible();
@@ -125,10 +127,10 @@ test.describe('console room', () => {
     await page.goto(`/app/g/${MACHINE}/`);
     await page.locator('[data-console-room]').waitFor({ state: 'visible' });
 
-    const entry = supported.find(item => item.dump?.name === 'smb1');
-    expect(entry, 'smb1 is not a supported cartridge any more').toBeTruthy();
+    const entry = supported.find(item => item.title === 'smb' && item.dump);
+    expect(entry, 'smb is not a supported cartridge with a dump any more').toBeTruthy();
     await page.getByPlaceholder(/search titles/i).fill('Super Mario Bros.');
-    const tile = page.locator('[data-catalog-cart="smb1"]');
+    const tile = page.locator(`[data-catalog-cart="${entry!.dump!.name}"]`);
     await expect(tile).toBeVisible();
     await tile.locator('[data-fetch]').click();
 

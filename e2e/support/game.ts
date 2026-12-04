@@ -47,7 +47,7 @@ export interface ReplayResult {
 export async function bootGame(
   page: Page,
   contract: GameContract,
-  options: { qa?: boolean; hash?: string } = {},
+  options: { qa?: boolean; hash?: string; samples?: boolean } = {},
 ): Promise<PageFaults> {
   const faults = watchFaults(page);
   await page.goto(
@@ -68,7 +68,7 @@ export async function bootGame(
   if (first === 'drop') {
     const chooser = page.waitForEvent('filechooser');
     await page.locator('[data-overlay]').click();
-    await (await chooser).setFiles(romFiles(contract));
+    await (await chooser).setFiles(romFiles(contract, { samples: options.samples }));
     // The drop screen holds its per-chip verdict on screen before booting.
     await booted();
   } else if (first === 'none') {
@@ -196,6 +196,10 @@ export async function replayContract(page: Page, plan: ReplayPlan): Promise<Repl
  * still reads exactly 0 throughout.
  */
 export async function trackAudioPeak(page: Page): Promise<void> {
+  // The audio graph starts beside the machine, not before it.
+  await page.waitForFunction(() => Boolean((window as unknown as {
+    mamekit: { audio: { monitor(): AnalyserNode | null } };
+  }).mamekit.audio.monitor()), undefined, { timeout: 30_000 }).catch(() => undefined);
   await page.evaluate(() => {
     const audio = (window as unknown as {
       mamekit: { audio: { monitor(): AnalyserNode | null } };
@@ -249,6 +253,32 @@ export async function screenRefresh(page: Page): Promise<number> {
  */
 export async function secondsToFrame(page: Page, frame: number): Promise<number> {
   return frame / await screenRefresh(page);
+}
+
+/**
+ * Where silence came from, for a failure message: whether the board wrote
+ * any nonzero sample, and whether the audio graph ran at all (its context's
+ * state, and its clock across half a second).
+ */
+export async function audioDiagnosis(page: Page): Promise<string> {
+  return page.evaluate(async () => {
+    const mamekit = (window as unknown as {
+      mamekit: { soundWrites: { total: number; nonzero: number }; audio: { ctx?: AudioContext | null } };
+    }).mamekit;
+    const ctx = mamekit.audio.ctx;
+    const before = ctx?.currentTime ?? 0;
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return JSON.stringify({
+      writes: mamekit.soundWrites,
+      context: ctx ? { state: ctx.state, sampleRate: ctx.sampleRate, advancedSeconds: +(ctx.currentTime - before).toFixed(3) } : null,
+    });
+  });
+}
+
+/** The frame the board has run to: what a contract's schedule counts in. */
+export async function boardFrame(page: Page): Promise<number> {
+  return page.evaluate(() =>
+    (window as unknown as { mamekit: { board: { snapshot(): { frame: number } } } }).mamekit.board.snapshot().frame);
 }
 
 /** The keys the generated bindings assign to one MAME input, e.g. IPT_COIN1. */

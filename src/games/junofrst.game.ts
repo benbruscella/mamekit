@@ -40,9 +40,9 @@ export const junofrst = sourceTarget({
       1200: { video: '7d7e3c93', state: '4b6c4577' },
     },
     audio: {
-      writes: 1900798,
-      nonzeroWrites: 1900794,
-      writeHash: 'd4d11251',
+      writes: 950399,
+      nonzeroWrites: 950397,
+      writeHash: '658bac7a',
       pcmHash: '09e176f2',
       rms: 0.324541,
     },

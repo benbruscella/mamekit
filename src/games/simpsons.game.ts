@@ -25,9 +25,9 @@ export const simpsons = sourceTarget({
       1200: { video: '25fbcdc1', state: '3e0a0991' },
     },
     audio: {
-      writes: 1946664,
-      nonzeroWrites: 936238,
-      writeHash: 'a158813c',
+      writes: 973332,
+      nonzeroWrites: 468119,
+      writeHash: 'd0b6c12c',
       pcmHash: '6d8ef289',
       rms: 0.028133,
     },

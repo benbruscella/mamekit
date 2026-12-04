@@ -93,29 +93,6 @@ export function selectedContracts(): GameContract[] {
   return contracts;
 }
 
-/**
- * The frame this machine is first driven at, which its token owns because
- * machines reach their input-ready attract state at wildly different times —
- * Pac-Man takes a coin at frame 300, Ghouls'n Ghosts not until 2,050. Wall
- * clock QA has to wait exactly as long, or it coins into a self-test and then
- * reports a machine that never started as a machine that makes no sound.
- */
-export function readyFrame(contract: GameContract): number {
-  return contract.actions[0]?.atFrame ?? 0;
-}
-
-/**
- * Frames a machine needs between its coin and its start button, taken from
- * the gap its own token leaves there. Boards that reset on the coin edge
- * ignore anything pressed during the reset, so a fixed pause is not portable.
- */
-export function startDelayFrames(contract: GameContract): number {
-  const coin = contract.actions[0]?.atFrame;
-  const next = contract.actions[1]?.atFrame;
-  if (coin === undefined || next === undefined || next <= coin) return 30;
-  return next - coin;
-}
-
 /** One contract by MAME short name. */
 export function contractFor(game: string): GameContract {
   const contract = loadContracts().find(candidate => candidate.game === game);
@@ -126,7 +103,8 @@ export function contractFor(game: string): GameContract {
 /** The generated config the app itself loads for this machine. */
 export function generatedConfig(contract: GameContract): {
   sound: { kind: string };
-  roms: { region: string; romSet?: string }[];
+  roms: { region: string; romSet?: string; loads?: { crc?: string; alt?: { crc: string }[] }[] }[];
+  samples?: { set: string }[];
 } {
   const file = join(repoRoot, 'dist/games', contract.category, contract.game, 'config.json');
   if (!existsSync(file)) {
@@ -138,23 +116,58 @@ export function generatedConfig(contract: GameContract): {
 /**
  * Local zips to hand the app's own ROM picker: the game set plus every MAME
  * device set its regions come from (namco51.zip and friends live beside the
- * game, exactly as a real MAME collection splits them).
+ * game, exactly as a real MAME collection splits them), and its sample sets.
+ * The Node harness runs with the samples (MAME's -samplepath), so a browser
+ * run without them plays silence and its sound writes miss the golden. They
+ * go last, as a player's drop may order them: the app keeps them all the same
+ * (#317). `samples: false` hands over the ROMs alone, as a player who has no
+ * sample set does.
  *
  * Paths follow TESTING.md: .data/roms/<category>/<game>.zip, overridable per
  * game through the token's ROM environment variable.
  */
-export function romFiles(contract: GameContract): string[] {
+export function romFiles(contract: GameContract, options: { samples?: boolean } = {}): string[] {
   const romsDir = join(repoRoot, '.data/roms', contract.category);
   const game = process.env[contract.romEnvironment] ?? join(romsDir, `${contract.game}.zip`);
   if (!existsSync(game)) {
     throw new Error(`${contract.game}: acceptance ROM is missing: ${game}`);
   }
-  const dependencies = [...new Set(
-    generatedConfig(contract).roms.flatMap(spec => spec.romSet ? [spec.romSet] : []),
-  )].filter(set => set !== contract.game);
+  const config = generatedConfig(contract);
+  // A non-merged set carries its parent's ROMs itself (pacman.zip holds every
+  // ROM credited to puckman), so a set is only needed when the game's own zip
+  // lacks some ROM it supplies.
+  const held = zipCrcs(game);
+  const covered = (set: string) => config.roms.filter(spec => spec.romSet === set).every(spec =>
+    (spec.loads ?? []).every(load => [load.crc, ...(load.alt ?? []).map(alt => alt.crc)]
+      .some(crc => crc !== undefined && held.has(parseInt(crc, 16)))));
+  const dependencies = [...new Set(config.roms.flatMap(spec => spec.romSet ? [spec.romSet] : []))]
+    .filter(set => set !== contract.game && !(covered(set) && !existsSync(join(romsDir, `${set}.zip`))));
   const missing = dependencies.filter(set => !existsSync(join(romsDir, `${set}.zip`)));
   if (missing.length) {
     throw new Error(`${contract.game}: missing device ROM sets: ${missing.join(', ')}`);
   }
-  return [game, ...dependencies.map(set => join(romsDir, `${set}.zip`))];
+  const samplesDir = process.env.MAMEKIT_SAMPLES ? resolve(process.env.MAMEKIT_SAMPLES) : join(repoRoot, '.data/samples');
+  const samples = options.samples === false ? []
+    : [...new Set((config.samples ?? []).map(entry => join(samplesDir, `${entry.set}.zip`)))];
+  const absent = samples.filter(path => !existsSync(path));
+  if (absent.length) {
+    throw new Error(`${contract.game}: missing MAME sample sets: ${absent.join(', ')} (npm run fetch:acceptance-roms)`);
+  }
+  return [game, ...dependencies.map(set => join(romsDir, `${set}.zip`)), ...samples];
+}
+
+/** The CRC-32 of every member of a zip, from its central directory. */
+function zipCrcs(path: string): Set<number> {
+  const bytes = readFileSync(path);
+  let end = bytes.length - 22;
+  while (end >= 0 && bytes.readUInt32LE(end) !== 0x06054b50) end--;
+  if (end < 0) return new Set();
+  const crcs = new Set<number>();
+  let at = bytes.readUInt32LE(end + 16);
+  for (let entry = bytes.readUInt16LE(end + 10); entry > 0; entry--) {
+    if (bytes.readUInt32LE(at) !== 0x02014b50) break;
+    crcs.add(bytes.readUInt32LE(at + 16));
+    at += 46 + bytes.readUInt16LE(at + 28) + bytes.readUInt16LE(at + 30) + bytes.readUInt16LE(at + 32);
+  }
+  return crcs;
 }

@@ -32,7 +32,9 @@ e2e/
 `arcade.spec.ts` runs two passes per machine.
 
 The **contract pass** loads `/app/g/<game>/?qa=1`, feeds the app's own ROM
-picker from `.data/roms`, and replays that machine's accepted input schedule —
+picker from `.data/roms`, with the machine's sample sets from `.data/samples`
+(`MAMEKIT_SAMPLES`) after its ROMs as the Node contract runs with them, and
+replays that machine's accepted input schedule —
 coin, start, joystick, buttons — through window key events. `?qa=1` parks the
 wall-clock timestep so the test owns frame advancement; every other part of
 the page is untouched. It then compares:
@@ -56,7 +58,12 @@ an enabled "⌕ Search" button. With `MAMEKIT_E2E_ROMSEARCH=1` it also fetches a
 cartridge from the mirror, boots it, and asserts the canvas is not blank.
 
 The **live pass** loads the same machine with its normal run loop and plays it
-in real time with real key events. It checks that the machine reaches full
+in real time with real key events. It plays the contract's own schedule, each
+action at its frame by the board's own count, until sound reaches the
+speakers or the schedule ends, because machines differ in when they take a
+coin, how many make a credit (Battlezone two), what is set up first (the
+Williams service menu) and when they first make a sound (Final Fight not until
+frame 1,603). It checks that the machine reaches full
 speed and that sound actually reaches the speakers, measured on the app's own
 AudioWorklet graph. Attract mode measures exactly `0` there, so the threshold
 is not a judgement call.
@@ -71,6 +78,10 @@ music playing, so every check still went green.
 The contract pass therefore also compares the *stream*: how many sound-register
 writes the board emitted, and how many were nonzero, against the token's
 golden. Restoring Gyruss's channel moved that count from 72,835 to 193,874.
+The total must match exactly; the nonzero count within 0.01%, because the
+golden comes from Node's V8 and the browser runs Chromium's, and in a
+near-silent stretch one engine's mix lands on exactly 0.0 where the other
+leaves a residue of about 1e-12 (Mario differs by four in 1.49 million).
 
 Be clear about what this buys. It catches a channel **going** silent, because
 the count collapses against a golden recorded while it worked. It cannot catch
@@ -113,6 +124,13 @@ current tree, and reuses a server already listening on the port.
 | `MAMEKIT_SLOWMO` | Milliseconds between Playwright actions; only useful headed. |
 | `MAMEKIT_PORT` | Port for the dev server (default 8280). |
 | `PLAYWRIGHT_WORKERS` | Parallel machines. |
+
+The browser runs with `--disable-features=WebRtcHideLocalIpsWithMdns`: the
+netplay spec's two pages connect over WebRTC on one machine, and macOS's local
+network privacy can stop Chromium's mDNS host names from resolving, which
+fails the connection before it starts. Under the default four workers a slow
+board can miss the 60-second boot ("neither the drop screen nor the machine
+appeared"); run it alone before investigating.
 
 ### WATCHING IT PLAY
 
