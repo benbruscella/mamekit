@@ -20,3 +20,11 @@ Branch `310-win-back-speed-compiled-chips-and-exact-timing`, commits 04080f10 an
 
 **Why:** interpreted-call counts fell 30-100% on 75 contracts, but fps on mk, elevator and berzerk barely moved. On those boards the interpreter is not the cost. On mk the cost is emitted code calling execute.js pointer helpers: ymfm `m_cache.waveform[]` through readIndex/generatedPointerElement, and the TMS34010's `&AREG`.
 **How to apply:** the next fps lever is typed pointers and direct member calls in the emitter (4.5). One sweep flake per run is normal ([[acceptance-run-flake]]): a rewind sound divergence or a RangeError, which pass alone. Related: [[interpreter-share-is-the-budget]], [[speed-309]], [[speed-gates-314]].
+
+**Emitter pass, part 1 (2026-12-05, b256b7f7, 3f47af70, 7405b2f1).** Measure where the remaining helper time goes with a profile script that charges each helper's time to the emitted function that called it. mk's helper time came from four things: union getters, which looped over bytes; union field pointers, which walked their path; pointers into plain arrays (ymfm's `m_waveform` is a nested JS array, not typed); and `opm_registers.write`.
+
+That last one was not declined. A method that writes through a reference is left out of the compiled map, and its only caller was another module's `m_regs.write?.()`. It is now published under `Symbol.for('mamekit.referenceMethods')` with its ABI, and the runtime binds it for `definition.construct` objects only when the references arrive as lvalues.
+
+Union lanes ride on the shared path array under a symbol, so save states (which alias by identity) and `runtime.same` are untouched. Don't make a typed view the pointer's `source`: the save walker would restore it as a detached copy.
+
+`src` edits can reach a running sweep, because acceptance imports some `src` modules. Edit only after it finishes. The `workcmp.ts` scratch script (compareWork over `<sweep>/runs/*.json`) lists rises and falls before re-recording.
