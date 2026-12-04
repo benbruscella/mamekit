@@ -6,6 +6,7 @@ import { compileMameDevice } from '../mame/device-compiler.ts';
 import { createDevice, registerGeneratedDevice, type Device } from './generated-device.ts';
 import { DeviceCpu } from './device-cpu.ts';
 import type { CpuBus } from './generated-cpu.ts';
+import { UNION_LANE, dereferenceGeneratedFast, generatedMemberAddress, generatedPointerStore, generatedValuesEqual } from '../ir/execute.ts';
 
 const mameSrc = process.env.MAME_SRC ?? '../mame';
 const index = indexMameHardware(mameSrc);
@@ -554,6 +555,25 @@ for (const type of ['I8088', 'V30']) {
   assert.deepEqual([a(4), a(5)], [0xfffffffe, 0x00000001], 'TMS34010: MPYU keeps every bit of its 64-bit product');
   assert.deepEqual([a(6), a(7)], [0x80000000, 0], 'TMS34010: DIVU divides a 64-bit dividend');
   assert.equal(members.m_IOregs[0x15], 8, 'TMS34010: a store at bit 0xc0000150 reaches io_register_w (PSIZE)');
+  // `&AREG(n)` is still the path into its union, as a save state names it,
+  // and the path carries the field's lane: reads and stores through the
+  // pointer are one typed access, and a path rebuilt by a state load (no
+  // lane) walks the union to the same storage.
+  type Pointer = { generatedPointer: true; source: unknown; path: string[] & { [UNION_LANE]?: unknown }; offset: number };
+  const rd = generatedMemberAddress(members.m_regs[2], 'reg') as Pointer;
+  assert.deepEqual([rd.path.join('.'), rd.offset, rd.source === members.m_regs[2]], ['reg', 0, true], 'TMS34010: &AREG(n) names its union and field');
+  assert.ok(rd.path[UNION_LANE], 'TMS34010: and carries the field\'s lane');
+  assert.equal(dereferenceGeneratedFast(rd), members.m_regs[2]!.reg, 'TMS34010: *rd reads the register');
+  generatedPointerStore(rd, -2);
+  assert.equal(members.m_regs[2]!.reg, -2, 'TMS34010: *rd = v stores the signed register');
+  const xy = (members.m_regs[2] as unknown as { xy: { x: number; y: number } }).xy;
+  assert.deepEqual([xy.x, xy.y], [-2, -1], 'TMS34010: and its XY view reads the same bytes');
+  const loaded = { ...rd, path: [...rd.path] };
+  assert.equal(dereferenceGeneratedFast(loaded), -2, 'TMS34010: a path without its lane reads the register');
+  generatedPointerStore(loaded, 0x12345678);
+  assert.equal(members.m_regs[2]!.reg, 0x12345678, 'TMS34010: and stores to it');
+  assert.ok(generatedValuesEqual(rd, generatedMemberAddress(members.m_regs[2], 'reg')), 'TMS34010: &AREG(2) == &AREG(2)');
+  assert.ok(!generatedValuesEqual(rd, generatedMemberAddress(members.m_regs[3], 'reg')), 'TMS34010: &AREG(2) != &AREG(3)');
 }
 
 // The microcoded 68000 from m68000.cpp, its instruction states m68000gen.py's

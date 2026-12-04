@@ -34,7 +34,7 @@ import {
   resizeGeneratedVector,
 } from './generated-handler.ts';
 import { installedViewEntry, type InstalledView } from './address-space-install.ts';
-import { GENERATED_CPP_EXCEPTIONS, UNION_VIEW, UNION_ELEMENTS, buildCallLinks, generatedPointerElement, setGeneratedPointerElement, generatedMemberAddress, generatedObjectAddress, generatedPackedWord, generatedSwapObjects, copyGeneratedBytes, DEFAULT_CONSTANTS, generatedBoundSearch, generatedBitswap, generatedPointerOffset, generatedSynchronize, generatedWritableElement, noteCallLinksChanged, REFERENCE_PARAMETERS, programLambdas, deviceLambdaName, resizableBuffer, type GeneratedLValue } from '../ir/execute.ts';
+import { GENERATED_CPP_EXCEPTIONS, UNION_VIEW, UNION_LANES, UNION_LANE, UNION_ELEMENTS, buildCallLinks, generatedPointerElement, setGeneratedPointerElement, generatedMemberAddress, generatedObjectAddress, generatedPackedWord, generatedSwapObjects, copyGeneratedBytes, DEFAULT_CONSTANTS, generatedBoundSearch, generatedBitswap, generatedPointerOffset, generatedSynchronize, generatedWritableElement, noteCallLinksChanged, REFERENCE_PARAMETERS, REFERENCE_METHODS, programLambdas, deviceLambdaName, resizableBuffer, type GeneratedLValue } from '../ir/execute.ts';
 import { walkExpressions, walkOperations } from '../ir/walk.ts';
 import { attotimeBinary, attotimeField, attotimeFieldAssignment, attotimeSecondsFromHz, attotimeSecondsFromTicks, attotimeTicksFromSeconds, ExactAttotime, exactAttotime, exactAttotimeFromHz, exactDuration, exactToAttos, withAttotimeField } from '../ir/exact-attotime.ts';
 import { markResizable, stateValue } from './machine-state.ts';
@@ -159,10 +159,27 @@ function allocatedObject(self: unknown, definition: GeneratedDeviceDefinition): 
   return self;
 }
 
+/** An emitted method that writes through references, and how it takes them (REFERENCE_METHODS). */
+interface ReferenceMethod {
+  call: (...args: unknown[]) => unknown;
+  /** The parameters it reads and writes as lvalues. */
+  lvalues: readonly number[];
+  /** The one it takes by value and answers as its result, or -1. */
+  returned: number;
+  arity: number;
+}
+
+function isReferenceArgument(value: unknown): value is GeneratedLValue {
+  return Boolean(value && typeof value === 'object' && (value as { generatedLValue?: unknown }).generatedLValue === true);
+}
+
 interface GeneratedPointer {
   generatedPointer: true;
   source: ArrayLike<number> & { [index: number]: number };
   offset: number;
+  /** A union field's path, or an lvalue it reads through (ir/execute.ts). */
+  path?: readonly string[];
+  target?: unknown;
 }
 
 function isGeneratedPointer(value: unknown): value is GeneratedPointer {
@@ -1970,9 +1987,32 @@ class IrDevice implements Device {
         // A method that assigns a reference parameter is not in the compiled
         // map at all (it is emitted for emitted callers only), so every
         // reference a compiled one takes arrives as the object itself.
+        const device = this;
+        // One that writes through its references is published apart, with
+        // how it takes them (device-codegen.ts referenceAbi). The holder's
+        // call hands each reference as an lvalue, from either executor: the
+        // emitted method runs when every one arrives so, and the interpreter
+        // otherwise, as before.
+        const byReference = (definition.compiledMethods as { [REFERENCE_METHODS]?: Record<string, ReferenceMethod> } | undefined)
+          ?.[REFERENCE_METHODS]?.[method.name];
+        if (byReference && counts.get(method.name) === 1) {
+          const { call, lvalues, returned, arity } = byReference;
+          const interpreted = self[method.name] as (...args: GeneratedCallArgument[]) => unknown;
+          self[method.name] = (...args: GeneratedCallArgument[]) => {
+            if (args.length !== arity) return interpreted(...args);
+            for (const index of lvalues) if (!isReferenceArgument(args[index])) return interpreted(...args);
+            if (returned < 0) return call(device.executionContext, ...args);
+            const reference = args[returned];
+            if (!isReferenceArgument(reference)) return interpreted(...args);
+            const values = args.slice();
+            values[returned] = reference.get() as GeneratedCallArgument;
+            reference.set(call(device.executionContext, ...values));
+            return undefined;
+          };
+          continue;
+        }
         if (!compiled || counts.get(method.name) !== 1 || references[method.name]) continue;
         const [d0, d1, d2] = parameters.map(parameterDefault);
-        const device = this;
         self[method.name] = parameters.length === 0 ? () => compiled(device.executionContext)
           : parameters.length === 1 ? (a: GeneratedCallArgument = d0!) => compiled(device.executionContext, a)
           : parameters.length === 2 ? (a: GeneratedCallArgument = d0!, b: GeneratedCallArgument = d1!) =>
@@ -2608,6 +2648,14 @@ class IrDevice implements Device {
         // A vector of objects: DISCRETE walks its node and buffer lists so.
         if (Array.isArray(value)) return value[index] ?? 0;
         if (isGeneratedPointer(value)) {
+          // Into an array or typed array, the common pointer (ymfm's
+          // `cache.waveform` into its sine table, read every sample): read
+          // where generatedPointerElement would, without its walk through
+          // the other shapes.
+          const source = value.source;
+          if (value.path === undefined && value.target === undefined && (Array.isArray(source) || ArrayBuffer.isView(source))) {
+            return (source as ArrayLike<unknown>)[value.offset + index] ?? 0;
+          }
           return generatedPointerElement(value, index) ?? 0;
         }
         // A C string's characters are its bytes: `names()[0][0] == '*'`.
@@ -2621,7 +2669,12 @@ class IrDevice implements Device {
         if (ArrayBuffer.isView(value)) {
           (value as unknown as Record<number, unknown>)[index] = next;
         } else if (isGeneratedPointer(value)) {
-          setGeneratedPointerElement(value, index, Number(next));
+          const source = value.source;
+          if (value.path === undefined && value.target === undefined && (Array.isArray(source) || ArrayBuffer.isView(source))) {
+            (source as { [index: number]: number })[value.offset + index] = Number(next);
+          } else {
+            setGeneratedPointerElement(value, index, Number(next));
+          }
         } else if (value && typeof value === 'object') {
           (value as Record<number, unknown>)[index] = next;
         }
@@ -6272,9 +6325,35 @@ function unionMember(fields: readonly StructField[]): Record<string, unknown> {
   };
   const view = (inner: readonly StructField[], base: number, overlapping: boolean, path: readonly string[]): Record<string, unknown> =>
     layout(mark({}, path), inner, base, overlapping, path);
+  // One typed array per lane width and signedness, over all of the union's
+  // bytes, shared by every field that reads as it.
+  const lanes = new Map<Function, { [index: number]: number }>();
+  const laneOf = (View: Int8ArrayConstructor | Uint8ArrayConstructor | Int16ArrayConstructor | Uint16ArrayConstructor | Int32ArrayConstructor | Uint32ArrayConstructor, width: number) => {
+    let lane = lanes.get(View);
+    if (!lane) lanes.set(View, lane = new View(bytes.buffer, 0, Math.floor(size / width)));
+    return lane;
+  };
+  const scalarLane = (field: StructField, at: number) => {
+    const width = Math.ceil((field.bits ?? 32) / 8);
+    if (field.bits === 1 || at % width !== 0) return undefined;
+    const View = width === 1 ? (field.signed ? Int8Array : Uint8Array)
+      : width === 2 ? (field.signed ? Int16Array : Uint16Array)
+        : width === 4 ? (field.signed ? Int32Array : Uint32Array) : undefined;
+    return View ? { lane: laneOf(View, width), index: at / width } : undefined;
+  };
   const scalar = (field: StructField, at: number) => {
     const width = Math.ceil((field.bits ?? 32) / 8);
     const truth = field.bits === 1;
+    // An aligned field of 8, 16 or 32 bits is one element of a lane: the
+    // host's little-endian layout is MAME's, as the array fields below.
+    const typed = scalarLane(field, at);
+    if (typed) {
+      const { lane, index } = typed;
+      return {
+        get: () => lane[index]!,
+        set: (next: unknown) => { lane[index] = Number(next) || 0; },
+      };
+    }
     // A 64-bit field is exact: a number while one can hold it, else a bigint,
     // as the executor's own 64-bit arithmetic answers (generatedWideBinary).
     if (width === 8) {
@@ -6345,6 +6424,14 @@ function unionMember(fields: readonly StructField[]): Record<string, unknown> {
       Object.defineProperty(target, field.name, { value: elements, enumerable, configurable: true });
     } else {
       Object.defineProperty(target, field.name, { ...scalar(field, at), enumerable, configurable: true });
+      const typed = scalarLane(field, at);
+      if (typed) {
+        let fieldLanes = (target as { [UNION_LANES]?: Record<string, readonly string[]> })[UNION_LANES];
+        if (!fieldLanes) Object.defineProperty(target, UNION_LANES, { value: fieldLanes = {}, enumerable: false, configurable: true });
+        const fieldPath = [...path, field.name];
+        Object.defineProperty(fieldPath, UNION_LANE, { value: typed, enumerable: false });
+        fieldLanes[field.name] = fieldPath;
+      }
     }
   };
   mark(union, []);
