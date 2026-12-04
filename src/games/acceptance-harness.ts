@@ -367,6 +367,8 @@ export async function runGameAcceptance(
 
   const pendingWrites: SoundWrite[] = [];
   const allWrites: SoundWrite[] = [];
+  /** Each watched chip stream's samples (`<tag>.stream`): which rendered anything, for a silent board's report. */
+  const observedStreams: Record<string, { samples: number; nonzero: number }> = {};
   const streamWavDir = process.env.MAMEKIT_STREAM_WAV;
   const streamPcm: Record<string, number[]> = {};
   if (streamWavDir) {
@@ -443,14 +445,26 @@ export async function runGameAcceptance(
     {
       soundWrite: (offset, data, frac, method, left, right) => {
         const write = { offset, data, frac, method };
-        if (replayWrites) { replayWrites.push(write); return; }
+        // `<tag>.stream` is a chip's stream the harness asked to watch
+        // (observeStreams, below): the speaker reports it only on request, the
+        // browser never asks, and nothing plays it. Watching must not change
+        // what the run measured, so it feeds the audio requirements and the
+        // stream WAVs, not the golden's write counts, hash or save-state
+        // comparison: there it counted every sample twice (#317).
+        const observed = method?.endsWith('.stream') ?? false;
+        if (replayWrites) { if (!observed) replayWrites.push(write); return; }
         options.onSoundWrite?.({ ...(method ? { method } : {}), data: Number(data) || 0, ...(left === undefined ? {} : { left, right: right ?? left }) });
         const played = left === undefined ? write : { ...write, left, right: right ?? left };
         // MAMEKIT_STREAM_WAV=<dir>: each observed chip's own stream, as it
         // reaches the speaker, kept for a WAV of its own (see below).
-        if (streamWavDir && method?.endsWith('.stream')) (streamPcm[method] ??= []).push(Number(data) || 0);
+        if (streamWavDir && observed) (streamPcm[method!] ??= []).push(Number(data) || 0);
         pendingWrites.push(played);
-        allWrites.push(write);
+        if (!observed) allWrites.push(write);
+        else {
+          const seen = observedStreams[method!] ??= { samples: 0, nonzero: 0 };
+          seen.samples++;
+          if (Number(data) !== 0) seen.nonzero++;
+        }
       },
       mute: (muted, frac = 0) => {
         if (!replayWrites) pendingMutes.push({ muted, frac });
@@ -1040,6 +1054,7 @@ export async function runGameAcceptance(
           ]),
         ),
         writes: allWrites.slice(0, 32),
+        observedStreams,
         sharedActivity,
         cpuRegisters: finalCpuRegisters,
         cpuInterrupts: Object.fromEntries(

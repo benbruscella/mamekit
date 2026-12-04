@@ -66,6 +66,11 @@ export default defineConfig({
             // Web Audio must render without a click: the app starts its own
             // AudioContext and QA has no user gesture to offer it.
             '--autoplay-policy=no-user-gesture-required',
+            // The two netplay pages connect over WebRTC on this one machine.
+            // Chromium hides a host's address behind an mDNS name, which
+            // macOS's local network privacy can keep from resolving, and the
+            // connection then fails before it starts (#317).
+            '--disable-features=WebRtcHideLocalIpsWithMdns',
           ],
         },
       },

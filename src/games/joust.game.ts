@@ -61,9 +61,9 @@ export const joust = sourceTarget({
       2100: { video: '5aa31b15', state: 'e6d2fea2' },
     },
     audio: {
-      writes: 4345036,
-      nonzeroWrites: 4340282,
-      writeHash: '5f1f5205',
+      writes: 2172518,
+      nonzeroWrites: 2170141,
+      writeHash: '638193a3',
       pcmHash: '34fb00b4',
       rms: 0.215261,
     },

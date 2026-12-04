@@ -7,7 +7,7 @@
 - [Use the user's tree](dont-wipe-served-dist.md) · [Run data commands yourself](run-data-commands-yourself.md) · [Serve from dist](serve-from-dist.md) — no side trees; dry-run .data tooling; `npm run serve`
 - [Use sweep, not the matrix](use-sweep-not-matrix.md) — parallel sweep + `record-goldens --from-sweep`; the user finds validation too slow
 - [gen:all at the end](gen-all-at-end.md) · [CI local checks](ci-local-checks.md) · [Frugal blast radius](frugal-blast-radius.md) — single-target while iterating; `test:current`; derive impacted games
-- [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — #247 closed 2026-12-01; new findings get their own issue (#309 accuracy, #310 speed, #311 tooling, #317 browser sound counts); PRs and commits never name #247, sub-issues stay attached
+- [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — #247 closed 2026-12-01; new findings get their own issue (#309 accuracy, #310 speed, #311 tooling, #317 browser sound counts, #319 load-dependent results); PRs and commits never name #247, sub-issues stay attached
 - [Attribution from release notes](attribution-from-release-notes.md) — MAMEDEV notes + copyright-holders, never git log
 - [Don't skim, do good](dont-skim-do-good.md) — offered thorough vs "accept as explained", the user wants the thorough fix and unproven claims proved
 - [Instrumented MAME is a patch](instrumented-mame-patch.md) — round-log patch kept in mamekit, built in a disposable worktree at the tag; MAME_SRC never touched; stock MAME_BIN stays the oracle; release-bump steps
@@ -23,7 +23,7 @@
 - [Gen cache policy](gen-cache-policy.md) · [Gen cache masks breaks](gen-cache-masks-breaks.md) · [Warm cache outlives code](warm-cache-outlives-code.md) · [Semantic baseline attribution](semantic-baseline-attribution.md)
 - [Hung run JS stack](hung-run-js-stack.md) · [Node version pin](node-version-pin.md) · [Host machine faults](host-machine-faults.md) · [Acceptance segfault](node-rom-inflate-segfault.md) · [npm exit codes through a pipe](npm-exit-code-through-pipe.md) · [Acceptance run flake](acceptance-run-flake.md)
 - [Stale goldens on main](stale-goldens-on-main.md) · [Branch 101 stale goldens](branch-101-stale-goldens.md) · [Known broken targets](known-broken-targets.md) · [Final validation #240](final-validation-240.md)
-- [e2e webServer is the browser check](e2e-webserver-is-the-browser-check.md) · [e2e live-audio gap](e2e-live-audio-gap.md) · [Acceptance harness coverage gap](acceptance-harness-coverage-gap.md) · [Browser/Node contract divergence](browser-node-contract-divergence.md)
+- [e2e webServer is the browser check](e2e-webserver-is-the-browser-check.md) · [e2e live-audio gap](e2e-live-audio-gap.md) (whole-run silence is the machine; rerun) · [Acceptance harness coverage gap](acceptance-harness-coverage-gap.md) · [Browser/Node contract divergence](browser-node-contract-divergence.md)
 - [Artwork CDN bucket](artwork-cdn-bucket.md) · [Data inbox #159](data-inbox-159.md) · [ROM library](rom-library.md) · [Kept set requirements #232](kept-set-requirements-232.md) · [Browser memory + ROM library](browser-memory-rom-library.md)
 
 ## Scheduler, time and timers

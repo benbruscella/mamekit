@@ -45,7 +45,7 @@ test.describe('kept set', () => {
     await page.route(`**/romsearch/arcade/${game}.zip`, route =>
       route.fulfill({ body: readFileSync(romFiles(contract)[0]!), contentType: 'application/zip' }));
 
-    await bootGame(page, contract, { qa: true });
+    await bootGame(page, contract, { qa: true, samples: false });
     expect(await samplePath(page)).toEqual([]);
     await keptBeforeRequirements(page, game);
 
@@ -67,7 +67,7 @@ test.describe('kept set', () => {
 
   test(`${game} kept without its optional samples is not asked for again`, async ({ page }) => {
     const contract = contractFor(game);
-    await bootGame(page, contract, { qa: true });
+    await bootGame(page, contract, { qa: true, samples: false });
     await page.reload();
     await page.waitForFunction(() => Boolean((window as unknown as { mamekit?: unknown }).mamekit), undefined, { timeout: 60_000 });
     await expect(page.locator('[data-dropzone]')).toHaveCount(0);
@@ -76,7 +76,7 @@ test.describe('kept set', () => {
 
   test('a set that still meets the requirements stays through the change', async ({ page }) => {
     const contract = contractFor('sf2');
-    await bootGame(page, contract, { qa: true });
+    await bootGame(page, contract, { qa: true, samples: false });
     await keptBeforeRequirements(page, 'sf2');
     await page.reload();
     await page.waitForFunction(() => Boolean((window as unknown as { mamekit?: unknown }).mamekit), undefined, { timeout: 60_000 });

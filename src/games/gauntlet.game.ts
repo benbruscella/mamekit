@@ -60,9 +60,9 @@ export const gauntlet = sourceTarget({
       1800: { video: '1431540d', state: 'd38ffd28' },
     },
     audio: {
-      writes: 2883713,
-      nonzeroWrites: 531206,
-      writeHash: '008b72b4',
+      writes: 1441857,
+      nonzeroWrites: 420804,
+      writeHash: '870034a1',
       pcmHash: 'f6bbed01',
       rms: 0.046068,
     },

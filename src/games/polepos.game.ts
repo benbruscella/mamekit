@@ -74,9 +74,9 @@ export const polepos = sourceTarget({
       1200: { video: '1d4a7ca1', state: '694b61dc' },
     },
     audio: {
-      writes: 1900798,
-      nonzeroWrites: 1078395,
-      writeHash: '7c402722',
+      writes: 950399,
+      nonzeroWrites: 950399,
+      writeHash: '39e794eb',
       pcmHash: 'd018fc58',
       rms: 0.207881,
     },

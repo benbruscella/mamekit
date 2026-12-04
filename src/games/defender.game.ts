@@ -71,9 +71,9 @@ export const defender = sourceTarget({
       2100: { video: '33f18b7a', state: 'bdbe6165' },
     },
     audio: {
-      writes: 3354624,
-      nonzeroWrites: 3350886,
-      writeHash: '786dc4bb',
+      writes: 1677312,
+      nonzeroWrites: 1675443,
+      writeHash: 'd7b79df3',
       pcmHash: 'd5822e79',
       rms: 0.190759,
     },

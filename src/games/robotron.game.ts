@@ -62,9 +62,9 @@ export const robotron = sourceTarget({
       2100: { video: '4fb523f8', state: '92ca4181' },
     },
     audio: {
-      writes: 4345036,
-      nonzeroWrites: 4344058,
-      writeHash: 'fa093c24',
+      writes: 2172518,
+      nonzeroWrites: 2172029,
+      writeHash: 'f92c47a0',
       pcmHash: 'ebeb8a6f',
       rms: 0.211925,
     },

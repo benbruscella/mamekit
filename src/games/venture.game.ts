@@ -54,9 +54,9 @@ export const venture = sourceTarget({
       6200: { video: '0fdd5c95', state: 'df70c8f5' },
     },
     audio: {
-      writes: 9920526,
-      nonzeroWrites: 3018720,
-      writeHash: 'c72d51a2',
+      writes: 4960263,
+      nonzeroWrites: 1509360,
+      writeHash: 'de910a8e',
       pcmHash: '980280cc',
       rms: 0.070921,
     },
