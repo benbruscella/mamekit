@@ -2614,12 +2614,12 @@ export function driverCreatedShares(ast: MameAstIndex, className: string): strin
 function driverStateMembers(
   ast: MameAstIndex,
   className: string,
-): { name: string; bits?: 1 | 8 | 16 | 32; signed?: boolean; arrayLength?: number; arrayShape?: number[]; initial?: number; vector?: true; delegate?: true; fields?: { name: string; bits: 1 | 8 | 16 | 32; signed?: boolean; initial?: number }[] }[] {
+): { name: string; bits?: 1 | 8 | 16 | 32; signed?: boolean; arrayLength?: number; arrayShape?: number[]; initial?: number; vector?: true; delegate?: true; pointer?: true; fields?: { name: string; bits: 1 | 8 | 16 | 32; signed?: boolean; initial?: number }[] }[] {
   const classes = new Map(
     ast.ast.units.flatMap(unit => unit.classes).map(entry => [entry.name, entry]),
   );
   const members: {
-    name: string; bits?: 1 | 8 | 16 | 32; signed?: boolean; arrayLength?: number; arrayShape?: number[]; initial?: number; vector?: true; delegate?: true;
+    name: string; bits?: 1 | 8 | 16 | 32; signed?: boolean; arrayLength?: number; arrayShape?: number[]; initial?: number; vector?: true; delegate?: true; pointer?: true;
     fields?: { name: string; bits: 1 | 8 | 16 | 32; signed?: boolean; initial?: number }[];
   }[] = [];
   // A member the driver uses to carry an input line. MAME's own
@@ -2654,6 +2654,20 @@ function driverStateMembers(
       if (/^(?:[\w:]*_delegate|delegate\s*<.*>)$/.test(member.valueType.trim())) {
         const existing = members.findIndex(candidate => candidate.name === member.name);
         const entry = { name: member.name, delegate: true as const };
+        if (existing >= 0) members[existing] = entry;
+        else members.push(entry);
+        continue;
+      }
+      // `emu_timer *m_raster_irq = nullptr;`: a pointer to an object (a
+      // timer, a device, a struct), null until the driver points it
+      // somewhere. CPS1 never allocates its raster timer, and with the member
+      // unknown its CPS-B register handlers stayed interpreted. A pointer to
+      // integers is memory, which the board binds by its own rules.
+      if (/^[\w:]+\s*\*$/.test(member.valueType.trim()) && !member.arrayLength &&
+          !integerBits(member.valueType.replace(/\*\s*$/, '').trim()) &&
+          !/^(?:void|char|bool|float|double)$/.test(member.valueType.replace(/\*\s*$/, '').trim())) {
+        const existing = members.findIndex(candidate => candidate.name === member.name);
+        const entry = { name: member.name, pointer: true as const };
         if (existing >= 0) members[existing] = entry;
         else members.push(entry);
         continue;

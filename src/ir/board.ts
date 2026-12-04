@@ -1361,13 +1361,18 @@ export interface GeneratedStateMember {
   name: string;
   /** Constant scalar initializer from the source constructor/declaration. */
   initial?: number;
-  /** 1 for `bool`; otherwise the declared integer width. Absent only on a delegate. */
+  /** 1 for `bool`; otherwise the declared integer width. Absent only on a delegate or a pointer. */
   bits?: 1 | 8 | 16 | 32;
   /**
    * A `*_delegate` member: MAME's null delegate until the driver binds one,
    * so `isnull()` answers true (System 16A's `m_lamp_changed_w`).
    */
   delegate?: true;
+  /**
+   * A raw pointer to an object (`emu_timer *m_raster_irq = nullptr`): null
+   * until the driver points it at one.
+   */
+  pointer?: true;
   signed?: boolean;
   /** Element count when the member is a fixed C array (`uint8_t m_io[0x10]`). */
   arrayLength?: number;

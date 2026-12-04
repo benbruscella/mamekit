@@ -7896,7 +7896,8 @@ export function generatedStateSetters(
 ): Record<string, (value: number) => void> {
   const setters: Record<string, (value: number) => void> = {};
   for (const member of members) {
-    if (member.delegate) {
+    // A null delegate, or a null pointer until the driver aims it.
+    if (member.delegate || member.pointer) {
       state[member.name] ??= null;
       continue;
     }

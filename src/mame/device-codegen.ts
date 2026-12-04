@@ -4758,7 +4758,20 @@ function noEffectChainRoot(expression: GeneratedExpression, compiled: ReadonlySe
   // bank switch, stayed interpreted for its coin meters.
   const whole = expression.kind === 'call' ? linkedMemberCallName(expression) : undefined;
   return whole !== undefined && !compiled.has(name) && isNoEffectFrameworkChain(whole) &&
-    expression.kind === 'call' && expression.args.every(argument => !hasCall(argument)) ? whole : undefined;
+    expression.kind === 'call' && expression.args.every(argument => effectFree(argument, compiled)) ? whole : undefined;
+}
+
+/**
+ * Whether evaluating the expression can change nothing: no assignment, no
+ * increment, no lambda, and no call but emucore.h's `BIT(x, n)`, which both
+ * executors answer as bit arithmetic (qix's `coin_counter_w(0, BIT(data, 1))`).
+ */
+function effectFree(expression: GeneratedExpression, compiled: ReadonlySet<string>): boolean {
+  if (expression.kind === 'assignment' || expression.kind === 'lambda') return false;
+  if (expression.kind === 'unary' && (expression.operator === '++' || expression.operator === '--')) return false;
+  if (expression.kind === 'call' && !(expression.callee.kind === 'identifier' && expression.callee.name === 'BIT' && !compiled.has('BIT'))) return false;
+  if (expression.kind === 'call') return expression.args.every(argument => effectFree(argument, compiled));
+  return childExpressionsOf(expression).every(child => effectFree(child, compiled));
 }
 
 /** MAME's memory finders, which C++ arithmetic treats as the pointer they hold. */

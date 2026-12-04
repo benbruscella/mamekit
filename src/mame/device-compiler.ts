@@ -2831,6 +2831,13 @@ function compileMameDeviceSource(
   const callbackMethods = new Set([...source.matchAll(
     /\bFUNC\s*\(\s*[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*::([A-Za-z_]\w*)(?:\s*<\s*(\d+)\s*>)?\s*\)/g,
   )].map(match => match[2] === undefined ? match[1]! : `${match[1]}_${match[2]}`));
+  // A method MAME defines through a delegate macro (`TIMER_CALLBACK_MEMBER`,
+  // `TMS340X0_FROM_SHIFTREG_CB_MEMBER(midtunit_video_device::from_shiftreg)`)
+  // is a callback, though the FUNC naming it is in the driver: the T-Unit's
+  // shift-register copies ran interpreted on every VRAM transfer.
+  for (const match of source.matchAll(/\b[A-Z][A-Z0-9_]*_MEMBER\s*\(\s*[A-Za-z_]\w*(?:::[A-Za-z_]\w*)*::([A-Za-z_]\w*)\s*\)/g)) {
+    callbackMethods.add(match[1]!);
+  }
   // A loop three deep is a bulk transform over a whole table or ROM:
   // neosprite_optimized_device::optimize_helper decodes all 16 MB of Metal
   // Slug's sprites, pixel by pixel, at every reset.

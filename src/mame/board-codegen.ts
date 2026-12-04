@@ -84,6 +84,12 @@ function boardMemberNames(machine: BoardIr): Map<string, string> {
   for (const member of Object.keys(machine.execution.regionBindings ?? {})) {
     names.set(member, memory);
   }
+  // An optional_memory_region is its region object, or null where the ROM
+  // set has none (execution.regionObjects): CPS1's stars, which only some
+  // sets carry, kept its screen update interpreted on Street Fighter II.
+  for (const member of Object.keys(machine.execution.regionObjects ?? {})) {
+    names.set(member, '');
+  }
   // And the ones the video plan binds into the same state before any handler
   // runs: System 1's `m_spriterom` and `m_lookup_prom` kept its whole
   // renderer interpreted at 5 fps.

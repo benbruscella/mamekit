@@ -163,6 +163,8 @@ function decodeStateMembers(reader: Reader, value: unknown): void {
     reader.string(member.name, `${path}.name`);
     if (member.delegate !== undefined && member.delegate !== true) reader.fail(`${path}.delegate`, 'is true when present');
     if (member.delegate === true) continue;
+    if (member.pointer !== undefined && member.pointer !== true) reader.fail(`${path}.pointer`, 'is true when present');
+    if (member.pointer === true) continue;
     if (member.fields !== undefined) {
       for (const [position, raw] of reader.array(member.fields, `${path}.fields`).entries()) {
         const field = reader.object(raw, `${path}.fields[${position}]`);
