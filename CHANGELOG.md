@@ -30,11 +30,22 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
-### Sega Master System, generated from MAME's `sms.cpp` ([#172](https://github.com/benbruscella/mamekit/issues/172))
+### Sega Master System and Mark III, generated from MAME's `sms.cpp` ([#172](https://github.com/benbruscella/mamekit/issues/172))
 
-**For players:** The Sega Master System II (`sms`) is being added as a console. Alex Kidd in Miracle World boots and plays from the title screen into the first level, matching MAME in picture, RAM, input reads and sound over 30 seconds. Work in progress: the cartridge shelf, artwork and contract are still to come.
+**For players:** The Sega Master System II (`sms`) and the Sega Mark III (`sg1000m3`) are being added as consoles. Alex Kidd in Miracle World boots on the Master System II and plays from the title screen into the first level, matching MAME in picture, RAM, input reads and sound over 30 seconds. The Mark III has no BIOS, so it runs the Korean and unlicensed cartridges the Master System II's BIOS turns away. One title on each of its ten cartridge boards matches MAME pixel for pixel, among them Nemesis, Janggun-ui Adeul and Cosmic Spacehead. Work in progress: the shelf's verified titles, artwork and contracts are still to come.
 
-**Under the hood:** The 315-5124 and 315-5246 VDPs, with their SEGAPSG child, compile whole as generic devices. A new `src/hardware/sms` package mounts `SMS_CART_SLOT`'s ten `sms_cart` boards and the joypad on `SMS_CONTROL_PORT`. General compiler fixes made this possible: a machine-config helper handed a device is expanded at its call; `device_add_mconfig` follows an explicit base call; file-scope tables bind through the base-constructor chain (the VDP's line timing); a device child's `DERIVED_CLOCK` divides its owner's clock (the PSG had played three times too high); a `set_refresh_hz` after `set_raw` sets the frame period; slot defaults named by bus constants resolve; `lib/util` classes built as locals join the device; and `std::` is never stripped as a device namespace.
+**Under the hood:** The 315-5124 and 315-5246 VDPs, with their SEGAPSG child, compile whole as generic devices. A new `src/hardware/sms` package mounts the Master System's and the Mark III's cartridge slots with every board their tables declare, reading each table, list and controller default from source, and the joypad on `SMS_CONTROL_PORT`. General compiler fixes made this possible:
+- A machine-config helper handed a device is expanded at its call, and `device_add_mconfig` follows an explicit base call.
+- File-scope tables bind through the base-constructor chain (the VDP's line timing).
+- A device child's `DERIVED_CLOCK` divides its owner's clock. The PSG had played three times too high.
+- A `set_refresh_hz` after `set_raw` sets the frame period.
+- Slot defaults named by bus constants resolve. `lib/util` classes built as locals join the device, and `std::` is never stripped as a device namespace.
+- `device_remove` keeps a device the config re-adds under the removed tag.
+- A machine config's constant member assignments (`m_is_mark_iii = true`) are the members' starting values.
+- An explicit base call to a class that only inherits the method (`sms1_state::machine_reset()`) reaches the class that defines it.
+- `memregion()` of an absent region is `nullptr`.
+- A slot naming several interfaces matches each.
+- A console's cartridges are found on its list's shelf.
 
 ### The browser's contract replay boots at the contract's clock ([#319](https://github.com/benbruscella/mamekit/issues/319))
 

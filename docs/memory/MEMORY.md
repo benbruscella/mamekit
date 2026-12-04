@@ -80,3 +80,4 @@
 - [SNES long-term goal](snes-long-term-goal.md) · [SNES #174 decisions](snes-174-decisions.md) · [S-DSP silence gaps](sdsp-silence-gaps.md) · [SNES NMI scheduler](snes-nmi-scheduler.md) · [SNES DSP-1 #174](snes-dsp1-174.md)
 - C64 #157/#161: [1541 disk bring-up](c64-1541-disk-bringup.md) · [Media slots on demand](media-slots-on-demand.md) · [Disk path performance](disk-path-performance.md) · [Speed](c64-speed-161.md) · [One-click play](c64-autoboot-161.md) · [Acceptance](c64-acceptance-161.md) · [Quickload](c64-quickload-161.md) · [Cartridges](c64-cartridges-161.md) · [Disk writes](c64-disk-writes-161.md) · [.wav tapes](c64-wav-tapes-161.md) · [Slot card reset](slot-card-reset-and-reload.md)
 - [ZX Spectrum #165](spectrum-165.md) — 128K banks, specific(), Interface 2 card lists
+- [Master System #172](sms-172.md) — survey "exact" can be the BIOS's own game; Mark III runs the Korean boards; config member assignments and inherited base calls
