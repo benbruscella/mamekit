@@ -186,11 +186,15 @@ export interface OursBoot {
 /**
  * Start held for six frames every five seconds from frame 300, the schedule
  * the #167 board survey used: enough to get a title past its title screen
- * into play or a demo, the same on both sides.
+ * into play or a demo, the same on both sides. A machine whose pad has no
+ * Start (the Master System's: its titles begin on button 1) presses player
+ * one's first button instead.
  */
 export function startSchedule(bindings: readonly FieldBinding[], last: number): GameInputAction[] {
-  const start = bindings.find(binding => /^IPT_START1?$/.test(binding.type ?? '') && binding.keys.length);
-  if (!start) throw new Error('the machine has no Start key to press');
+  const keyed = (pattern: RegExp) => bindings.find(binding => pattern.test(binding.type ?? '') && binding.keys.length
+    && (binding.player ?? 1) === 1);
+  const start = keyed(/^IPT_START1?$/) ?? keyed(/^IPT_BUTTON1$/);
+  if (!start) throw new Error('the machine has no Start key or first button to press');
   const actions: GameInputAction[] = [];
   for (let atFrame = 299; atFrame < last; atFrame += 300) {
     actions.push({ atFrame, code: start.keys[0]!, heldFrames: 6, releasedFrames: 0 });

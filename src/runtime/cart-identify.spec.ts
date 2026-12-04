@@ -163,6 +163,19 @@ assert.equal(gapped?.verified, true, 'chips are sliced at their declared offsets
   assert.match(unsupported.reason ?? '', /standard/);
 }
 
+// A board the slot declares with a reason gives that reason: MAME's own
+// Master System slot never offers the SG-1000's seojin board.
+{
+  const declined = resolveFlatCart(image(first, second), catalog, {
+    slots: ['megacart'],
+    games: [],
+    defaultSlot: 'standard',
+    unsupported: { standard: 'the cartridge slot does not declare standard' },
+  });
+  assert.equal(declined.playable, false);
+  assert.equal(declined.reason, 'board standard does not build: the cartridge slot does not declare standard');
+}
+
 // An unrecognised dump still plays on a supported board -- the visitor's own
 // homebrew or a hack -- but is never presented as catalogued.
 {
