@@ -9,7 +9,7 @@
       "rounds": 2,
       "timers": 0,
       "handlerCalls": 2,
-      "interpreted": 30,
+      "interpreted": 22,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 2,
@@ -46,7 +46,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -54,7 +53,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -63,8 +61,7 @@
         "pooyan_state.coin_counter_w_1": 1,
         "pooyan_state.machine_start": 1,
         "pooyan_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.sh_irqtrigger_w": 1
+        "timeplt_audio_device.device_start": 1
       }
     },
     "60": {
@@ -75,7 +72,7 @@
       "rounds": 396,
       "timers": 118,
       "handlerCalls": 43222,
-      "interpreted": 20746,
+      "interpreted": 22,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 103,
@@ -112,7 +109,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -120,7 +116,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 232,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -129,11 +124,7 @@
         "pooyan_state.coin_counter_w_1": 1,
         "pooyan_state.machine_start": 1,
         "pooyan_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 1,
-        "timeplt_audio_device.portB_r": 20478,
-        "timeplt_audio_device.set_filter": 6,
-        "timeplt_audio_device.sh_irqtrigger_w": 1
+        "timeplt_audio_device.device_start": 1
       }
     },
     "180": {
@@ -144,7 +135,7 @@
       "rounds": 1306,
       "timers": 358,
       "handlerCalls": 131584,
-      "interpreted": 62647,
+      "interpreted": 25,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 325,
@@ -181,7 +172,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -190,7 +180,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 384,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -199,12 +188,7 @@
         "pooyan_state.coin_counter_w_1": 1,
         "pooyan_state.machine_start": 1,
         "pooyan_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 2,
-        "timeplt_audio_device.portB_r": 62208,
-        "timeplt_audio_device.set_filter": 12,
-        "timeplt_audio_device.sh_irqtrigger_w": 7,
-        "timeplt_audio_device.sound_data_w": 3
+        "timeplt_audio_device.device_start": 1
       }
     },
     "300": {
@@ -215,7 +199,7 @@
       "rounds": 2230,
       "timers": 598,
       "handlerCalls": 209455,
-      "interpreted": 99389,
+      "interpreted": 25,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 1837,
@@ -252,7 +236,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -261,7 +244,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 504,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -270,12 +252,7 @@
         "pooyan_state.coin_counter_w_1": 1,
         "pooyan_state.machine_start": 1,
         "pooyan_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 2,
-        "timeplt_audio_device.portB_r": 98830,
-        "timeplt_audio_device.set_filter": 12,
-        "timeplt_audio_device.sh_irqtrigger_w": 7,
-        "timeplt_audio_device.sound_data_w": 3
+        "timeplt_audio_device.device_start": 1
       }
     },
     "420": {
@@ -286,7 +263,7 @@
       "rounds": 3157,
       "timers": 838,
       "handlerCalls": 300301,
-      "interpreted": 139022,
+      "interpreted": 30,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 2760,
@@ -323,7 +300,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -332,7 +308,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 623,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -341,12 +316,7 @@
         "pooyan_state.coin_counter_w_1": 1,
         "pooyan_state.machine_start": 1,
         "pooyan_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 3,
-        "timeplt_audio_device.portB_r": 138323,
-        "timeplt_audio_device.set_filter": 18,
-        "timeplt_audio_device.sh_irqtrigger_w": 13,
-        "timeplt_audio_device.sound_data_w": 6
+        "timeplt_audio_device.device_start": 1
       }
     },
     "600": {
@@ -357,7 +327,7 @@
       "rounds": 4543,
       "timers": 1198,
       "handlerCalls": 419217,
-      "interpreted": 192255,
+      "interpreted": 38,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 3522,
@@ -394,7 +364,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -403,7 +372,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 803,
         "Z80.device_pre_save": 2,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
@@ -413,12 +381,7 @@
         "pooyan_state.coin_counter_w_1": 1,
         "pooyan_state.machine_start": 1,
         "pooyan_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 6,
-        "timeplt_audio_device.portB_r": 191332,
-        "timeplt_audio_device.set_filter": 36,
-        "timeplt_audio_device.sh_irqtrigger_w": 23,
-        "timeplt_audio_device.sound_data_w": 11
+        "timeplt_audio_device.device_start": 1
       }
     }
   }

@@ -9,7 +9,7 @@
       "rounds": 467,
       "timers": 0,
       "handlerCalls": 14,
-      "interpreted": 23,
+      "interpreted": 22,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 4,
@@ -58,7 +58,6 @@
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.sh_irqtrigger_w": 1,
         "timeplt_state.coin_counter_w_0": 1,
         "timeplt_state.coin_counter_w_1": 1,
         "timeplt_state.machine_start": 1,
@@ -73,7 +72,7 @@
       "rounds": 26761,
       "timers": 118,
       "handlerCalls": 69584,
-      "interpreted": 20839,
+      "interpreted": 22,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 243,
@@ -122,10 +121,6 @@
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 1,
-        "timeplt_audio_device.portB_r": 20809,
-        "timeplt_audio_device.set_filter": 6,
-        "timeplt_audio_device.sh_irqtrigger_w": 1,
         "timeplt_state.coin_counter_w_0": 1,
         "timeplt_state.coin_counter_w_1": 1,
         "timeplt_state.machine_start": 1,
@@ -140,7 +135,7 @@
       "rounds": 137115,
       "timers": 598,
       "handlerCalls": 246198,
-      "interpreted": 105923,
+      "interpreted": 23,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 1203,
@@ -190,11 +185,6 @@
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 1,
-        "timeplt_audio_device.portB_r": 105889,
-        "timeplt_audio_device.set_filter": 6,
-        "timeplt_audio_device.sh_irqtrigger_w": 3,
-        "timeplt_audio_device.sound_data_w": 1,
         "timeplt_state.coin_counter_w_0": 1,
         "timeplt_state.coin_counter_w_1": 1,
         "timeplt_state.machine_start": 1,
@@ -209,7 +199,7 @@
       "rounds": 240992,
       "timers": 1078,
       "handlerCalls": 424966,
-      "interpreted": 191023,
+      "interpreted": 23,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 2163,
@@ -259,11 +249,6 @@
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 1,
-        "timeplt_audio_device.portB_r": 190989,
-        "timeplt_audio_device.set_filter": 6,
-        "timeplt_audio_device.sh_irqtrigger_w": 3,
-        "timeplt_audio_device.sound_data_w": 1,
         "timeplt_state.coin_counter_w_0": 1,
         "timeplt_state.coin_counter_w_1": 1,
         "timeplt_state.machine_start": 1,
@@ -278,7 +263,7 @@
       "rounds": 319136,
       "timers": 1438,
       "handlerCalls": 553219,
-      "interpreted": 245349,
+      "interpreted": 27,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 3261,
@@ -328,11 +313,6 @@
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 7,
-        "timeplt_audio_device.portB_r": 245263,
-        "timeplt_audio_device.set_filter": 42,
-        "timeplt_audio_device.sh_irqtrigger_w": 7,
-        "timeplt_audio_device.sound_data_w": 3,
         "timeplt_state.coin_counter_w_0": 3,
         "timeplt_state.coin_counter_w_1": 1,
         "timeplt_state.machine_start": 1,
@@ -347,7 +327,7 @@
       "rounds": 530037,
       "timers": 2398,
       "handlerCalls": 925969,
-      "interpreted": 382550,
+      "interpreted": 39,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 9053,
@@ -398,11 +378,6 @@
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 15,
-        "timeplt_audio_device.portB_r": 382369,
-        "timeplt_audio_device.set_filter": 90,
-        "timeplt_audio_device.sh_irqtrigger_w": 25,
-        "timeplt_audio_device.sound_data_w": 12,
         "timeplt_state.coin_counter_w_0": 3,
         "timeplt_state.coin_counter_w_1": 1,
         "timeplt_state.machine_start": 1,

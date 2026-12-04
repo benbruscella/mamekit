@@ -8,7 +8,7 @@
       "rounds": 103,
       "timers": 0,
       "handlerCalls": 2471,
-      "interpreted": 1007,
+      "interpreted": 30,
       "streams": {
         "aysnd": {
           "updates": 4,
@@ -40,16 +40,12 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 2,
-        "arkanoid_68705p5_device.mcu_pc_r": 969,
-        "arkanoid_68705p5_device.mcu_pc_w": 3,
         "arkanoid_mcu_device_base.device_start": 1,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 3
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "60": {
@@ -59,7 +55,7 @@
       "rounds": 10952,
       "timers": 59,
       "handlerCalls": 170307,
-      "interpreted": 35778,
+      "interpreted": 156,
       "streams": {
         "aysnd": {
           "updates": 240,
@@ -92,17 +88,13 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 5,
-        "arkanoid_68705p5_device.mcu_pc_r": 16531,
-        "arkanoid_68705p5_device.mcu_pc_w": 9543,
         "arkanoid_mcu_device_base.device_start": 1,
         "arkanoid_state.arkanoid_d008_w": 5,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 9543
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "300": {
@@ -112,7 +104,7 @@
       "rounds": 57508,
       "timers": 299,
       "handlerCalls": 916650,
-      "interpreted": 167940,
+      "interpreted": 636,
       "streams": {
         "aysnd": {
           "updates": 1200,
@@ -145,17 +137,13 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 5,
-        "arkanoid_68705p5_device.mcu_pc_r": 60425,
-        "arkanoid_68705p5_device.mcu_pc_w": 53437,
         "arkanoid_mcu_device_base.device_start": 1,
         "arkanoid_state.arkanoid_d008_w": 5,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 53437
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "600": {
@@ -165,7 +153,7 @@
       "rounds": 111029,
       "timers": 599,
       "handlerCalls": 1689263,
-      "interpreted": 304124,
+      "interpreted": 1349,
       "streams": {
         "aysnd": {
           "updates": 2404,
@@ -198,17 +186,13 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 9,
-        "arkanoid_68705p5_device.mcu_pc_r": 105960,
-        "arkanoid_68705p5_device.mcu_pc_w": 98403,
         "arkanoid_mcu_device_base.device_start": 1,
         "arkanoid_state.arkanoid_d008_w": 118,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 98403
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "900": {
@@ -218,7 +202,7 @@
       "rounds": 143530,
       "timers": 899,
       "handlerCalls": 1692563,
-      "interpreted": 307124,
+      "interpreted": 2549,
       "streams": {
         "aysnd": {
           "updates": 3604,
@@ -251,17 +235,13 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 9,
-        "arkanoid_68705p5_device.mcu_pc_r": 106560,
-        "arkanoid_68705p5_device.mcu_pc_w": 99003,
         "arkanoid_mcu_device_base.device_start": 1,
         "arkanoid_state.arkanoid_d008_w": 718,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 99003
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "1200": {
@@ -271,7 +251,7 @@
       "rounds": 175846,
       "timers": 1199,
       "handlerCalls": 1720451,
-      "interpreted": 309393,
+      "interpreted": 3750,
       "streams": {
         "aysnd": {
           "updates": 5481,
@@ -304,17 +284,13 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 9,
-        "arkanoid_68705p5_device.mcu_pc_r": 106916,
-        "arkanoid_68705p5_device.mcu_pc_w": 99359,
         "arkanoid_mcu_device_base.device_start": 1,
         "arkanoid_state.arkanoid_d008_w": 1319,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 99359
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "1500": {
@@ -324,7 +300,7 @@
       "rounds": 208176,
       "timers": 1499,
       "handlerCalls": 1749802,
-      "interpreted": 313260,
+      "interpreted": 4950,
       "streams": {
         "aysnd": {
           "updates": 7228,
@@ -357,17 +333,13 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 14,
-        "arkanoid_68705p5_device.mcu_pc_r": 108714,
-        "arkanoid_68705p5_device.mcu_pc_w": 99791,
         "arkanoid_mcu_device_base.device_start": 1,
         "arkanoid_state.arkanoid_d008_w": 1919,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 99791
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "1800": {
@@ -377,7 +349,7 @@
       "rounds": 241438,
       "timers": 1799,
       "handlerCalls": 1812514,
-      "interpreted": 338151,
+      "interpreted": 6150,
       "streams": {
         "aysnd": {
           "updates": 8933,
@@ -410,18 +382,13 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 1539,
-        "arkanoid_68705p5_device.mcu_pb_r": 254,
-        "arkanoid_68705p5_device.mcu_pc_r": 123686,
-        "arkanoid_68705p5_device.mcu_pc_w": 103261,
         "arkanoid_mcu_device_base.device_start": 1,
         "arkanoid_state.arkanoid_d008_w": 2519,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 103261
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "2000": {
@@ -431,7 +398,7 @@
       "rounds": 263085,
       "timers": 1999,
       "handlerCalls": 1834190,
-      "interpreted": 344515,
+      "interpreted": 6952,
       "streams": {
         "aysnd": {
           "updates": 10130,
@@ -465,18 +432,13 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 1852,
-        "arkanoid_68705p5_device.mcu_pb_r": 332,
-        "arkanoid_68705p5_device.mcu_pc_r": 127265,
-        "arkanoid_68705p5_device.mcu_pc_w": 104057,
         "arkanoid_mcu_device_base.device_start": 1,
         "arkanoid_state.arkanoid_d008_w": 2920,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 104057
+        "taito68705_mcu_device_base.device_start": 1
       }
     }
   }

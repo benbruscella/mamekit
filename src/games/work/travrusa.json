@@ -9,7 +9,7 @@
       "rounds": 324,
       "timers": 196,
       "handlerCalls": 209,
-      "interpreted": 1807,
+      "interpreted": 1019,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 6,
@@ -62,11 +62,6 @@
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "irem_audio_device.m52_adpcm_w": 132,
-        "irem_audio_device.sound_irq_ack_w": 76,
-        "irem_audio_device.soundlatch_r": 75,
-        "m52_soundc_audio_device.m6803_port1_r": 75,
-        "m52_soundc_audio_device.m6803_port1_w": 238,
-        "m52_soundc_audio_device.m6803_port2_w": 324,
         "travrusa_state.video_start": 1
       }
     },
@@ -78,7 +73,7 @@
       "rounds": 42581,
       "timers": 25603,
       "handlerCalls": 32288,
-      "interpreted": 169339,
+      "interpreted": 121297,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 482,
@@ -128,15 +123,9 @@
         "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
         "irem_audio_device.ay8910_45L_porta_w": 1,
         "irem_audio_device.ay8910_45M_portb_w": 2738,
-        "irem_audio_device.cmd_w": 2,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "irem_audio_device.m52_adpcm_w": 16910,
-        "irem_audio_device.sound_irq_ack_w": 3151,
-        "irem_audio_device.soundlatch_r": 3150,
-        "m52_soundc_audio_device.m6803_port1_r": 3156,
-        "m52_soundc_audio_device.m6803_port1_w": 14957,
-        "m52_soundc_audio_device.m6803_port2_w": 23626,
         "travrusa_state.flipscreen_w": 91,
         "travrusa_state.video_start": 1
       }
@@ -149,7 +138,7 @@
       "rounds": 106209,
       "timers": 64033,
       "handlerCalls": 68920,
-      "interpreted": 387721,
+      "interpreted": 304923,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 1202,
@@ -199,15 +188,9 @@
         "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
         "irem_audio_device.ay8910_45L_porta_w": 1,
         "irem_audio_device.ay8910_45M_portb_w": 8524,
-        "irem_audio_device.cmd_w": 2,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "irem_audio_device.m52_adpcm_w": 42290,
-        "irem_audio_device.sound_irq_ack_w": 3151,
-        "irem_audio_device.soundlatch_r": 3150,
-        "m52_soundc_audio_device.m6803_port1_r": 3156,
-        "m52_soundc_audio_device.m6803_port1_w": 26527,
-        "m52_soundc_audio_device.m6803_port2_w": 46812,
         "travrusa_state.flipscreen_w": 271,
         "travrusa_state.video_start": 1
       }
@@ -220,7 +203,7 @@
       "rounds": 211889,
       "timers": 128083,
       "handlerCalls": 124610,
-      "interpreted": 753592,
+      "interpreted": 611238,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 2402,
@@ -270,15 +253,9 @@
         "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
         "irem_audio_device.ay8910_45L_porta_w": 1,
         "irem_audio_device.ay8910_45M_portb_w": 18438,
-        "irem_audio_device.cmd_w": 2,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "irem_audio_device.m52_adpcm_w": 84590,
-        "irem_audio_device.sound_irq_ack_w": 3151,
-        "irem_audio_device.soundlatch_r": 3150,
-        "m52_soundc_audio_device.m6803_port1_r": 3156,
-        "m52_soundc_audio_device.m6803_port1_w": 46355,
-        "m52_soundc_audio_device.m6803_port2_w": 86540,
         "travrusa_state.flipscreen_w": 571,
         "travrusa_state.video_start": 1
       }
@@ -291,7 +268,7 @@
       "rounds": 319981,
       "timers": 192133,
       "handlerCalls": 196738,
-      "interpreted": 1116406,
+      "interpreted": 916718,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 3614,
@@ -341,15 +318,9 @@
         "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
         "irem_audio_device.ay8910_45L_porta_w": 1,
         "irem_audio_device.ay8910_45M_portb_w": 27519,
-        "irem_audio_device.cmd_w": 10,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "irem_audio_device.m52_adpcm_w": 126890,
-        "irem_audio_device.sound_irq_ack_w": 3155,
-        "irem_audio_device.soundlatch_r": 3154,
-        "m52_soundc_audio_device.m6803_port1_r": 3352,
-        "m52_soundc_audio_device.m6803_port1_w": 65503,
-        "m52_soundc_audio_device.m6803_port2_w": 124514,
         "travrusa_state.flipscreen_w": 871,
         "travrusa_state.video_start": 1
       }
@@ -362,7 +333,7 @@
       "rounds": 427694,
       "timers": 256183,
       "handlerCalls": 243662,
-      "interpreted": 1487233,
+      "interpreted": 1221469,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 6395,
@@ -412,15 +383,9 @@
         "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
         "irem_audio_device.ay8910_45L_porta_w": 1,
         "irem_audio_device.ay8910_45M_portb_w": 35870,
-        "irem_audio_device.cmd_w": 22,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "irem_audio_device.m52_adpcm_w": 169190,
-        "irem_audio_device.sound_irq_ack_w": 3161,
-        "irem_audio_device.soundlatch_r": 3160,
-        "m52_soundc_audio_device.m6803_port1_r": 3614,
-        "m52_soundc_audio_device.m6803_port1_w": 87583,
-        "m52_soundc_audio_device.m6803_port2_w": 168224,
         "travrusa_state.flipscreen_w": 1171,
         "travrusa_state.video_start": 1
       }
@@ -433,7 +398,7 @@
       "rounds": 534500,
       "timers": 320233,
       "handlerCalls": 293561,
-      "interpreted": 1850681,
+      "interpreted": 1526988,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 7605,
@@ -483,15 +448,9 @@
         "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
         "irem_audio_device.ay8910_45L_porta_w": 1,
         "irem_audio_device.ay8910_45M_portb_w": 44989,
-        "irem_audio_device.cmd_w": 24,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "irem_audio_device.m52_adpcm_w": 211490,
-        "irem_audio_device.sound_irq_ack_w": 3162,
-        "irem_audio_device.soundlatch_r": 3161,
-        "m52_soundc_audio_device.m6803_port1_r": 3848,
-        "m52_soundc_audio_device.m6803_port1_w": 106945,
-        "m52_soundc_audio_device.m6803_port2_w": 206553,
         "travrusa_state.flipscreen_w": 1471,
         "travrusa_state.video_start": 1
       }
@@ -504,7 +463,7 @@
       "rounds": 641474,
       "timers": 384283,
       "handlerCalls": 344252,
-      "interpreted": 2213855,
+      "interpreted": 1832474,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 8805,
@@ -555,15 +514,9 @@
         "discrete_dst_sallen_key_node.interface__discrete_step_interface": 1,
         "irem_audio_device.ay8910_45L_porta_w": 1,
         "irem_audio_device.ay8910_45M_portb_w": 54074,
-        "irem_audio_device.cmd_w": 30,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
         "irem_audio_device.m52_adpcm_w": 253790,
-        "irem_audio_device.sound_irq_ack_w": 3165,
-        "irem_audio_device.soundlatch_r": 3164,
-        "m52_soundc_audio_device.m6803_port1_r": 4082,
-        "m52_soundc_audio_device.m6803_port1_w": 126225,
-        "m52_soundc_audio_device.m6803_port2_w": 244715,
         "travrusa_state.flipscreen_w": 1771,
         "travrusa_state.video_start": 1
       }

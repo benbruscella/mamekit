@@ -9,7 +9,7 @@
       "rounds": 969,
       "timers": 290,
       "handlerCalls": 75587,
-      "interpreted": 272,
+      "interpreted": 256,
       "streams": {
         "adpcm:dac": {
           "updates": 4,
@@ -43,14 +43,7 @@
         "midtunit_base_state.machine_start__base": 1,
         "opm_registers.operator_map": 1,
         "opm_registers.write": 2,
-        "williams_adpcm_sound_device.bank_select_w": 3,
-        "williams_adpcm_sound_device.command_r": 1,
-        "williams_adpcm_sound_device.device_reset": 3,
         "williams_adpcm_sound_device.device_start": 1,
-        "williams_adpcm_sound_device.irq_clear": 1,
-        "williams_adpcm_sound_device.reset_write": 4,
-        "williams_adpcm_sound_device.sync_command": 2,
-        "williams_adpcm_sound_device.write": 2,
         "ymfm_saved_state.save": 232
       }
     },
@@ -62,7 +55,7 @@
       "rounds": 161603,
       "timers": 64122,
       "handlerCalls": 1799162,
-      "interpreted": 55063,
+      "interpreted": 55041,
       "streams": {
         "adpcm:dac": {
           "updates": 480,
@@ -97,15 +90,7 @@
         "midtunit_base_state.machine_start__base": 1,
         "opm_registers.operator_map": 1,
         "opm_registers.write": 51323,
-        "williams_adpcm_sound_device.bank_select_w": 3,
-        "williams_adpcm_sound_device.command_r": 2,
-        "williams_adpcm_sound_device.device_reset": 3,
         "williams_adpcm_sound_device.device_start": 1,
-        "williams_adpcm_sound_device.irq_clear": 2,
-        "williams_adpcm_sound_device.oki6295_bank_select_w": 1,
-        "williams_adpcm_sound_device.reset_write": 5,
-        "williams_adpcm_sound_device.sync_command": 3,
-        "williams_adpcm_sound_device.write": 3,
         "ymfm_saved_state.save": 232
       }
     },
@@ -117,7 +102,7 @@
       "rounds": 393755,
       "timers": 162303,
       "handlerCalls": 3578448,
-      "interpreted": 123518,
+      "interpreted": 123481,
       "streams": {
         "adpcm:dac": {
           "updates": 1200,
@@ -154,15 +139,7 @@
         "midtunit_base_state.machine_start__base": 1,
         "opm_registers.operator_map": 1,
         "opm_registers.write": 109249,
-        "williams_adpcm_sound_device.bank_select_w": 8,
-        "williams_adpcm_sound_device.command_r": 3,
-        "williams_adpcm_sound_device.device_reset": 4,
         "williams_adpcm_sound_device.device_start": 1,
-        "williams_adpcm_sound_device.irq_clear": 3,
-        "williams_adpcm_sound_device.oki6295_bank_select_w": 2,
-        "williams_adpcm_sound_device.reset_write": 7,
-        "williams_adpcm_sound_device.sync_command": 5,
-        "williams_adpcm_sound_device.write": 5,
         "ymfm_saved_state.save": 232
       }
     },
@@ -174,7 +151,7 @@
       "rounds": 811720,
       "timers": 332123,
       "handlerCalls": 4210755,
-      "interpreted": 271387,
+      "interpreted": 271242,
       "streams": {
         "adpcm:dac": {
           "updates": 3196,
@@ -211,16 +188,7 @@
         "midtunit_base_state.machine_start__base": 1,
         "opm_registers.operator_map": 1,
         "opm_registers.write": 219245,
-        "williams_adpcm_sound_device.bank_select_w": 114,
-        "williams_adpcm_sound_device.command_r": 3,
-        "williams_adpcm_sound_device.device_reset": 4,
         "williams_adpcm_sound_device.device_start": 1,
-        "williams_adpcm_sound_device.irq_clear": 3,
-        "williams_adpcm_sound_device.oki6295_bank_select_w": 3,
-        "williams_adpcm_sound_device.reset_write": 7,
-        "williams_adpcm_sound_device.sync_command": 5,
-        "williams_adpcm_sound_device.talkback_w": 1,
-        "williams_adpcm_sound_device.write": 5,
         "ymfm_saved_state.save": 232
       }
     },
@@ -232,7 +200,7 @@
       "rounds": 1404796,
       "timers": 544053,
       "handlerCalls": 5729743,
-      "interpreted": 456180,
+      "interpreted": 456035,
       "streams": {
         "adpcm:dac": {
           "updates": 4396,
@@ -269,16 +237,7 @@
         "midtunit_base_state.machine_start__base": 1,
         "opm_registers.operator_map": 1,
         "opm_registers.write": 368686,
-        "williams_adpcm_sound_device.bank_select_w": 114,
-        "williams_adpcm_sound_device.command_r": 3,
-        "williams_adpcm_sound_device.device_reset": 4,
         "williams_adpcm_sound_device.device_start": 1,
-        "williams_adpcm_sound_device.irq_clear": 3,
-        "williams_adpcm_sound_device.oki6295_bank_select_w": 3,
-        "williams_adpcm_sound_device.reset_write": 7,
-        "williams_adpcm_sound_device.sync_command": 5,
-        "williams_adpcm_sound_device.talkback_w": 1,
-        "williams_adpcm_sound_device.write": 5,
         "ymfm_saved_state.save": 232
       }
     },
@@ -290,7 +249,7 @@
       "rounds": 2015185,
       "timers": 762000,
       "handlerCalls": 7019257,
-      "interpreted": 643004,
+      "interpreted": 642859,
       "streams": {
         "adpcm:dac": {
           "updates": 5596,
@@ -327,16 +286,7 @@
         "midtunit_base_state.machine_start__base": 1,
         "opm_registers.operator_map": 1,
         "opm_registers.write": 518126,
-        "williams_adpcm_sound_device.bank_select_w": 114,
-        "williams_adpcm_sound_device.command_r": 3,
-        "williams_adpcm_sound_device.device_reset": 4,
         "williams_adpcm_sound_device.device_start": 1,
-        "williams_adpcm_sound_device.irq_clear": 3,
-        "williams_adpcm_sound_device.oki6295_bank_select_w": 3,
-        "williams_adpcm_sound_device.reset_write": 7,
-        "williams_adpcm_sound_device.sync_command": 5,
-        "williams_adpcm_sound_device.talkback_w": 1,
-        "williams_adpcm_sound_device.write": 5,
         "ymfm_saved_state.save": 232
       }
     },
@@ -348,7 +298,7 @@
       "rounds": 3076454,
       "timers": 1169279,
       "handlerCalls": 9483730,
-      "interpreted": 951555,
+      "interpreted": 951324,
       "streams": {
         "adpcm:dac": {
           "updates": 7996,
@@ -386,16 +336,7 @@
         "midtunit_base_state.machine_start__base": 1,
         "opm_registers.operator_map": 1,
         "opm_registers.write": 753106,
-        "williams_adpcm_sound_device.bank_select_w": 116,
-        "williams_adpcm_sound_device.command_r": 18,
-        "williams_adpcm_sound_device.device_reset": 5,
         "williams_adpcm_sound_device.device_start": 1,
-        "williams_adpcm_sound_device.irq_clear": 18,
-        "williams_adpcm_sound_device.oki6295_bank_select_w": 5,
-        "williams_adpcm_sound_device.reset_write": 23,
-        "williams_adpcm_sound_device.sync_command": 21,
-        "williams_adpcm_sound_device.talkback_w": 4,
-        "williams_adpcm_sound_device.write": 21,
         "ymfm_saved_state.save": 232
       }
     },
@@ -407,7 +348,7 @@
       "rounds": 4010336,
       "timers": 1562629,
       "handlerCalls": 11089234,
-      "interpreted": 1470033,
+      "interpreted": 1183598,
       "streams": {
         "adpcm:dac": {
           "updates": 296113,
@@ -446,16 +387,7 @@
         "midtunit_base_state.machine_start__base": 1,
         "opm_registers.operator_map": 1,
         "opm_registers.write": 908347,
-        "williams_adpcm_sound_device.bank_select_w": 286310,
-        "williams_adpcm_sound_device.command_r": 20,
-        "williams_adpcm_sound_device.device_reset": 5,
         "williams_adpcm_sound_device.device_start": 1,
-        "williams_adpcm_sound_device.irq_clear": 20,
-        "williams_adpcm_sound_device.oki6295_bank_select_w": 5,
-        "williams_adpcm_sound_device.reset_write": 25,
-        "williams_adpcm_sound_device.sync_command": 23,
-        "williams_adpcm_sound_device.talkback_w": 4,
-        "williams_adpcm_sound_device.write": 23,
         "ymfm_saved_state.save": 464
       }
     }

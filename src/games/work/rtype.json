@@ -9,7 +9,7 @@
       "rounds": 13348,
       "timers": 566,
       "handlerCalls": 0,
-      "interpreted": 256,
+      "interpreted": 254,
       "streams": {
         "ymsnd": {
           "updates": 4,
@@ -25,7 +25,6 @@
         "PIC8259.device_start": 1,
         "RST_NEG_BUFFER.device_start": 1,
         "V30.device_reset": 1,
-        "YM2151.ymfm_sync_check_interrupts": 2,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -48,7 +47,7 @@
       "rounds": 801141,
       "timers": 34081,
       "handlerCalls": 11,
-      "interpreted": 260,
+      "interpreted": 258,
       "streams": {
         "ymsnd": {
           "updates": 240,
@@ -64,7 +63,6 @@
         "PIC8259.device_start": 1,
         "RST_NEG_BUFFER.device_start": 1,
         "V30.device_reset": 1,
-        "YM2151.ymfm_sync_check_interrupts": 2,
         "Z80.device_reset": 3,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 3,
@@ -88,7 +86,7 @@
       "rounds": 2418699,
       "timers": 102241,
       "handlerCalls": 1338364,
-      "interpreted": 260,
+      "interpreted": 258,
       "streams": {
         "ymsnd": {
           "updates": 720,
@@ -104,7 +102,6 @@
         "PIC8259.device_start": 1,
         "RST_NEG_BUFFER.device_start": 1,
         "V30.device_reset": 1,
-        "YM2151.ymfm_sync_check_interrupts": 2,
         "Z80.device_reset": 3,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 3,
@@ -128,7 +125,7 @@
       "rounds": 4021227,
       "timers": 170415,
       "handlerCalls": 1576624,
-      "interpreted": 399,
+      "interpreted": 375,
       "streams": {
         "ymsnd": {
           "updates": 1478,
@@ -137,7 +134,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM16.device_start": 1,
-        "GENERIC_LATCH_8.acknowledge_w": 2,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -149,7 +145,6 @@
         "RST_NEG_BUFFER.device_start": 1,
         "RST_NEG_BUFFER.inta_cb": 10,
         "V30.device_reset": 1,
-        "YM2151.ymfm_sync_check_interrupts": 22,
         "Z80.device_reset": 4,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 4,
@@ -173,7 +168,7 @@
       "rounds": 7881465,
       "timers": 343076,
       "handlerCalls": 1637132,
-      "interpreted": 7429,
+      "interpreted": 4681,
       "streams": {
         "ymsnd": {
           "updates": 7812,
@@ -182,7 +177,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM16.device_start": 1,
-        "GENERIC_LATCH_8.acknowledge_w": 4,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -194,7 +188,6 @@
         "RST_NEG_BUFFER.device_start": 1,
         "RST_NEG_BUFFER.inta_cb": 1373,
         "V30.device_reset": 1,
-        "YM2151.ymfm_sync_check_interrupts": 2744,
         "Z80.device_reset": 4,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 4,
@@ -218,7 +211,7 @@
       "rounds": 11744278,
       "timers": 515738,
       "handlerCalls": 1759094,
-      "interpreted": 15895,
+      "interpreted": 10420,
       "streams": {
         "ymsnd": {
           "updates": 18899,
@@ -227,7 +220,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM16.device_start": 1,
-        "GENERIC_LATCH_8.acknowledge_w": 7,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -239,7 +231,6 @@
         "RST_NEG_BUFFER.device_start": 1,
         "RST_NEG_BUFFER.inta_cb": 2738,
         "V30.device_reset": 1,
-        "YM2151.ymfm_sync_check_interrupts": 5468,
         "Z80.device_reset": 4,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 4,
@@ -263,7 +254,7 @@
       "rounds": 15607803,
       "timers": 688399,
       "handlerCalls": 1850708,
-      "interpreted": 24376,
+      "interpreted": 16171,
       "streams": {
         "ymsnd": {
           "updates": 29920,
@@ -272,7 +263,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM16.device_start": 1,
-        "GENERIC_LATCH_8.acknowledge_w": 15,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -284,7 +274,6 @@
         "RST_NEG_BUFFER.device_start": 1,
         "RST_NEG_BUFFER.inta_cb": 4107,
         "V30.device_reset": 1,
-        "YM2151.ymfm_sync_check_interrupts": 8190,
         "Z80.device_reset": 4,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 4,
@@ -308,7 +297,7 @@
       "rounds": 17878367,
       "timers": 803507,
       "handlerCalls": 1918364,
-      "interpreted": 31194,
+      "interpreted": 21159,
       "streams": {
         "ymsnd": {
           "updates": 40832,
@@ -317,7 +306,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM16.device_start": 1,
-        "GENERIC_LATCH_8.acknowledge_w": 29,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -329,7 +317,6 @@
         "RST_NEG_BUFFER.device_start": 1,
         "RST_NEG_BUFFER.inta_cb": 5029,
         "V30.device_reset": 1,
-        "YM2151.ymfm_sync_check_interrupts": 10006,
         "Z80.device_reset": 4,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 4,
@@ -353,7 +340,7 @@
       "rounds": 17963292,
       "timers": 918615,
       "handlerCalls": 1970887,
-      "interpreted": 37503,
+      "interpreted": 25642,
       "streams": {
         "ymsnd": {
           "updates": 50301,
@@ -362,7 +349,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM16.device_start": 1,
-        "GENERIC_LATCH_8.acknowledge_w": 39,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -374,7 +360,6 @@
         "RST_NEG_BUFFER.device_start": 1,
         "RST_NEG_BUFFER.inta_cb": 5947,
         "V30.device_reset": 1,
-        "YM2151.ymfm_sync_check_interrupts": 11822,
         "Z80.device_reset": 4,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 4,
@@ -398,7 +383,7 @@
       "rounds": 17997044,
       "timers": 964658,
       "handlerCalls": 1996136,
-      "interpreted": 39588,
+      "interpreted": 27001,
       "streams": {
         "ymsnd": {
           "updates": 51859,
@@ -407,7 +392,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM16.device_start": 1,
-        "GENERIC_LATCH_8.acknowledge_w": 39,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -419,7 +403,6 @@
         "RST_NEG_BUFFER.device_start": 1,
         "RST_NEG_BUFFER.inta_cb": 6310,
         "V30.device_reset": 1,
-        "YM2151.ymfm_sync_check_interrupts": 12548,
         "Z80.device_pre_save": 1,
         "Z80.device_reset": 4,
         "Z80.device_start": 1,

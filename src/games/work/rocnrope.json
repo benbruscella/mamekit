@@ -9,7 +9,7 @@
       "rounds": 4,
       "timers": 0,
       "handlerCalls": 541,
-      "interpreted": 23,
+      "interpreted": 22,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 1,
@@ -65,8 +65,7 @@
         "rocnrope_state.coin_counter_w_1": 1,
         "rocnrope_state.machine_start": 1,
         "rocnrope_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.sh_irqtrigger_w": 1
+        "timeplt_audio_device.device_start": 1
       }
     },
     "60": {
@@ -77,7 +76,7 @@
       "rounds": 444,
       "timers": 118,
       "handlerCalls": 68774,
-      "interpreted": 20849,
+      "interpreted": 22,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 94,
@@ -133,11 +132,7 @@
         "rocnrope_state.coin_counter_w_1": 1,
         "rocnrope_state.machine_start": 1,
         "rocnrope_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 1,
-        "timeplt_audio_device.portB_r": 20819,
-        "timeplt_audio_device.set_filter": 6,
-        "timeplt_audio_device.sh_irqtrigger_w": 1
+        "timeplt_audio_device.device_start": 1
       }
     },
     "300": {
@@ -148,7 +143,7 @@
       "rounds": 2242,
       "timers": 598,
       "handlerCalls": 505386,
-      "interpreted": 106043,
+      "interpreted": 22,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 454,
@@ -204,11 +199,7 @@
         "rocnrope_state.coin_counter_w_1": 1,
         "rocnrope_state.machine_start": 1,
         "rocnrope_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 1,
-        "timeplt_audio_device.portB_r": 106013,
-        "timeplt_audio_device.set_filter": 6,
-        "timeplt_audio_device.sh_irqtrigger_w": 1
+        "timeplt_audio_device.device_start": 1
       }
     },
     "540": {
@@ -219,7 +210,7 @@
       "rounds": 4268,
       "timers": 1078,
       "handlerCalls": 881438,
-      "interpreted": 191223,
+      "interpreted": 23,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 817,
@@ -276,12 +267,7 @@
         "rocnrope_state.coin_counter_w_1": 1,
         "rocnrope_state.machine_start": 1,
         "rocnrope_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 1,
-        "timeplt_audio_device.portB_r": 191190,
-        "timeplt_audio_device.set_filter": 6,
-        "timeplt_audio_device.sh_irqtrigger_w": 2,
-        "timeplt_audio_device.sound_data_w": 1
+        "timeplt_audio_device.device_start": 1
       }
     },
     "720": {
@@ -292,7 +278,7 @@
       "rounds": 5902,
       "timers": 1438,
       "handlerCalls": 1065287,
-      "interpreted": 243799,
+      "interpreted": 34,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 1393,
@@ -349,12 +335,7 @@
         "rocnrope_state.coin_counter_w_1": 1,
         "rocnrope_state.machine_start": 1,
         "rocnrope_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 8,
-        "timeplt_audio_device.portB_r": 243682,
-        "timeplt_audio_device.set_filter": 48,
-        "timeplt_audio_device.sh_irqtrigger_w": 18,
-        "timeplt_audio_device.sound_data_w": 9
+        "timeplt_audio_device.device_start": 1
       }
     },
     "1200": {
@@ -365,7 +346,7 @@
       "rounds": 10182,
       "timers": 2398,
       "handlerCalls": 1649764,
-      "interpreted": 384779,
+      "interpreted": 41,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 2982,
@@ -424,12 +405,7 @@
         "rocnrope_state.coin_counter_w_1": 1,
         "rocnrope_state.machine_start": 1,
         "rocnrope_state.video_start": 1,
-        "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 11,
-        "timeplt_audio_device.portB_r": 384622,
-        "timeplt_audio_device.set_filter": 66,
-        "timeplt_audio_device.sh_irqtrigger_w": 26,
-        "timeplt_audio_device.sound_data_w": 13
+        "timeplt_audio_device.device_start": 1
       }
     }
   }

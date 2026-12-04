@@ -1552,6 +1552,8 @@ export interface GeneratedHandlerRuntime {
   ): (...args: any[]) => unknown;
   /** The container an indexed write stores into, materialised on first use. */
   writableMember(name: string): unknown;
+  /** An inner index of a write, its element allocated when missing (execute.ts generatedWritableElement). */
+  writableElement(parent: unknown, index: unknown): unknown;
   /** MAME `scheduler().synchronize(callback, parameter)`; `''` only ends the slice (execute.ts generatedSynchronize). */
   synchronize(callback: string, parameter: unknown): number;
   /**

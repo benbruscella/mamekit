@@ -9,10 +9,9 @@
       "rounds": 817,
       "timers": 0,
       "handlerCalls": 208,
-      "interpreted": 56,
+      "interpreted": 49,
       "streams": {},
       "interpretedByName": {
-        "GENERIC_LATCH_8.clear_w": 3,
         "GENERIC_LATCH_8.device_reset": 4,
         "GENERIC_LATCH_8.device_start": 4,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 4,
@@ -39,7 +38,6 @@
         "mario_state.palette_bank_w": 1,
         "mario_state.sound_reset": 1,
         "mario_state.sound_start": 1,
-        "mario_state.tune_r": 4,
         "mario_state.video_start": 1
       }
     },
@@ -51,10 +49,9 @@
       "rounds": 1152639,
       "timers": 439358,
       "handlerCalls": 73106,
-      "interpreted": 4139,
+      "interpreted": 3221,
       "streams": {},
       "interpretedByName": {
-        "GENERIC_LATCH_8.clear_w": 3,
         "GENERIC_LATCH_8.device_reset": 4,
         "GENERIC_LATCH_8.device_start": 4,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 4,
@@ -79,10 +76,8 @@
         "mario_state.machine_reset": 1,
         "mario_state.machine_start": 1,
         "mario_state.palette_bank_w": 2,
-        "mario_state.samples_w": 7,
         "mario_state.sound_reset": 1,
         "mario_state.sound_start": 1,
-        "mario_state.tune_r": 908,
         "mario_state.video_start": 1
       }
     },
@@ -94,10 +89,9 @@
       "rounds": 2370462,
       "timers": 910058,
       "handlerCalls": 145792,
-      "interpreted": 8225,
+      "interpreted": 6399,
       "streams": {},
       "interpretedByName": {
-        "GENERIC_LATCH_8.clear_w": 3,
         "GENERIC_LATCH_8.device_reset": 4,
         "GENERIC_LATCH_8.device_start": 4,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 4,
@@ -122,10 +116,8 @@
         "mario_state.machine_reset": 1,
         "mario_state.machine_start": 1,
         "mario_state.palette_bank_w": 2,
-        "mario_state.samples_w": 7,
         "mario_state.sound_reset": 1,
         "mario_state.sound_start": 1,
-        "mario_state.tune_r": 1816,
         "mario_state.video_start": 1
       }
     },
@@ -137,10 +129,9 @@
       "rounds": 3588250,
       "timers": 1380758,
       "handlerCalls": 218479,
-      "interpreted": 12311,
+      "interpreted": 9577,
       "streams": {},
       "interpretedByName": {
-        "GENERIC_LATCH_8.clear_w": 3,
         "GENERIC_LATCH_8.device_reset": 4,
         "GENERIC_LATCH_8.device_start": 4,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 4,
@@ -165,10 +156,8 @@
         "mario_state.machine_reset": 1,
         "mario_state.machine_start": 1,
         "mario_state.palette_bank_w": 2,
-        "mario_state.samples_w": 7,
         "mario_state.sound_reset": 1,
         "mario_state.sound_start": 1,
-        "mario_state.tune_r": 2724,
         "mario_state.video_start": 1
       }
     },
@@ -180,10 +169,9 @@
       "rounds": 4802682,
       "timers": 1849891,
       "handlerCalls": 291753,
-      "interpreted": 16388,
+      "interpreted": 12748,
       "streams": {},
       "interpretedByName": {
-        "GENERIC_LATCH_8.clear_w": 3,
         "GENERIC_LATCH_8.device_reset": 4,
         "GENERIC_LATCH_8.device_start": 4,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 4,
@@ -208,10 +196,8 @@
         "mario_state.machine_reset": 1,
         "mario_state.machine_start": 1,
         "mario_state.palette_bank_w": 2,
-        "mario_state.samples_w": 7,
         "mario_state.sound_reset": 1,
         "mario_state.sound_start": 1,
-        "mario_state.tune_r": 3630,
         "mario_state.video_start": 1
       }
     },
@@ -223,10 +209,9 @@
       "rounds": 6017033,
       "timers": 2319024,
       "handlerCalls": 365374,
-      "interpreted": 20474,
+      "interpreted": 15926,
       "streams": {},
       "interpretedByName": {
-        "GENERIC_LATCH_8.clear_w": 3,
         "GENERIC_LATCH_8.device_reset": 4,
         "GENERIC_LATCH_8.device_start": 4,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 4,
@@ -251,10 +236,8 @@
         "mario_state.machine_reset": 1,
         "mario_state.machine_start": 1,
         "mario_state.palette_bank_w": 2,
-        "mario_state.samples_w": 7,
         "mario_state.sound_reset": 1,
         "mario_state.sound_start": 1,
-        "mario_state.tune_r": 4538,
         "mario_state.video_start": 1
       }
     },
@@ -266,10 +249,9 @@
       "rounds": 6585608,
       "timers": 2544972,
       "handlerCalls": 405179,
-      "interpreted": 22304,
+      "interpreted": 16882,
       "streams": {},
       "interpretedByName": {
-        "GENERIC_LATCH_8.clear_w": 3,
         "GENERIC_LATCH_8.device_reset": 4,
         "GENERIC_LATCH_8.device_start": 4,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 4,
@@ -294,10 +276,8 @@
         "mario_state.machine_reset": 1,
         "mario_state.machine_start": 1,
         "mario_state.palette_bank_w": 3,
-        "mario_state.samples_w": 763,
         "mario_state.sound_reset": 1,
         "mario_state.sound_start": 1,
-        "mario_state.tune_r": 4656,
         "mario_state.video_start": 1
       }
     },
@@ -309,10 +289,9 @@
       "rounds": 7337025,
       "timers": 2843082,
       "handlerCalls": 447329,
-      "interpreted": 24965,
+      "interpreted": 18023,
       "streams": {},
       "interpretedByName": {
-        "GENERIC_LATCH_8.clear_w": 3,
         "GENERIC_LATCH_8.device_reset": 4,
         "GENERIC_LATCH_8.device_start": 4,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 4,
@@ -338,10 +317,8 @@
         "mario_state.machine_reset": 1,
         "mario_state.machine_start": 1,
         "mario_state.palette_bank_w": 3,
-        "mario_state.samples_w": 2283,
         "mario_state.sound_reset": 1,
         "mario_state.sound_start": 1,
-        "mario_state.tune_r": 4656,
         "mario_state.video_start": 1
       }
     }

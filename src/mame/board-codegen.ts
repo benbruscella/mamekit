@@ -58,7 +58,14 @@ function boardMemberNames(machine: BoardIr): Map<string, string> {
     names.set(`m_${binding.share}`, memory);
   }
   for (const device of machine.devices ?? []) {
-    if (device.member) names.set(device.member, '');
+    if (!device.member) continue;
+    names.set(device.member, '');
+    // An element of a finder array (`m_ay8910[0]`) is reached through the
+    // array, which the board fills with those devices (placeFinderElement).
+    // Unknown here, Frogger's and Scramble's AY-8910 port handlers, about
+    // five hundred writes a frame, stayed interpreted.
+    const indexed = /^(m_\w+)\[\d+\]/.exec(device.member);
+    if (indexed && !names.has(indexed[1]!)) names.set(indexed[1]!, '');
   }
   for (const bank of machine.execution.banks ?? []) {
     if (bank.member) names.set(bank.member, '');
@@ -528,15 +535,35 @@ export function generatedBoardHandlersSource(
   // emitter through their own device package, whose scope knows their members,
   // links and timers. Compiling them again against a board's scope would emit
   // the same method against the wrong environment.
+  //
+  // A device the board composes itself is the exception: a sound board such as
+  // Midway's SSIO or Cheap Squeak has no package, the board hosts its children
+  // and runs its handlers (its class hierarchy is on the board's device entry),
+  // so this is the only place they compile. Left out, Spy Hunter's sound
+  // boards ran four thousand interpreted handler calls a frame.
+  const composed = new Set((machine.devices ?? []).flatMap(device => device.classHierarchy ?? []));
   const ownerClasses = [...new Set(
     (machine.handlers ?? [])
       .filter(handler =>
         handler.program &&
         handler.program.diagnostics.length === 0 &&
         !containsWideLiteral(handler) &&
-        !handler.ownerClass.endsWith('_device'))
+        (!handler.ownerClass.endsWith('_device') || composed.has(handler.ownerClass)))
       .map(handler => handler.ownerClass),
   )];
+  // A delegate member whose target writes back through a reference parameter
+  // (`u32 &seg, u32 &addr`): the interpreter passes those arguments as lvalues
+  // from the target's parameter list (execute.ts, machine.callbacks), and an
+  // emitted call would pass values and drop the writes. Wardner's DSP finds
+  // host RAM this way through toaplan_dsp_device::dsp_addrsel_w.
+  const referenceDelegates = new Set((machine.callbacks ?? []).flatMap(callback => {
+    if (!callback.delegate || !callback.member || !callback.targetMethod) return [];
+    const target = (machine.handlers ?? []).find(candidate =>
+      candidate.ownerClass === callback.targetClass && candidate.method === callback.targetMethod);
+    const writesBack = (target?.parameters ?? '').split(',')
+      .some(parameter => /&/.test(parameter) && !/&&/.test(parameter) && !/\bconst\b/.test(parameter));
+    return writesBack ? [callback.member] : [];
+  }));
   const parts: string[] = [];
   const emitted: string[] = [];
   const links = new Set<string>();
@@ -571,6 +598,8 @@ export function generatedBoardHandlersSource(
     const tainted = new Set(source.methods.filter(method => {
       const candidate = byMethod.get(method);
       return (candidate !== undefined && writesUnboundMemory(candidate, bound)) ||
+        (candidate?.program !== undefined &&
+          [...calledIdentifiers(candidate.program.operations)].some(name => referenceDelegates.has(name))) ||
         usesDevicePalette(scope, method);
     }));
     let spread = true;

@@ -1863,6 +1863,28 @@ function literalIdentifier(name: string, context: EmitContext): number | undefin
   return Number.isInteger(value) ? value : undefined;
 }
 
+/**
+ * The container an indexed write stores into, as the interpreter's
+ * writableIndexObject finds it: a board member by name, materialised on first
+ * write, and each inner index of a nested target (`m_duty_cycle[0][0] = v`)
+ * allocated in place when missing. Read plainly, a member nothing had written
+ * yet read as 0 and the store went nowhere.
+ */
+function writableIndexObject(expression: GeneratedExpression, context: EmitContext): string {
+  if (expression.kind === 'identifier' && expression.name.startsWith('m_') && !context.locals.has(expression.name)) {
+    return `runtime.writableMember(${JSON.stringify(expression.name)})`;
+  }
+  if (expression.kind === 'index' && !isDirectArray(expression.object, context) && rootsAtMember(expression.object, context)) {
+    return `runtime.writableElement(${writableIndexObject(expression.object, context)}, ${emitExpression(expression.index, context)})`;
+  }
+  return emitExpression(expression, context);
+}
+
+function rootsAtMember(expression: GeneratedExpression, context: EmitContext): boolean {
+  if (expression.kind === 'identifier') return expression.name.startsWith('m_') && !context.locals.has(expression.name);
+  return expression.kind === 'index' && rootsAtMember(expression.object, context);
+}
+
 function emitExpression(expression: GeneratedExpression, context: EmitContext): string {
   if (context.splitLocals?.size && (expression.kind === 'binary' || expression.kind === 'cast')) {
     const read = emitSplitRead(expression, context);
@@ -3254,11 +3276,9 @@ function emitAssignment(
     // the write. That is how the Game Boy's `m_gb_io[0] = 0xCF | data` never
     // reached the joypad register.
     const directArray = isDirectArray(expression.object, context);
-    const object = !directArray && expression.object.kind === 'identifier' &&
-        expression.object.name.startsWith('m_') &&
-        !context.locals.has(expression.object.name)
-      ? `runtime.writableMember(${JSON.stringify(expression.object.name)})`
-      : emitExpression(expression.object, context);
+    const object = directArray
+      ? emitExpression(expression.object, context)
+      : writableIndexObject(expression.object, context);
     const index = emitExpression(expression.index, context);
     if (directArray) {
       const current = `${object}[${index}]`;

@@ -34,7 +34,7 @@ import {
   resizeGeneratedVector,
 } from './generated-handler.ts';
 import { installedViewEntry, type InstalledView } from './address-space-install.ts';
-import { GENERATED_CPP_EXCEPTIONS, UNION_VIEW, UNION_ELEMENTS, buildCallLinks, generatedPointerElement, setGeneratedPointerElement, generatedMemberAddress, generatedObjectAddress, generatedPackedWord, generatedSwapObjects, copyGeneratedBytes, DEFAULT_CONSTANTS, generatedBoundSearch, generatedBitswap, generatedPointerOffset, generatedSynchronize, noteCallLinksChanged, REFERENCE_PARAMETERS, programLambdas, deviceLambdaName, resizableBuffer, type GeneratedLValue } from '../ir/execute.ts';
+import { GENERATED_CPP_EXCEPTIONS, UNION_VIEW, UNION_ELEMENTS, buildCallLinks, generatedPointerElement, setGeneratedPointerElement, generatedMemberAddress, generatedObjectAddress, generatedPackedWord, generatedSwapObjects, copyGeneratedBytes, DEFAULT_CONSTANTS, generatedBoundSearch, generatedBitswap, generatedPointerOffset, generatedSynchronize, generatedWritableElement, noteCallLinksChanged, REFERENCE_PARAMETERS, programLambdas, deviceLambdaName, resizableBuffer, type GeneratedLValue } from '../ir/execute.ts';
 import { walkExpressions, walkOperations } from '../ir/walk.ts';
 import { attotimeBinary, attotimeField, attotimeFieldAssignment, attotimeSecondsFromHz, attotimeSecondsFromTicks, attotimeTicksFromSeconds, ExactAttotime, exactAttotime, exactAttotimeFromHz, exactDuration, exactToAttos, withAttotimeField } from '../ir/exact-attotime.ts';
 import { markResizable, stateValue } from './machine-state.ts';
@@ -222,6 +222,8 @@ export interface GeneratedDeviceExecutionContext {
   stringMethod(value: unknown, method: string, ...args: unknown[]): unknown;
   /** The container an indexed write stores into, addressed by member name. */
   writableMember(name: string): unknown;
+  /** An inner index of a write, its element allocated when missing (execute.ts generatedWritableElement). */
+  writableElement(parent: unknown, index: unknown): unknown;
   /** MAME `scheduler().synchronize(callback, parameter)`; `''` only ends the slice (execute.ts generatedSynchronize). */
   synchronize(callback: string, parameter: unknown): number;
   /** C arithmetic promoted to 64 bits by a literal too wide for a double. */
@@ -2662,6 +2664,7 @@ class IrDevice implements Device {
       // there; the name-addressed form exists for the board, whose driver
       // members are materialised on first write.
       writableMember: name => this.members[name] ?? 0,
+      writableElement: generatedWritableElement,
       synchronize: (callback, parameter) => generatedSynchronize(this.bindings, callback, parameter),
       wide: generatedWideBinary,
       bitswap: generatedBitswap,

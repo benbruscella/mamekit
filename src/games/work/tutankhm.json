@@ -9,7 +9,7 @@
       "rounds": 2,
       "timers": 1,
       "handlerCalls": 1949,
-      "interpreted": 2169,
+      "interpreted": 2163,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 1,
@@ -46,7 +46,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -87,7 +86,7 @@
       "rounds": 455,
       "timers": 120,
       "handlerCalls": 140259,
-      "interpreted": 119035,
+      "interpreted": 97645,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 97,
@@ -124,7 +123,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -141,9 +139,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 1,
-        "timeplt_audio_device.portB_r": 21377,
-        "timeplt_audio_device.set_filter": 6,
         "tutankhm_state.coin_counter_1_w": 1,
         "tutankhm_state.coin_counter_2_w": 1,
         "tutankhm_state.combine_weights__int__2": 16,
@@ -168,7 +163,7 @@
       "rounds": 1487,
       "timers": 362,
       "handlerCalls": 298051,
-      "interpreted": 175237,
+      "interpreted": 110099,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 285,
@@ -205,7 +200,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -222,9 +216,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 1,
-        "timeplt_audio_device.portB_r": 65125,
-        "timeplt_audio_device.set_filter": 6,
         "tutankhm_state.coin_counter_1_w": 1,
         "tutankhm_state.coin_counter_2_w": 1,
         "tutankhm_state.combine_weights__int__2": 976,
@@ -249,7 +240,7 @@
       "rounds": 2517,
       "timers": 604,
       "handlerCalls": 453561,
-      "interpreted": 230565,
+      "interpreted": 121679,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 472,
@@ -286,7 +277,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -303,9 +293,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 1,
-        "timeplt_audio_device.portB_r": 108873,
-        "timeplt_audio_device.set_filter": 6,
         "tutankhm_state.coin_counter_1_w": 1,
         "tutankhm_state.coin_counter_2_w": 1,
         "tutankhm_state.combine_weights__int__2": 1936,
@@ -330,7 +317,7 @@
       "rounds": 5178,
       "timers": 1210,
       "handlerCalls": 706369,
-      "interpreted": 315277,
+      "interpreted": 150646,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 1445,
@@ -367,7 +354,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -385,11 +371,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 22,
-        "timeplt_audio_device.portB_r": 164416,
-        "timeplt_audio_device.set_filter": 132,
-        "timeplt_audio_device.sh_irqtrigger_w": 44,
-        "timeplt_audio_device.sound_data_w": 11,
         "tutankhm_state.coin_counter_1_w": 3,
         "tutankhm_state.coin_counter_2_w": 1,
         "tutankhm_state.combine_weights__int__2": 4336,
@@ -414,7 +395,7 @@
       "rounds": 7909,
       "timers": 1816,
       "handlerCalls": 859985,
-      "interpreted": 379157,
+      "interpreted": 179610,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 9154,
@@ -451,7 +432,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -469,11 +449,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 38,
-        "timeplt_audio_device.portB_r": 199170,
-        "timeplt_audio_device.set_filter": 228,
-        "timeplt_audio_device.sh_irqtrigger_w": 84,
-        "timeplt_audio_device.sound_data_w": 21,
         "tutankhm_state.coin_counter_1_w": 3,
         "tutankhm_state.coin_counter_2_w": 1,
         "tutankhm_state.combine_weights__int__2": 6736,
@@ -498,7 +473,7 @@
       "rounds": 10630,
       "timers": 2422,
       "handlerCalls": 1049415,
-      "interpreted": 430126,
+      "interpreted": 208571,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 22175,
@@ -535,7 +510,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -555,11 +529,6 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "timeplt_audio_device.device_start": 1,
-        "timeplt_audio_device.filter_w": 47,
-        "timeplt_audio_device.portB_r": 221080,
-        "timeplt_audio_device.set_filter": 282,
-        "timeplt_audio_device.sh_irqtrigger_w": 112,
-        "timeplt_audio_device.sound_data_w": 28,
         "tutankhm_state.coin_counter_1_w": 3,
         "tutankhm_state.coin_counter_2_w": 1,
         "tutankhm_state.combine_weights__int__2": 9136,

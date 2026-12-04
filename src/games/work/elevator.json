@@ -9,7 +9,7 @@
       "rounds": 108,
       "timers": 0,
       "handlerCalls": 22,
-      "interpreted": 56,
+      "interpreted": 52,
       "streams": {
         "ay1": {
           "updates": 4,
@@ -77,9 +77,7 @@
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 1,
-        "taitosj_state.sndnmi_msk_w": 3,
-        "taitosj_state.sound_semaphore2_clear_w_cb": 1,
-        "taitosj_state.soundlatch_r": 1
+        "taitosj_state.sound_semaphore2_clear_w_cb": 1
       }
     },
     "60": {
@@ -90,7 +88,7 @@
       "rounds": 3162167,
       "timers": 96,
       "handlerCalls": 165724,
-      "interpreted": 432,
+      "interpreted": 350,
       "streams": {
         "ay1": {
           "updates": 243,
@@ -159,9 +157,7 @@
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 1,
-        "taitosj_state.sndnmi_msk_w": 80,
         "taitosj_state.sound_semaphore2_clear_w_cb": 1,
-        "taitosj_state.soundlatch_r": 2,
         "taitosj_state.soundlatch_w_cb": 1
       }
     },
@@ -173,7 +169,7 @@
       "rounds": 6382469,
       "timers": 193,
       "handlerCalls": 334832,
-      "interpreted": 806,
+      "interpreted": 650,
       "streams": {
         "ay1": {
           "updates": 483,
@@ -242,9 +238,7 @@
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 1,
-        "taitosj_state.sndnmi_msk_w": 154,
         "taitosj_state.sound_semaphore2_clear_w_cb": 1,
-        "taitosj_state.soundlatch_r": 2,
         "taitosj_state.soundlatch_w_cb": 1
       }
     },
@@ -256,7 +250,7 @@
       "rounds": 7264500,
       "timers": 290,
       "handlerCalls": 428986,
-      "interpreted": 1243,
+      "interpreted": 1005,
       "streams": {
         "ay1": {
           "updates": 726,
@@ -326,9 +320,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 234,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 4,
         "taitosj_state.soundlatch_w_cb": 2
       }
     },
@@ -340,7 +332,7 @@
       "rounds": 8643100,
       "timers": 387,
       "handlerCalls": 433575,
-      "interpreted": 1797,
+      "interpreted": 1485,
       "streams": {
         "ay1": {
           "updates": 966,
@@ -410,9 +402,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 308,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 4,
         "taitosj_state.soundlatch_w_cb": 2
       }
     },
@@ -424,7 +414,7 @@
       "rounds": 9773459,
       "timers": 484,
       "handlerCalls": 438026,
-      "interpreted": 2351,
+      "interpreted": 1965,
       "streams": {
         "ay1": {
           "updates": 1206,
@@ -494,9 +484,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 382,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 4,
         "taitosj_state.soundlatch_w_cb": 2
       }
     },
@@ -508,7 +496,7 @@
       "rounds": 9787125,
       "timers": 581,
       "handlerCalls": 491823,
-      "interpreted": 2839,
+      "interpreted": 2375,
       "streams": {
         "ay1": {
           "updates": 1446,
@@ -578,9 +566,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 459,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 5,
         "taitosj_state.soundlatch_w_cb": 3
       }
     },
@@ -592,7 +578,7 @@
       "rounds": 9814225,
       "timers": 775,
       "handlerCalls": 492969,
-      "interpreted": 3664,
+      "interpreted": 3048,
       "streams": {
         "ay1": {
           "updates": 1926,
@@ -662,9 +648,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 610,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 6,
         "taitosj_state.soundlatch_w_cb": 4
       }
     },
@@ -676,7 +660,7 @@
       "rounds": 9841548,
       "timers": 970,
       "handlerCalls": 494353,
-      "interpreted": 4486,
+      "interpreted": 3720,
       "streams": {
         "ay1": {
           "updates": 2406,
@@ -746,9 +730,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 760,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 6,
         "taitosj_state.soundlatch_w_cb": 4
       }
     },
@@ -760,7 +742,7 @@
       "rounds": 9869136,
       "timers": 1164,
       "handlerCalls": 496199,
-      "interpreted": 5306,
+      "interpreted": 4392,
       "streams": {
         "ay1": {
           "updates": 2886,
@@ -830,9 +812,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 908,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 6,
         "taitosj_state.soundlatch_w_cb": 4
       }
     },
@@ -844,7 +824,7 @@
       "rounds": 9894767,
       "timers": 1342,
       "handlerCalls": 497863,
-      "interpreted": 6058,
+      "interpreted": 5008,
       "streams": {
         "ay1": {
           "updates": 3326,
@@ -914,9 +894,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 1044,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 6,
         "taitosj_state.soundlatch_w_cb": 4
       }
     },
@@ -928,7 +906,7 @@
       "rounds": 9971273,
       "timers": 1455,
       "handlerCalls": 499298,
-      "interpreted": 6543,
+      "interpreted": 5403,
       "streams": {
         "ay1": {
           "updates": 3676,
@@ -999,9 +977,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 1133,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 7,
         "taitosj_state.soundlatch_w_cb": 5
       }
     }

@@ -978,6 +978,7 @@ function preparedHandlerRuntime(
       members[name] = allocated;
       return allocated;
     },
+    writableElement: generatedWritableElement,
     member: name => {
       const getter = bindings.getters?.[name];
       if (getter) return getter();
@@ -3800,6 +3801,22 @@ function writableIndexObject(
     return allocated;
   }
   return current;
+}
+
+/**
+ * One step of `writableIndexObject` for emitted code: the element an inner
+ * index of a write names, allocated in place when nothing indexable is there
+ * yet. `m_duty_cycle[0][0] = v` on a board member nothing has written stored
+ * into a fresh value and was lost (Midway SSIO's AY volumes, #310).
+ */
+export function generatedWritableElement(parent: unknown, index: unknown): unknown {
+  const at = toNumber(index);
+  const child = isIndexableMemory(parent) || isGeneratedPointer(parent) ? indexValue(parent, at) : 0;
+  if (isIndexableMemory(child) || isGeneratedPointer(child)) return child;
+  if (!Array.isArray(parent)) return child;
+  const allocated: unknown[] = [];
+  parent[at] = allocated;
+  return allocated;
 }
 
 function assignCallResult(

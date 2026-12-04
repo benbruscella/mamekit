@@ -8,7 +8,7 @@
       "rounds": 2,
       "timers": 0,
       "handlerCalls": 0,
-      "interpreted": 90,
+      "interpreted": 87,
       "streams": {
         "samples": {
           "updates": 12,
@@ -30,7 +30,6 @@
         "Z80.set_service_attention_5_0": 1,
         "zaxxon_state.coin_counter_a_w": 1,
         "zaxxon_state.coin_counter_b_w": 1,
-        "zaxxon_state.coin_enable_w": 3,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start": 1,
         "zaxxon_state.video_start_common": 1
@@ -43,7 +42,7 @@
       "rounds": 314,
       "timers": 118,
       "handlerCalls": 3809,
-      "interpreted": 388,
+      "interpreted": 258,
       "streams": {
         "samples": {
           "updates": 1207,
@@ -65,14 +64,12 @@
         "Z80.set_service_attention_5_0": 1,
         "zaxxon_state.coin_counter_a_w": 1,
         "zaxxon_state.coin_counter_b_w": 1,
-        "zaxxon_state.coin_enable_w": 6,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start": 1,
         "zaxxon_state.video_start_common": 1,
         "zaxxon_state.zaxxon_coin_r_0": 57,
         "zaxxon_state.zaxxon_coin_r_1": 57,
-        "zaxxon_state.zaxxon_coin_r_2": 57,
-        "zaxxon_state.zaxxon_control_w": 124
+        "zaxxon_state.zaxxon_coin_r_2": 57
       }
     },
     "180": {
@@ -82,7 +79,7 @@
       "rounds": 932,
       "timers": 358,
       "handlerCalls": 4289,
-      "interpreted": 988,
+      "interpreted": 618,
       "streams": {
         "samples": {
           "updates": 3607,
@@ -104,14 +101,12 @@
         "Z80.set_service_attention_5_0": 1,
         "zaxxon_state.coin_counter_a_w": 1,
         "zaxxon_state.coin_counter_b_w": 1,
-        "zaxxon_state.coin_enable_w": 6,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start": 1,
         "zaxxon_state.video_start_common": 1,
         "zaxxon_state.zaxxon_coin_r_0": 177,
         "zaxxon_state.zaxxon_coin_r_1": 177,
-        "zaxxon_state.zaxxon_coin_r_2": 177,
-        "zaxxon_state.zaxxon_control_w": 364
+        "zaxxon_state.zaxxon_coin_r_2": 177
       }
     },
     "300": {
@@ -121,7 +116,7 @@
       "rounds": 1555,
       "timers": 598,
       "handlerCalls": 6671,
-      "interpreted": 1661,
+      "interpreted": 978,
       "streams": {
         "samples": {
           "updates": 6019,
@@ -143,14 +138,12 @@
         "Z80.set_service_attention_5_0": 1,
         "zaxxon_state.coin_counter_a_w": 1,
         "zaxxon_state.coin_counter_b_w": 1,
-        "zaxxon_state.coin_enable_w": 6,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start": 1,
         "zaxxon_state.video_start_common": 1,
         "zaxxon_state.zaxxon_coin_r_0": 297,
         "zaxxon_state.zaxxon_coin_r_1": 297,
-        "zaxxon_state.zaxxon_coin_r_2": 297,
-        "zaxxon_state.zaxxon_control_w": 677
+        "zaxxon_state.zaxxon_coin_r_2": 297
       }
     },
     "600": {
@@ -160,7 +153,7 @@
       "rounds": 3119,
       "timers": 1198,
       "handlerCalls": 22176,
-      "interpreted": 3785,
+      "interpreted": 1964,
       "streams": {
         "samples": {
           "updates": 12066,
@@ -182,14 +175,12 @@
         "Z80.set_service_attention_5_0": 1,
         "zaxxon_state.coin_counter_a_w": 3,
         "zaxxon_state.coin_counter_b_w": 1,
-        "zaxxon_state.coin_enable_w": 8,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start": 1,
         "zaxxon_state.video_start_common": 1,
         "zaxxon_state.zaxxon_coin_r_0": 625,
         "zaxxon_state.zaxxon_coin_r_1": 625,
-        "zaxxon_state.zaxxon_coin_r_2": 625,
-        "zaxxon_state.zaxxon_control_w": 1813
+        "zaxxon_state.zaxxon_coin_r_2": 625
       }
     },
     "900": {
@@ -199,7 +190,7 @@
       "rounds": 4685,
       "timers": 1798,
       "handlerCalls": 33370,
-      "interpreted": 5885,
+      "interpreted": 2864,
       "streams": {
         "samples": {
           "updates": 18131,
@@ -221,14 +212,12 @@
         "Z80.set_service_attention_5_0": 1,
         "zaxxon_state.coin_counter_a_w": 3,
         "zaxxon_state.coin_counter_b_w": 1,
-        "zaxxon_state.coin_enable_w": 8,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start": 1,
         "zaxxon_state.video_start_common": 1,
         "zaxxon_state.zaxxon_coin_r_0": 925,
         "zaxxon_state.zaxxon_coin_r_1": 925,
-        "zaxxon_state.zaxxon_coin_r_2": 925,
-        "zaxxon_state.zaxxon_control_w": 3013
+        "zaxxon_state.zaxxon_coin_r_2": 925
       }
     },
     "1200": {
@@ -238,7 +227,7 @@
       "rounds": 6271,
       "timers": 2398,
       "handlerCalls": 43769,
-      "interpreted": 7845,
+      "interpreted": 3765,
       "streams": {
         "samples": {
           "updates": 24725,
@@ -261,14 +250,12 @@
         "Z80.set_service_attention_5_0": 1,
         "zaxxon_state.coin_counter_a_w": 3,
         "zaxxon_state.coin_counter_b_w": 1,
-        "zaxxon_state.coin_enable_w": 8,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start": 1,
         "zaxxon_state.video_start_common": 1,
         "zaxxon_state.zaxxon_coin_r_0": 1225,
         "zaxxon_state.zaxxon_coin_r_1": 1225,
-        "zaxxon_state.zaxxon_coin_r_2": 1225,
-        "zaxxon_state.zaxxon_control_w": 4072
+        "zaxxon_state.zaxxon_coin_r_2": 1225
       }
     }
   }
