@@ -27,6 +27,7 @@ import {
   setTitleButtonText, titleButton, toolbarDivider,
 } from './controls.ts';
 import { openRomStore, sampleSetKey, type RomStore, type StoredZip } from './romstore.ts';
+import { CONTRACT_BASE_TIME } from '../ir/host-config.ts';
 import { samplePathMembers, type SamplePath } from './sample-path.ts';
 import { openMemoryStore } from './memorystore.ts';
 import { batteryKey, createMachineMemory, type MachineMemory } from './machine-memory.ts';
@@ -930,6 +931,19 @@ export async function runShell(
   // identity has to tell the two apart.
   const bootBoard = { ...cfg.board, ...(samplePath ? { samplePath } : {}) };
 
+  // ?qa=1 parks the wall-clock timestep and hands frame advancement to
+  // window.mamekit.step(). The presentation path is unchanged — the same
+  // input, board, audio and blit calls run — so the app's own canvas can be
+  // compared against the deterministic goldens in src/games.
+  const qaDrive = new URLSearchParams(location.search).has('qa');
+  // A clock chip reads the host's time, as MAME's does without -rtc. A QA
+  // replay is a contract's run, so it boots at the contract's -rtc, as the
+  // Node harness and MAME's reference do: mslug's BIOS keeps the date in RAM,
+  // and a checkpoint's state otherwise moved with the hour it ran at (#319).
+  // Not part of bootBoard: like the host's clock, it is not the machine's
+  // identity for saves and rooms.
+  const clock = qaDrive ? { baseTime: CONTRACT_BASE_TIME } : {};
+
   // --- machine ----------------------------------------------------------------
   const input = new KeyboardInput(cfg.bindings, cfg.dipDefaults, cfg.ports);
   input.debug = new URLSearchParams(location.search).has('debug');
@@ -997,7 +1011,7 @@ export async function runShell(
     if (battery) batteriesRestored = true;
     return [tag, battery ? { ...image, battery } : image];
   }));
-  const board = createBoard({ ...bootBoard, ...(images ? { images } : {}), game: cfg.game }, regions, input, {
+  const board = createBoard({ ...bootBoard, ...clock, ...(images ? { images } : {}), game: cfg.game }, regions, input, {
     soundWrite: (offset, data, frac, method, left, right) => {
       soundWrites.total++;
       if (offset >= 0 && data !== 0) soundWrites.nonzero++;
@@ -1013,7 +1027,7 @@ export async function runShell(
   // then built on its own, without it, when a room first asks for it.
   let coldMachine = batteriesRestored ? undefined : board.save();
   const coldState = (): MachineState => coldMachine ??=
-    createBoard({ ...bootBoard, game: cfg.game }, regions, input, { soundWrite: () => {} }).save();
+    createBoard({ ...bootBoard, ...clock, game: cfg.game }, regions, input, { soundWrite: () => {} }).save();
 
   // --- memory between sessions (issue #132) ----------------------------------
   // NVRAM and the hiscore.dat table go back into the machine before its first
@@ -1186,12 +1200,6 @@ export async function runShell(
     netplay.join(code);
   });
   if (joinCode) forgetInvite();
-
-  // ?qa=1 parks the wall-clock timestep and hands frame advancement to
-  // window.mamekit.step(). The presentation path is unchanged — the same
-  // input, board, audio and blit calls run — so the app's own canvas can be
-  // compared against the deterministic goldens in src/games.
-  const qaDrive = new URLSearchParams(location.search).has('qa');
 
   /** One emulated frame, without presenting it. False when it could not run. */
   const runFrame = (): boolean => {

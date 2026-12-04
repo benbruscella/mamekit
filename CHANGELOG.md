@@ -30,6 +30,12 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### The browser's contract replay boots at the contract's clock ([#319](https://github.com/benbruscella/mamekit/issues/319))
+
+**For players:** Nothing visible. A machine with a clock chip still reads your computer's date and time, as MAME does.
+
+**Under the hood:** The app's `?qa=1` replay set a board's clock chip from the host's time, while the Node harness and MAME's reference boot every contract at `CONTRACT_BASE_TIME`. Metal Slug's BIOS keeps the date in RAM, so its checkpoints' state sometimes changed with the second the browser run started. The replay now boots at the contract's `-rtc`, which stays out of the machine's identity for saves and rooms. The arcade contract test holds the page's clock at a moment that moved three of Metal Slug's checkpoints, so any read of the host's time fails every run. Pole Position's occasional sound-hash change didn't recur in 131 runs under load; one of those runs died on a V8 internal check in Maglev's background compiler, the fault on this Mac recorded in #190.
+
 ### CI fetches the contracts' ROMs once per run, behind a cache ([#321](https://github.com/benbruscella/mamekit/issues/321))
 
 **For players:** Nothing visible.

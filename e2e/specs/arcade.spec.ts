@@ -15,6 +15,11 @@ for (const contract of selectedContracts()) {
     test.skip(Boolean(known), `known issue #54: ${known}`);
 
     test('plays its accepted contract on the app canvas', async ({ page }) => {
+      // The replay boots at the contract's -rtc, never the host's clock. The
+      // page's clock is held at a moment that moves mslug's BIOS date into
+      // three checkpoints' state, so a replay that reads the host's time fails
+      // every run instead of at some hours of the day (#319).
+      await page.clock.setFixedTime(new Date(2026, 11, 4, 23, 59, 45));
       const faults = await bootGame(page, contract, { qa: true });
 
       const result = await replayContract(page, {

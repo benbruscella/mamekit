@@ -36,8 +36,12 @@ picker from `.data/roms`, with the machine's sample sets from `.data/samples`
 (`MAMEKIT_SAMPLES`) after its ROMs as the Node contract runs with them, and
 replays that machine's accepted input schedule —
 coin, start, joystick, buttons — through window key events. `?qa=1` parks the
-wall-clock timestep so the test owns frame advancement; every other part of
-the page is untouched. It then compares:
+wall-clock timestep so the test owns frame advancement, and boots the board at
+the contracts' `-rtc` (`CONTRACT_BASE_TIME`) rather than the host's clock, as
+the Node harness and MAME's reference do; every other part of the page is
+untouched. The test holds the page's own clock at 2026-12-04 23:59:45, a moment
+that moves Metal Slug's BIOS date into three checkpoints, so a replay that
+reads the host's time fails every run (#319). It then compares:
 
 - assembled region hashes, so the picker built the accepted ROM set;
 - every checkpoint's framebuffer and CPU/device state hash against the golden
