@@ -25,8 +25,9 @@ TypeScript rewrite of MAME. Contributions must preserve these invariants:
    They are not silently approximated to make a catalog entry appear playable.
 6. ROMs are supplied locally for testing. They are never committed, copied
    into `dist`, served, deployed, or stored as CI artifacts. CI downloads the
-   accepted contracts' ROM closure from the public ROM mirror
-   (`npm run fetch:acceptance-roms`) for its real-ROM job.
+   contracts' ROM closure from the public ROM mirror
+   (`npm run fetch:acceptance-roms`) once, keeps it in the repository's
+   Actions cache, and its real-ROM shards restore it from there.
 
 MAME-specific assumptions are expected. It is reasonable for a compiler to
 understand MAME conventions such as `_AUDIO` device types, `mute_w`, address
@@ -854,8 +855,8 @@ A pull request follows `.github/pull_request_template.md` and should state:
 
 CI checks source/compiler specs and clean generation against a pinned MAME
 revision, then fetches the accepted ROM closure from the public mirror
-(`src/games/fetch-acceptance-roms.ts`) and runs every accepted real-ROM
-contract across sixteen shards. CI runs no browser checks, so a green workflow
+(`src/games/fetch-acceptance-roms.ts`) once, behind an Actions cache, and runs
+every accepted real-ROM contract across sixteen shards that restore it. CI runs no browser checks, so a green workflow
 does not replace local browser evidence.
 
 ## 6. SOURCE AND OUTPUT HYGIENE
