@@ -848,7 +848,12 @@ function isStreamRenderer(method: GeneratedDeviceMethod): boolean {
 }
 
 function isBusEntryPoint(method: GeneratedDeviceMethod): boolean {
-  const first = method.parameters.split(',')[0]?.trim() ?? '';
+  // The older handler shape hands the space first, `data_r(address_space
+  // &space, offs_t offset)`: the Taito SJ security interface's, which
+  // Elevator Action's main CPU polls four hundred times a frame.
+  const parameters = method.parameters.split(',').map(parameter => parameter.trim());
+  if (/^address_space\s*&\s*\w+$/.test(parameters[0] ?? '')) parameters.shift();
+  const first = parameters[0] ?? '';
   // MAME's handlers take the address first and call it `offset`, always. The
   // NAME is the discriminator, not the arity: a ColecoVision cartridge's
   // `read(offs_t offset, int _8000, int _a000, int _c000, int _e000)` carries
@@ -856,7 +861,11 @@ function isBusEntryPoint(method: GeneratedDeviceMethod): boolean {
   // fetch, because the game code lives in cartridge ROM. Nor is the type: the
   // SNES PPU's `read(uint32_t offset, uint8_t wrio_bit7)` is every $21xx
   // register access the 65C816 makes.
-  return /^(?:offs_t|u?int(?:8|16|32)_t|u(?:8|16|32)|unsigned|int)\s+offset$/.test(first);
+  if (/^(?:offs_t|u?int(?:8|16|32)_t|u(?:8|16|32)|unsigned|int)\s+offset$/.test(first)) return true;
+  // A write handler a map installs without the address takes the data alone,
+  // and MAME calls it `data`, always: the watchdog's `reset_w(u8 data = 0)`,
+  // which Spy Hunter's main CPU writes three thousand times a frame.
+  return parameters.length === 1 && /^(?:u?int(?:8|16|32|64)_t|u(?:8|16|32|64))\s+data(?:\s*=\s*\w+)?$/.test(first);
 }
 
 /**
@@ -936,6 +945,17 @@ export function supportsMethod(
     visitOperationExpressions(operation, expression => {
       if (expression.kind === 'call' && expression.callee.kind === 'member' &&
           videoFrameworkChainName(expression, definition)) chainReceivers.add(expression.callee.object);
+      // Nor is a host-bound call's: `machine().scheduler().currently_executing()`
+      // is one lookup by its whole name, and `machine().scheduler()` is never a
+      // value of its own. Checked alone it declined ymfm's
+      // ymfm_sync_check_interrupts on every YM chip, five hundred calls a frame
+      // on Mortal Kombat.
+      if (expression.kind === 'call' && expression.callee.kind === 'member') {
+        const linked = linkedMemberCallName(expression);
+        if (linked !== undefined && linked.split('().').length > 2 && (
+          HOST_SERVICE_CALLS.includes(linked) || (definition.links ?? []).some(link => link.call === linked)
+        )) chainReceivers.add(expression.callee.object);
+      }
       // `sizeof(uint16_t)` names a type, which is no value in scope: the
       // emitter's sizeof answers it from the name (buffered_spriteram's
       // `length()`, #246), so the operand is never emitted on its own.
@@ -974,6 +994,10 @@ export function supportsMethod(
           members.has(expression.name) ||
           constants.has(expression.name) ||
           (expression.name.includes('::') && DEFAULT_CONSTANTS[expression.name] !== undefined) ||
+          // Unqualified too, as frameworkConstant emits it: diexec.h's
+          // SUSPEND_REASON_CLOCK kept the 6803's execute_set_input, every
+          // ADPCM interrupt Kung-Fu Master's sound CPU takes, interpreted.
+          DEFAULT_CONSTANTS[expression.name] !== undefined ||
           constants.has(expression.name.split('::').at(-1)!) ||
           compiled.has(expression.name) ||
           callees.has(expression.name) ||
@@ -3065,14 +3089,14 @@ function linkedMemberCallName(
 ): string | undefined {
   if (expression.callee.kind !== 'member') return undefined;
   const object = expression.callee.object;
-  if (
-    object.kind !== 'call' ||
-    object.args.length ||
-    object.callee.kind !== 'identifier'
-  ) {
-    return undefined;
-  }
-  return `${object.callee.name}().${expression.callee.property}`;
+  if (object.kind !== 'call' || object.args.length) return undefined;
+  // `machine().time` or a longer chain of argument-free links,
+  // `machine().scheduler().currently_executing`: the interpreter keys a call
+  // by the whole chain the same way.
+  const receiver = object.callee.kind === 'identifier'
+    ? object.callee.name
+    : linkedMemberCallName(object);
+  return receiver === undefined ? undefined : `${receiver}().${expression.callee.property}`;
 }
 
 /**

@@ -9,7 +9,7 @@
       "rounds": 12,
       "timers": 4,
       "handlerCalls": 0,
-      "interpreted": 236,
+      "interpreted": 228,
       "streams": {
         "ym1": {
           "updates": 3,
@@ -30,7 +30,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -52,7 +51,7 @@
       "rounds": 1077,
       "timers": 300,
       "handlerCalls": 4108,
-      "interpreted": 236,
+      "interpreted": 228,
       "streams": {
         "ym1": {
           "updates": 172,
@@ -73,7 +72,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -95,7 +93,7 @@
       "rounds": 5512,
       "timers": 1506,
       "handlerCalls": 39081,
-      "interpreted": 236,
+      "interpreted": 228,
       "streams": {
         "ym1": {
           "updates": 844,
@@ -116,7 +114,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -138,7 +135,7 @@
       "rounds": 8396,
       "timers": 2409,
       "handlerCalls": 92614,
-      "interpreted": 1017,
+      "interpreted": 839,
       "streams": {
         "ym1": {
           "updates": 10092,
@@ -151,7 +148,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 170,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -161,7 +157,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -183,7 +178,7 @@
       "rounds": 15004,
       "timers": 4520,
       "handlerCalls": 234621,
-      "interpreted": 3128,
+      "interpreted": 2530,
       "streams": {
         "ym1": {
           "updates": 35494,
@@ -196,7 +191,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 590,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -206,7 +200,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -228,7 +221,7 @@
       "rounds": 19940,
       "timers": 6027,
       "handlerCalls": 345043,
-      "interpreted": 5803,
+      "interpreted": 4905,
       "streams": {
         "ym1": {
           "updates": 55504,
@@ -241,7 +234,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 890,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -251,7 +243,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -273,7 +264,7 @@
       "rounds": 29813,
       "timers": 9042,
       "handlerCalls": 550593,
-      "interpreted": 9980,
+      "interpreted": 8482,
       "streams": {
         "ym1": {
           "updates": 93421,
@@ -286,7 +277,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 1490,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -296,7 +286,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -318,7 +307,7 @@
       "rounds": 39525,
       "timers": 12056,
       "handlerCalls": 758199,
-      "interpreted": 14319,
+      "interpreted": 12221,
       "streams": {
         "ym1": {
           "updates": 131500,
@@ -331,7 +320,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 2090,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -341,7 +329,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -363,7 +350,7 @@
       "rounds": 49461,
       "timers": 15071,
       "handlerCalls": 959109,
-      "interpreted": 18582,
+      "interpreted": 15884,
       "streams": {
         "ym1": {
           "updates": 169305,
@@ -376,7 +363,6 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 2690,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -387,7 +373,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_pre_save": 1,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,

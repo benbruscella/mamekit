@@ -35,7 +35,7 @@
       "rounds": 20535,
       "timers": 0,
       "handlerCalls": 1532112,
-      "interpreted": 836,
+      "interpreted": 600,
       "streams": {
         "pokey": {
           "updates": 178,
@@ -49,7 +49,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 236,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 118,
         "missile_state.machine_reset": 1,
@@ -64,7 +63,7 @@
       "rounds": 103883,
       "timers": 0,
       "handlerCalls": 7565857,
-      "interpreted": 4196,
+      "interpreted": 3000,
       "streams": {
         "pokey": {
           "updates": 898,
@@ -78,7 +77,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1196,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 598,
         "missile_state.machine_reset": 1,
@@ -93,7 +91,7 @@
       "rounds": 207660,
       "timers": 1,
       "handlerCalls": 15118773,
-      "interpreted": 8396,
+      "interpreted": 6000,
       "streams": {
         "pokey": {
           "updates": 1798,
@@ -107,7 +105,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 2396,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1198,
         "missile_state.machine_reset": 1,
@@ -122,7 +119,7 @@
       "rounds": 346437,
       "timers": 2,
       "handlerCalls": 25156657,
-      "interpreted": 13996,
+      "interpreted": 10000,
       "streams": {
         "pokey": {
           "updates": 2998,
@@ -136,7 +133,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 3996,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1998,
         "missile_state.machine_reset": 1,
@@ -151,7 +147,7 @@
       "rounds": 449827,
       "timers": 3,
       "handlerCalls": 32799729,
-      "interpreted": 18196,
+      "interpreted": 13000,
       "streams": {
         "pokey": {
           "updates": 8628,
@@ -165,7 +161,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 5196,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 2598,
         "missile_state.machine_reset": 1,
@@ -180,7 +175,7 @@
       "rounds": 553145,
       "timers": 3,
       "handlerCalls": 40428549,
-      "interpreted": 22396,
+      "interpreted": 16000,
       "streams": {
         "pokey": {
           "updates": 33550,
@@ -194,7 +189,6 @@
         "POKEY.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 6396,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 3198,
         "missile_state.machine_reset": 1,

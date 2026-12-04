@@ -9,7 +9,7 @@
       "rounds": 6,
       "timers": 0,
       "handlerCalls": 11520,
-      "interpreted": 302,
+      "interpreted": 297,
       "streams": {
         "2151": {
           "updates": 96,
@@ -27,7 +27,6 @@
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
-        "YM2151.ymfm_sync_check_interrupts": 5,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -50,7 +49,7 @@
       "rounds": 7217,
       "timers": 3693,
       "handlerCalls": 451224,
-      "interpreted": 15054,
+      "interpreted": 10653,
       "streams": {
         "2151": {
           "updates": 16974,
@@ -69,7 +68,6 @@
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
-        "YM2151.ymfm_sync_check_interrupts": 4401,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -94,7 +92,7 @@
       "rounds": 29865,
       "timers": 14873,
       "handlerCalls": 679124,
-      "interpreted": 61978,
+      "interpreted": 44217,
       "streams": {
         "2151": {
           "updates": 66462,
@@ -113,7 +111,6 @@
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
-        "YM2151.ymfm_sync_check_interrupts": 17761,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -138,7 +135,7 @@
       "rounds": 44989,
       "timers": 22326,
       "handlerCalls": 762022,
-      "interpreted": 93141,
+      "interpreted": 66474,
       "streams": {
         "2151": {
           "updates": 99239,
@@ -157,7 +154,6 @@
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
-        "YM2151.ymfm_sync_check_interrupts": 26667,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -182,7 +178,7 @@
       "rounds": 60127,
       "timers": 29779,
       "handlerCalls": 1029973,
-      "interpreted": 124827,
+      "interpreted": 89254,
       "streams": {
         "2151": {
           "updates": 133350,
@@ -201,7 +197,6 @@
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
-        "YM2151.ymfm_sync_check_interrupts": 35573,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -226,7 +221,7 @@
       "rounds": 75268,
       "timers": 37232,
       "handlerCalls": 1114408,
-      "interpreted": 156596,
+      "interpreted": 112117,
       "streams": {
         "2151": {
           "updates": 167842,
@@ -245,7 +240,6 @@
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
-        "YM2151.ymfm_sync_check_interrupts": 44479,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -270,7 +264,7 @@
       "rounds": 90442,
       "timers": 44686,
       "handlerCalls": 1299822,
-      "interpreted": 188880,
+      "interpreted": 135494,
       "streams": {
         "2151": {
           "updates": 203303,
@@ -289,7 +283,6 @@
         "M68000.default_autovectors_map": 1,
         "M68000.device_reset": 1,
         "M68000.device_start": 1,
-        "YM2151.ymfm_sync_check_interrupts": 53386,
         "Z80.device_pre_save": 1,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,

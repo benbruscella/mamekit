@@ -9,7 +9,7 @@
       "rounds": 5,
       "timers": 3,
       "handlerCalls": 0,
-      "interpreted": 225,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 2,
@@ -25,7 +25,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "YM2203.ymfm_sync_check_interrupts": 4,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -46,7 +45,7 @@
       "rounds": 782,
       "timers": 298,
       "handlerCalls": 11925,
-      "interpreted": 458,
+      "interpreted": 397,
       "streams": {
         "ym1": {
           "updates": 2627,
@@ -59,12 +58,10 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 57,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
         "GENERIC_LATCH_8.read": 169,
-        "YM2203.ymfm_sync_check_interrupts": 4,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -86,7 +83,7 @@
       "rounds": 2510,
       "timers": 898,
       "handlerCalls": 35017,
-      "interpreted": 1058,
+      "interpreted": 877,
       "streams": {
         "ym1": {
           "updates": 9979,
@@ -99,12 +96,10 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 177,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
         "GENERIC_LATCH_8.read": 649,
-        "YM2203.ymfm_sync_check_interrupts": 4,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -126,7 +121,7 @@
       "rounds": 4231,
       "timers": 1498,
       "handlerCalls": 62164,
-      "interpreted": 1660,
+      "interpreted": 1359,
       "streams": {
         "ym1": {
           "updates": 17329,
@@ -139,12 +134,10 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 297,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
         "GENERIC_LATCH_8.read": 1129,
-        "YM2203.ymfm_sync_check_interrupts": 4,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -166,7 +159,7 @@
       "rounds": 8492,
       "timers": 2998,
       "handlerCalls": 119829,
-      "interpreted": 3786,
+      "interpreted": 3185,
       "streams": {
         "ym1": {
           "updates": 36051,
@@ -179,12 +172,10 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 597,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
         "GENERIC_LATCH_8.read": 2327,
-        "YM2203.ymfm_sync_check_interrupts": 4,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -206,7 +197,7 @@
       "rounds": 12497,
       "timers": 4498,
       "handlerCalls": 183532,
-      "interpreted": 7639,
+      "interpreted": 6738,
       "streams": {
         "ym1": {
           "updates": 55096,
@@ -219,12 +210,10 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 897,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
         "GENERIC_LATCH_8.read": 3525,
-        "YM2203.ymfm_sync_check_interrupts": 4,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -246,7 +235,7 @@
       "rounds": 16493,
       "timers": 5998,
       "handlerCalls": 244325,
-      "interpreted": 11650,
+      "interpreted": 10449,
       "streams": {
         "ym1": {
           "updates": 74307,
@@ -259,12 +248,10 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 1197,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
         "GENERIC_LATCH_8.read": 4721,
-        "YM2203.ymfm_sync_check_interrupts": 4,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -286,7 +273,7 @@
       "rounds": 23731,
       "timers": 8698,
       "handlerCalls": 355722,
-      "interpreted": 18130,
+      "interpreted": 16389,
       "streams": {
         "ym1": {
           "updates": 107284,
@@ -299,12 +286,10 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 1737,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
         "GENERIC_LATCH_8.read": 6879,
-        "YM2203.ymfm_sync_check_interrupts": 4,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -326,7 +311,7 @@
       "rounds": 24813,
       "timers": 9098,
       "handlerCalls": 372129,
-      "interpreted": 19227,
+      "interpreted": 17406,
       "streams": {
         "ym1": {
           "updates": 112190,
@@ -339,12 +324,10 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 1817,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
         "GENERIC_LATCH_8.read": 7199,
-        "YM2203.ymfm_sync_check_interrupts": 4,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -366,7 +349,7 @@
       "rounds": 25856,
       "timers": 9498,
       "handlerCalls": 388508,
-      "interpreted": 20294,
+      "interpreted": 18393,
       "streams": {
         "ym1": {
           "updates": 116970,
@@ -379,12 +362,10 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 1897,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
         "GENERIC_LATCH_8.read": 7519,
-        "YM2203.ymfm_sync_check_interrupts": 4,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -406,7 +387,7 @@
       "rounds": 27155,
       "timers": 9998,
       "handlerCalls": 409249,
-      "interpreted": 22009,
+      "interpreted": 20008,
       "streams": {
         "ym1": {
           "updates": 123108,
@@ -419,12 +400,10 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 1997,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
         "GENERIC_LATCH_8.read": 7919,
-        "YM2203.ymfm_sync_check_interrupts": 4,
         "Z80.device_pre_save": 2,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,

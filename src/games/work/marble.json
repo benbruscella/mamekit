@@ -9,7 +9,7 @@
       "rounds": 10,
       "timers": 4,
       "handlerCalls": 4642,
-      "interpreted": 4343,
+      "interpreted": 339,
       "streams": {
         "pokey": {
           "updates": 3,
@@ -23,7 +23,6 @@
       "interpretedByName": {
         "ATARI_MOTION_OBJECTS.device_reset": 1,
         "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 4,
-        "GENERIC_LATCH_8.acknowledge_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -47,9 +46,7 @@
         "SLAPSTIC.set_range": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 4001,
         "WATCHDOG_TIMER.set_vblank_count": 1,
-        "YM2151.ymfm_sync_check_interrupts": 2,
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 4,
@@ -73,7 +70,7 @@
       "rounds": 737,
       "timers": 299,
       "handlerCalls": 72579,
-      "interpreted": 54962,
+      "interpreted": 1407,
       "streams": {
         "pokey": {
           "updates": 180,
@@ -87,7 +84,6 @@
       "interpretedByName": {
         "ATARI_MOTION_OBJECTS.device_reset": 1,
         "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 240,
-        "GENERIC_LATCH_8.acknowledge_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -111,10 +107,8 @@
         "SLAPSTIC.set_range": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 53552,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 118,
-        "YM2151.ymfm_sync_check_interrupts": 2,
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 6,
@@ -138,7 +132,7 @@
       "rounds": 17811,
       "timers": 1729,
       "handlerCalls": 107879,
-      "interpreted": 60870,
+      "interpreted": 6378,
       "streams": {
         "pokey": {
           "updates": 900,
@@ -152,7 +146,6 @@
       "interpretedByName": {
         "ATARI_MOTION_OBJECTS.device_reset": 1,
         "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 1202,
-        "GENERIC_LATCH_8.acknowledge_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -177,10 +170,8 @@
         "SLAPSTIC.set_range": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 53794,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 598,
-        "YM2151.ymfm_sync_check_interrupts": 697,
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 64,
@@ -204,7 +195,7 @@
       "rounds": 119847,
       "timers": 4479,
       "handlerCalls": 312829,
-      "interpreted": 81399,
+      "interpreted": 22859,
       "streams": {
         "pokey": {
           "updates": 1800,
@@ -218,7 +209,6 @@
       "interpretedByName": {
         "ATARI_MOTION_OBJECTS.device_reset": 1,
         "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 2402,
-        "GENERIC_LATCH_8.acknowledge_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -244,10 +234,8 @@
         "SLAPSTIC.set_range": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 54094,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1198,
-        "YM2151.ymfm_sync_check_interrupts": 4445,
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 364,
@@ -272,7 +260,7 @@
       "rounds": 202650,
       "timers": 7229,
       "handlerCalls": 507091,
-      "interpreted": 103925,
+      "interpreted": 41335,
       "streams": {
         "pokey": {
           "updates": 2702,
@@ -286,7 +274,6 @@
       "interpretedByName": {
         "ATARI_MOTION_OBJECTS.device_reset": 1,
         "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 3602,
-        "GENERIC_LATCH_8.acknowledge_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -312,10 +299,8 @@
         "SLAPSTIC.set_range": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 54394,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1798,
-        "YM2151.ymfm_sync_check_interrupts": 8195,
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 664,
@@ -340,7 +325,7 @@
       "rounds": 288563,
       "timers": 9979,
       "handlerCalls": 702506,
-      "interpreted": 127768,
+      "interpreted": 61131,
       "streams": {
         "pokey": {
           "updates": 3602,
@@ -354,7 +339,6 @@
       "interpretedByName": {
         "ATARI_MOTION_OBJECTS.device_reset": 1,
         "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 4802,
-        "GENERIC_LATCH_8.acknowledge_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -380,10 +364,8 @@
         "SLAPSTIC.set_range": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 54694,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 2398,
-        "YM2151.ymfm_sync_check_interrupts": 11942,
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 964,
@@ -408,7 +390,7 @@
       "rounds": 382787,
       "timers": 12730,
       "handlerCalls": 913569,
-      "interpreted": 148202,
+      "interpreted": 77517,
       "streams": {
         "pokey": {
           "updates": 4503,
@@ -422,7 +404,6 @@
       "interpretedByName": {
         "ATARI_MOTION_OBJECTS.device_reset": 1,
         "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 6004,
-        "GENERIC_LATCH_8.acknowledge_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -448,10 +429,8 @@
         "SLAPSTIC.set_range": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 54994,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 2998,
-        "YM2151.ymfm_sync_check_interrupts": 15690,
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 1344,
@@ -476,7 +455,7 @@
       "rounds": 467092,
       "timers": 15480,
       "handlerCalls": 1093446,
-      "interpreted": 170844,
+      "interpreted": 96113,
       "streams": {
         "pokey": {
           "updates": 5410,
@@ -490,7 +469,6 @@
       "interpretedByName": {
         "ATARI_MOTION_OBJECTS.device_reset": 1,
         "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 7204,
-        "GENERIC_LATCH_8.acknowledge_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -516,10 +494,8 @@
         "SLAPSTIC.set_range": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 55294,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 3598,
-        "YM2151.ymfm_sync_check_interrupts": 19436,
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 1644,
@@ -544,7 +520,7 @@
       "rounds": 555024,
       "timers": 18230,
       "handlerCalls": 1277261,
-      "interpreted": 194969,
+      "interpreted": 116190,
       "streams": {
         "pokey": {
           "updates": 6310,
@@ -558,7 +534,6 @@
       "interpretedByName": {
         "ATARI_MOTION_OBJECTS.device_reset": 1,
         "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 8404,
-        "GENERIC_LATCH_8.acknowledge_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -584,10 +559,8 @@
         "SLAPSTIC.set_range": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 55594,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 4198,
-        "YM2151.ymfm_sync_check_interrupts": 23184,
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 1944,
@@ -612,7 +585,7 @@
       "rounds": 648426,
       "timers": 20980,
       "handlerCalls": 1461881,
-      "interpreted": 219334,
+      "interpreted": 136507,
       "streams": {
         "pokey": {
           "updates": 7217,
@@ -626,7 +599,6 @@
       "interpretedByName": {
         "ATARI_MOTION_OBJECTS.device_reset": 1,
         "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 9604,
-        "GENERIC_LATCH_8.acknowledge_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -654,10 +626,8 @@
         "SLAPSTIC.set_range": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 55894,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 4798,
-        "YM2151.ymfm_sync_check_interrupts": 26932,
         "atari_motion_objects_device::sprite_parameter.set": 24,
         "atarisy1_state.adc_w": 1,
         "atarisy1_state.bankselect_w": 2244,

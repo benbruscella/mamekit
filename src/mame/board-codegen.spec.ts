@@ -221,10 +221,20 @@ function bothWays(
 // Selection is a property of the IR. A flat handler stays on the interpreter
 // however hot it might be, so nothing gains emitted code by accident.
 {
-  const flat = handler('latch_w', 'uint8_t data', 'm_latch = data;');
+  const flat = handler('set_latch', 'uint8_t value', 'm_latch = value;');
   const emitted = generatedBoardHandlersSource(board([flat]));
   assert.deepEqual(emitted.handlers, []);
   assert.equal(emitted.source, '{}');
+}
+
+// A bus entry point is the exception, by MAME's spelling: a write handler a
+// map installs without the address takes `data` alone, like the watchdog's
+// `reset_w(u8 data = 0)`, and the older shape hands the space first.
+{
+  const latch = handler('latch_w', 'uint8_t data', 'm_latch = data;');
+  const status = handler('status_r', 'address_space &space, offs_t offset', 'return m_latch & offset;');
+  assert.deepEqual(generatedBoardHandlersSource(board([latch, status])).handlers.sort(),
+    ['test_state.latch_w', 'test_state.status_r']);
 }
 
 

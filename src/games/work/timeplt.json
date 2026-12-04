@@ -9,7 +9,7 @@
       "rounds": 467,
       "timers": 0,
       "handlerCalls": 14,
-      "interpreted": 34,
+      "interpreted": 23,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 4,
@@ -46,7 +46,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -54,7 +53,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 5,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -75,7 +73,7 @@
       "rounds": 26761,
       "timers": 118,
       "handlerCalls": 69584,
-      "interpreted": 45825,
+      "interpreted": 20839,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 243,
@@ -112,7 +110,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -120,7 +117,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 24980,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -144,7 +140,7 @@
       "rounds": 137115,
       "timers": 598,
       "handlerCalls": 246198,
-      "interpreted": 133652,
+      "interpreted": 105923,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 1203,
@@ -181,7 +177,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -190,7 +185,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 27723,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -215,7 +209,7 @@
       "rounds": 240992,
       "timers": 1078,
       "handlerCalls": 424966,
-      "interpreted": 218992,
+      "interpreted": 191023,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 2163,
@@ -252,7 +246,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -261,7 +254,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 27963,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -286,7 +278,7 @@
       "rounds": 319136,
       "timers": 1438,
       "handlerCalls": 553219,
-      "interpreted": 273498,
+      "interpreted": 245349,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 3261,
@@ -323,7 +315,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -332,7 +323,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 28143,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -357,7 +347,7 @@
       "rounds": 530037,
       "timers": 2398,
       "handlerCalls": 925969,
-      "interpreted": 411179,
+      "interpreted": 382550,
       "streams": {
         "timeplt_audio:ay1": {
           "updates": 9053,
@@ -394,7 +384,6 @@
       },
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
-        "FILTER_RC.device_start": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -403,7 +392,6 @@
         "LS259.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 28623,
         "Z80.device_pre_save": 2,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,

@@ -9,7 +9,7 @@
       "rounds": 484,
       "timers": 421,
       "handlerCalls": 40,
-      "interpreted": 216,
+      "interpreted": 213,
       "streams": {
         "msm": {
           "updates": 285,
@@ -28,8 +28,6 @@
         "TECMO_SPRITE.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1,
-        "YM3526.ymfm_sync_check_interrupts": 2,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -51,7 +49,7 @@
       "rounds": 40385,
       "timers": 25521,
       "handlerCalls": 57279,
-      "interpreted": 24342,
+      "interpreted": 336,
       "streams": {
         "msm": {
           "updates": 2286,
@@ -70,8 +68,6 @@
         "TECMO_SPRITE.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 23764,
-        "YM3526.ymfm_sync_check_interrupts": 242,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -93,7 +89,7 @@
       "rounds": 120928,
       "timers": 76575,
       "handlerCalls": 166853,
-      "interpreted": 78243,
+      "interpreted": 583,
       "streams": {
         "msm": {
           "updates": 2766,
@@ -112,8 +108,6 @@
         "TECMO_SPRITE.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 76924,
-        "YM3526.ymfm_sync_check_interrupts": 736,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -135,7 +129,7 @@
       "rounds": 202911,
       "timers": 127631,
       "handlerCalls": 189554,
-      "interpreted": 87225,
+      "interpreted": 830,
       "streams": {
         "msm": {
           "updates": 3246,
@@ -154,8 +148,6 @@
         "TECMO_SPRITE.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 85165,
-        "YM3526.ymfm_sync_check_interrupts": 1230,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -177,7 +169,7 @@
       "rounds": 400309,
       "timers": 255269,
       "handlerCalls": 212203,
-      "interpreted": 91315,
+      "interpreted": 3382,
       "streams": {
         "msm": {
           "updates": 4446,
@@ -189,7 +181,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 2,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -198,8 +189,6 @@
         "TECMO_SPRITE.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 85465,
-        "YM3526.ymfm_sync_check_interrupts": 2466,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -221,7 +210,7 @@
       "rounds": 596109,
       "timers": 382906,
       "handlerCalls": 227782,
-      "interpreted": 93726,
+      "interpreted": 4258,
       "streams": {
         "msm": {
           "updates": 5646,
@@ -233,7 +222,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 3,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -242,8 +230,6 @@
         "TECMO_SPRITE.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 85765,
-        "YM3526.ymfm_sync_check_interrupts": 3700,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -265,7 +251,7 @@
       "rounds": 793636,
       "timers": 510544,
       "handlerCalls": 243760,
-      "interpreted": 96245,
+      "interpreted": 5240,
       "streams": {
         "msm": {
           "updates": 6846,
@@ -277,7 +263,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 4,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -286,8 +271,6 @@
         "TECMO_SPRITE.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 86065,
-        "YM3526.ymfm_sync_check_interrupts": 4936,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -309,7 +292,7 @@
       "rounds": 994880,
       "timers": 638181,
       "handlerCalls": 259203,
-      "interpreted": 98936,
+      "interpreted": 6395,
       "streams": {
         "msm": {
           "updates": 8046,
@@ -321,7 +304,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 6,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -330,8 +312,6 @@
         "TECMO_SPRITE.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 86365,
-        "YM3526.ymfm_sync_check_interrupts": 6170,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -353,7 +333,7 @@
       "rounds": 1195529,
       "timers": 765818,
       "handlerCalls": 274369,
-      "interpreted": 102081,
+      "interpreted": 7998,
       "streams": {
         "msm": {
           "updates": 57865,
@@ -365,7 +345,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 12,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -374,8 +353,6 @@
         "TECMO_SPRITE.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 86665,
-        "YM3526.ymfm_sync_check_interrupts": 7406,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
@@ -397,7 +374,7 @@
       "rounds": 1329786,
       "timers": 850910,
       "handlerCalls": 285049,
-      "interpreted": 105012,
+      "interpreted": 9897,
       "streams": {
         "msm": {
           "updates": 74926,
@@ -409,7 +386,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 20,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
@@ -418,8 +394,6 @@
         "TECMO_SPRITE.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 86865,
-        "YM3526.ymfm_sync_check_interrupts": 8230,
         "Z80.device_pre_save": 2,
         "Z80.device_reset": 2,
         "Z80.device_start": 2,

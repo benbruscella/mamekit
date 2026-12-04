@@ -1197,3 +1197,56 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
   assert.equal(pixelMethods.scroll!({ members: { m_scroll: Uint8Array.of(42) }, dereference: () => { throw new Error('a share is read directly'); } }), 42);
 }
 
+
+// Entry points the shape rules alone miss, and what used to decline them
+// (#310): a data-only write handler, the older space-first handler, a
+// framework chain bound by its whole name, and an unqualified diexec.h
+// constant. Each ran interpreted hundreds or thousands of times a frame.
+{
+  const entries = generatedDeviceMethodsSource({
+    ...definition,
+    methods: [
+      {
+        name: 'reset_w',
+        parameters: 'u8 data = 0',
+        source: { file: 'src/devices/test.cpp', line: 20 },
+        program: compileMameHandler('m_total = data;'),
+      },
+      {
+        name: 'status_r',
+        parameters: 'address_space &space, offs_t offset',
+        source: { file: 'src/devices/test.cpp', line: 21 },
+        program: compileMameHandler('machine().scheduler().perfect_quantum(attotime::from_usec(10)); return m_total + offset;'),
+      },
+      {
+        name: 'check_interrupts',
+        parameters: 'int state',
+        source: { file: 'src/devices/test.cpp', line: 22 },
+        program: compileMameHandler('if (machine().scheduler().currently_executing()) m_total = 1; else m_total = 2;'),
+      },
+      {
+        name: 'execute_set_input',
+        parameters: 'int inputnum, int state',
+        source: { file: 'src/devices/test.cpp', line: 23 },
+        program: compileMameHandler('m_budget = SUSPEND_REASON_CLOCK;'),
+      },
+    ],
+  });
+  assert.deepEqual([...entries.methods].sort(), ['check_interrupts', 'execute_set_input', 'reset_w', 'status_r']);
+  const entryMethods = Function(`return ${entries.source}`)() as Record<string, (runtime: unknown, ...args: unknown[]) => unknown>;
+  const quanta: unknown[] = [];
+  const entryRuntime = {
+    members: { m_total: 0, m_budget: 0 },
+    calls: {
+      'machine().scheduler().currently_executing': () => 0,
+      'machine().scheduler().perfect_quantum': (duration: unknown) => { quanta.push(duration); return 0; },
+      'attotime::from_usec': (us: number) => us,
+    },
+  };
+  entryMethods.check_interrupts!(entryRuntime, 1);
+  assert.equal(entryRuntime.members.m_total, 2, 'the chain is called by its whole name');
+  assert.equal(entryMethods.status_r!(entryRuntime, {}, 3), 5);
+  assert.deepEqual(quanta, [10]);
+  entryMethods.execute_set_input!(entryRuntime, 0, 1);
+  assert.equal(entryRuntime.members.m_budget, 0x40);
+}

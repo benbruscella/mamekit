@@ -8,7 +8,7 @@
       "rounds": 11,
       "timers": 9,
       "handlerCalls": 8,
-      "interpreted": 16,
+      "interpreted": 15,
       "streams": {
         "exidy": {
           "updates": 11,
@@ -25,7 +25,6 @@
       },
       "interpretedByName": {
         "EXIDY.device_start": 1,
-        "FILTER_VOLUME.device_start": 1,
         "TTL74181.device_start": 2,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
@@ -48,7 +47,7 @@
       "rounds": 767,
       "timers": 599,
       "handlerCalls": 10,
-      "interpreted": 16,
+      "interpreted": 15,
       "streams": {
         "exidy": {
           "updates": 190,
@@ -65,7 +64,6 @@
       },
       "interpretedByName": {
         "EXIDY.device_start": 1,
-        "FILTER_VOLUME.device_start": 1,
         "TTL74181.device_start": 2,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
@@ -88,7 +86,7 @@
       "rounds": 2305,
       "timers": 1799,
       "handlerCalls": 26,
-      "interpreted": 16,
+      "interpreted": 15,
       "streams": {
         "exidy": {
           "updates": 568,
@@ -105,7 +103,6 @@
       },
       "interpretedByName": {
         "EXIDY.device_start": 1,
-        "FILTER_VOLUME.device_start": 1,
         "TTL74181.device_start": 2,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
@@ -128,7 +125,7 @@
       "rounds": 3845,
       "timers": 2999,
       "handlerCalls": 32,
-      "interpreted": 16,
+      "interpreted": 15,
       "streams": {
         "exidy": {
           "updates": 936,
@@ -145,7 +142,6 @@
       },
       "interpretedByName": {
         "EXIDY.device_start": 1,
-        "FILTER_VOLUME.device_start": 1,
         "TTL74181.device_start": 2,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
@@ -168,7 +164,7 @@
       "rounds": 7692,
       "timers": 5999,
       "handlerCalls": 17271,
-      "interpreted": 56656,
+      "interpreted": 15,
       "streams": {
         "exidy": {
           "updates": 6917,
@@ -185,11 +181,7 @@
       },
       "interpretedByName": {
         "EXIDY.device_start": 1,
-        "FILTER_VOLUME.device_start": 1,
         "TTL74181.device_start": 2,
-        "TTL74181.input_a_w": 18880,
-        "TTL74181.input_b_w": 18880,
-        "TTL74181.select_w": 18880,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -211,7 +203,7 @@
       "rounds": 11536,
       "timers": 8999,
       "handlerCalls": 84046,
-      "interpreted": 57844,
+      "interpreted": 15,
       "streams": {
         "exidy": {
           "updates": 65095,
@@ -228,11 +220,7 @@
       },
       "interpretedByName": {
         "EXIDY.device_start": 1,
-        "FILTER_VOLUME.device_start": 1,
         "TTL74181.device_start": 2,
-        "TTL74181.input_a_w": 19276,
-        "TTL74181.input_b_w": 19276,
-        "TTL74181.select_w": 19276,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -254,7 +242,7 @@
       "rounds": 15383,
       "timers": 11999,
       "handlerCalls": 153683,
-      "interpreted": 180473,
+      "interpreted": 16,
       "streams": {
         "exidy": {
           "updates": 123253,
@@ -271,11 +259,7 @@
       },
       "interpretedByName": {
         "EXIDY.device_start": 1,
-        "FILTER_VOLUME.device_start": 1,
         "TTL74181.device_start": 2,
-        "TTL74181.input_a_w": 60152,
-        "TTL74181.input_b_w": 60152,
-        "TTL74181.select_w": 60152,
         "Z80.device_pre_save": 1,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,

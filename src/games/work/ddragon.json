@@ -10,7 +10,7 @@
       "rounds": 2043,
       "timers": 1097,
       "handlerCalls": 129,
-      "interpreted": 590,
+      "interpreted": 559,
       "streams": {
         "adpcm1": {
           "updates": 4,
@@ -49,7 +49,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2151.ymfm_sync_check_interrupts": 31,
         "ddragon_state.ddragon_adpcm_int_0": 135,
         "ddragon_state.ddragon_adpcm_int_1": 135,
         "ddragon_state.machine_reset": 1,
@@ -69,7 +68,7 @@
       "rounds": 124789,
       "timers": 66315,
       "handlerCalls": 26030,
-      "interpreted": 19726,
+      "interpreted": 17641,
       "streams": {
         "adpcm1": {
           "updates": 240,
@@ -105,11 +104,9 @@
         "HD63701Y0.m6800_cpu_device::device_start": 1,
         "HD63701Y0.m6801_cpu_device::device_reset": 4,
         "HD63701Y0.m6801_cpu_device::device_start": 1,
-        "HD63701Y0.m6801_cpu_device::execute_set_input": 2,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2151.ymfm_sync_check_interrupts": 2083,
         "ddragon_state.ddragon_adpcm_int_0": 8159,
         "ddragon_state.ddragon_adpcm_int_1": 8159,
         "ddragon_state.machine_reset": 1,
@@ -129,7 +126,7 @@
       "rounds": 375598,
       "timers": 198961,
       "handlerCalls": 608835,
-      "interpreted": 58626,
+      "interpreted": 52367,
       "streams": {
         "adpcm1": {
           "updates": 720,
@@ -165,11 +162,9 @@
         "HD63701Y0.m6800_cpu_device::device_start": 1,
         "HD63701Y0.m6801_cpu_device::device_reset": 4,
         "HD63701Y0.m6801_cpu_device::device_start": 1,
-        "HD63701Y0.m6801_cpu_device::execute_set_input": 4,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2151.ymfm_sync_check_interrupts": 6255,
         "ddragon_state.ddragon_adpcm_int_0": 24479,
         "ddragon_state.ddragon_adpcm_int_1": 24479,
         "ddragon_state.machine_reset": 1,
@@ -189,7 +184,7 @@
       "rounds": 628199,
       "timers": 331607,
       "handlerCalls": 1217729,
-      "interpreted": 97763,
+      "interpreted": 87332,
       "streams": {
         "adpcm1": {
           "updates": 1200,
@@ -226,11 +221,9 @@
         "HD63701Y0.m6800_cpu_device::device_start": 1,
         "HD63701Y0.m6801_cpu_device::device_reset": 4,
         "HD63701Y0.m6801_cpu_device::device_start": 1,
-        "HD63701Y0.m6801_cpu_device::execute_set_input": 4,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2151.ymfm_sync_check_interrupts": 10427,
         "ddragon_state.ddragon_adpcm_int_0": 40799,
         "ddragon_state.ddragon_adpcm_int_1": 40799,
         "ddragon_state.machine_reset": 1,
@@ -250,7 +243,7 @@
       "rounds": 1267486,
       "timers": 663223,
       "handlerCalls": 1488608,
-      "interpreted": 195371,
+      "interpreted": 174247,
       "streams": {
         "adpcm1": {
           "updates": 10576,
@@ -287,11 +280,9 @@
         "HD63701Y0.m6800_cpu_device::device_start": 1,
         "HD63701Y0.m6801_cpu_device::device_reset": 4,
         "HD63701Y0.m6801_cpu_device::device_start": 1,
-        "HD63701Y0.m6801_cpu_device::execute_set_input": 265,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2151.ymfm_sync_check_interrupts": 20859,
         "ddragon_state.ddragon_adpcm_int_0": 81599,
         "ddragon_state.ddragon_adpcm_int_1": 81599,
         "ddragon_state.ddragon_adpcm_w": 15,
@@ -312,7 +303,7 @@
       "rounds": 1908621,
       "timers": 994839,
       "handlerCalls": 1634070,
-      "interpreted": 293089,
+      "interpreted": 261106,
       "streams": {
         "adpcm1": {
           "updates": 56007,
@@ -349,11 +340,9 @@
         "HD63701Y0.m6800_cpu_device::device_start": 1,
         "HD63701Y0.m6801_cpu_device::device_reset": 4,
         "HD63701Y0.m6801_cpu_device::device_start": 1,
-        "HD63701Y0.m6801_cpu_device::execute_set_input": 692,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2151.ymfm_sync_check_interrupts": 31291,
         "ddragon_state.ddragon_adpcm_int_0": 122399,
         "ddragon_state.ddragon_adpcm_int_1": 122399,
         "ddragon_state.ddragon_adpcm_w": 48,
@@ -374,7 +363,7 @@
       "rounds": 2568684,
       "timers": 1326455,
       "handlerCalls": 1827858,
-      "interpreted": 392136,
+      "interpreted": 349121,
       "streams": {
         "adpcm1": {
           "updates": 93029,
@@ -412,12 +401,10 @@
         "HD63701Y0.m6800_cpu_device::device_start": 1,
         "HD63701Y0.m6801_cpu_device::device_reset": 4,
         "HD63701Y0.m6801_cpu_device::device_start": 1,
-        "HD63701Y0.m6801_cpu_device::execute_set_input": 1292,
         "MC6809.device_pre_save": 1,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2151.ymfm_sync_check_interrupts": 41723,
         "ddragon_state.ddragon_adpcm_int_0": 163199,
         "ddragon_state.ddragon_adpcm_int_1": 163199,
         "ddragon_state.ddragon_adpcm_w": 62,

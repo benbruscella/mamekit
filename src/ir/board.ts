@@ -428,6 +428,15 @@ export const HOST_SERVICE_CALLS: readonly string[] = [
   'machine().side_effects_disabled',
   // running_machine::phase(): RESET while the board resets, RUNNING after.
   'machine().phase',
+  // A device method runs in its caller's time, so a synchronize it posts
+  // runs at once and both branches MAME picks between on this answer do the
+  // same thing (generated-device binds it). ymfm asks it on every status
+  // change: `ymfm_sync_check_interrupts`.
+  'machine().scheduler().currently_executing',
+  // The interleave a device asks for itself, bound for every device: the
+  // Taito SJ security interface's ten microseconds on each status poll.
+  'machine().scheduler().perfect_quantum',
+  'machine().scheduler().add_quantum',
   // The scheduler's clock. Hardware that measures an interval differences two
   // readings of it, and a chip that does so on every register access -- the
   // Game Boy PPU brings its whole state machine up to date that way -- left

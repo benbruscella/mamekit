@@ -8,7 +8,7 @@
       "rounds": 19967,
       "timers": 0,
       "handlerCalls": 39310,
-      "interpreted": 1951,
+      "interpreted": 1945,
       "streams": {
         "u18": {
           "updates": 5,
@@ -21,19 +21,15 @@
         "INPUT_MERGER_ANY_HIGH.device_start": 2,
         "M6510.device_reset": 1,
         "M6510.device_start": 1,
-        "M6510.dir_w": 1,
         "M6510.init": 1,
         "M6510.init_port": 1,
         "M6510.m6502_device::device_reset": 1,
-        "M6510.port_w": 1,
         "M6510.set_pulls": 1,
-        "M6510.update_port": 3,
         "MOS6569.device_start": 1,
         "PLS100.jed_get_fuse": 1928,
         "QUICKLOAD.device_start": 1,
         "VCS_CONTROL_PORT.device_start": 2,
         "VCS_JOYSTICK.device_start": 2,
-        "VCS_JOYSTICK.vcs_joy_w": 1,
         "c64_state.machine_start": 1
       }
     },
@@ -44,7 +40,7 @@
       "rounds": 5990397,
       "timers": 598,
       "handlerCalls": 12231594,
-      "interpreted": 46808,
+      "interpreted": 1945,
       "streams": {
         "u18": {
           "updates": 1201,
@@ -57,19 +53,15 @@
         "INPUT_MERGER_ANY_HIGH.device_start": 2,
         "M6510.device_reset": 1,
         "M6510.device_start": 1,
-        "M6510.dir_w": 2,
         "M6510.init": 1,
         "M6510.init_port": 1,
         "M6510.m6502_device::device_reset": 1,
-        "M6510.port_w": 22428,
         "M6510.set_pulls": 1,
-        "M6510.update_port": 22431,
         "MOS6569.device_start": 1,
         "PLS100.jed_get_fuse": 1928,
         "QUICKLOAD.device_start": 1,
         "VCS_CONTROL_PORT.device_start": 2,
         "VCS_JOYSTICK.device_start": 2,
-        "VCS_JOYSTICK.vcs_joy_w": 2,
         "c64_state.machine_start": 1
       }
     },
@@ -80,7 +72,7 @@
       "rounds": 17971192,
       "timers": 1794,
       "handlerCalls": 37018784,
-      "interpreted": 106549,
+      "interpreted": 1945,
       "streams": {
         "u18": {
           "updates": 3623,
@@ -93,19 +85,15 @@
         "INPUT_MERGER_ANY_HIGH.device_start": 2,
         "M6510.device_reset": 1,
         "M6510.device_start": 1,
-        "M6510.dir_w": 4,
         "M6510.init": 1,
         "M6510.init_port": 1,
         "M6510.m6502_device::device_reset": 1,
-        "M6510.port_w": 52295,
         "M6510.set_pulls": 1,
-        "M6510.update_port": 52300,
         "MOS6569.device_start": 1,
         "PLS100.jed_get_fuse": 1928,
         "QUICKLOAD.device_start": 1,
         "VCS_CONTROL_PORT.device_start": 2,
         "VCS_JOYSTICK.device_start": 2,
-        "VCS_JOYSTICK.vcs_joy_w": 5,
         "c64_state.machine_start": 1
       }
     },
@@ -116,7 +104,7 @@
       "rounds": 23961589,
       "timers": 2394,
       "handlerCalls": 49470800,
-      "interpreted": 106671,
+      "interpreted": 1945,
       "streams": {
         "u18": {
           "updates": 4998,
@@ -129,19 +117,15 @@
         "INPUT_MERGER_ANY_HIGH.device_start": 2,
         "M6510.device_reset": 1,
         "M6510.device_start": 1,
-        "M6510.dir_w": 4,
         "M6510.init": 1,
         "M6510.init_port": 1,
         "M6510.m6502_device::device_reset": 1,
-        "M6510.port_w": 52296,
         "M6510.set_pulls": 1,
-        "M6510.update_port": 52301,
         "MOS6569.device_start": 1,
         "PLS100.jed_get_fuse": 1928,
         "QUICKLOAD.device_start": 1,
         "VCS_CONTROL_PORT.device_start": 2,
         "VCS_JOYSTICK.device_start": 2,
-        "VCS_JOYSTICK.vcs_joy_w": 125,
         "c64_state.machine_start": 1
       }
     },
@@ -152,7 +136,7 @@
       "rounds": 35942384,
       "timers": 3590,
       "handlerCalls": 74342200,
-      "interpreted": 106671,
+      "interpreted": 1945,
       "streams": {
         "u18": {
           "updates": 7542,
@@ -165,19 +149,15 @@
         "INPUT_MERGER_ANY_HIGH.device_start": 2,
         "M6510.device_reset": 1,
         "M6510.device_start": 1,
-        "M6510.dir_w": 4,
         "M6510.init": 1,
         "M6510.init_port": 1,
         "M6510.m6502_device::device_reset": 1,
-        "M6510.port_w": 52296,
         "M6510.set_pulls": 1,
-        "M6510.update_port": 52301,
         "MOS6569.device_start": 1,
         "PLS100.jed_get_fuse": 1928,
         "QUICKLOAD.device_start": 1,
         "VCS_CONTROL_PORT.device_start": 2,
         "VCS_JOYSTICK.device_start": 2,
-        "VCS_JOYSTICK.vcs_joy_w": 125,
         "c64_state.machine_start": 1
       }
     }

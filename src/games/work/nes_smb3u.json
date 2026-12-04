@@ -55,7 +55,7 @@
       "rounds": 62856,
       "timers": 31565,
       "handlerCalls": 1490623,
-      "interpreted": 6867,
+      "interpreted": 4907,
       "streams": {
         "maincpu:nesapu": {
           "updates": 542,
@@ -77,9 +77,6 @@
         "NES_CONTROL_PORT.read_bit34": 1568,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 1568,
-        "NES_JOYPAD.set_latch": 392,
-        "NES_JOYPAD.write": 784,
-        "NES_JOYPAD.write_strobe": 784,
         "NES_TXROM.chr8": 1,
         "NES_TXROM.common_start": 1,
         "NES_TXROM.device_start": 1,
@@ -110,7 +107,7 @@
       "rounds": 314529,
       "timers": 158045,
       "handlerCalls": 7311691,
-      "interpreted": 40227,
+      "interpreted": 28667,
       "streams": {
         "maincpu:nesapu": {
           "updates": 2942,
@@ -132,9 +129,6 @@
         "NES_CONTROL_PORT.read_bit34": 9248,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 9248,
-        "NES_JOYPAD.set_latch": 2312,
-        "NES_JOYPAD.write": 4624,
-        "NES_JOYPAD.write_strobe": 4624,
         "NES_TXROM.chr8": 1,
         "NES_TXROM.common_start": 1,
         "NES_TXROM.device_start": 1,
@@ -165,7 +159,7 @@
       "rounds": 629131,
       "timers": 316133,
       "handlerCalls": 14652813,
-      "interpreted": 80283,
+      "interpreted": 57203,
       "streams": {
         "maincpu:nesapu": {
           "updates": 6767,
@@ -187,9 +181,6 @@
         "NES_CONTROL_PORT.read_bit34": 18464,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 18464,
-        "NES_JOYPAD.set_latch": 4616,
-        "NES_JOYPAD.write": 9232,
-        "NES_JOYPAD.write_strobe": 9232,
         "NES_TXROM.chr8": 1,
         "NES_TXROM.common_start": 1,
         "NES_TXROM.device_start": 1,
@@ -220,7 +211,7 @@
       "rounds": 943662,
       "timers": 474233,
       "handlerCalls": 21930576,
-      "interpreted": 121983,
+      "interpreted": 86903,
       "streams": {
         "maincpu:nesapu": {
           "updates": 12006,
@@ -242,9 +233,6 @@
         "NES_CONTROL_PORT.read_bit34": 28064,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 28064,
-        "NES_JOYPAD.set_latch": 7016,
-        "NES_JOYPAD.write": 14032,
-        "NES_JOYPAD.write_strobe": 14032,
         "NES_TXROM.chr8": 1,
         "NES_TXROM.common_start": 1,
         "NES_TXROM.device_start": 1,
@@ -275,7 +263,7 @@
       "rounds": 1258189,
       "timers": 632333,
       "handlerCalls": 29263686,
-      "interpreted": 163683,
+      "interpreted": 116603,
       "streams": {
         "maincpu:nesapu": {
           "updates": 17307,
@@ -297,9 +285,6 @@
         "NES_CONTROL_PORT.read_bit34": 37664,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 37664,
-        "NES_JOYPAD.set_latch": 9416,
-        "NES_JOYPAD.write": 18832,
-        "NES_JOYPAD.write_strobe": 18832,
         "NES_TXROM.chr8": 1,
         "NES_TXROM.common_start": 1,
         "NES_TXROM.device_start": 1,
@@ -330,7 +315,7 @@
       "rounds": 1572726,
       "timers": 790433,
       "handlerCalls": 36597424,
-      "interpreted": 205383,
+      "interpreted": 146303,
       "streams": {
         "maincpu:nesapu": {
           "updates": 22562,
@@ -352,9 +337,6 @@
         "NES_CONTROL_PORT.read_bit34": 47264,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 47264,
-        "NES_JOYPAD.set_latch": 11816,
-        "NES_JOYPAD.write": 23632,
-        "NES_JOYPAD.write_strobe": 23632,
         "NES_TXROM.chr8": 1,
         "NES_TXROM.common_start": 1,
         "NES_TXROM.device_start": 1,

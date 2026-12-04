@@ -57,7 +57,7 @@
       "rounds": 4045,
       "timers": 3561,
       "handlerCalls": 127497,
-      "interpreted": 285,
+      "interpreted": 226,
       "streams": {
         "knocker_sam": {
           "updates": 195,
@@ -87,7 +87,6 @@
         "SAMPLES.set_samples_names": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 59,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 118,
         "gottlieb_sound_r1_device.device_start": 1,
@@ -108,7 +107,7 @@
       "rounds": 12030,
       "timers": 10650,
       "handlerCalls": 380410,
-      "interpreted": 774,
+      "interpreted": 595,
       "streams": {
         "knocker_sam": {
           "updates": 588,
@@ -138,7 +137,6 @@
         "SAMPLES.set_samples_names": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 179,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 358,
         "gottlieb_sound_r1_device.device_start": 1,
@@ -159,7 +157,7 @@
       "rounds": 19973,
       "timers": 17720,
       "handlerCalls": 633212,
-      "interpreted": 1254,
+      "interpreted": 955,
       "streams": {
         "knocker_sam": {
           "updates": 983,
@@ -189,7 +187,6 @@
         "SAMPLES.set_samples_names": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 299,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 598,
         "gottlieb_sound_r1_device.device_start": 1,
@@ -210,7 +207,7 @@
       "rounds": 39847,
       "timers": 35396,
       "handlerCalls": 1538780,
-      "interpreted": 2497,
+      "interpreted": 1898,
       "streams": {
         "knocker_sam": {
           "updates": 1963,
@@ -240,7 +237,6 @@
         "SAMPLES.set_samples_names": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 599,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1198,
         "gottlieb_sound_r1_device.device_start": 1,
@@ -264,7 +260,7 @@
       "rounds": 59707,
       "timers": 53073,
       "handlerCalls": 2164195,
-      "interpreted": 3728,
+      "interpreted": 2829,
       "streams": {
         "knocker_sam": {
           "updates": 2948,
@@ -294,7 +290,6 @@
         "SAMPLES.set_samples_names": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 899,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1798,
         "gottlieb_sound_r1_device.device_start": 1,
@@ -318,7 +313,7 @@
       "rounds": 79664,
       "timers": 70747,
       "handlerCalls": 2828749,
-      "interpreted": 5018,
+      "interpreted": 3819,
       "streams": {
         "knocker_sam": {
           "updates": 3929,
@@ -348,7 +343,6 @@
         "SAMPLES.set_samples_names": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1199,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 2398,
         "gottlieb_sound_r1_device.device_start": 1,

@@ -9,7 +9,7 @@
       "rounds": 324,
       "timers": 196,
       "handlerCalls": 209,
-      "interpreted": 1940,
+      "interpreted": 1807,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 6,
@@ -32,7 +32,6 @@
         "AY8910.ay8910_statesave": 2,
         "M6803.device_reset": 1,
         "M6803.device_start": 1,
-        "M6803.execute_set_input": 133,
         "M6803.m6800_cpu_device::device_reset": 1,
         "M6803.m6800_cpu_device::device_start": 1,
         "M6803.m6801_io": 1,
@@ -79,7 +78,7 @@
       "rounds": 42581,
       "timers": 25603,
       "handlerCalls": 32288,
-      "interpreted": 186252,
+      "interpreted": 169339,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 482,
@@ -102,7 +101,6 @@
         "AY8910.ay8910_statesave": 2,
         "M6803.device_reset": 1,
         "M6803.device_start": 1,
-        "M6803.execute_set_input": 16913,
         "M6803.m6800_cpu_device::device_reset": 1,
         "M6803.m6800_cpu_device::device_start": 1,
         "M6803.m6801_io": 1,
@@ -151,7 +149,7 @@
       "rounds": 106209,
       "timers": 64033,
       "handlerCalls": 68920,
-      "interpreted": 430014,
+      "interpreted": 387721,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 1202,
@@ -174,7 +172,6 @@
         "AY8910.ay8910_statesave": 2,
         "M6803.device_reset": 1,
         "M6803.device_start": 1,
-        "M6803.execute_set_input": 42293,
         "M6803.m6800_cpu_device::device_reset": 1,
         "M6803.m6800_cpu_device::device_start": 1,
         "M6803.m6801_io": 1,
@@ -223,7 +220,7 @@
       "rounds": 211889,
       "timers": 128083,
       "handlerCalls": 124610,
-      "interpreted": 838185,
+      "interpreted": 753592,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 2402,
@@ -246,7 +243,6 @@
         "AY8910.ay8910_statesave": 2,
         "M6803.device_reset": 1,
         "M6803.device_start": 1,
-        "M6803.execute_set_input": 84593,
         "M6803.m6800_cpu_device::device_reset": 1,
         "M6803.m6800_cpu_device::device_start": 1,
         "M6803.m6801_io": 1,
@@ -295,7 +291,7 @@
       "rounds": 319981,
       "timers": 192133,
       "handlerCalls": 196738,
-      "interpreted": 1243307,
+      "interpreted": 1116406,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 3614,
@@ -318,7 +314,6 @@
         "AY8910.ay8910_statesave": 2,
         "M6803.device_reset": 1,
         "M6803.device_start": 1,
-        "M6803.execute_set_input": 126901,
         "M6803.m6800_cpu_device::device_reset": 1,
         "M6803.m6800_cpu_device::device_start": 1,
         "M6803.m6801_io": 1,
@@ -367,7 +362,7 @@
       "rounds": 427694,
       "timers": 256183,
       "handlerCalls": 243662,
-      "interpreted": 1656446,
+      "interpreted": 1487233,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 6395,
@@ -390,7 +385,6 @@
         "AY8910.ay8910_statesave": 2,
         "M6803.device_reset": 1,
         "M6803.device_start": 1,
-        "M6803.execute_set_input": 169213,
         "M6803.m6800_cpu_device::device_reset": 1,
         "M6803.m6800_cpu_device::device_start": 1,
         "M6803.m6801_io": 1,
@@ -439,7 +433,7 @@
       "rounds": 534500,
       "timers": 320233,
       "handlerCalls": 293561,
-      "interpreted": 2062196,
+      "interpreted": 1850681,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 7605,
@@ -462,7 +456,6 @@
         "AY8910.ay8910_statesave": 2,
         "M6803.device_reset": 1,
         "M6803.device_start": 1,
-        "M6803.execute_set_input": 211515,
         "M6803.m6800_cpu_device::device_reset": 1,
         "M6803.m6800_cpu_device::device_start": 1,
         "M6803.m6801_io": 1,
@@ -511,7 +504,7 @@
       "rounds": 641474,
       "timers": 384283,
       "handlerCalls": 344252,
-      "interpreted": 2467676,
+      "interpreted": 2213855,
       "streams": {
         "irem_audio:ay_45l": {
           "updates": 8805,
@@ -534,7 +527,6 @@
         "AY8910.ay8910_statesave": 2,
         "M6803.device_reset": 1,
         "M6803.device_start": 1,
-        "M6803.execute_set_input": 253821,
         "M6803.m6800_cpu_device::device_reset": 1,
         "M6803.m6800_cpu_device::device_start": 1,
         "M6803.m6801_io": 1,

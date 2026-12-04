@@ -9,7 +9,7 @@
       "rounds": 412,
       "timers": 242,
       "handlerCalls": 7760,
-      "interpreted": 8007,
+      "interpreted": 311,
       "streams": {
         "ymsnd": {
           "updates": 71,
@@ -17,7 +17,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -40,8 +39,6 @@
         "UPD4990A.set_current_time": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 7689,
-        "YM2610.ymfm_sync_check_interrupts": 6,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -82,7 +79,7 @@
       "rounds": 137212,
       "timers": 86900,
       "handlerCalls": 2064784,
-      "interpreted": 2363754,
+      "interpreted": 730106,
       "streams": {
         "ymsnd": {
           "updates": 6263,
@@ -90,8 +87,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 1,
-        "GENERIC_LATCH_8.clear_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -109,16 +104,12 @@
         "NEOGEO_SPRITE_OPTIMZIED.optimize_sprite_data": 2,
         "NEOGEO_SPRITE_OPTIMZIED.set_fixed_regions": 1,
         "NEOGEO_SPRITE_OPTIMZIED.set_sprite_region": 1,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_data": 242415,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_offset": 242514,
         "NEOGEO_SPRITE_OPTIMZIED.start_auto_animation_timer": 1,
         "NEOGEO_SPRITE_OPTIMZIED.start_sprite_line_timer": 1,
         "UPD4990A.device_start": 1,
         "UPD4990A.set_current_time": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1147966,
-        "YM2610.ymfm_sync_check_interrupts": 751,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -162,7 +153,7 @@
       "rounds": 561653,
       "timers": 330649,
       "handlerCalls": 2492087,
-      "interpreted": 2996669,
+      "interpreted": 742274,
       "streams": {
         "ymsnd": {
           "updates": 18599,
@@ -170,8 +161,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 1,
-        "GENERIC_LATCH_8.clear_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -189,16 +178,12 @@
         "NEOGEO_SPRITE_OPTIMZIED.optimize_sprite_data": 2,
         "NEOGEO_SPRITE_OPTIMZIED.set_fixed_regions": 1,
         "NEOGEO_SPRITE_OPTIMZIED.set_sprite_region": 1,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_data": 473832,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_offset": 626449,
         "NEOGEO_SPRITE_OPTIMZIED.start_auto_animation_timer": 1,
         "NEOGEO_SPRITE_OPTIMZIED.start_sprite_line_timer": 1,
         "UPD4990A.device_start": 1,
         "UPD4990A.set_current_time": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1149979,
-        "YM2610.ymfm_sync_check_interrupts": 4133,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -242,7 +227,7 @@
       "rounds": 775032,
       "timers": 452523,
       "handlerCalls": 2942783,
-      "interpreted": 3652663,
+      "interpreted": 748590,
       "streams": {
         "ymsnd": {
           "updates": 25334,
@@ -250,8 +235,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 1,
-        "GENERIC_LATCH_8.clear_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -269,16 +252,12 @@
         "NEOGEO_SPRITE_OPTIMZIED.optimize_sprite_data": 2,
         "NEOGEO_SPRITE_OPTIMZIED.set_fixed_regions": 1,
         "NEOGEO_SPRITE_OPTIMZIED.set_sprite_region": 1,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_data": 700537,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_offset": 1046148,
         "NEOGEO_SPRITE_OPTIMZIED.start_auto_animation_timer": 1,
         "NEOGEO_SPRITE_OPTIMZIED.start_sprite_line_timer": 1,
         "UPD4990A.device_start": 1,
         "UPD4990A.set_current_time": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1151561,
-        "YM2610.ymfm_sync_check_interrupts": 5825,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -322,7 +301,7 @@
       "rounds": 1200320,
       "timers": 696271,
       "handlerCalls": 3222168,
-      "interpreted": 4021335,
+      "interpreted": 760489,
       "streams": {
         "ymsnd": {
           "updates": 41752,
@@ -330,8 +309,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 1,
-        "GENERIC_LATCH_8.clear_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -349,16 +326,12 @@
         "NEOGEO_SPRITE_OPTIMZIED.optimize_sprite_data": 2,
         "NEOGEO_SPRITE_OPTIMZIED.set_fixed_regions": 1,
         "NEOGEO_SPRITE_OPTIMZIED.set_sprite_region": 1,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_data": 817934,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_offset": 1281542,
         "NEOGEO_SPRITE_OPTIMZIED.start_auto_animation_timer": 1,
         "NEOGEO_SPRITE_OPTIMZIED.start_sprite_line_timer": 1,
         "UPD4990A.device_start": 1,
         "UPD4990A.set_current_time": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1152161,
-        "YM2610.ymfm_sync_check_interrupts": 9207,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -402,7 +375,7 @@
       "rounds": 1625577,
       "timers": 940020,
       "handlerCalls": 3495789,
-      "interpreted": 4381345,
+      "interpreted": 772387,
       "streams": {
         "ymsnd": {
           "updates": 58090,
@@ -410,8 +383,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 1,
-        "GENERIC_LATCH_8.clear_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -429,16 +400,12 @@
         "NEOGEO_SPRITE_OPTIMZIED.optimize_sprite_data": 2,
         "NEOGEO_SPRITE_OPTIMZIED.set_fixed_regions": 1,
         "NEOGEO_SPRITE_OPTIMZIED.set_sprite_region": 1,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_data": 932444,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_offset": 1511162,
         "NEOGEO_SPRITE_OPTIMZIED.start_auto_animation_timer": 1,
         "NEOGEO_SPRITE_OPTIMZIED.start_sprite_line_timer": 1,
         "UPD4990A.device_start": 1,
         "UPD4990A.set_current_time": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1152761,
-        "YM2610.ymfm_sync_check_interrupts": 12589,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -482,7 +449,7 @@
       "rounds": 1910310,
       "timers": 1102519,
       "handlerCalls": 3676773,
-      "interpreted": 4586599,
+      "interpreted": 781202,
       "streams": {
         "ymsnd": {
           "updates": 74272,
@@ -490,8 +457,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 1,
-        "GENERIC_LATCH_8.clear_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -509,16 +474,12 @@
         "NEOGEO_SPRITE_OPTIMZIED.optimize_sprite_data": 2,
         "NEOGEO_SPRITE_OPTIMZIED.set_fixed_regions": 1,
         "NEOGEO_SPRITE_OPTIMZIED.set_sprite_region": 1,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_data": 997757,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_offset": 1639632,
         "NEOGEO_SPRITE_OPTIMZIED.start_auto_animation_timer": 1,
         "NEOGEO_SPRITE_OPTIMZIED.start_sprite_line_timer": 1,
         "UPD4990A.device_start": 1,
         "UPD4990A.set_current_time": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1153161,
-        "YM2610.ymfm_sync_check_interrupts": 14845,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -562,7 +523,7 @@
       "rounds": 2053912,
       "timers": 1183768,
       "handlerCalls": 3730681,
-      "interpreted": 4641522,
+      "interpreted": 786158,
       "streams": {
         "ymsnd": {
           "updates": 84234,
@@ -570,8 +531,6 @@
         }
       },
       "interpretedByName": {
-        "GENERIC_LATCH_8.acknowledge_w": 1,
-        "GENERIC_LATCH_8.clear_w": 1,
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
@@ -589,16 +548,12 @@
         "NEOGEO_SPRITE_OPTIMZIED.optimize_sprite_data": 2,
         "NEOGEO_SPRITE_OPTIMZIED.set_fixed_regions": 1,
         "NEOGEO_SPRITE_OPTIMZIED.set_sprite_region": 1,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_data": 1013904,
-        "NEOGEO_SPRITE_OPTIMZIED.set_videoram_offset": 1672126,
         "NEOGEO_SPRITE_OPTIMZIED.start_auto_animation_timer": 1,
         "NEOGEO_SPRITE_OPTIMZIED.start_sprite_line_timer": 1,
         "UPD4990A.device_start": 1,
         "UPD4990A.set_current_time": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1153361,
-        "YM2610.ymfm_sync_check_interrupts": 15971,
         "Z80.device_pre_save": 1,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,

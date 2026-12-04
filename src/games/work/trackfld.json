@@ -9,7 +9,7 @@
       "rounds": 4,
       "timers": 1,
       "handlerCalls": 1506,
-      "interpreted": 1377,
+      "interpreted": 23,
       "streams": {
         "dac": {
           "updates": 1,
@@ -35,7 +35,6 @@
         "VLM5030.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 1354,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -55,7 +54,7 @@
       "rounds": 582,
       "timers": 127,
       "handlerCalls": 99397,
-      "interpreted": 5452,
+      "interpreted": 23,
       "streams": {
         "dac": {
           "updates": 96,
@@ -85,7 +84,6 @@
         "VLM5030.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 5429,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -105,7 +103,7 @@
       "rounds": 1822,
       "timers": 367,
       "handlerCalls": 293511,
-      "interpreted": 5572,
+      "interpreted": 23,
       "streams": {
         "dac": {
           "updates": 282,
@@ -135,7 +133,6 @@
         "VLM5030.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 5549,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -155,7 +152,7 @@
       "rounds": 3060,
       "timers": 607,
       "handlerCalls": 487612,
-      "interpreted": 5692,
+      "interpreted": 23,
       "streams": {
         "dac": {
           "updates": 468,
@@ -185,7 +182,6 @@
         "VLM5030.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 5669,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -205,7 +201,7 @@
       "rounds": 7748,
       "timers": 1831,
       "handlerCalls": 565520,
-      "interpreted": 5997,
+      "interpreted": 32,
       "streams": {
         "dac": {
           "updates": 27160,
@@ -236,7 +232,6 @@
         "VLM5030.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 5965,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -256,7 +251,7 @@
       "rounds": 12423,
       "timers": 3230,
       "handlerCalls": 928445,
-      "interpreted": 6301,
+      "interpreted": 36,
       "streams": {
         "dac": {
           "updates": 33774,
@@ -287,7 +282,6 @@
         "VLM5030.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 6265,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -307,7 +301,7 @@
       "rounds": 16881,
       "timers": 4583,
       "handlerCalls": 1350644,
-      "interpreted": 6603,
+      "interpreted": 38,
       "streams": {
         "dac": {
           "updates": 34358,
@@ -339,7 +333,6 @@
         "VLM5030.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 6565,
         "Z80.device_pre_save": 1,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,

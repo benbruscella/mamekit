@@ -9,7 +9,7 @@
       "rounds": 969,
       "timers": 290,
       "handlerCalls": 75587,
-      "interpreted": 275,
+      "interpreted": 272,
       "streams": {
         "adpcm:dac": {
           "updates": 4,
@@ -37,7 +37,6 @@
         "TMS34010.tms340x0_device::device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "YM2151.ymfm_sync_check_interrupts": 3,
         "midtunit_adpcm_state.machine_reset": 1,
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
@@ -63,7 +62,7 @@
       "rounds": 161603,
       "timers": 64122,
       "handlerCalls": 1799162,
-      "interpreted": 299993,
+      "interpreted": 55063,
       "streams": {
         "adpcm:dac": {
           "updates": 480,
@@ -92,8 +91,6 @@
         "TMS34010.tms340x0_device::device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_w": 165248,
-        "YM2151.ymfm_sync_check_interrupts": 79682,
         "midtunit_adpcm_state.machine_reset": 1,
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
@@ -120,7 +117,7 @@
       "rounds": 393755,
       "timers": 162303,
       "handlerCalls": 3578448,
-      "interpreted": 589566,
+      "interpreted": 123518,
       "streams": {
         "adpcm:dac": {
           "updates": 1200,
@@ -151,8 +148,6 @@
         "TMS34010.tms340x0_device::device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_w": 283958,
-        "YM2151.ymfm_sync_check_interrupts": 182090,
         "midtunit_adpcm_state.machine_reset": 1,
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
@@ -179,7 +174,7 @@
       "rounds": 811720,
       "timers": 332123,
       "handlerCalls": 4210755,
-      "interpreted": 924140,
+      "interpreted": 271387,
       "streams": {
         "adpcm:dac": {
           "updates": 3196,
@@ -210,8 +205,6 @@
         "TMS34010.tms340x0_device::device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_w": 283995,
-        "YM2151.ymfm_sync_check_interrupts": 368758,
         "midtunit_adpcm_state.machine_reset": 1,
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
@@ -239,7 +232,7 @@
       "rounds": 1404796,
       "timers": 544053,
       "handlerCalls": 5729743,
-      "interpreted": 1335090,
+      "interpreted": 456180,
       "streams": {
         "adpcm:dac": {
           "updates": 4396,
@@ -270,8 +263,6 @@
         "TMS34010.tms340x0_device::device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_w": 284033,
-        "YM2151.ymfm_sync_check_interrupts": 594877,
         "midtunit_adpcm_state.machine_reset": 1,
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
@@ -299,7 +290,7 @@
       "rounds": 2015185,
       "timers": 762000,
       "handlerCalls": 7019257,
-      "interpreted": 1748068,
+      "interpreted": 643004,
       "streams": {
         "adpcm:dac": {
           "updates": 5596,
@@ -330,8 +321,6 @@
         "TMS34010.tms340x0_device::device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_w": 284070,
-        "YM2151.ymfm_sync_check_interrupts": 820994,
         "midtunit_adpcm_state.machine_reset": 1,
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
@@ -359,7 +348,7 @@
       "rounds": 3076454,
       "timers": 1169279,
       "handlerCalls": 9483730,
-      "interpreted": 2442463,
+      "interpreted": 951555,
       "streams": {
         "adpcm:dac": {
           "updates": 7996,
@@ -391,8 +380,6 @@
         "TMS34010.tms340x0_device::device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_w": 284145,
-        "YM2151.ymfm_sync_check_interrupts": 1206763,
         "midtunit_adpcm_state.machine_reset": 1,
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
@@ -420,7 +407,7 @@
       "rounds": 4010336,
       "timers": 1562629,
       "handlerCalls": 11089234,
-      "interpreted": 3268189,
+      "interpreted": 1470033,
       "streams": {
         "adpcm:dac": {
           "updates": 296113,
@@ -453,8 +440,6 @@
         "TMS34010.tms340x0_device::device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_w": 284220,
-        "YM2151.ymfm_sync_check_interrupts": 1513936,
         "midtunit_adpcm_state.machine_reset": 1,
         "midtunit_adpcm_state.machine_start": 1,
         "midtunit_base_state.machine_start": 1,
