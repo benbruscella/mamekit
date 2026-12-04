@@ -30,6 +30,12 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Sega Master System, generated from MAME's `sms.cpp` ([#172](https://github.com/benbruscella/mamekit/issues/172))
+
+**For players:** The Sega Master System II (`sms`) is being added as a console. Alex Kidd in Miracle World boots and plays from the title screen into the first level, matching MAME in picture, RAM, input reads and sound over 30 seconds. Work in progress: the cartridge shelf, artwork and contract are still to come.
+
+**Under the hood:** The 315-5124 and 315-5246 VDPs, with their SEGAPSG child, compile whole as generic devices. A new `src/hardware/sms` package mounts `SMS_CART_SLOT`'s ten `sms_cart` boards and the joypad on `SMS_CONTROL_PORT`. General compiler fixes made this possible: a machine-config helper handed a device is expanded at its call; `device_add_mconfig` follows an explicit base call; file-scope tables bind through the base-constructor chain (the VDP's line timing); a device child's `DERIVED_CLOCK` divides its owner's clock (the PSG had played three times too high); a `set_refresh_hz` after `set_raw` sets the frame period; slot defaults named by bus constants resolve; `lib/util` classes built as locals join the device; and `std::` is never stripped as a device namespace.
+
 ### The browser's contract replay boots at the contract's clock ([#319](https://github.com/benbruscella/mamekit/issues/319))
 
 **For players:** Nothing visible. A machine with a clock chip still reads your computer's date and time, as MAME does.
