@@ -184,11 +184,15 @@ jobs:
     # The rest of a clean generation, once, over every shard's targets: the
     # hardware closure, the app and the manifests (`--all --assemble`), then
     # the audits. The distribution is handed to the ROM-backed shards, so each
-    # of them tests the one distribution this job audited.
+    # of them tests the one distribution this job audited. It also fetches the
+    # contracts' ROM closure, the only job that asks the ROM mirror for it
+    # (#321): sixteen shards asking at once drew HTTP 503s.
     name: Clean generation and audit
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     needs: generate-shard
+    outputs:
+      rom-cache-key: ${{ steps.roms.outputs.key }}
     env:
       MAME_SRC: ${{ github.workspace }}/.mame
       NODE_OPTIONS: --max-old-space-size=4096
@@ -280,6 +284,46 @@ jobs:
           # download time across the shards.
           compression-level: 6
 
+      # The accepted and candidate contracts' ROM and sample sets live in the
+      # repository's Actions cache, never in git or an artifact. The newest
+      # cache serves what it can (the fetch skips a set that is present), the
+      # mirror only what it lacks, and the result is saved under a key hashed
+      # from the closure's file list, which the shards restore exactly.
+      - name: Restore the newest acceptance ROM cache
+        id: roms-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/roms
+            .data/samples
+          # A key no cache has, so the prefix picks the newest one.
+          key: acceptance-roms-v1-run-${{ github.run_id }}
+          restore-keys: acceptance-roms-v1-
+
+      - name: Fetch what the cache lacks of the ROM closure
+        id: roms
+        run: |
+          node src/games/fetch-acceptance-roms.ts --closure .cache/rom-closure-accepted.txt
+          node src/games/fetch-acceptance-roms.ts --candidates --closure .cache/rom-closure-candidates.txt
+          LC_ALL=C sort -u .cache/rom-closure-accepted.txt .cache/rom-closure-candidates.txt > .cache/rom-closure.txt
+          # Only the closure is cached: a removed machine's sets don't ride along.
+          mkdir -p .data/roms .data/samples
+          (cd .data && find roms samples -type f | LC_ALL=C sort) \
+            | LC_ALL=C comm -23 - .cache/rom-closure.txt \
+            | tr '\n' '\0' | (cd .data && xargs -0 rm -f --)
+          key="acceptance-roms-v1-$(sha256sum .cache/rom-closure.txt | cut -d' ' -f1)"
+          echo "key=${key}" >> "$GITHUB_OUTPUT"
+          echo "ROM closure: $(wc -l < .cache/rom-closure.txt) files, cache ${key} (restored: ${{ steps.roms-restore.outputs.cache-matched-key || 'none' }})" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the ROM closure for the shards and the next run
+        if: steps.roms-restore.outputs.cache-matched-key != steps.roms.outputs.key
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .data/roms
+            .data/samples
+          key: ${{ steps.roms.outputs.key }}
+
   acceptance:
     # Real-ROM contracts are split across runners rather than run as one
     # half-hour job. The split is across machines: every contract measures
@@ -337,7 +381,20 @@ jobs:
           name: contract-durations
           path: .cache
 
-      - name: Fetch acceptance ROMs
+      - name: Restore the acceptance ROMs
+        # The closure the generate job fetched; a miss fails, never falling
+        # back to the ROM mirror (#321).
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/roms
+            .data/samples
+          key: ${{ needs.generate.outputs.rom-cache-key }}
+          fail-on-cache-miss: true
+
+      - name: Every set of the closure was restored
+        env:
+          MAMEKIT_ACCEPTANCE_OFFLINE: 1
         run: npm run fetch:acceptance-roms
 
       - name: Accepted contracts ${{ matrix.shard }}/${{ env.SHARDS }}
@@ -409,14 +466,28 @@ jobs:
           name: generated-dist
           path: dist
 
+      - name: Restore the acceptance ROMs
+        if: steps.reach.outputs.games != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .data/roms
+            .data/samples
+          key: ${{ needs.generate.outputs.rom-cache-key }}
+          fail-on-cache-miss: true
+
       - name: Candidate contracts, every one in full
         if: steps.reach.outputs.games == 'all'
+        env:
+          # test:candidates fetches first; the closure is the restored cache.
+          MAMEKIT_ACCEPTANCE_OFFLINE: 1
         run: npm run test:candidates -- --timeout 20
 
       - name: Candidate checks that can't be faked
         if: steps.reach.outputs.games != '' && steps.reach.outputs.games != 'all'
         env:
           MAMEKIT_ACCEPTANCE_GAMES: ${{ steps.reach.outputs.games }}
+          MAMEKIT_ACCEPTANCE_OFFLINE: 1
         run: npm run test:candidates -- --timeout 20 --checks
 
       - name: Upload the candidate report

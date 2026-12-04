@@ -5,6 +5,13 @@
  * git, an Actions artifact, or a secret. Each archive is still verified by the
  * acceptance harness against MAME's declared file sizes and CRCs before any
  * machine runs.
+ *
+ * In CI one job fetches, once per run, behind the repository's Actions cache;
+ * the shards restore that cache and run this with
+ * `MAMEKIT_ACCEPTANCE_OFFLINE=1`, so a set missing from it is an error rather
+ * than a request to the mirror (#321). `--closure <file>` writes the closure's
+ * files, one per line, which CI hashes for the cache key and prunes the cache
+ * to.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,6 +27,15 @@ import { loadCandidateGameContracts, loadGameContracts } from './contracts.ts';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const parallelism = 8;
+/** Attempts at one object on a throttling (429/503) or failed request. */
+const attempts = 7;
+/** The longest a single wait may be, `Retry-After` included. */
+const maxWaitMs = 60_000;
+
+/** Set in a CI shard: the closure comes from the restored cache, and a missing set is an error. */
+function offline(): boolean {
+  return Boolean(process.env.MAMEKIT_ACCEPTANCE_OFFLINE);
+}
 
 interface RomRequirement {
   /** folder below the ROM root: "arcade", "consoles/coleco/bios", "consoles/nes" */
@@ -53,37 +69,70 @@ function dependencySet(category: string, system: string | undefined, set: string
   return { dir, set, keys: [...new Set([`${dir}/${set}.zip`, `${category}/${set}.zip`])] };
 }
 
-async function fetchArchive(requirement: RomRequirement): Promise<{ key: string; bytes: Uint8Array }> {
-  const base = (process.env.MAMEKIT_ACCEPTANCE_ROM_BASE ?? ROM_BUCKET_BASE).replace(/\/$/, '');
+/** How long to wait before attempt `attempt + 1`: the server's `Retry-After` when it gives one, else 2, 4, 8 ... s. */
+export function retryDelayMs(attempt: number, retryAfter: string | null, now = Date.now()): number {
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    const ms = Number.isFinite(seconds) ? seconds * 1_000 : Date.parse(retryAfter) - now;
+    if (Number.isFinite(ms) && ms >= 0) return Math.min(maxWaitMs, ms);
+  }
+  return Math.min(maxWaitMs, 2_000 * 2 ** (attempt - 1));
+}
+
+/**
+ * One object from the mirror, or `undefined` when it has none (404). A
+ * throttled answer (429, 503), another 5xx or a failed request is retried with
+ * growing waits: the old three tries a second or two apart all landed inside
+ * the same throttle (#321).
+ */
+async function fetchObject(url: string, label: string): Promise<Uint8Array | undefined> {
+  if (offline()) throw new Error(`${label}: not in the restored ROM cache (MAMEKIT_ACCEPTANCE_OFFLINE)`);
   let last = 'request failed';
-  for (const objectKey of requirementKeys(requirement)) {
-    const url = `${base}/${encodeRomKey(objectKey)}`;
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        const response = await fetch(url);
-        if (response.ok) return { key: objectKey, bytes: new Uint8Array(await response.arrayBuffer()) };
-        last = `${objectKey}: HTTP ${response.status}`;
-        if (response.status === 404) break;
-      } catch (error) {
-        last = `${objectKey}: ${error instanceof Error ? error.message : String(error)}`;
-      }
-      await new Promise(resolveWait => setTimeout(resolveWait, attempt * 1_000));
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    let retryAfter: string | null = null;
+    try {
+      const response = await fetch(url);
+      if (response.ok) return new Uint8Array(await response.arrayBuffer());
+      if (response.status === 404) return undefined;
+      last = `${label}: HTTP ${response.status}`;
+      if (response.status !== 429 && response.status < 500) break;
+      retryAfter = response.headers.get('retry-after');
+    } catch (error) {
+      last = `${label}: ${error instanceof Error ? error.message : String(error)}`;
+    }
+    if (attempt < attempts) {
+      const wait = retryDelayMs(attempt, retryAfter);
+      console.log(`${last}; retrying in ${Math.round(wait / 1_000)} s`);
+      await new Promise(resolveWait => setTimeout(resolveWait, wait));
     }
   }
   throw new Error(last);
 }
 
-async function downloadMissing(requirements: RomRequirement[]): Promise<Map<string, Uint8Array>> {
+async function fetchArchive(requirement: RomRequirement): Promise<{ key: string; bytes: Uint8Array }> {
+  const base = (process.env.MAMEKIT_ACCEPTANCE_ROM_BASE ?? ROM_BUCKET_BASE).replace(/\/$/, '');
+  for (const objectKey of requirementKeys(requirement)) {
+    const bytes = await fetchObject(`${base}/${encodeRomKey(objectKey)}`, objectKey);
+    if (bytes) return { key: objectKey, bytes };
+  }
+  throw new Error(`${requirementKeys(requirement).join(', ')}: HTTP 404`);
+}
+
+/**
+ * Each requirement's archive, read from the ROM root or fetched into it. `files`
+ * collects the object key each one is filed under: the closure.
+ */
+async function downloadMissing(requirements: RomRequirement[], files: Set<string>): Promise<Map<string, Uint8Array>> {
   const unique = [...new Map(requirements.map(requirement => [key(requirement), requirement])).values()];
   const downloaded = new Map<string, Uint8Array>();
   let cursor = 0;
   await Promise.all(Array.from({ length: Math.min(parallelism, unique.length) }, async () => {
     while (cursor < unique.length) {
       const requirement = unique[cursor++]!;
-      const local = requirementKeys(requirement).map(objectKey => join(romsDir(projectRoot), objectKey))
-        .find(path => existsSync(path));
+      const local = requirementKeys(requirement).find(objectKey => existsSync(join(romsDir(projectRoot), objectKey)));
       if (local) {
-        downloaded.set(key(requirement), new Uint8Array(readFileSync(local)));
+        downloaded.set(key(requirement), new Uint8Array(readFileSync(join(romsDir(projectRoot), local))));
+        files.add(local);
         continue;
       }
       // Filed where the bucket had it, which is where the harness looks.
@@ -92,6 +141,7 @@ async function downloadMissing(requirements: RomRequirement[]): Promise<Map<stri
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, fetched.bytes);
       downloaded.set(key(requirement), fetched.bytes);
+      files.add(fetched.key);
       console.log(`fetched ${fetched.key} (${fetched.bytes.length} bytes)`);
     }
   }));
@@ -104,16 +154,25 @@ async function downloadMissingSampleSets(sets: readonly string[]): Promise<void>
   for (const set of sets) {
     const path = join(samplesDir(projectRoot), `${set}.zip`);
     if (existsSync(path)) continue;
-    const response = await fetch(`${base}/${encodeURIComponent(`${set}.zip`)}`);
-    if (!response.ok) throw new Error(`samples/${set}.zip: HTTP ${response.status}`);
+    const bytes = await fetchObject(`${base}/${encodeURIComponent(`${set}.zip`)}`, `samples/${set}.zip`);
+    if (!bytes) throw new Error(`samples/${set}.zip: HTTP 404`);
     mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, new Uint8Array(await response.arrayBuffer()));
+    writeFileSync(path, bytes);
     console.log(`fetched samples/${set}.zip`);
   }
 }
 
+/**
+ * The files of a fetched closure: `roms/<key>` below the ROM root and
+ * `samples/<set>.zip` below the sample root.
+ */
+export interface AcceptanceRomClosure {
+  files: string[];
+}
+
 /** `candidates` fetches the candidate contracts' closure instead (`test:candidates`). */
-export async function fetchAcceptanceRoms(candidates = false): Promise<void> {
+export async function fetchAcceptanceRoms(candidates = false): Promise<AcceptanceRomClosure> {
+  const romFiles = new Set<string>();
   const contracts = await (candidates ? loadCandidateGameContracts() : loadGameContracts());
   const machines = [...new Map(contracts.map(contract => [
     `${contract.category}/${contract.game}`,
@@ -164,7 +223,7 @@ export async function fetchAcceptanceRoms(candidates = false): Promise<void> {
         }] as const]
       : [];
   })).values()];
-  const archives = await downloadMissing([...primary, ...cartridges, ...titles]);
+  const archives = await downloadMissing([...primary, ...cartridges, ...titles], romFiles);
 
   const dependencies: RomRequirement[] = [];
   for (const machine of withSet) {
@@ -190,7 +249,7 @@ export async function fetchAcceptanceRoms(candidates = false): Promise<void> {
       }
     }
   }
-  await downloadMissing(dependencies);
+  await downloadMissing(dependencies, romFiles);
   const sampleSets = [...new Set([...configs.values()].flatMap(config => (config.samples ?? []).map(entry => entry.set)))];
   await downloadMissingSampleSets(sampleSets);
   console.log(
@@ -198,8 +257,18 @@ export async function fetchAcceptanceRoms(candidates = false): Promise<void> {
     `${cartridges.length} cartridge(s), ${titles.length} software title(s), ` +
     `${new Set(dependencies.map(key)).size} dependency set(s), ${sampleSets.length} sample set(s)`,
   );
+  return {
+    files: [...[...romFiles].map(file => `roms/${file}`), ...sampleSets.map(set => `samples/${set}.zip`)].sort(),
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await fetchAcceptanceRoms(process.argv.includes('--candidates'));
+  const closure = await fetchAcceptanceRoms(process.argv.includes('--candidates'));
+  const closureIndex = process.argv.indexOf('--closure');
+  if (closureIndex >= 0) {
+    const target = process.argv[closureIndex + 1];
+    if (!target) throw new Error('--closure needs a file to write the closure to');
+    mkdirSync(dirname(resolve(target)), { recursive: true });
+    writeFileSync(target, closure.files.map(file => `${file}\n`).join(''));
+  }
 }

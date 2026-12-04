@@ -621,10 +621,18 @@ npm run test:games:matrix
 
 ROMs are copyrighted, gitignored, never copied into `dist`, and never
 committed, served, deployed or stored as Actions artifacts. CI still runs
-every real-ROM contract: each ROM-backed shard fetches the accepted closure
-from the public mirror (`npm run fetch:acceptance-roms`) into its own
-workspace, and the harness verifies each archive against MAME's declared sizes
-and CRCs before it runs.
+every real-ROM contract. The "Clean generation and audit" job is the only one
+that fetches: it restores the newest acceptance ROM cache (the repository's
+own Actions cache), fetches from the public mirror only the sets of the
+accepted and candidate closures that cache lacks (`npm run
+fetch:acceptance-roms`, then `-- --candidates`, each with `--closure <file>`),
+and saves the result under a key hashed from the closure's file list. A run
+whose closure hasn't changed asks the mirror for nothing. The ROM-backed
+shards and the candidates job restore that exact key and run the fetch with
+`MAMEKIT_ACCEPTANCE_OFFLINE=1`, so a set missing from the cache fails the job
+instead of reaching the mirror. A throttled request (HTTP 429 or 503) is
+retried with growing waits and honours `Retry-After`. The harness verifies
+each archive against MAME's declared sizes and CRCs before it runs.
 
 ## 5. CHANGING A GOLDEN
 
