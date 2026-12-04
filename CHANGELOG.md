@@ -30,6 +30,12 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### CI fetches the contracts' ROMs once per run, behind a cache ([#321](https://github.com/benbruscella/mamekit/issues/321))
+
+**For players:** Nothing visible.
+
+**Under the hood:** Sixteen contract shards each asked the ROM mirror for the same closure at the same moment, and some drew HTTP 503 before any contract ran. Now only the generate job fetches. It restores the newest acceptance ROM cache from the repository's Actions cache, fetches only the accepted and candidate sets that cache lacks, removes anything outside the closure, and saves the result under a key hashed from the closure's file list (`fetch-acceptance-roms.ts --closure`). The shards and the candidates job restore that exact key, and a miss fails the job. They then run the fetch with `MAMEKIT_ACCEPTANCE_OFFLINE=1`, so a missing set is an error instead of a request to the mirror. A throttled (429/503) or failed request is retried seven times with growing waits up to 60 s, honouring `Retry-After`. Sample sets go through the same retry; before this they had none.
+
 ### A machine's sample set is kept from any drop, and the browser checks agree with the goldens ([#317](https://github.com/benbruscella/mamekit/issues/317))
 
 **For players:** Dropping a game's ROMs and its sample set together now keeps the samples whichever order the browser hands the files over in. When the ROM zip came first, the sample set was silently ignored, and Congo Bongo, Panic!, Zaxxon and Carnival played without their sampled sounds.
