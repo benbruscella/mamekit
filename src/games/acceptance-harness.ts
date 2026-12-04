@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gameOutputDir } from '../gen/output-layout.ts';
 import { romsDir, samplesDir } from '../paths.ts';
-import { machineSetDir, machineSetKeys } from '../runtime/rom-source.ts';
+import { cartridgeShelfDir, machineSetDir, machineSetKeys } from '../runtime/rom-source.ts';
 import { AUDIO_PROBES } from '../hardware/acceptance-registry.ts';
 import { bindingsForCards, KeyboardInput } from '../runtime/input.ts';
 import {
@@ -1206,7 +1206,7 @@ async function mountContractCartridge(
   gameDir: string,
   devices: SlotDeviceRegistry,
 ): Promise<NonNullable<ReturnType<typeof mountCart>>> {
-  const path = join(romsDir(root), contract.category, contract.game, `${contract.cartridge}.zip`);
+  const path = join(romsDir(root), cartridgeShelfDir(contract.category, contract.game, config.cart?.list), `${contract.cartridge}.zip`);
   assert.ok(existsSync(path), `${contract.game}: acceptance cartridge is missing: ${path}`);
   const catalog = JSON.parse(readFileSync(
     join(gameDir, config.cart?.catalogUrl ?? 'softlist.json'),

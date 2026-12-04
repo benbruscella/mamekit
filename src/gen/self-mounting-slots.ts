@@ -10,11 +10,12 @@
 import { nesCartOptions } from '../hardware/nes/ines-mappers.ts';
 import { snesCartOptions } from '../hardware/snes/extract.ts';
 import { gameboyCartOptions } from '../hardware/gameboy/extract.ts';
-import { smsCartOptions } from '../hardware/sms/extract.ts';
+import { markIIICartOptions, smsCartOptions } from '../hardware/sms/extract.ts';
 
 export const SELF_MOUNTING_SLOTS: Readonly<Record<string, (mameSrc: string) => [string, string][]>> = {
   NES_CART_SLOT: nesCartOptions,
   SNS_CART_SLOT: snesCartOptions,
   GB_CART_SLOT: gameboyCartOptions,
   SMS_CART_SLOT: smsCartOptions,
+  SG1000MK3_CART_SLOT: markIIICartOptions,
 };

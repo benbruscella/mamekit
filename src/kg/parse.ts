@@ -1327,8 +1327,21 @@ export interface MachineConfigDef {
   patches: { tag: string; addrMaps: Record<string, string>; raw: string }[];
   /** remove_addrmap calls applied to devices inherited from a called config. */
   removedAddrMaps: { tag: string; space: string; raw: string }[];
-  /** Devices explicitly removed from a called/base machine configuration. */
-  removedDevices: { tag: string; raw: string }[];
+  /**
+   * Devices explicitly removed from a called/base machine configuration.
+   * `ownEarlier` marks a removal of a device this config had itself declared
+   * before the call; one it declares after (the Mark III removes the Master
+   * System's "slot" and adds its own under the tag) stays.
+   */
+  removedDevices: { tag: string; raw: string; ownEarlier?: true }[];
+  /**
+   * Driver members the config sets as plain constants (`m_is_mark_iii = true;`),
+   * in statement order. MAME runs the config at construction, so each is the
+   * member's value before machine_start; a config called first and overridden
+   * after (the Mark III calls sms1_ntsc, which sets m_has_bios_full = true,
+   * then sets it false) is composed base first.
+   */
+  memberAssignments?: { member: string; value: number; raw: string }[];
   /**
    * Configuration applied to a device instantiated by a called base config.
    * Kept separate from address-map and gfx-decode patches because these
@@ -2175,11 +2188,24 @@ export function parseMachineConfigs(
       // composed before executable hardware is selected; retaining the base
       // device changes nullable-finder branches in driver handlers (System 1
       // selects its PIO rather than the removed 8255, for example).
+      // A driver member set to a constant, `m_has_jpn_sms_cart_slot = true`.
+      const memberAssignment = /^(m_\w+)\s*=\s*([^=].*)$/.exec(s);
+      if (memberAssignment) {
+        const text = memberAssignment[2]!.trim();
+        const value = text === 'true' ? 1 : text === 'false' ? 0 : evalExpr(text, consts);
+        if (value !== null && Number.isFinite(value)) {
+          (cfg.memberAssignments ??= []).push({ member: memberAssignment[1]!, value, raw: s });
+          continue;
+        }
+      }
+
       const deviceRemoval = /^config\.device_remove\(\s*"([^"]+)"\s*\)$/.exec(s);
       if (deviceRemoval) {
+        const tag = deviceRemoval[1]!.replace(/^:/, '');
         cfg.removedDevices.push({
-          tag: deviceRemoval[1]!.replace(/^:/, ''),
+          tag,
           raw: s,
+          ...(cfg.devices.some(device => device.tag === tag) ? { ownEarlier: true as const } : {}),
         });
         continue;
       }

@@ -200,9 +200,16 @@ export function cartSlotFacts(
 }
 
 /**
+ * The interfaces one `image_interface()` names: the Mark III's slot accepts
+ * `"sms_cart,sg1000_cart"`, both lists' parts.
+ */
+export const slotInterfaces = (facts: CartSlotFacts): string[] =>
+  facts.interface.split(',').map(name => name.trim()).filter(Boolean);
+
+/**
  * The cartridge slot among a machine's devices: the one whose
- * `image_interface()` is the software list's own part interface, or the first
- * image device when the list is not at hand to say.
+ * `image_interface()` names the software list's own part interface, or the
+ * first image device when the list is not at hand to say.
  */
 export function machineCartSlot(
   mameSrc: string,
@@ -213,7 +220,7 @@ export function machineCartSlot(
   for (const device of devices) {
     const facts = cartSlotFacts(mameSrc, device.type, device.tag);
     if (!facts) continue;
-    if (!listInterface || facts.interface === listInterface) return facts;
+    if (!listInterface || slotInterfaces(facts).includes(listInterface)) return facts;
     first ??= facts;
   }
   return listInterface ? undefined : first;

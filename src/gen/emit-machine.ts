@@ -823,6 +823,28 @@ export function lowerGeneratedMachine(
   const stateMembers: GeneratedStateMember[] = (
     Array.isArray(rootStateMembers) ? rootStateMembers : []
   ).map(raw => JSON.parse(String(raw)) as GeneratedStateMember);
+  // Members the machine config sets to constants (`m_is_mark_iii = true;`):
+  // MAME runs the config at construction, so each is the member's value
+  // before machine_start. Composed base first along the config's calls, so
+  // the derived config's own assignment stands, as in MAME's statement order.
+  {
+    const order: string[] = [];
+    const pending = [rootMachineId];
+    while (pending.length) {
+      const id = pending.shift()!;
+      if (order.includes(id)) continue;
+      order.push(id);
+      pending.push(...graph.edges.filter(edge => edge.from === id && edge.rel === 'CALLS').map(edge => edge.to));
+    }
+    for (const id of order.reverse()) {
+      for (const raw of (byId.get(id)?.props.memberAssignments as string[] | undefined) ?? []) {
+        const separator = raw.indexOf('=');
+        const name = raw.slice(0, separator);
+        const member = stateMembers.find(candidate => candidate.name === name);
+        if (member && member.arrayLength === undefined) member.initial = Number(raw.slice(separator + 1));
+      }
+    }
+  }
   // Members the selected game's init points at a static table (build.ts).
   for (const node of graph.nodes) {
     if (node.label !== 'Game' || node.props.name !== game) continue;

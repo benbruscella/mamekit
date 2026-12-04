@@ -318,6 +318,46 @@ void system1_state::sys1pio(machine_config &config)
   }]);
 }
 
+// The Mark III removes the Master System's slot and adds its own under the
+// same tag: the removal is of the inherited device, not the one after it.
+{
+  const [cfg] = parseMachineConfigs(`
+void sg1000m3_state::sg1000m3(machine_config &config)
+{
+  sms1_ntsc(config);
+  config.device_remove("slot");
+  SG1000MK3_CART_SLOT(config, "slot", sg1000mk3_cart, nullptr);
+  SPEAKER(config, "extra");
+  config.device_remove("extra");
+}
+`, {}, {});
+  eq('device_remove marks only a removal of the config\'s own earlier device', cfg.removedDevices, [
+    { tag: 'slot', raw: 'config.device_remove("slot")' },
+    { tag: 'extra', raw: 'config.device_remove("extra")', ownEarlier: true },
+  ]);
+}
+
+// A driver member the config sets to a constant is the member's value before
+// machine_start: the Mark III is a Mark III only through `m_is_mark_iii = true`.
+{
+  const [cfg] = parseMachineConfigs(`
+void sg1000m3_state::sg1000m3(machine_config &config)
+{
+  sms1_ntsc(config);
+  m_port_ctrl1->th_handler().set_nop();
+  m_has_bios_full = false;
+  m_is_mark_iii = true;
+  m_bios_pages = 2 * 4;
+  m_flags = m_other;
+}
+`, {}, {});
+  eq('a config\'s constant member assignments are kept in order', cfg.memberAssignments, [
+    { member: 'm_has_bios_full', value: 0, raw: 'm_has_bios_full = false' },
+    { member: 'm_is_mark_iii', value: 1, raw: 'm_is_mark_iii = true' },
+    { member: 'm_bios_pages', value: 8, raw: 'm_bios_pages = 2 * 4' },
+  ]);
+}
+
 {
   const [cfg] = parseMachineConfigs(`
 void pengo_state::pengou(machine_config &config)

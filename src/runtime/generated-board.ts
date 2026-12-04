@@ -2053,7 +2053,9 @@ class IrBoard implements Board {
         memregion: (...args: unknown[]) => {
           const tag = String(generatedCallValue(args[0]) ?? '');
           const bytes = regions[tag];
-          if (!bytes) throw new Error(`${machine.game}: no ROM region "${tag}"`);
+          // A region the machine does not have is MAME's nullptr, which the
+          // driver tests for: the Master System's setup_bios asks
+          // `memregion("user1") != nullptr`, and the Mark III has no BIOS.
           // The whole memory_region, as a device's own finder answers it: an
           // MBC2 pages its ROM from `&romregion->as_u8()`, and with no as_u8
           // its bank entries pointed into this object instead of the bytes.
@@ -2128,6 +2130,19 @@ class IrBoard implements Board {
         lines -= Math.floor(lines / vtotal) * vtotal;
         if (lines <= halfPixel) lines += vtotal;
         return lines * this.lineSeconds();
+      };
+      // MAME `screen_device::register_screen_bitmap`, as the device screen
+      // answers it: the bitmap is sized to the raster. The Master System
+      // (sms1) and the Mark III register their 3-D glasses' frame bitmaps on
+      // the main screen in video_start; resolved to nothing, the Mark III
+      // stopped at boot.
+      calls[`${screenMember}.register_screen_bitmap`] ??= bitmap => {
+        const target = bitmap as { allocate?: (width: number, height: number) => void } | undefined;
+        target?.allocate?.(
+          Math.max(1, machine.execution.screen.htotal ?? (machine.execution.screen.xOffset ?? 0) + machine.execution.screen.width),
+          vtotal,
+        );
+        return 0;
       };
     }
 
@@ -7142,9 +7157,8 @@ class IrBoard implements Board {
           ...bindings.referenceCalls,
           memregion: (...args: unknown[]) => {
             const tag = String(generatedCallValue(args[0]) ?? '');
-            const bytes = this.regions[`${deviceTag}:${tag}`] ?? this.regions[tag];
-            if (!bytes) throw new Error(`${this.machine.game}: no ROM region "${tag}"`);
-            return memoryRegionObject(bytes);
+            // An absent region is nullptr, as the board's own memregion answers it.
+            return memoryRegionObject(this.regions[`${deviceTag}:${tag}`] ?? this.regions[tag]);
           },
         },
       };

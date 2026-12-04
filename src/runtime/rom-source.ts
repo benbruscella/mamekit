@@ -40,6 +40,17 @@ export function machineSetDir(category: string, system: string): string {
 }
 
 /**
+ * The folder a console's cartridges live in: the shelf of the software list
+ * the machine shelves, as the library files it ("consoles/sms"). The Mark III
+ * shelves the Master System's list, so its cartridges are the Master System's
+ * folder; a machine with no list at hand falls back to its own name, which is
+ * what every console's list was called until it.
+ */
+export function cartridgeShelfDir(category: string, game: string, list?: string): string {
+  return `${category}/${list ?? game}`;
+}
+
+/**
  * Every key a machine's own set may be filed under, in the order to try. A
  * clone's firmware is its parent's chips under a different set name -- the
  * PAL C64 loads the NTSC machine's ROMs -- and the library files the one zip

@@ -13,6 +13,12 @@ export const SMS_ID = 'sms';
  */
 export const SMS_MAME_TYPES = [
   'SMS_CART_SLOT',
+  // The Mark III's slot: the same sega8 bus, with the SG-1000 boards as well.
+  'SG1000MK3_CART_SLOT',
+  // The Sega Card slot (sms1, the Mark III) and the Mark III's SG-1000
+  // expansion port, both fitted empty.
+  'SMS_CARD_SLOT',
+  'SG1000_EXPANSION_SLOT',
   'SMS_CONTROL_PORT',
 ] as const;
 

@@ -82,6 +82,7 @@ import { cachedListXmlMachine } from '../../src/gen/listxml.ts';
 import { gameOutputDir } from '../../src/gen/output-layout.ts';
 import { oracleReportPath, refreshOracleResult, type OracleReportFile } from '../../src/gen/oracle-result.ts';
 import { mameSourceDir, romsDir } from '../../src/paths.ts';
+import { cartridgeShelfDir } from '../../src/runtime/rom-source.ts';
 import { reportRoot } from './paths.ts';
 import { describeOverlay, runtimeOverlay } from './overlay.ts';
 import type { ShellConfig } from '../../src/runtime/shell.ts';
@@ -615,7 +616,7 @@ function surveyTitles(): { board: string; title: string }[] {
   const catalogPath = join(outputDir.dir, catalogUrl);
   if (!existsSync(catalogPath)) throw new Error(`${target} has no cartridge catalogue to survey`);
   const catalog = JSON.parse(readFileSync(catalogPath, 'utf8')) as { entries: { name: string; slot?: string }[] };
-  const dumps = join(romsDir(projectRoot), outputDir.category, target!);
+  const dumps = join(romsDir(projectRoot), cartridgeShelfDir(outputDir.category, target!, config.cart?.list));
   return pickSurveyTitles(catalog.entries, name => existsSync(join(dumps, `${name}.zip`)));
 }
 

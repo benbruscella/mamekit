@@ -1118,6 +1118,12 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
       ...(cfg.removedDevices.length
         ? { removedDevices: cfg.removedDevices.map(removal => removal.tag) }
         : {}),
+      ...(cfg.memberAssignments?.length
+        ? { memberAssignments: cfg.memberAssignments.map(assignment => `${assignment.member}=${assignment.value}`) }
+        : {}),
+      ...(cfg.removedDevices.some(removal => removal.ownEarlier)
+        ? { removedOwnDevices: cfg.removedDevices.filter(removal => removal.ownEarlier).map(removal => removal.tag) }
+        : {}),
       ...spanProps(cfgFunction?.span),
     });
     definedIn(cfgId, cfgFunction?.span);
@@ -3720,9 +3726,14 @@ function emitSourceHandlerClosure(
   // the base method is never lowered at all: the Game Boy's divider and serial
   // power-on values were never assigned, so `m_shift` stayed undefined and
   // `m_divcount` ran away from its first frame.
+  // The named class need not define the method itself: `sms1_state::
+  // machine_reset()` is sms_state's, the nearest class up sms1_state's chain
+  // that does, as C++ resolves it. The call keeps its source spelling, so it
+  // is recorded as that handler's alias; unresolved it fell to device_t's
+  // empty default, and the Mark III never enabled its cartridge.
   for (const match of fn.body.matchAll(/\b(\w+)::(\w+)\s*\(/g)) {
     const [, baseClass, baseMethod] = match;
-    const base = ast.findFunction(baseClass!, baseMethod!);
+    const base = ast.findFunction(baseClass!, baseMethod!) ?? ast.findFunctionInHierarchy(baseClass!, baseMethod!);
     if (!base || base === fn) continue;
     const baseId = emitSourceHandlerClosure(
       g,
@@ -3733,7 +3744,8 @@ function emitSourceHandlerClosure(
       base.span,
       visited,
     );
-    g.edge(handlerId, baseId, 'CALLS_HANDLER');
+    g.edge(handlerId, baseId, 'CALLS_HANDLER',
+      base.className && base.className !== baseClass ? { finder: `${baseClass}::${baseMethod}` } : undefined);
   }
   // A call through a typed finder into a board device defined in the driver
   // tree (`m_adpcm_sound->write(data)`, required_device<williams_adpcm_sound_device>)
@@ -4410,25 +4422,27 @@ export function gameSubgraph(graph: KnowledgeGraph, game: string): KnowledgeGrap
   }
 
   // Apply device_remove from most-derived to base.  Only devices declared by
-  // the removing config or one of its callees are affected, so a device with
-  // the same tag re-added by a still-more-derived config remains present.
+  // the removing config's callees are affected, so a device with the same tag
+  // re-added by a still-more-derived config remains present.  The removing
+  // config's own devices go only when it declared them before the call: the
+  // Mark III removes the Master System's "slot" and then adds its own under
+  // that tag, which taken out too left the machine with no cartridge slot.
   const removedDeviceIds = new Set<string>();
   for (const [configIndex, configId] of configOrder.entries()) {
     const config = nodes.find(node => node.id === configId);
-    const removedTags = Array.isArray(config?.props.removedDevices)
-      ? config.props.removedDevices.map(String)
-      : [];
+    const tagsOf = (prop: unknown) => Array.isArray(prop) ? prop.map(String) : [];
+    const removedTags = tagsOf(config?.props.removedDevices);
     if (!removedTags.length) continue;
-    const affectedConfigs = new Set(configOrder.slice(configIndex));
+    const ownTags = tagsOf(config?.props.removedOwnDevices);
+    const affectedConfigs = new Set(configOrder.slice(configIndex + 1));
     for (const edge of edges) {
-      if (
-        edge.rel !== 'HAS_DEVICE' ||
-        !affectedConfigs.has(edge.from)
-      ) continue;
+      if (edge.rel !== 'HAS_DEVICE') continue;
+      const own = edge.from === configId;
+      if (!own && !affectedConfigs.has(edge.from)) continue;
       const device = nodes.find(node => node.id === edge.to);
       if (
         device?.label === 'Device' &&
-        removedTags.includes(String(device.props.tag))
+        (own ? ownTags : removedTags).includes(String(device.props.tag))
       ) removedDeviceIds.add(device.id);
     }
   }

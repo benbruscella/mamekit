@@ -266,6 +266,28 @@ assert.ok(
   'a derived device_remove must remove the inherited device',
 );
 
+// The Mark III removes the Master System's slot and adds its own under the
+// same tag: the inherited slot goes, the derived config's own stays.
+{
+  const slots = gameSubgraph({
+    ...graph,
+    nodes: [
+      { id: 'game:mk3', label: 'Game', props: {} },
+      { id: 'machine:mk3', label: 'MachineConfig', props: { removedDevices: ['slot'] } },
+      { id: 'machine:sms', label: 'MachineConfig', props: {} },
+      { id: 'sms-slot', label: 'Device', props: { type: 'SMS_CART_SLOT', tag: 'slot', config: [] } },
+      { id: 'mk3-slot', label: 'Device', props: { type: 'SG1000MK3_CART_SLOT', tag: 'slot', config: [] } },
+    ],
+    edges: [
+      { from: 'game:mk3', to: 'machine:mk3', rel: 'USES_MACHINE' },
+      { from: 'machine:mk3', to: 'machine:sms', rel: 'CALLS' },
+      { from: 'machine:sms', to: 'sms-slot', rel: 'HAS_DEVICE' },
+      { from: 'machine:mk3', to: 'mk3-slot', rel: 'HAS_DEVICE' },
+    ],
+  }, 'mk3').nodes.filter(node => node.label === 'Device').map(node => node.props.type);
+  assert.deepEqual(slots, ['SG1000MK3_CART_SLOT'], 'a device re-added after device_remove must stay');
+}
+
 const lifecycleAst = new MameAstIndex(parseMameAst([{
   file: 'machine.cpp',
   source: `
