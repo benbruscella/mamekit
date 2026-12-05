@@ -98,7 +98,7 @@
       "rounds": 393755,
       "timers": 162303,
       "handlerCalls": 3578448,
-      "interpreted": 14231,
+      "interpreted": 3719,
       "streams": {
         "adpcm:dac": {
           "updates": 1200,
@@ -119,8 +119,6 @@
         "MC6809E.reset_state": 4,
         "MIDTUNIT_VIDEO.debug_init": 1,
         "MIDTUNIT_VIDEO.device_start": 1,
-        "MIDTUNIT_VIDEO.from_shiftreg": 10414,
-        "MIDTUNIT_VIDEO.to_shiftreg": 98,
         "TMS34010.device_reset": 1,
         "TMS34010.device_start": 1,
         "TMS34010.internal_regs_map": 1,
@@ -145,7 +143,7 @@
       "rounds": 811720,
       "timers": 332123,
       "handlerCalls": 4210755,
-      "interpreted": 51996,
+      "interpreted": 3719,
       "streams": {
         "adpcm:dac": {
           "updates": 3196,
@@ -166,8 +164,6 @@
         "MC6809E.reset_state": 4,
         "MIDTUNIT_VIDEO.debug_init": 1,
         "MIDTUNIT_VIDEO.device_start": 1,
-        "MIDTUNIT_VIDEO.from_shiftreg": 47879,
-        "MIDTUNIT_VIDEO.to_shiftreg": 398,
         "TMS34010.device_reset": 1,
         "TMS34010.device_start": 1,
         "TMS34010.internal_regs_map": 1,
@@ -192,7 +188,7 @@
       "rounds": 1404796,
       "timers": 544053,
       "handlerCalls": 5729743,
-      "interpreted": 87348,
+      "interpreted": 3719,
       "streams": {
         "adpcm:dac": {
           "updates": 4396,
@@ -213,8 +209,6 @@
         "MC6809E.reset_state": 4,
         "MIDTUNIT_VIDEO.debug_init": 1,
         "MIDTUNIT_VIDEO.device_start": 1,
-        "MIDTUNIT_VIDEO.from_shiftreg": 82931,
-        "MIDTUNIT_VIDEO.to_shiftreg": 698,
         "TMS34010.device_reset": 1,
         "TMS34010.device_start": 1,
         "TMS34010.internal_regs_map": 1,
@@ -239,7 +233,7 @@
       "rounds": 2015185,
       "timers": 762000,
       "handlerCalls": 7019257,
-      "interpreted": 124732,
+      "interpreted": 3719,
       "streams": {
         "adpcm:dac": {
           "updates": 5596,
@@ -260,8 +254,6 @@
         "MC6809E.reset_state": 4,
         "MIDTUNIT_VIDEO.debug_init": 1,
         "MIDTUNIT_VIDEO.device_start": 1,
-        "MIDTUNIT_VIDEO.from_shiftreg": 120015,
-        "MIDTUNIT_VIDEO.to_shiftreg": 998,
         "TMS34010.device_reset": 1,
         "TMS34010.device_start": 1,
         "TMS34010.internal_regs_map": 1,
@@ -286,7 +278,7 @@
       "rounds": 3076454,
       "timers": 1169279,
       "handlerCalls": 9483730,
-      "interpreted": 198217,
+      "interpreted": 4849,
       "streams": {
         "adpcm:dac": {
           "updates": 7996,
@@ -308,8 +300,6 @@
         "MIDTUNIT_VIDEO.debug_init": 1,
         "MIDTUNIT_VIDEO.device_start": 1,
         "MIDTUNIT_VIDEO.dma_draw_none": 1128,
-        "MIDTUNIT_VIDEO.from_shiftreg": 191770,
-        "MIDTUNIT_VIDEO.to_shiftreg": 1598,
         "TMS34010.device_reset": 1,
         "TMS34010.device_start": 1,
         "TMS34010.internal_regs_map": 1,
@@ -334,7 +324,7 @@
       "rounds": 4010336,
       "timers": 1562629,
       "handlerCalls": 11089234,
-      "interpreted": 275250,
+      "interpreted": 5082,
       "streams": {
         "adpcm:dac": {
           "updates": 296113,
@@ -357,8 +347,6 @@
         "MIDTUNIT_VIDEO.debug_init": 1,
         "MIDTUNIT_VIDEO.device_start": 1,
         "MIDTUNIT_VIDEO.dma_draw_none": 1128,
-        "MIDTUNIT_VIDEO.from_shiftreg": 267970,
-        "MIDTUNIT_VIDEO.to_shiftreg": 2198,
         "TMS34010.device_reset": 1,
         "TMS34010.device_start": 1,
         "TMS34010.internal_regs_map": 1,

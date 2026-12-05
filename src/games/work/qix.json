@@ -10,7 +10,7 @@
       "rounds": 22385,
       "timers": 790,
       "handlerCalls": 2981,
-      "interpreted": 1053,
+      "interpreted": 1052,
       "streams": {
         "discrete": {
           "updates": 5,
@@ -30,7 +30,6 @@
         "MC6845.device_start": 1,
         "PIA6821.device_reset": 6,
         "PIA6821.device_start": 6,
-        "qix_state.coinctr_w": 1,
         "qix_state.deferred_sndpia1_porta_w": 1,
         "qix_state.qix_R2G2B2I2": 1024,
         "qix_state.video_start": 1
@@ -45,7 +44,7 @@
       "rounds": 223186,
       "timers": 10459,
       "handlerCalls": 29755,
-      "interpreted": 1053,
+      "interpreted": 1052,
       "streams": {
         "discrete": {
           "updates": 41,
@@ -65,7 +64,6 @@
         "MC6845.device_start": 1,
         "PIA6821.device_reset": 6,
         "PIA6821.device_start": 6,
-        "qix_state.coinctr_w": 1,
         "qix_state.deferred_sndpia1_porta_w": 1,
         "qix_state.qix_R2G2B2I2": 1024,
         "qix_state.video_start": 1
@@ -80,7 +78,7 @@
       "rounds": 670899,
       "timers": 31999,
       "handlerCalls": 99936,
-      "interpreted": 1588,
+      "interpreted": 1576,
       "streams": {
         "discrete": {
           "updates": 122,
@@ -100,7 +98,6 @@
         "MC6845.device_start": 1,
         "PIA6821.device_reset": 6,
         "PIA6821.device_start": 6,
-        "qix_state.coinctr_w": 12,
         "qix_state.deferred_sndpia1_porta_w": 4,
         "qix_state.pia_w_callback": 8,
         "qix_state.qix_R2G2B2I2": 1537,
@@ -116,7 +113,7 @@
       "rounds": 1342479,
       "timers": 64309,
       "handlerCalls": 152018,
-      "interpreted": 1652,
+      "interpreted": 1610,
       "streams": {
         "discrete": {
           "updates": 242,
@@ -136,7 +133,6 @@
         "MC6845.device_start": 1,
         "PIA6821.device_reset": 6,
         "PIA6821.device_start": 6,
-        "qix_state.coinctr_w": 42,
         "qix_state.deferred_sndpia1_porta_w": 4,
         "qix_state.pia_w_callback": 8,
         "qix_state.qix_R2G2B2I2": 1571,
@@ -152,7 +148,7 @@
       "rounds": 7386673,
       "timers": 355099,
       "handlerCalls": 448852,
-      "interpreted": 3824,
+      "interpreted": 3531,
       "streams": {
         "discrete": {
           "updates": 1325,
@@ -172,7 +168,6 @@
         "MC6845.device_start": 1,
         "PIA6821.device_reset": 12,
         "PIA6821.device_start": 6,
-        "qix_state.coinctr_w": 293,
         "qix_state.deferred_sndpia1_porta_w": 10,
         "qix_state.pia_w_callback": 16,
         "qix_state.qix_R2G2B2I2": 3461,
@@ -188,7 +183,7 @@
       "rounds": 10072993,
       "timers": 484339,
       "handlerCalls": 458570,
-      "interpreted": 3945,
+      "interpreted": 3532,
       "streams": {
         "discrete": {
           "updates": 1805,
@@ -208,7 +203,6 @@
         "MC6845.device_start": 1,
         "PIA6821.device_reset": 12,
         "PIA6821.device_start": 6,
-        "qix_state.coinctr_w": 413,
         "qix_state.deferred_sndpia1_porta_w": 11,
         "qix_state.pia_w_callback": 16,
         "qix_state.qix_R2G2B2I2": 3461,
@@ -224,7 +218,7 @@
       "rounds": 14102411,
       "timers": 678199,
       "handlerCalls": 595659,
-      "interpreted": 4162,
+      "interpreted": 3566,
       "streams": {
         "discrete": {
           "updates": 4918,
@@ -244,7 +238,6 @@
         "MC6845.device_start": 1,
         "PIA6821.device_reset": 12,
         "PIA6821.device_start": 6,
-        "qix_state.coinctr_w": 596,
         "qix_state.deferred_sndpia1_porta_w": 13,
         "qix_state.pia_w_callback": 16,
         "qix_state.qix_R2G2B2I2": 3493,
@@ -260,7 +253,7 @@
       "rounds": 16788599,
       "timers": 807439,
       "handlerCalls": 625686,
-      "interpreted": 4319,
+      "interpreted": 3603,
       "streams": {
         "discrete": {
           "updates": 7417,
@@ -280,7 +273,6 @@
         "MC6845.device_start": 1,
         "PIA6821.device_reset": 12,
         "PIA6821.device_start": 6,
-        "qix_state.coinctr_w": 716,
         "qix_state.deferred_sndpia1_porta_w": 46,
         "qix_state.pia_w_callback": 16,
         "qix_state.qix_R2G2B2I2": 3497,
@@ -296,7 +288,7 @@
       "rounds": 23504041,
       "timers": 1130539,
       "handlerCalls": 703234,
-      "interpreted": 4721,
+      "interpreted": 3705,
       "streams": {
         "discrete": {
           "updates": 13900,
@@ -317,7 +309,6 @@
         "MC6845.device_start": 1,
         "PIA6821.device_reset": 12,
         "PIA6821.device_start": 6,
-        "qix_state.coinctr_w": 1016,
         "qix_state.deferred_sndpia1_porta_w": 146,
         "qix_state.pia_w_callback": 16,
         "qix_state.qix_R2G2B2I2": 3497,

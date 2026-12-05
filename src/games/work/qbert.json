@@ -9,7 +9,7 @@
       "rounds": 72,
       "timers": 57,
       "handlerCalls": 2016,
-      "interpreted": 35,
+      "interpreted": 32,
       "streams": {
         "knocker_sam": {
           "updates": 3,
@@ -41,10 +41,7 @@
         "WATCHDOG_TIMER.device_start": 1,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "gottlieb_sound_r1_device.device_start": 1,
-        "gottlieb_sound_speech_r1_device.convert_speech_clock": 1,
         "gottlieb_sound_speech_r1_device.device_start": 1,
-        "gottlieb_sound_speech_r1_device.speech_clock_dac_w": 1,
-        "gottlieb_sound_speech_r1_device.votrax_data_w": 1,
         "gottlieb_state.machine_start": 1,
         "gottlieb_state.video_start": 1
       }
@@ -57,7 +54,7 @@
       "rounds": 4045,
       "timers": 3561,
       "handlerCalls": 127497,
-      "interpreted": 226,
+      "interpreted": 150,
       "streams": {
         "knocker_sam": {
           "updates": 195,
@@ -90,11 +87,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 118,
         "gottlieb_sound_r1_device.device_start": 1,
-        "gottlieb_sound_speech_r1_device.convert_speech_clock": 1,
         "gottlieb_sound_speech_r1_device.device_start": 1,
-        "gottlieb_sound_speech_r1_device.speech_clock_dac_w": 1,
-        "gottlieb_sound_speech_r1_device.votrax_data_w": 15,
-        "gottlieb_state.general_output_w": 59,
         "gottlieb_state.machine_start": 1,
         "gottlieb_state.video_start": 1
       }
@@ -107,7 +100,7 @@
       "rounds": 12030,
       "timers": 10650,
       "handlerCalls": 380410,
-      "interpreted": 595,
+      "interpreted": 390,
       "streams": {
         "knocker_sam": {
           "updates": 588,
@@ -140,11 +133,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 358,
         "gottlieb_sound_r1_device.device_start": 1,
-        "gottlieb_sound_speech_r1_device.convert_speech_clock": 1,
         "gottlieb_sound_speech_r1_device.device_start": 1,
-        "gottlieb_sound_speech_r1_device.speech_clock_dac_w": 1,
-        "gottlieb_sound_speech_r1_device.votrax_data_w": 24,
-        "gottlieb_state.general_output_w": 179,
         "gottlieb_state.machine_start": 1,
         "gottlieb_state.video_start": 1
       }
@@ -157,7 +146,7 @@
       "rounds": 19973,
       "timers": 17720,
       "handlerCalls": 633212,
-      "interpreted": 955,
+      "interpreted": 630,
       "streams": {
         "knocker_sam": {
           "updates": 983,
@@ -190,11 +179,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 598,
         "gottlieb_sound_r1_device.device_start": 1,
-        "gottlieb_sound_speech_r1_device.convert_speech_clock": 1,
         "gottlieb_sound_speech_r1_device.device_start": 1,
-        "gottlieb_sound_speech_r1_device.speech_clock_dac_w": 1,
-        "gottlieb_sound_speech_r1_device.votrax_data_w": 24,
-        "gottlieb_state.general_output_w": 299,
         "gottlieb_state.machine_start": 1,
         "gottlieb_state.video_start": 1
       }
@@ -207,7 +192,7 @@
       "rounds": 39847,
       "timers": 35396,
       "handlerCalls": 1538780,
-      "interpreted": 1898,
+      "interpreted": 1258,
       "streams": {
         "knocker_sam": {
           "updates": 1963,
@@ -240,13 +225,8 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1198,
         "gottlieb_sound_r1_device.device_start": 1,
-        "gottlieb_sound_r1_device.write": 14,
         "gottlieb_sound_r1_device.write_sync": 14,
-        "gottlieb_sound_speech_r1_device.convert_speech_clock": 1,
         "gottlieb_sound_speech_r1_device.device_start": 1,
-        "gottlieb_sound_speech_r1_device.speech_clock_dac_w": 1,
-        "gottlieb_sound_speech_r1_device.votrax_data_w": 25,
-        "gottlieb_state.general_output_w": 599,
         "gottlieb_state.machine_start": 1,
         "gottlieb_state.sound_w": 14,
         "gottlieb_state.video_start": 1
@@ -260,7 +240,7 @@
       "rounds": 59707,
       "timers": 53073,
       "handlerCalls": 2164195,
-      "interpreted": 2829,
+      "interpreted": 1878,
       "streams": {
         "knocker_sam": {
           "updates": 2948,
@@ -293,13 +273,8 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1798,
         "gottlieb_sound_r1_device.device_start": 1,
-        "gottlieb_sound_r1_device.write": 24,
         "gottlieb_sound_r1_device.write_sync": 24,
-        "gottlieb_sound_speech_r1_device.convert_speech_clock": 1,
         "gottlieb_sound_speech_r1_device.device_start": 1,
-        "gottlieb_sound_speech_r1_device.speech_clock_dac_w": 1,
-        "gottlieb_sound_speech_r1_device.votrax_data_w": 26,
-        "gottlieb_state.general_output_w": 899,
         "gottlieb_state.machine_start": 1,
         "gottlieb_state.sound_w": 24,
         "gottlieb_state.video_start": 1
@@ -313,7 +288,7 @@
       "rounds": 79664,
       "timers": 70747,
       "handlerCalls": 2828749,
-      "interpreted": 3819,
+      "interpreted": 2538,
       "streams": {
         "knocker_sam": {
           "updates": 3929,
@@ -346,13 +321,8 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 2398,
         "gottlieb_sound_r1_device.device_start": 1,
-        "gottlieb_sound_r1_device.write": 54,
         "gottlieb_sound_r1_device.write_sync": 54,
-        "gottlieb_sound_speech_r1_device.convert_speech_clock": 1,
         "gottlieb_sound_speech_r1_device.device_start": 1,
-        "gottlieb_sound_speech_r1_device.speech_clock_dac_w": 1,
-        "gottlieb_sound_speech_r1_device.votrax_data_w": 26,
-        "gottlieb_state.general_output_w": 1199,
         "gottlieb_state.machine_start": 1,
         "gottlieb_state.sound_w": 54,
         "gottlieb_state.video_start": 1

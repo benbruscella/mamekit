@@ -1322,7 +1322,7 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
         name: 'control_w',
         parameters: 'uint8_t data',
         source: { file: 'src/mame/test.cpp', line: 50 },
-        program: compileMameHandler('machine().bookkeeping().coin_counter_w(1, data & 0x01); machine().bookkeeping().coin_lockout_global_w(~data & 0x10); m_total = data;'),
+        program: compileMameHandler('machine().bookkeeping().coin_counter_w(1, data & 0x01); machine().bookkeeping().coin_counter_w(0, BIT(data, 1)); machine().bookkeeping().coin_lockout_global_w(~data & 0x10); m_total = data;'),
       },
       {
         name: 'read',
@@ -1333,7 +1333,7 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
     ],
   });
   assert.deepEqual([...coins.methods].sort(), ['control_w', 'read']);
-  assert.doesNotMatch(coins.source, /coin_counter_w"\)/, 'the meter is left out');
+  assert.doesNotMatch(coins.source, /coin_counter_w"\)/, 'the meter is left out, a BIT() argument included');
   const coinMethods = Function(`return ${coins.source}`)() as Record<string, (runtime: unknown, ...args: unknown[]) => unknown>;
   const lockouts: unknown[] = [];
   const coinRuntime = { members: { m_total: 0 }, calls: { 'machine().bookkeeping().coin_lockout_global_w': (on: unknown) => { lockouts.push(on); return 0; } } };

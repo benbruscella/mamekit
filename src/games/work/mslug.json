@@ -9,7 +9,7 @@
       "rounds": 412,
       "timers": 242,
       "handlerCalls": 7760,
-      "interpreted": 297,
+      "interpreted": 282,
       "streams": {
         "ymsnd": {
           "updates": 71,
@@ -47,11 +47,9 @@
         "mvs_state.machine_start": 1,
         "mvs_state.machine_start__base": 1,
         "neogeo_base_state.create_interrupt_timers": 1,
-        "neogeo_base_state.init_audio": 1,
         "neogeo_base_state.init_cpu": 1,
         "neogeo_base_state.init_sprites": 1,
         "neogeo_base_state.init_ym": 1,
-        "neogeo_base_state.io_control_w": 10,
         "neogeo_base_state.machine_reset": 1,
         "neogeo_base_state.machine_reset__base": 1,
         "neogeo_base_state.machine_start": 1,
@@ -60,7 +58,6 @@
         "neogeo_base_state.start_interrupt_timers": 1,
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
-        "ngarcade_base_state.banked_vectors_r": 4,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
         "ymfm_saved_state.save": 232
@@ -74,7 +71,7 @@
       "rounds": 137212,
       "timers": 86900,
       "handlerCalls": 2064784,
-      "interpreted": 365206,
+      "interpreted": 364614,
       "streams": {
         "ymsnd": {
           "updates": 6263,
@@ -114,11 +111,9 @@
         "neogeo_base_state.create_interrupt_timers": 1,
         "neogeo_base_state.get_audio_result": 364224,
         "neogeo_base_state.get_memcard_status": 54,
-        "neogeo_base_state.init_audio": 1,
         "neogeo_base_state.init_cpu": 1,
         "neogeo_base_state.init_sprites": 1,
         "neogeo_base_state.init_ym": 1,
-        "neogeo_base_state.io_control_w": 297,
         "neogeo_base_state.machine_reset": 1,
         "neogeo_base_state.machine_reset__base": 1,
         "neogeo_base_state.machine_start": 1,
@@ -128,7 +123,6 @@
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
         "ng_memcard_device.present": 54,
-        "ngarcade_base_state.banked_vectors_r": 294,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
         "ymfm_saved_state.save": 232
@@ -142,7 +136,7 @@
       "rounds": 561653,
       "timers": 330649,
       "handlerCalls": 2492087,
-      "interpreted": 374488,
+      "interpreted": 368954,
       "streams": {
         "ymsnd": {
           "updates": 18599,
@@ -182,11 +176,9 @@
         "neogeo_base_state.create_interrupt_timers": 1,
         "neogeo_base_state.get_audio_result": 364964,
         "neogeo_base_state.get_memcard_status": 1854,
-        "neogeo_base_state.init_audio": 1,
         "neogeo_base_state.init_cpu": 1,
         "neogeo_base_state.init_sprites": 1,
         "neogeo_base_state.init_ym": 1,
-        "neogeo_base_state.io_control_w": 4039,
         "neogeo_base_state.machine_reset": 1,
         "neogeo_base_state.machine_reset__base": 1,
         "neogeo_base_state.machine_start": 1,
@@ -196,7 +188,6 @@
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
         "ng_memcard_device.present": 1854,
-        "ngarcade_base_state.banked_vectors_r": 1494,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
         "ymfm_saved_state.save": 232
@@ -210,7 +201,7 @@
       "rounds": 775032,
       "timers": 452523,
       "handlerCalls": 2942783,
-      "interpreted": 379325,
+      "interpreted": 371116,
       "streams": {
         "ymsnd": {
           "updates": 25334,
@@ -250,11 +241,9 @@
         "neogeo_base_state.create_interrupt_timers": 1,
         "neogeo_base_state.get_audio_result": 365546,
         "neogeo_base_state.get_memcard_status": 2644,
-        "neogeo_base_state.init_audio": 1,
         "neogeo_base_state.init_cpu": 1,
         "neogeo_base_state.init_sprites": 1,
         "neogeo_base_state.init_ym": 1,
-        "neogeo_base_state.io_control_w": 6124,
         "neogeo_base_state.machine_reset": 1,
         "neogeo_base_state.machine_reset__base": 1,
         "neogeo_base_state.machine_start": 1,
@@ -264,7 +253,6 @@
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
         "ng_memcard_device.present": 2644,
-        "ngarcade_base_state.banked_vectors_r": 2084,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
         "ymfm_saved_state.save": 232
@@ -278,7 +266,7 @@
       "rounds": 1200320,
       "timers": 696271,
       "handlerCalls": 3222168,
-      "interpreted": 388325,
+      "interpreted": 374716,
       "streams": {
         "ymsnd": {
           "updates": 41752,
@@ -318,11 +306,9 @@
         "neogeo_base_state.create_interrupt_timers": 1,
         "neogeo_base_state.get_audio_result": 366746,
         "neogeo_base_state.get_memcard_status": 3844,
-        "neogeo_base_state.init_audio": 1,
         "neogeo_base_state.init_cpu": 1,
         "neogeo_base_state.init_sprites": 1,
         "neogeo_base_state.init_ym": 1,
-        "neogeo_base_state.io_control_w": 10324,
         "neogeo_base_state.machine_reset": 1,
         "neogeo_base_state.machine_reset__base": 1,
         "neogeo_base_state.machine_start": 1,
@@ -332,7 +318,6 @@
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
         "ng_memcard_device.present": 3844,
-        "ngarcade_base_state.banked_vectors_r": 3284,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
         "ymfm_saved_state.save": 232
@@ -346,7 +331,7 @@
       "rounds": 1625577,
       "timers": 940020,
       "handlerCalls": 3495789,
-      "interpreted": 397325,
+      "interpreted": 378316,
       "streams": {
         "ymsnd": {
           "updates": 58090,
@@ -386,11 +371,9 @@
         "neogeo_base_state.create_interrupt_timers": 1,
         "neogeo_base_state.get_audio_result": 367946,
         "neogeo_base_state.get_memcard_status": 5044,
-        "neogeo_base_state.init_audio": 1,
         "neogeo_base_state.init_cpu": 1,
         "neogeo_base_state.init_sprites": 1,
         "neogeo_base_state.init_ym": 1,
-        "neogeo_base_state.io_control_w": 14524,
         "neogeo_base_state.machine_reset": 1,
         "neogeo_base_state.machine_reset__base": 1,
         "neogeo_base_state.machine_start": 1,
@@ -400,7 +383,6 @@
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
         "ng_memcard_device.present": 5044,
-        "ngarcade_base_state.banked_vectors_r": 4484,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
         "ymfm_saved_state.save": 232
@@ -414,7 +396,7 @@
       "rounds": 1910310,
       "timers": 1102519,
       "handlerCalls": 3676773,
-      "interpreted": 403327,
+      "interpreted": 380718,
       "streams": {
         "ymsnd": {
           "updates": 74272,
@@ -454,11 +436,9 @@
         "neogeo_base_state.create_interrupt_timers": 1,
         "neogeo_base_state.get_audio_result": 368746,
         "neogeo_base_state.get_memcard_status": 5845,
-        "neogeo_base_state.init_audio": 1,
         "neogeo_base_state.init_cpu": 1,
         "neogeo_base_state.init_sprites": 1,
         "neogeo_base_state.init_ym": 1,
-        "neogeo_base_state.io_control_w": 17324,
         "neogeo_base_state.machine_reset": 1,
         "neogeo_base_state.machine_reset__base": 1,
         "neogeo_base_state.machine_start": 1,
@@ -468,7 +448,6 @@
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
         "ng_memcard_device.present": 5845,
-        "ngarcade_base_state.banked_vectors_r": 5284,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
         "ymfm_saved_state.save": 232
@@ -482,7 +461,7 @@
       "rounds": 2053912,
       "timers": 1183768,
       "handlerCalls": 3730681,
-      "interpreted": 406560,
+      "interpreted": 382151,
       "streams": {
         "ymsnd": {
           "updates": 84234,
@@ -523,11 +502,9 @@
         "neogeo_base_state.create_interrupt_timers": 1,
         "neogeo_base_state.get_audio_result": 369146,
         "neogeo_base_state.get_memcard_status": 6245,
-        "neogeo_base_state.init_audio": 1,
         "neogeo_base_state.init_cpu": 1,
         "neogeo_base_state.init_sprites": 1,
         "neogeo_base_state.init_ym": 1,
-        "neogeo_base_state.io_control_w": 18724,
         "neogeo_base_state.machine_reset": 1,
         "neogeo_base_state.machine_reset__base": 1,
         "neogeo_base_state.machine_start": 1,
@@ -537,7 +514,6 @@
         "neogeo_base_state.video_start": 1,
         "ng_memcard_device.device_start": 1,
         "ng_memcard_device.present": 6245,
-        "ngarcade_base_state.banked_vectors_r": 5684,
         "ngarcade_base_state.machine_reset": 1,
         "ngarcade_base_state.machine_start": 1,
         "ymfm_saved_state.save": 464

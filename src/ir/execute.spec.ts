@@ -956,4 +956,11 @@ check('a share finder holding its memory answers found(), and one with nothing b
   assert.equal(executeGeneratedHandler(scroll, { members: { m_scroll: 0 } }), 0);
 });
 
+// Emitted code asks the macro table for `membank("tag")`, and it answers as
+// the interpreter does: the tag as a reference a later ->set_entry() resolves
+// (Neo Geo's init_audio keeps four of them in m_bank_audio_cart[]).
+check('membank answers its tag as a reference, emitted or interpreted', () => {
+  assert.deepEqual(applyGeneratedMacro('membank', ['audio_f000']), { reference: 'audio_f000' });
+});
+
 console.log(`execute.spec: ${passed} passed, 0 failed`);
