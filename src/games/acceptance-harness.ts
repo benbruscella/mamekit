@@ -175,10 +175,17 @@ export interface GameAcceptanceOptions {
  * Fail the contract on a call that resolves to nothing and that no one has
  * accounted for (#178): not a declared framework no-op, not a known gap.
  * A census tool that installed its own listener keeps it.
+ *
+ * The harness's own listener is replaced on every run: one process can run
+ * several contracts (record:semantics does), and a listener kept from the
+ * first judged every later machine by the first one's known gaps -- digdug,
+ * run after asteroid, failed on a gap unresolved-calls.ts lists for digdug.
  */
-function failOnUnaccountedCalls(game: string): void {
+let harnessMissingCall: ((name: string) => undefined) | undefined;
+export function failOnUnaccountedCalls(game: string): void {
   const hooks = globalThis as { mamekitMissingCall?: (name: string) => undefined };
-  hooks.mamekitMissingCall ??= (name: string): undefined => {
+  if (hooks.mamekitMissingCall && hooks.mamekitMissingCall !== harnessMissingCall) return;
+  harnessMissingCall = (name: string): undefined => {
     if (isDeclaredFrameworkNoOp(name) || knownUnresolved(name, game)) return undefined;
     throw new Error(
       `${game}: the call "${name}" resolves to nothing, so it would answer 0. ` +
@@ -186,6 +193,7 @@ function failOnUnaccountedCalls(game: string): void {
       'src/games/unresolved-calls.ts lists known gaps per machine; an entry for another machine does not cover this one.',
     );
   };
+  hooks.mamekitMissingCall = harnessMissingCall;
 }
 
 /**
