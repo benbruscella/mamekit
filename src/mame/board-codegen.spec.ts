@@ -389,3 +389,31 @@ console.log('emit-handler-codegen.spec: emitted board handlers match the interpr
   assert.ok(emitted.includes('dsp_device.dsp_int_w'));
   assert.ok(!emitted.includes('dsp_device.dsp_addrsel_w'));
 }
+
+// A device's own finder reached through the device (`m_audio->m_audio_SINH`)
+// is the finder the board binds, emitted as the interpreter resolves it. Read
+// as a field of the device's reference it was undefined, and kungfum's
+// m62_flipscreen_w dropped every write to its netlist's sound inhibit (#326).
+{
+  const flip = handler(
+    'flipscreen_w',
+    'uint8_t data',
+    'if (m_audio->m_audio_SINH != nullptr) m_audio->m_audio_SINH->write((data >> 3) & 1);',
+  );
+  const machine = {
+    ...board([flip]),
+    devices: [
+      { id: 'device:audio', tag: 'audio', type: 'AUDIO', clock: 0, member: 'm_audio' },
+      { id: 'device:audio/sinh', tag: 'audio:sinh', type: 'NETLIST_LOGIC_INPUT', clock: 0, hostTag: 'audio', member: 'm_audio_SINH' },
+    ],
+  } as unknown as BoardIr;
+  const writes: unknown[][] = [[], []];
+  let run = 0;
+  const makeBindings = (): GeneratedHandlerBindings => {
+    const log = writes[run++]!;
+    return { members: { m_audio_SINH: { write: (value: number) => { log.push(value); return 0; } } }, calls: {} };
+  };
+  bothWays(machine, flip, makeBindings, { data: 0x08 });
+  assert.deepEqual(writes[0], [1], 'the interpreter writes the inhibit');
+  assert.deepEqual(writes[1], writes[0], 'emitted code writes it as the interpreter does');
+}

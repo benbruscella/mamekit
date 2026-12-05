@@ -35,6 +35,19 @@ import { compiledLambdaKey, DEFAULT_CONSTANTS, programLambdas } from '../ir/exec
  * rather than compile to a reference to nothing. A share becomes `m_<tag>`
  * plus any declared aliases; a device finder keeps its source member spelling.
  */
+/**
+ * Each `host.child` finder pair the device tree gives, as the interpreter
+ * builds them (execute.ts deviceChildFinders): `m_audio.m_audio_SINH`.
+ */
+function boardChildFinders(machine: BoardIr): string[] {
+  const devices = machine.devices ?? [];
+  const hosts = new Map(devices.flatMap(device => device.member ? [[device.tag, device.member] as const] : []));
+  return devices.flatMap(device => {
+    const host = device.hostTag === undefined ? undefined : hosts.get(device.hostTag);
+    return host && device.member ? [`${host}.${device.member}`] : [];
+  });
+}
+
 function boardMemberNames(machine: BoardIr): Map<string, string> {
   const names = new Map<string, string>();
   // Share-bound members are byte-addressed memory, and MAME drivers do pointer
@@ -484,6 +497,7 @@ export function boardCodegenScope(machine: BoardIr, ownerClass: string): Codegen
     timers: [],
     boardScope: true,
     concreteDeviceMembers: (machine.devices ?? []).flatMap(device => device.member ? [device.member] : []),
+    childFinders: boardChildFinders(machine),
     methods: [...[...byMethod.values()].map((handler): CodegenScope['methods'][number] => {
       // The interpreter derives Which from the expanded method name's _N
       // suffix, overriding whatever the handler's constant table says; the

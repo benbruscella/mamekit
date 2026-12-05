@@ -52,6 +52,12 @@ export interface CodegenScope {
   boardScope?: boolean;
   /** Configured hardware finders cannot resolve through unrelated driver methods. */
   concreteDeviceMembers?: readonly string[];
+  /**
+   * Each `host.child` finder pair of the board's device tree: a device's own
+   * finder reached through the device (`m_audio->m_audio_SINH`) is the finder
+   * the board binds, as the interpreter's referenceMember resolves it.
+   */
+  childFinders?: readonly string[];
 }
 
 interface EmitContext {
@@ -2181,6 +2187,14 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
     // it. The D64 loader's sector loop never ended while it read the wrapper.
     const pointerLocal = (expression.object.kind === 'identifier' && context.locals.has(expression.object.name)) ||
       expression.object.kind === 'index';
+    // A device's own finder reached through the device is the finder the
+    // board binds (execute.ts referenceMember). Read as a field of the
+    // device's reference it was undefined: kungfum's m62_flipscreen_w lost
+    // every write to the netlist's sound inhibit input.
+    if (context.boardScope && expression.object.kind === 'identifier' && !context.locals.has(expression.object.name) &&
+        context.definition.childFinders?.includes(`${expression.object.name}.${expression.property}`)) {
+      return emitExpression({ kind: 'identifier', name: expression.property }, context);
+    }
     // A driver member may hold a pointer into a table of structs: CPS1's
     // machine_reset_cps leaves `m_game_config` at its game's row of
     // cps1_config_table, and `m_game_config->bank_mapper` reads that row. The
