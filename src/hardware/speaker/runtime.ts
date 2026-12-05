@@ -114,6 +114,14 @@ const ALL_OUTPUTS = 65535;
 const RATE_CHANGE_HISTORY = 64;
 
 /**
+ * How far past RATE_CHANGE_HISTORY a history may run before its front is
+ * dropped. Every read goes through its base, so when the front goes changes
+ * nothing read; dropped at every update, a 1.5 MHz DAC's history shifted
+ * three hundred samples a time, nine hundred times a frame (Taito SJ).
+ */
+const HISTORY_TRIM_BATCH = 1024;
+
+/**
  * One output of a device whose streams do not run at the speaker's rate: a
  * samples_device channel, at the rate of the recording it is playing. What it
  * renders is kept at that rate, with its absolute index, and MAME's resampler
@@ -304,6 +312,61 @@ export function createStreamMixer(
     const rate = context.deviceStreamRate?.(reader) ?? 0;
     return rate > STREAM_AUDIO_RATE && context.deviceStreamRate?.(feeder) === rate ? rate : 0;
   };
+  /**
+   * The sound_stream a device's update sees, built once per stream and aimed
+   * at each update in turn: the Taito SJ DAC and its volume DISCRETE update
+   * nine hundred times a frame each, and a fresh object with thirteen
+   * closures every time was a fifth of the speaker's cost. An update that
+   * starts inside another of the same stream gets its own.
+   */
+  interface UpdateFrame {
+    tag: string;
+    due: number;
+    rate: number;
+    outputGains?: readonly number[];
+    inputs?: StreamSource['inputs'];
+    lanes: Float64Array[];
+    readers: ((index: number) => number)[];
+    reader: (input: number) => (index: number) => number;
+    busy: boolean;
+  }
+  const streamSurface = (frame: UpdateFrame): Record<string, unknown> => {
+    const lane = (channel: number): Float64Array => frame.lanes[Number(channel) || 0] ??= new Float64Array(frame.due);
+    const put = (channel: number, index: number, value: number): number => {
+      const at = Number(index);
+      if (at >= 0 && at < frame.due) (frame.lanes[Number(channel) || 0] ?? lane(channel))[at] = Number(value);
+      return 0;
+    };
+    // sound_stream::add: the Namco WSG sums its voices into one output.
+    const add = (channel: number, index: number, value: number): number => {
+      const at = Number(index);
+      if (at >= 0 && at < frame.due) lane(channel)[at]! += Number(value);
+      return 0;
+    };
+    return {
+      samples: () => frame.due,
+      sample_rate: () => frame.rate,
+      // As many as the device allocated (a YM2203's four: ymfm renders only
+      // `output_count()` of them, so an ALL_OUTPUTS route that answered one
+      // heard the FM and none of the SSG), or as many as its routes name.
+      output_count: () => surfaces(frame.tag)[0]?.outputs ?? Math.max(1, frame.outputGains?.length ?? 1),
+      input_count: () => frame.inputs?.length ?? 0,
+      get: (input: number, index: number) => (frame.readers[Number(input)] ??= frame.reader(Number(input)))(Number(index)),
+      put,
+      put_clamp: (channel: number, index: number, value: number, clamp = 1) =>
+        put(channel, index, Math.max(-Number(clamp), Math.min(Number(clamp), Number(value)))),
+      add,
+      add_int: (channel: number, index: number, value: number, max: number) =>
+        add(channel, index, Number(max) ? Number(value) / Number(max) : 0),
+      put_int: (channel: number, index: number, value: number, max: number) =>
+        put(channel, index, Number(max) ? Number(value) / Number(max) : 0),
+      put_int_clamp: (channel: number, index: number, value: number, max: number) =>
+        put(channel, index, Number(max) ? Math.max(-Number(max), Math.min(Number(max) - 1, Number(value))) / Number(max) : 0),
+      fill: (channel: number, value: number, start = 0, count = frame.due - Number(start)) =>
+        void lane(channel).fill(Number(value), Number(start), Number(start) + Number(count)),
+    };
+  };
+  const updateFrames = new Map<string, { frame: UpdateFrame; surface: Record<string, unknown> }>();
   const update = (
     tag: string, due: number, rate: number, outputGains?: readonly number[],
     inputs?: StreamSource['inputs'], start = 0,
@@ -368,41 +431,28 @@ export function createStreamMixer(
       };
     };
     const lanes: Float64Array[] = [];
-    const lane = (channel: number): Float64Array => lanes[Number(channel) || 0] ??= new Float64Array(due);
-    const put = (channel: number, index: number, value: number): number => {
-      const at = Number(index);
-      if (at >= 0 && at < due) (lanes[Number(channel) || 0] ?? lane(channel))[at] = Number(value);
-      return 0;
-    };
-    // sound_stream::add: the Namco WSG sums its voices into one output.
-    const add = (channel: number, index: number, value: number): number => {
-      const at = Number(index);
-      if (at >= 0 && at < due) lane(channel)[at]! += Number(value);
-      return 0;
-    };
+    let held = updateFrames.get(tag);
+    if (!held || held.frame.busy) {
+      const frame: UpdateFrame = { tag, due, rate, lanes, readers, reader, busy: false };
+      const fresh = { frame, surface: streamSurface(frame) };
+      if (!held) updateFrames.set(tag, fresh);
+      held = fresh;
+    }
+    const frame = held.frame;
+    frame.due = due;
+    frame.rate = rate;
+    frame.outputGains = outputGains;
+    frame.inputs = inputs;
+    frame.lanes = lanes;
+    frame.readers = readers;
+    frame.reader = reader;
+    frame.busy = true;
     countStreamUpdate(tag, due);
-    context.callDevice(tag, 'sound_stream_update', {
-      samples: () => due,
-      sample_rate: () => rate,
-      // As many as the device allocated (a YM2203's four: ymfm renders only
-      // `output_count()` of them, so an ALL_OUTPUTS route that answered one
-      // heard the FM and none of the SSG), or as many as its routes name.
-      output_count: () => surfaces(tag)[0]?.outputs ?? Math.max(1, outputGains?.length ?? 1),
-      input_count: () => inputs?.length ?? 0,
-      get: (input: number, index: number) => (readers[Number(input)] ??= reader(Number(input)))(Number(index)),
-      put,
-      put_clamp: (channel: number, index: number, value: number, clamp = 1) =>
-        put(channel, index, Math.max(-Number(clamp), Math.min(Number(clamp), Number(value)))),
-      add,
-      add_int: (channel: number, index: number, value: number, max: number) =>
-        add(channel, index, Number(max) ? Number(value) / Number(max) : 0),
-      put_int: (channel: number, index: number, value: number, max: number) =>
-        put(channel, index, Number(max) ? Number(value) / Number(max) : 0),
-      put_int_clamp: (channel: number, index: number, value: number, max: number) =>
-        put(channel, index, Number(max) ? Math.max(-Number(max), Math.min(Number(max) - 1, Number(value))) / Number(max) : 0),
-      fill: (channel: number, value: number, start = 0, count = due - Number(start)) =>
-        void lane(channel).fill(Number(value), Number(start), Number(start) + Number(count)),
-    });
+    try {
+      context.callDevice(tag, 'sound_stream_update', held.surface);
+    } finally {
+      frame.busy = false;
+    }
     // Every sample a device's stream made, at its own rate and before
     // anything mixes or resamples it: what MAME's instrumented build writes
     // per stream, for `mamekit levels --chips` to set beside it.
@@ -433,7 +483,13 @@ export function createStreamMixer(
         if (sameRate(feederTag, reader) === rate) passed = Math.min(passed, same.passed.get(reader) ?? 0);
       }
       const drop = Math.min(same.length, passed - same.base);
-      if (drop > 0) {
+      // Every read is from `same.base`, so the front can wait for a batch;
+      // read to the end, the lanes are simply emptied.
+      if (drop > 0 && drop === same.length) {
+        for (const kept of same.lanes) if (kept) kept.length = 0;
+        same.base += drop;
+        same.length = 0;
+      } else if (drop >= HISTORY_TRIM_BATCH) {
         for (const kept of same.lanes) kept?.splice(0, drop);
         same.base += drop;
         same.length -= drop;
@@ -789,7 +845,7 @@ export function createStreamMixer(
           fed[output] = Float64Array.from(resampled);
         }
       }
-      if (behind > RATE_CHANGE_HISTORY) {
+      if (behind > RATE_CHANGE_HISTORY + HISTORY_TRIM_BATCH) {
         lofi.history.splice(0, behind - RATE_CHANGE_HISTORY);
         for (const side of lofi.sides ?? []) side.splice(0, behind - RATE_CHANGE_HISTORY);
         for (const output of lofi.outputs) output.splice(0, behind - RATE_CHANGE_HISTORY);

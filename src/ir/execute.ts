@@ -2728,6 +2728,10 @@ export function applyGeneratedMacro(name: string, args: unknown[]): unknown {
   }
   // MAME's downcast<T>(x) is a checked static_cast: the object itself.
   if (name === 'downcast' && args.length === 1) return args[0];
+  // The machine-level membank("tag") finder, as applyIdentifierCall answers
+  // it: the tag as a reference, which a later ->set_entry() resolves. Neo
+  // Geo's init_audio, emitted, keeps them in m_bank_audio_cart[].
+  if (name === 'membank') return reference(String(args[0] ?? ''));
   // As the C library and as `std::` spell it: the floppy drive's call_load
   // compares its `write_protected` feature with `std::strcmp`, and the NES
   // loader an `mmc1_type` against the prefix `"MMC1B"` with `strncmp`, which
