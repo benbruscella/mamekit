@@ -53,7 +53,7 @@
       "rounds": 894,
       "timers": 378,
       "handlerCalls": 7901,
-      "interpreted": 216,
+      "interpreted": 57,
       "streams": {
         "samples": {
           "updates": 855,
@@ -86,10 +86,7 @@
         "Z80.set_service_attention_5_0": 2,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start_common": 1,
-        "zaxxon_state.video_start_congo": 1,
-        "zaxxon_state.zaxxon_coin_r_0": 53,
-        "zaxxon_state.zaxxon_coin_r_1": 53,
-        "zaxxon_state.zaxxon_coin_r_2": 53
+        "zaxxon_state.video_start_congo": 1
       }
     },
     "180": {
@@ -100,7 +97,7 @@
       "rounds": 2550,
       "timers": 1106,
       "handlerCalls": 10445,
-      "interpreted": 576,
+      "interpreted": 57,
       "streams": {
         "samples": {
           "updates": 2565,
@@ -133,10 +130,7 @@
         "Z80.set_service_attention_5_0": 2,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start_common": 1,
-        "zaxxon_state.video_start_congo": 1,
-        "zaxxon_state.zaxxon_coin_r_0": 173,
-        "zaxxon_state.zaxxon_coin_r_1": 173,
-        "zaxxon_state.zaxxon_coin_r_2": 173
+        "zaxxon_state.video_start_congo": 1
       }
     },
     "300": {
@@ -147,7 +141,7 @@
       "rounds": 4205,
       "timers": 1834,
       "handlerCalls": 15738,
-      "interpreted": 924,
+      "interpreted": 57,
       "streams": {
         "samples": {
           "updates": 4282,
@@ -180,10 +174,7 @@
         "Z80.set_service_attention_5_0": 2,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start_common": 1,
-        "zaxxon_state.video_start_congo": 1,
-        "zaxxon_state.zaxxon_coin_r_0": 289,
-        "zaxxon_state.zaxxon_coin_r_1": 289,
-        "zaxxon_state.zaxxon_coin_r_2": 289
+        "zaxxon_state.video_start_congo": 1
       }
     },
     "600": {
@@ -194,7 +185,7 @@
       "rounds": 10745,
       "timers": 4854,
       "handlerCalls": 30980,
-      "interpreted": 1902,
+      "interpreted": 57,
       "streams": {
         "samples": {
           "updates": 8618,
@@ -227,10 +218,7 @@
         "Z80.set_service_attention_5_0": 2,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start_common": 1,
-        "zaxxon_state.video_start_congo": 1,
-        "zaxxon_state.zaxxon_coin_r_0": 615,
-        "zaxxon_state.zaxxon_coin_r_1": 615,
-        "zaxxon_state.zaxxon_coin_r_2": 615
+        "zaxxon_state.video_start_congo": 1
       }
     },
     "900": {
@@ -241,7 +229,7 @@
       "rounds": 15402,
       "timers": 6936,
       "handlerCalls": 40323,
-      "interpreted": 2793,
+      "interpreted": 57,
       "streams": {
         "samples": {
           "updates": 12958,
@@ -274,10 +262,7 @@
         "Z80.set_service_attention_5_0": 2,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start_common": 1,
-        "zaxxon_state.video_start_congo": 1,
-        "zaxxon_state.zaxxon_coin_r_0": 912,
-        "zaxxon_state.zaxxon_coin_r_1": 912,
-        "zaxxon_state.zaxxon_coin_r_2": 912
+        "zaxxon_state.video_start_congo": 1
       }
     },
     "1200": {
@@ -288,7 +273,7 @@
       "rounds": 20369,
       "timers": 9159,
       "handlerCalls": 46719,
-      "interpreted": 3695,
+      "interpreted": 59,
       "streams": {
         "samples": {
           "updates": 17315,
@@ -322,10 +307,7 @@
         "Z80.set_service_attention_5_0": 2,
         "zaxxon_state.machine_start": 1,
         "zaxxon_state.video_start_common": 1,
-        "zaxxon_state.video_start_congo": 1,
-        "zaxxon_state.zaxxon_coin_r_0": 1212,
-        "zaxxon_state.zaxxon_coin_r_1": 1212,
-        "zaxxon_state.zaxxon_coin_r_2": 1212
+        "zaxxon_state.video_start_congo": 1
       }
     }
   }

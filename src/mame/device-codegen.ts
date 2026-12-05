@@ -1458,6 +1458,16 @@ function emitOperation(
     };${pointee ? ` let ${pointee}${annotation} = runtime.dereference(${localName(operation.name)});` : ''}`;
   }
   if (operation.op === 'assign') {
+    // `draw = cliprect` into a rectangle local copies, as its declaration
+    // does: aliased, Galaxian's background_draw_colorsplit narrowed `draw`
+    // and with it the caller's own clip rectangle, and Frogger's playfield
+    // drew into a strip of the screen.
+    if (context.boardScope && operation.operator === '=' && operation.target.kind === 'identifier' &&
+        context.locals.get(operation.target.name)?.replace(/\bconst\b/g, '').trim() === 'rectangle' &&
+        !allocatesAggregate(operation.value)) {
+      return `${pad}${localName(operation.target.name)} = ` +
+        `((value) => Object.assign(Object.create(Object.getPrototypeOf(value)), value))(${emitExpression(operation.value, context)});`;
+    }
     // `static_cast<base &>(*this) = config`: each field of the base the
     // object inherits is assigned as its own member would be.
     if (operation.target.kind === 'cast' && isThisDereference(operation.target.operand) && operation.operator === '=') {

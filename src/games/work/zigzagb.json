@@ -8,7 +8,7 @@
       "rounds": 3,
       "timers": 0,
       "handlerCalls": 988,
-      "interpreted": 14,
+      "interpreted": 12,
       "streams": {
         "8910.0": {
           "updates": 2,
@@ -24,8 +24,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 1,
-        "galaxian_state.screen_update_galaxian": 1,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
@@ -39,7 +37,7 @@
       "rounds": 417,
       "timers": 118,
       "handlerCalls": 28877,
-      "interpreted": 2832,
+      "interpreted": 130,
       "streams": {
         "8910.0": {
           "updates": 116,
@@ -56,8 +54,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 1351,
-        "galaxian_state.screen_update_galaxian": 1351,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
@@ -71,7 +67,7 @@
       "rounds": 1274,
       "timers": 358,
       "handlerCalls": 45397,
-      "interpreted": 3460,
+      "interpreted": 370,
       "streams": {
         "8910.0": {
           "updates": 309,
@@ -88,8 +84,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 1545,
-        "galaxian_state.screen_update_galaxian": 1545,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
@@ -103,7 +97,7 @@
       "rounds": 2157,
       "timers": 598,
       "handlerCalls": 61654,
-      "interpreted": 4042,
+      "interpreted": 610,
       "streams": {
         "8910.0": {
           "updates": 502,
@@ -120,8 +114,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 1716,
-        "galaxian_state.screen_update_galaxian": 1716,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
@@ -135,7 +127,7 @@
       "rounds": 3415,
       "timers": 958,
       "handlerCalls": 116549,
-      "interpreted": 16884,
+      "interpreted": 970,
       "streams": {
         "8910.0": {
           "updates": 939,
@@ -152,8 +144,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 7957,
-        "galaxian_state.screen_update_galaxian": 7957,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
@@ -167,7 +157,7 @@
       "rounds": 4224,
       "timers": 1198,
       "handlerCalls": 143707,
-      "interpreted": 17440,
+      "interpreted": 1210,
       "streams": {
         "8910.0": {
           "updates": 1262,
@@ -184,8 +174,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 8115,
-        "galaxian_state.screen_update_galaxian": 8115,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
@@ -199,7 +187,7 @@
       "rounds": 6236,
       "timers": 1798,
       "handlerCalls": 211725,
-      "interpreted": 18801,
+      "interpreted": 1811,
       "streams": {
         "8910.0": {
           "updates": 2117,
@@ -217,8 +205,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 8495,
-        "galaxian_state.screen_update_galaxian": 8495,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,

@@ -8,7 +8,7 @@
       "rounds": 4,
       "timers": 0,
       "handlerCalls": 1306,
-      "interpreted": 13,
+      "interpreted": 11,
       "streams": {
         "cust:discrete": {
           "updates": 6,
@@ -24,8 +24,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 1,
-        "galaxian_state.screen_update_galaxian": 1,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1
@@ -38,7 +36,7 @@
       "rounds": 294,
       "timers": 118,
       "handlerCalls": 16727,
-      "interpreted": 4091,
+      "interpreted": 129,
       "streams": {
         "cust:discrete": {
           "updates": 112,
@@ -55,8 +53,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 1981,
-        "galaxian_state.screen_update_galaxian": 1981,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1
@@ -69,7 +65,7 @@
       "rounds": 1037,
       "timers": 358,
       "handlerCalls": 45062,
-      "interpreted": 10229,
+      "interpreted": 369,
       "streams": {
         "cust:discrete": {
           "updates": 310,
@@ -86,10 +82,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 4390,
-        "galaxian_state.galaxian_draw_bullet": 216,
-        "galaxian_state.galaxian_draw_pixel": 864,
-        "galaxian_state.screen_update_galaxian": 4390,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1
@@ -102,7 +94,7 @@
       "rounds": 1866,
       "timers": 598,
       "handlerCalls": 62269,
-      "interpreted": 10757,
+      "interpreted": 609,
       "streams": {
         "cust:discrete": {
           "updates": 510,
@@ -119,10 +111,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 4534,
-        "galaxian_state.galaxian_draw_bullet": 216,
-        "galaxian_state.galaxian_draw_pixel": 864,
-        "galaxian_state.screen_update_galaxian": 4534,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1
@@ -135,7 +123,7 @@
       "rounds": 3089,
       "timers": 958,
       "handlerCalls": 128521,
-      "interpreted": 45287,
+      "interpreted": 969,
       "streams": {
         "cust:discrete": {
           "updates": 870,
@@ -152,10 +140,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 21619,
-        "galaxian_state.galaxian_draw_bullet": 216,
-        "galaxian_state.galaxian_draw_pixel": 864,
-        "galaxian_state.screen_update_galaxian": 21619,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1
@@ -168,7 +152,7 @@
       "rounds": 3228,
       "timers": 998,
       "handlerCalls": 135748,
-      "interpreted": 49131,
+      "interpreted": 1009,
       "streams": {
         "cust:discrete": {
           "updates": 916,
@@ -185,10 +169,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 23521,
-        "galaxian_state.galaxian_draw_bullet": 216,
-        "galaxian_state.galaxian_draw_pixel": 864,
-        "galaxian_state.screen_update_galaxian": 23521,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1
@@ -201,7 +181,7 @@
       "rounds": 5885,
       "timers": 1798,
       "handlerCalls": 260371,
-      "interpreted": 109902,
+      "interpreted": 1810,
       "streams": {
         "cust:discrete": {
           "updates": 1670,
@@ -219,10 +199,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "galaxian_state.galaxian_draw_background": 52511,
-        "galaxian_state.galaxian_draw_bullet": 614,
-        "galaxian_state.galaxian_draw_pixel": 2456,
-        "galaxian_state.screen_update_galaxian": 52511,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1
