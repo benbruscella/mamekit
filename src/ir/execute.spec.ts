@@ -963,4 +963,10 @@ check('membank answers its tag as a reference, emitted or interpreted', () => {
   assert.deepEqual(applyGeneratedMacro('membank', ['audio_f000']), { reference: 'audio_f000' });
 });
 
+// <cfloat>'s DBL_MAX is a known constant, so DISCRETE's divider -- which
+// outputs it for a divide by zero -- compiles, and both paths agree (#326).
+check('DBL_MAX is the largest double', () => {
+  assert.equal(executeGeneratedHandler(compileMameHandler('return DBL_MAX;'), {}), Number.MAX_VALUE);
+});
+
 console.log(`execute.spec: ${passed} passed, 0 failed`);

@@ -874,7 +874,13 @@ function isBusEntryPoint(method: GeneratedDeviceMethod): boolean {
   // &space, offs_t offset)`: the Taito SJ security interface's, which
   // Elevator Action's main CPU polls four hundred times a frame.
   const parameters = method.parameters.split(',').map(parameter => parameter.trim());
-  if (/^address_space\s*&\s*\w+$/.test(parameters[0] ?? '')) parameters.shift();
+  if (/^address_space\s*&\s*\w+$/.test(parameters[0] ?? '')) {
+    parameters.shift();
+    // A read taking the space alone: the watchdog's `reset_r(address_space
+    // &space)`, which Bomb Jack's main CPU reads eight hundred thousand times
+    // a run.
+    if (!parameters.length && /_r$/.test(method.name)) return true;
+  }
   const first = parameters[0] ?? '';
   // MAME's handlers take the address first and call it `offset`, always. The
   // NAME is the discriminator, not the arity: a ColecoVision cartridge's

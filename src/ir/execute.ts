@@ -537,6 +537,10 @@ export const DEFAULT_CONSTANTS: Record<string, number> = {
   ASSERT_LINE: 1,
   CLEAR_LINE: 0,
   HOLD_LINE: 2,
+  // <cfloat>'s largest double. DISCRETE's divider outputs it for a divide by
+  // zero; unnamed, its step stayed interpreted on every sample (Moon Patrol,
+  // Asteroids: a million and a half calls a run).
+  DBL_MAX: Number.MAX_VALUE,
   // emu/disound.h: a sound device's every output at once. Gauntlet's mixer_w
   // sets each chip's gain with it; unresolved it read 0, so only a YM2151's
   // first output was ever turned down (#194).

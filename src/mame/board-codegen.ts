@@ -326,7 +326,46 @@ function wiredHotMethods(machine: BoardIr, ownerClass: string): string[] {
       if (separator > 0) claim(`${name.slice(0, separator)}.${name.slice(separator + 2)}`);
     }
   }
+  // A method whose address the driver keeps in a member, called through it:
+  // `m_map_color = &cosmic_state::panic_map_color` lowers to the method's
+  // name, and `(this->*m_map_color)(x, y)` in Panic's screen update is every
+  // pixel, ten million calls a run on the interpreter.
+  const owners = new Map<string, string[]>();
+  for (const handler of machine.handlers ?? []) {
+    (owners.get(handler.method) ?? owners.set(handler.method, []).get(handler.method)!).push(handler.ownerClass);
+  }
+  for (const handler of machine.handlers ?? []) {
+    for (const name of memberPointerTargets(handler.program?.operations)) {
+      for (const owner of owners.get(name) ?? []) claim(`${owner}.${name}`);
+    }
+  }
   return [...names];
+}
+
+/** The method names a program stores into a member: `m_x = &cls::method`, which the board lowers to `m_x = "method"`. */
+function memberPointerTargets(operations: unknown): string[] {
+  const names: string[] = [];
+  const visit = (value: unknown): void => {
+    if (!value || typeof value !== 'object') return;
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item);
+      return;
+    }
+    const node = value as {
+      op?: string;
+      target?: { kind?: string; name?: string };
+      value?: { kind?: string; value?: unknown; operator?: string; operand?: { kind?: string; name?: string } };
+    };
+    if (node.op === 'assign' && node.target?.kind === 'identifier' && node.target.name?.startsWith('m_')) {
+      if (node.value?.kind === 'string' && typeof node.value.value === 'string') names.push(node.value.value);
+      // Or still spelled as the address: `&cosmic_state::panic_map_color`.
+      const operand = node.value?.kind === 'unary' && node.value.operator === '&' ? node.value.operand : undefined;
+      if (operand?.kind === 'identifier' && operand.name?.includes('::')) names.push(operand.name.slice(operand.name.lastIndexOf('::') + 2));
+    }
+    for (const child of Object.values(value)) visit(child);
+  };
+  visit(operations);
+  return names;
 }
 
 /**

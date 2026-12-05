@@ -444,3 +444,15 @@ console.log('emit-handler-codegen.spec: emitted board handlers match the interpr
   assert.deepEqual(writes[0], [2], 'the interpreter finds nothing there, and the present device');
   assert.deepEqual(writes[1], writes[0], 'emitted code agrees');
 }
+
+// A method whose address the driver keeps in a member is a root: Panic's
+// `m_map_color = &cosmic_state::panic_map_color`, lowered to the method's
+// name, is called through the member for every pixel (#326).
+{
+  const start = handler('video_start_panic', '', 'm_map_color = &cosmic_state::panic_map_color;');
+  const mapColor = handler('panic_map_color', 'uint8_t x, uint8_t y', 'return (x ^ y) & 7;');
+  const unused = handler('cosmica_map_color', 'uint8_t x, uint8_t y', 'return x & 7;');
+  const emitted = generatedBoardHandlersSource(board([start, mapColor, unused])).handlers;
+  assert.ok(emitted.includes('test_state.panic_map_color'), 'the stored method compiles');
+  assert.ok(!emitted.includes('test_state.cosmica_map_color'), 'one no member holds does not');
+}
