@@ -3273,9 +3273,16 @@ function compileMameDeviceSource(
     // `util::sum16_creator sum16;` runs sum16_creator's default constructor,
     // and its methods are then called on it. Only a class with out-of-line
     // methods of its own (one MAME uses as an object, not plain data).
+    //
+    // Only src/lib/util's classes, which utilLibrarySources brings in for
+    // exactly this. A device's own helper struct built as a local keeps the
+    // struct-local path: DISCRETE's dst_transform builds a `double_stack` on
+    // every step, and as a constructed device object Donkey Kong's sound ran
+    // at a quarter of its speed.
     if (!operation.value && operation.valueType) {
       const type = operation.valueType.replace(/^util::/, '');
-      if (classes.has(type) && !hierarchy.includes(type) && !/_device$/.test(type) &&
+      if (utilLibraryClasses(mameSrc).has(type) &&
+          classes.has(type) && !hierarchy.includes(type) && !/_device$/.test(type) &&
           sourceMethods.some(helper => helper.className === type) && constructorOf(type)) {
         operation.valueType = type;
         operation.value = { kind: 'call', callee: { kind: 'identifier', name: `new::${type}` }, args: [] };
