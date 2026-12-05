@@ -32,7 +32,7 @@ MAMEDEV's release notes (see the README).
 
 ### Sega Master System and Mark III, generated from MAME's `sms.cpp` ([#172](https://github.com/benbruscella/mamekit/issues/172))
 
-**For players:** The Sega Master System II (`sms`) and the Sega Mark III (`sg1000m3`) are being added as consoles. Alex Kidd in Miracle World boots on the Master System II and plays from the title screen into the first level, matching MAME in picture, RAM, input reads and sound over 30 seconds. The Mark III has no BIOS, so it runs the Korean and unlicensed cartridges the Master System II's BIOS turns away. One title on each of its ten cartridge boards matches MAME pixel for pixel, among them Nemesis, Janggun-ui Adeul and Cosmic Spacehead. Work in progress: the shelf's verified titles, artwork and contracts are still to come.
+**For players:** The Sega Master System II (`sms`) and the Sega Mark III (`sg1000m3`) are new consoles, and both run at full speed. Alex Kidd in Miracle World boots on the Master System II and plays from the title screen into the first level, matching MAME in picture, RAM, input reads and sound over 30 seconds. The Mark III has no BIOS, so it runs the Korean and unlicensed cartridges the Master System II's BIOS turns away. One title on each of its ten cartridge boards matches MAME pixel for pixel, among them Nemesis, Janggun-ui Adeul and Cosmic Spacehead. Both are accepted contracts, and CI checks them against MAME's own hashes: six pictures and RAM through 1,800 frames on Alex Kidd, five pictures and RAM through 1,500 on Nemesis. The Light Phaser and paddle follow in #331, and the shelf in #330.
 
 **Under the hood:** The 315-5124 and 315-5246 VDPs, with their SEGAPSG child, compile whole as generic devices. A new `src/hardware/sms` package mounts the Master System's and the Mark III's cartridge slots with every board their tables declare, reading each table, list and controller default from source, and the joypad on `SMS_CONTROL_PORT`. General compiler fixes made this possible:
 - A machine-config helper handed a device is expanded at its call, and `device_add_mconfig` follows an explicit base call.
@@ -44,6 +44,7 @@ MAMEDEV's release notes (see the README).
 - A machine config's constant member assignments (`m_is_mark_iii = true`) are the members' starting values.
 - An explicit base call to a class that only inherits the method (`sms1_state::machine_reset()`) reaches the class that defines it.
 - `memregion()` of an absent region is `nullptr`.
+- An `optional_device` the configuration builds nothing for is `nullptr`, and the board codegen knows it. The Master System II's `read_bus`, which every opcode fetch goes through, tests its absent card and expansion slots, so it had run interpreted. `sms` went from 29 to 115 fps in Node. Nine other machines name such a finder (asteroid, kungfum, marble, qbert, rtype, shinobi, upndown, wboy, nes), and all their contracts pass unchanged.
 - A slot naming several interfaces matches each.
 - A console's cartridges are found on its list's shelf.
 

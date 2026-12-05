@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { sg1000m3 } from './sg1000m3.game.ts';
-import { gameSourceGraph } from '../test-support.ts';
+import { sg1000m3 } from "./sg1000m3.game.ts";
+import { gameSourceGraph } from "./test-support.ts";
 
 const graph = gameSourceGraph(sg1000m3.target);
 const devices = graph.nodes.filter(node => node.label === 'Device');

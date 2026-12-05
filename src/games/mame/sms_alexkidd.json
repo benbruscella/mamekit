@@ -1,0 +1,75 @@
+{
+  "contract": "sms:alexkidd",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [],
+    "items": [
+      {
+        "device": "",
+        "name": "m_user1",
+        "bytes": 131072
+      },
+      {
+        "device": "",
+        "name": "m_rom",
+        "bytes": 131072
+      },
+      {
+        "device": "",
+        "name": "m_mainram",
+        "bytes": 8192
+      },
+      {
+        "device": "",
+        "name": "m_BIOS",
+        "bytes": 131072
+      },
+      {
+        "device": "",
+        "name": "m_slot_rom",
+        "bytes": 131072
+      },
+      {
+        "device": "",
+        "name": "m_slot_cart_rom",
+        "bytes": 131072
+      }
+    ],
+    "skip": [
+      [0, 262144],
+      [270336, 663552]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "ee057934e2145d43",
+      "ram": "abef795fba8d1402"
+    },
+    "600": {
+      "picture": "9af37c3a09e18e21",
+      "ram": "9f3761e9e2b2d828"
+    },
+    "900": {
+      "picture": "2bf4b4a99c0c32a3",
+      "ram": "8e78a9fa3df4ddeb"
+    },
+    "1200": {
+      "picture": "c6d2797462090d64",
+      "ram": "58e159ea0e659ab8"
+    },
+    "1500": {
+      "picture": "d6167544f7a53cba",
+      "ram": "0d1cd1acc63d2c3d"
+    },
+    "1800": {
+      "picture": "d6167544f7a53cba",
+      "ram": "c12268b0fcb5957c"
+    }
+  }
+}

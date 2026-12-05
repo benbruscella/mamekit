@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { sms } from './sms.game.ts';
-import { gameSourceGraph } from '../test-support.ts';
+import { sms } from "./sms.game.ts";
+import { gameSourceGraph } from "./test-support.ts";
 
 const graph = gameSourceGraph(sms.target);
 // sms2_ntsc builds on sms_ntsc_base and sms_base, where the ports are declared.

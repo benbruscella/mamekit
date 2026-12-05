@@ -1,4 +1,4 @@
-import type { MachineTargetContract } from '../types.ts';
+import type { MachineTargetContract } from "./types.ts";
 
 /**
  * The Sega Mark III (MAME's `sg1000m3`, the 315-5124 VDP): the Master System's
@@ -31,7 +31,7 @@ export const sg1000m3 = {
     "media": [
       {
         "kind": "cartridge",
-        "status": "candidate",
+        "status": "accepted",
         "softwareLists": ["sms"]
       }
     ]
@@ -57,7 +57,29 @@ export const sg1000m3 = {
         { "atFrame": 599, "code": "Space", "heldFrames": 6, "releasedFrames": 0 },
         { "atFrame": 899, "code": "Space", "heldFrames": 6, "releasedFrames": 0 },
         { "atFrame": 1199, "code": "Space", "heldFrames": 6, "releasedFrames": 0 }
-      ]
+      ],
+      golden: {
+        regions: {
+          maincpu: 'ab54d286',
+          'slot:cart:rom': 'e316c06d',
+          'slot:rom': 'e316c06d',
+        },
+        checkpoints: {
+          1: { video: 'cb42e157', state: '6eb75d3c' },
+          300: { video: 'cb42e157', state: '7fdf0c4a' },
+          600: { video: 'cb42e157', state: 'fc1b8c27' },
+          900: { video: 'e74c735c', state: '97ad73e7' },
+          1200: { video: 'cb42e157', state: 'b4021fe1' },
+          1500: { video: 'bc21e1ba', state: 'bb06c72b' },
+        },
+        audio: {
+          writes: 1201547,
+          nonzeroWrites: 435096,
+          writeHash: 'a1513838',
+          pcmHash: 'c2d329ab',
+          rms: 0.11978,
+        },
+      }
     }
   ]
 } satisfies MachineTargetContract;

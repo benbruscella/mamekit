@@ -1,4 +1,4 @@
-import type { MachineTargetContract } from '../types.ts';
+import type { MachineTargetContract } from "./types.ts";
 
 /**
  * The Sega Master System II (MAME's `sms`, the 315-5246 VDP), booted through
@@ -30,11 +30,11 @@ export const sms = {
     "media": [
       {
         "kind": "bios",
-        "status": "candidate"
+        "status": "accepted"
       },
       {
         "kind": "cartridge",
-        "status": "candidate",
+        "status": "accepted",
         "softwareLists": ["sms"]
       }
     ]
@@ -63,7 +63,32 @@ export const sms = {
         { "atFrame": 1150, "code": "Space", "heldFrames": 20, "releasedFrames": 30 },
         { "atFrame": 1250, "code": "KeyZ", "heldFrames": 10, "releasedFrames": 30 },
         { "atFrame": 1400, "code": "ArrowLeft", "heldFrames": 40, "releasedFrames": 20 }
-      ]
+      ],
+      golden: {
+        regions: {
+          maincpu: '690b37d3',
+          'slot:cart:rom': 'aed9aac4',
+          'slot:rom': 'aed9aac4',
+          user1: 'cf4a09ea',
+        },
+        checkpoints: {
+          1: { video: 'cb42e157', state: '0c33f771' },
+          60: { video: 'cb42e157', state: '880035c0' },
+          180: { video: '2ee5a8b5', state: '3baac44e' },
+          300: { video: '2ee5a8b5', state: '9126ee13' },
+          600: { video: '63357595', state: 'b809e2f9' },
+          1000: { video: '4be97152', state: '8b82f4c4' },
+          1400: { video: 'a3561b7c', state: 'e9516d3d' },
+          1800: { video: 'db1ecc27', state: 'b75ad43a' },
+        },
+        audio: {
+          writes: 1441856,
+          nonzeroWrites: 798064,
+          writeHash: '07c28e1f',
+          pcmHash: '43ac63ac',
+          rms: 0.091472,
+        },
+      }
     }
   ]
 } satisfies MachineTargetContract;
