@@ -2109,6 +2109,29 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
       if (integral(expression.left, leftType) && integral(expression.right, rightType)) {
         return `(((${left}) ${operator} (${right})) ? 1 : 0)`;
       }
+      // Against zero (`nullptr` lowers to it), a value of no known number type
+      // may be absent: the interpreter reads undefined as 0, and Number() of it
+      // is NaN, which is never 0, so `if (m_finder != nullptr)` held for a
+      // finder that resolved to nothing. A present object stays NaN, not null.
+      if (operator === '===' || operator === '!==') {
+        const zero = (value: GeneratedExpression) => value.kind === 'number' && value.value === 0;
+        // Only a name, a field or a call can be absent: arithmetic is always a
+        // number, and an element read already defaults to 0.
+        const absent = (value: GeneratedExpression, type: string | undefined) =>
+          ['identifier', 'member', 'call'].includes(value.kind) && !integral(value, type);
+        // Through a temporary, so the read happens once and TypeScript sees
+        // no `??` it can prove unreachable (TS2869).
+        const present = (emitted: string) => {
+          const held = methodTemp(context);
+          return `((${held} = ${emitted}) == null ? 0 : Number(${held}))`;
+        };
+        if (zero(expression.right) && absent(expression.left, leftType)) {
+          return `((${present(left)} ${operator} 0) ? 1 : 0)`;
+        }
+        if (zero(expression.left) && absent(expression.right, rightType)) {
+          return `((0 ${operator} ${present(right)}) ? 1 : 0)`;
+        }
+      }
       return `((Number(${left}) ${operator} Number(${right})) ? 1 : 0)`;
     }
     // An operand declared unsigned shifts logically in C++ whatever its sign

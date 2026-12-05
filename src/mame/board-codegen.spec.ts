@@ -417,3 +417,30 @@ console.log('emit-handler-codegen.spec: emitted board handlers match the interpr
   assert.deepEqual(writes[0], [1], 'the interpreter writes the inhibit');
   assert.deepEqual(writes[1], writes[0], 'emitted code writes it as the interpreter does');
 }
+
+// `!= nullptr` on a value that resolves to nothing is false, as the
+// interpreter reads undefined as 0: Number(undefined) is NaN, and emitted
+// code took a missing finder for a present one (#326).
+{
+  const probe = handler(
+    'probe_w',
+    'uint8_t data',
+    'if (m_audio->m_missing != nullptr) m_present->write(1); if (m_present != nullptr) m_present->write(2);',
+  );
+  const machine = {
+    ...board([probe]),
+    devices: [
+      { id: 'device:audio', tag: 'audio', type: 'AUDIO', clock: 0, member: 'm_audio' },
+      { id: 'device:present', tag: 'present', type: 'LATCH', clock: 0, member: 'm_present' },
+    ],
+  } as unknown as BoardIr;
+  const writes: unknown[][] = [[], []];
+  let run = 0;
+  const makeBindings = (): GeneratedHandlerBindings => {
+    const log = writes[run++]!;
+    return { members: { m_audio: {}, m_present: { write: (value: number) => { log.push(value); return 0; } } }, calls: {} };
+  };
+  bothWays(machine, probe, makeBindings, { data: 0 });
+  assert.deepEqual(writes[0], [2], 'the interpreter finds nothing there, and the present device');
+  assert.deepEqual(writes[1], writes[0], 'emitted code agrees');
+}
