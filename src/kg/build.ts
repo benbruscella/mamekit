@@ -1081,6 +1081,7 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
         ? { stateMembers: driverStateMembers(ast, cfg.cls).map(member => JSON.stringify(member)) }
         : {}),
       ...(driverOptionalShares(ast, cfg.cls).length ? { optionalShares: driverOptionalShares(ast, cfg.cls) } : {}),
+      ...(driverOptionalDevices(ast, cfg.cls).length ? { optionalDevices: driverOptionalDevices(ast, cfg.cls) } : {}),
       ...(driverCreatedShares(ast, cfg.cls).length ? { createdShares: driverCreatedShares(ast, cfg.cls) } : {}),
       ...(driverMemoryBanks(ast, cfg.cls, memberTags).length
         ? { memoryBanks: driverMemoryBanks(ast, cfg.cls, memberTags).map(bank => JSON.stringify(bank)) }
@@ -2574,6 +2575,29 @@ export function driverOptionalShares(ast: MameAstIndex, className: string): stri
     }
   }
   return [...shares].map(([member, tag]) => `${member}=${tag}`);
+}
+
+/**
+ * The driver state class's `optional_device` finders, each `member=tag`, as
+ * its hierarchy declares and constructs them. A machine whose configuration
+ * builds no device at that tag has the finder null, and MAME's own code tests
+ * it (`m_cardslot && m_cardslot->exists()`): the Master System II shares
+ * sms_state's read_bus with the Master System, but fits no card or expansion
+ * slot.
+ */
+export function driverOptionalDevices(ast: MameAstIndex, className: string): string[] {
+  const classes = new Map(
+    ast.ast.units.flatMap(unit => unit.classes).map(entry => [entry.name, entry]),
+  );
+  const finders = new Map<string, string>();
+  for (const name of sourceClassHierarchy(ast, className).reverse()) {
+    const body = stripComments(classes.get(name)?.body ?? '');
+    for (const declared of body.matchAll(/\boptional_device\s*<[^<>;]*>\s+(m_\w+)\s*;/g)) {
+      const tag = new RegExp(`\\b${declared[1]}\\s*\\(\\s*\\*this\\s*,\\s*"([^"]+)"\\s*\\)`).exec(body)?.[1];
+      if (tag) finders.set(declared[1]!, tag);
+    }
+  }
+  return [...finders].map(([member, tag]) => `${member}=${tag}`);
 }
 
 /**

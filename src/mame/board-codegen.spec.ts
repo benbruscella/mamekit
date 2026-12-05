@@ -507,3 +507,26 @@ console.log('emit-handler-codegen.spec: emitted board handlers match the interpr
   assert.deepEqual(compiledClip, interpretedClip, 'the caller keeps its rectangle');
   assert.deepEqual(compiledClip, clip());
 }
+
+// An optional_device finder the configuration builds nothing for is null, and
+// a member the board knows: the Master System II's read_bus tests its absent
+// card slot on every opcode fetch. Unknown, the whole method stayed
+// interpreted; known, it compiles and answers what the interpreter answers.
+{
+  const read = handler(
+    'read_bus',
+    'uint16_t offset',
+    `uint8_t data = 0xff;
+     if (m_cardslot)
+       data &= m_cardslot->read_cart(offset);
+     return data;`,
+  );
+  const without = board([read]);
+  assert.ok(!generatedBoardHandlersSource(without).handlers.includes('test_state.read_bus'),
+    'an unknown finder keeps the method interpreted');
+  const machine = board([read]);
+  machine.execution.absentDeviceFinders = ['m_cardslot'];
+  const { interpreted, compiled } = bothWays(machine, read, () => ({ members: { m_cardslot: 0 }, calls: {} }), { offset: 0x10 });
+  assert.equal(compiled, interpreted);
+  assert.equal(compiled, 0xff);
+}

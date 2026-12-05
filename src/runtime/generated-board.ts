@@ -3273,6 +3273,11 @@ class IrBoard implements Board {
     for (const member of machine.execution.unmappedShareFinders ?? []) {
       this.bindings.calls![`${member}.found`] ??= () => 0;
     }
+    // An optional_device finder the configuration builds nothing for: null.
+    for (const member of machine.execution.absentDeviceFinders ?? []) {
+      this.state[member] ??= 0;
+      this.bindings.calls![`${member}.found`] ??= () => 0;
+    }
     for (const [tag, device] of this.devices) {
       for (const signal of device.signalNames()) {
         wireGeneratedDevice(device, machine, tag, signal, this.effects);

@@ -28,4 +28,11 @@ for (const tag of ['ctrl1', 'ctrl2']) {
 
 // The cartridge slot reads the Master System software list.
 assert.equal(device('slot')?.props.type, 'SMS_CART_SLOT');
-console.log('sms.game.spec: screen helper, control-port joypads and cartridge slot passed');
+
+// sms_state's optional_device finders, which the board binds null where this
+// configuration builds nothing: the Master System II fits no card or
+// expansion slot, yet shares read_bus, which tests both on every opcode fetch.
+const optional = graph.nodes.find(node => node.id === 'machine:sms_state.sms2_ntsc')?.props.optionalDevices as string[];
+assert.ok(optional.includes('m_cardslot=mycard') && optional.includes('m_smsexpslot=smsexp'));
+assert.ok(!device('mycard') && !device('smsexp'), 'neither slot is built');
+console.log('sms.game.spec: screen helper, control-port joypads, cartridge slot and optional finders passed');

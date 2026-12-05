@@ -93,6 +93,13 @@ function boardMemberNames(machine: BoardIr): Map<string, string> {
   for (const member of machine.execution.unmappedShareFinders ?? []) {
     names.set(member, memory);
   }
+  // So is an optional device finder this machine builds nothing for: null,
+  // which the source tests before using it. The Master System II has no card
+  // or expansion slot, and unknown here, the read_bus every opcode fetch goes
+  // through stayed interpreted.
+  for (const member of machine.execution.absentDeviceFinders ?? []) {
+    if (!names.has(member)) names.set(member, '');
+  }
   for (const input of machine.execution.inputMembers ?? []) {
     names.set(input.member, '');
   }

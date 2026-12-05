@@ -940,6 +940,16 @@ export function lowerGeneratedMachine(
   });
   // What the driver's machine_start leaves in a RAM share at power-on.
   const sharePowerOnBytes = machineStartShares(graph, rootMachineClass, executionCpus, shareBindings);
+  // The state class's optional_device finders this configuration builds no
+  // device for: null, as MAME's finder resolves them. Unknown to the board,
+  // one absent slot kept the Master System II's read_bus -- every opcode
+  // fetch -- interpreted.
+  const absentDeviceFinders = ((byId.get(rootMachineId)?.props.optionalDevices as string[] | undefined) ?? [])
+    .map(entry => entry.split('='))
+    .filter(([member, tag]) => member && tag && /^[\w:]+$/.test(tag) &&
+      !devices.some(device => device.member === member ||
+        device.tag === tag.replace(/^:/, '') || device.tag.endsWith(`:${tag}`)))
+    .map(([member]) => member!);
   const execution: GeneratedExecutionPlan = {
     ...(Object.keys(regionObjects).length ? { regionObjects } : {}),
     ...(Object.keys(driverRegionBindings).length
@@ -959,6 +969,7 @@ export function lowerGeneratedMachine(
       : {}),
     ...(shareBindings.length ? { shareBindings } : {}),
     ...(unmappedShareFinders.length ? { unmappedShareFinders } : {}),
+    ...(absentDeviceFinders.length ? { absentDeviceFinders } : {}),
     ...(createdShares.length ? { createdShares } : {}),
     ...(startHandlers.length ? { startHandlers } : {}),
     ...(initDelegates.length ? { initDelegates } : {}),
