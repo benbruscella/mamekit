@@ -59,6 +59,8 @@ import {
 } from './gameboy/definition.ts';
 import { extractGameboy } from './gameboy/extract.ts';
 import { SNES_ID, SNES_MAME_TYPES, SNES_PORTS } from './snes/definition.ts';
+import { SMS_ID, SMS_MAME_TYPES, SMS_PORTS } from './sms/definition.ts';
+import { extractSms } from './sms/extract.ts';
 import { extractSnes } from './snes/extract.ts';
 import {
   POKEY_ID,
@@ -140,6 +142,7 @@ export const HARDWARE_CAPABILITIES: readonly HardwareCapability[] = [
     extract: extractGameboy,
   },
   { id: SNES_ID, mameTypes: SNES_MAME_TYPES, ports: SNES_PORTS, extract: extractSnes },
+  { id: SMS_ID, mameTypes: SMS_MAME_TYPES, ports: SMS_PORTS, extract: extractSms },
   // Audio
   { id: SOUND_DEVICE_ID, mameTypes: SOUND_DEVICE_MAME_TYPES, ports: SOUND_DEVICE_PORTS, extract: extractSoundDevices, extractsPerType: true },
   {

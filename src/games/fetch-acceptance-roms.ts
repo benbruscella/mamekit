@@ -19,7 +19,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { ShellConfig } from '../runtime/shell.ts';
 import { romSystemKey, unresolvedDependencyRomSets } from '../runtime/shell.ts';
-import { ROM_BUCKET_BASE, SAMPLE_BUCKET_BASE, encodeRomKey, machineSetDir, machineSetKeys } from '../runtime/rom-source.ts';
+import { ROM_BUCKET_BASE, SAMPLE_BUCKET_BASE, cartridgeShelfDir, encodeRomKey, machineSetDir, machineSetKeys } from '../runtime/rom-source.ts';
 import { readZip } from '../runtime/zip.ts';
 import { gameOutputDir } from '../gen/output-layout.ts';
 import { romsDir, samplesDir } from '../paths.ts';
@@ -199,7 +199,8 @@ export async function fetchAcceptanceRoms(candidates = false): Promise<Acceptanc
     }
   }
   // A console with nothing on board but its cartridge slot (the NES, the
-  // 2600) has no set of its own; its cartridges sit in a folder named after it.
+  // 2600) has no set of its own; its cartridges sit on its list's shelf
+  // (cartridgeShelfDir), the Mark III's on the Master System's.
   // Firmware a cartridge board carries (a VRC7's ds1001.zip) is the
   // machine's only for a cartridge on that board; it is fetched below.
   const withSet = machines.filter(machine =>
@@ -207,8 +208,8 @@ export async function fetchAcceptanceRoms(candidates = false): Promise<Acceptanc
   const system = (game: string) => romSystemKey(configs.get(game)!);
   const primary = withSet.map(machine => machineSet(machine.category, system(machine.game), machine.game));
   const cartridges = [...new Map(contracts.flatMap(contract => contract.cartridge
-    ? [[`${contract.category}/${contract.game}/${contract.cartridge}`, {
-        dir: `${contract.category}/${contract.game}`,
+    ? [[`${cartridgeShelfDir(contract.category, contract.game, configs.get(contract.game)!.cart?.list)}/${contract.cartridge}`, {
+        dir: cartridgeShelfDir(contract.category, contract.game, configs.get(contract.game)!.cart?.list),
         set: contract.cartridge,
       }] as const]
     : [])).values()];

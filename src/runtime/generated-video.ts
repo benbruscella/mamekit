@@ -3029,7 +3029,8 @@ export class GeneratedMameVideoPrimitives implements GeneratedVideoPrimitives, R
       memregion: (...args) => {
         const tag = String(generatedArgumentValue(args[0]) ?? '');
         const bytes = regions[tag];
-        if (!bytes) throw new Error(`${machine.game}: missing video ROM region "${tag}"`);
+        // An absent region is MAME's nullptr, which the driver tests for.
+        if (!bytes) return 0;
         return {
           base: () => bytes,
           bytes: () => bytes.length,

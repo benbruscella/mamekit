@@ -124,6 +124,11 @@ export const DEVICE_MAME_TYPES = [
   'TECMO_SPRITE',
   'TMS9928A',
   'TMS9929A',
+  // 315_5124.cpp's Sega VDPs, the TMS9918's descendants with mode 4, a line
+  // interrupt and their own SEGAPSG child mixed through device_mixer_interface:
+  // the Master System's 315-5124 and the Master System II's 315-5246.
+  'SEGA315_5124',
+  'SEGA315_5246',
   'TRACKFLD_AUDIO',
   'UPD7759',
   'VLM5030',

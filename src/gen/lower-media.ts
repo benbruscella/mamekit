@@ -12,6 +12,7 @@ import { connectorFloppyFormats, floppyFormatExtensions } from '../mame/floppy-c
 import { DATASSETTE_IMAGE_EXTENSIONS, cassetteFormatListExtensions } from '../mame/cassette-compiler.ts';
 import type { SoftwareShelves } from '../runtime/shell.ts';
 import { romsDir } from '../paths.ts';
+import { cartridgeShelfDir } from '../runtime/rom-source.ts';
 import { indexMameHardware } from '../mame/hardware.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -25,7 +26,7 @@ import { SELF_MOUNTING_SLOTS } from './self-mounting-slots.ts';
 const NES_CART_INTERFACE = 'nes_cart';
 
 import { CART_SLOT_SUPPORT, CART_GAME_SUPPORT, localCartArt, writeCartShelfIndex } from './cartridge-catalog.ts';
-import { machineCartSlot, type CartSlotFacts } from '../mame/cart-slot.ts';
+import { machineCartSlot, slotInterfaces, type CartSlotFacts } from '../mame/cart-slot.ts';
 
 export function lowerMedia(game: KGNode, kind: "console" | "computer" | undefined, opts: GenerateOptions, devices: KGNode[], softlistNodes: KGNode[], category: "arcade" | "consoles" | "computers", family: string, g?: Graph, switches: readonly ShelfSwitch[] = []) {
   // --- emit ---------------------------------------------------------------------------
@@ -76,8 +77,29 @@ export function lowerMedia(game: KGNode, kind: "console" | "computer" | undefine
   };
   if (kind === 'console') {
     mkdirSync(opts.outDir, { recursive: true });
-    for (const listNode of softlistNodes) {
-      if (listNode.props.status !== 'original') continue;
+    // The shelf is one list. When a slot accepts several (the Mark III's
+    // `"sms_cart,sg1000_cart"`, with a list for each), the one its
+    // image_interface() names first is the shelf, whatever order the configs
+    // declared the lists in: the Mark III adds the SG-1000 list after
+    // inheriting the Master System's.
+    const listInterface = (name: string): string | undefined => {
+      const xmlPath = join(opts.mameSrc, 'hash', `${name}.xml`);
+      return existsSync(xmlPath)
+        ? /<part\s[^>]*interface="([^"]+)"/.exec(readFileSync(xmlPath, 'utf8'))?.[1]
+        : undefined;
+    };
+    const interfaceRank = (node: KGNode): number => {
+      const named = listInterface(String(node.props.name));
+      const slot = named ? slotFor(named) : undefined;
+      const rank = named && slot ? slotInterfaces(slot).indexOf(named) : -1;
+      return rank < 0 ? Number.MAX_SAFE_INTEGER : rank;
+    };
+    const originals = softlistNodes.filter(node => node.props.status === 'original');
+    const ranks = new Map(originals.map(node => [node, interfaceRank(node)]));
+    const shelfOrder = originals.length > 1
+      ? [...originals].sort((a, b) => ranks.get(a)! - ranks.get(b)!)
+      : originals;
+    for (const listNode of shelfOrder) {
       const listName = String(listNode.props.name);
       const xmlPath = join(opts.mameSrc, 'hash', `${listName}.xml`);
       const catalogPath = join(opts.outDir, 'softlist.json');
@@ -103,11 +125,11 @@ export function lowerMedia(game: KGNode, kind: "console" | "computer" | undefine
         // compact on purpose: ~4.5k entries; indented it triples in size
         writeFileSync(catalogPath, JSON.stringify(catalog));
       }
-      const set = `${category}/${opts.game}`;
+      const set = cartridgeShelfDir(category, opts.game, listName);
       const cartArt = localCartArt(listName);
       const artCount = Object.keys(cartArt).length;
       const shelved = writeCartShelfIndex(
-        join(romsDir(projectRoot), category, opts.game), opts.outDir, set);
+        join(romsDir(projectRoot), set), opts.outDir, set);
       const slot = slotFor(catalog.interface);
       const boards = cartBoards(catalog.interface);
       cart = {

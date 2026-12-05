@@ -824,6 +824,11 @@ export interface GeneratedExecutionPlan {
    */
   unmappedShareFinders?: string[];
   /**
+   * The driver's `optional_device` finders this machine's configuration builds
+   * no device for: each is null, and `found()` answers false.
+   */
+  absentDeviceFinders?: string[];
+  /**
    * Shares the driver state class makes itself (`memory_share_creator`):
    * sized by their constructor, mapped by no address map.
    */

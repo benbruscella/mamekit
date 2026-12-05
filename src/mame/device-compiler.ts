@@ -442,6 +442,12 @@ export interface GeneratedDeviceDefinition {
    * coprocessor -- and a `required_device` member that resolves to nothing
    * makes every call through it silently answer zero.
    */
+  /**
+   * The palette_devices this one builds in device_add_mconfig and draws
+   * through: their finder member and tag, how many pens, and the owner's
+   * method the palette's device_start runs to fill them (its `palette_init`).
+   */
+  palettes?: { member: string; tag: string; init?: string; entries?: number }[];
   children?: {
     member: string;
     type: string;
@@ -467,6 +473,8 @@ export interface GeneratedDeviceDefinition {
      * owner's, and that is left out so the owner's is used.
      */
     clock?: number;
+    /** `DERIVED_CLOCK(n, d)`: the owner's clock times n over d. */
+    derivedClock?: [number, number];
     /**
      * Where a sound child's outputs go, as its `add_route` calls say: the
      * output (-1 for ALL_OUTPUTS), the speaker, and MAME's gain.
@@ -1362,6 +1370,7 @@ function compileMameDeviceSource(
   }
   for (const library of [
     ...formatLibrarySources(mameSrc, sources),
+    ...utilLibrarySources(mameSrc, sources),
     ...helperLibrarySources(mameSrc, sources),
     ...frameworkInterfaceSources(mameSrc, sources),
   ]) {
@@ -1477,9 +1486,12 @@ function compileMameDeviceSource(
   // A namespace the device's own sources open names nothing a qualifier
   // needs: ymfm declares every class, helper and enumerator inside
   // `namespace ymfm`, and the DS1001 holds its chip as `ymfm::ds1001`.
+  // Never `std`: a source opens it only to specialise the library
+  // (hashing.h's `namespace std { template <> struct hash<::util::crc32_t> }`),
+  // and the library is bound under its own qualified names (`std::min`).
   const namespaces = [...new Set(sources.flatMap(({ source }) =>
     [...source.matchAll(/\bnamespace\s+(\w+)\s*\{/g)].map(match => match[1]!)))]
-    .filter(name => !classes.has(name));
+    .filter(name => !classes.has(name) && name !== 'std');
   const namespaceQualifier = namespaces.length
     ? new RegExp(`(?<![\\w:])(?:${namespaces.join('|')})::(?=\\w)`, 'g')
     : undefined;
@@ -2703,16 +2715,50 @@ function compileMameDeviceSource(
   // executable behaviour, which is why it is ignored for lowering, but it is
   // where the device says what it is made of.
   const children: NonNullable<GeneratedDeviceDefinition['children']> = [];
+  const palettes: NonNullable<GeneratedDeviceDefinition['palettes']> = [];
   const omittedChildren: NonNullable<GeneratedDeviceDefinition['omittedChildren']> = [];
-  const mconfig = methodBodies.get('device_add_mconfig');
+  // A derived device's machine config usually starts by running its base's:
+  // the 315-5246 VDP's is `sega315_5124_device::device_add_mconfig(config);`
+  // and then one setter on the palette the base built. The base's devices are
+  // the derived device's too, so its body stands where it is called.
+  const baseMconfig = (className: string): string | undefined =>
+    methodBodies.get(`${className}::device_add_mconfig`) ??
+    sourceMethods.find(method => method.className === className && method.name === 'device_add_mconfig')?.body;
+  const expandBaseMconfig = (body: string, depth = 0): string => depth > 8 ? body : body.replace(
+    /\b(\w+)::device_add_mconfig\s*\(\s*config\s*\)\s*;/g,
+    (whole, base: string) => {
+      const inherited = hierarchy.includes(base) ? baseMconfig(base) : undefined;
+      return inherited === undefined ? whole : expandBaseMconfig(stripCppComments(inherited), depth + 1);
+    });
+  const ownMconfig = methodBodies.get('device_add_mconfig');
+  const mconfig = ownMconfig === undefined ? undefined : expandBaseMconfig(ownMconfig);
   if (mconfig) {
     const nested = new Set([...compiling, type]);
     const known = indexMameHardware(mameSrc);
     // An element of a device array is added the same way, in a loop over the
     // array: `Z80CTC_CHANNEL(config, m_channel[ch])`.
+    // A palette_device the device builds for itself and draws through
+    // (`m_palette_lut->pen(...)`): the host keeps its pens, and fills them
+    // with the init routine its machine config names -- the constructor's,
+    // or a later `set_init` that replaces it (the 315-5246 swaps in its own
+    // output levels), with `set_entries` likewise.
+    for (const match of mconfig.matchAll(/\bPALETTE\s*\(\s*config\s*,\s*(m_\w+)\s*(?:,([^;]*))?\)\s*;/g)) {
+      const member = match[1]!;
+      if (palettes.some(existing => existing.member === member)) continue;
+      const args = splitMameArgs(match[2] ?? '').map(argument => argument.trim());
+      let init = /^FUNC\s*\(\s*\w+::(\w+)\s*\)$/.exec(args[0] ?? '')?.[1];
+      let entries = args[1] !== undefined ? evalExpr(args[1], constants) : null;
+      const after = mconfig.slice((match.index ?? 0) + match[0].length);
+      for (const setter of after.matchAll(new RegExp(String.raw`\b${member}\s*->\s*(set_init|set_entries)\s*\(([^;]*)\)\s*;`, 'g'))) {
+        if (setter[1] === 'set_init') init = /FUNC\s*\(\s*\w+::(\w+)\s*\)/.exec(setter[2]!)?.[1] ?? init;
+        else entries = evalExpr(splitMameArgs(setter[2]!)[0]?.trim() ?? '', constants) ?? entries;
+      }
+      const tag = unquoteToken(constructorBindings[member]?.at(-1) ?? '') || member.replace(/^m_/, '');
+      palettes.push({ member, tag, ...(init ? { init } : {}), ...(entries !== null && entries > 0 ? { entries } : {}) });
+    }
     for (const match of mconfig.matchAll(/\b([A-Z_][A-Z0-9_]{2,})\s*\(\s*config\s*,\s*(m_\w+)(?:\s*\[[^\]]*\])?/g)) {
       const [, childType, member] = match;
-      if (!childType || !member || nested.has(childType)) continue;
+      if (!childType || !member || nested.has(childType) || childType === 'PALETTE') continue;
       if (children.some(existing => existing.member === member)) continue;
       const childDefinition = known.get(childType);
       if (!childDefinition) continue;
@@ -2758,6 +2804,14 @@ function compileMameDeviceSource(
       // No clock argument is clock 0 (device_t keeps what it was given);
       // DERIVED_CLOCK, or anything else that does not evaluate, takes the owner's.
       const childClock = slotOptions ? null : extra[0] ? evalExpr(extra[0], constants) : 0;
+      // DERIVED_CLOCK(n, d) is the owner's clock times n over d, in MAME's
+      // u32 arithmetic: the 315-5246 VDP builds its SEGAPSG at a third of
+      // its own 10.7 MHz. Taken as the owner's whole clock, the PSG played
+      // every tone three times too high.
+      const derived = /^DERIVED_CLOCK\s*\(([^,]+),([^)]+)\)$/.exec(extra[0] ?? '');
+      const derivedClock = derived
+        ? [evalExpr(derived[1]!, constants), evalExpr(derived[2]!, constants)] as const
+        : undefined;
       const chained = call.slice(close, Math.max(close, call.indexOf(';', close)));
       const separate = [...mconfig.matchAll(new RegExp(String.raw`\b${member}\s*->\s*(add_route\s*\([^;]*)\s*;`, 'g'))]
         .map(route => `.${route[1]}`).join('');
@@ -2781,6 +2835,8 @@ function compileMameDeviceSource(
         member, type: childType, definition: child,
         ...(childTag && !tags ? { tag: childTag } : {}),
         ...(childClock !== null && childClock >= 0 ? { clock: childClock } : {}),
+        ...(derivedClock && derivedClock[0] && derivedClock[1]
+          ? { derivedClock: [derivedClock[0], derivedClock[1]] as [number, number] } : {}),
         ...(routes.length ? { routes } : {}),
         ...(Object.keys(delegateTargets).length ? { delegateTargets } : {}),
         ...(Object.keys(callbackTargets).length ? { callbackTargets } : {}),
@@ -3065,6 +3121,7 @@ function compileMameDeviceSource(
     ...(methods.some(method => method.name === 'device_start') ? { start: 'device_start' } : {}),
     ...(methods.some(method => method.name === 'device_reset') ? { reset: 'device_reset' } : {}),
     ...(children.length ? { children } : {}),
+    ...(palettes.length ? { palettes } : {}),
     ...(omittedChildren.length ? { omittedChildren } : {}),
     summary: {
       methods: methods.length,
@@ -3211,7 +3268,28 @@ function compileMameDeviceSource(
   const nestedClassOwner = (type: string): string | undefined =>
     hierarchy.find(className => classes.has(`${className}::${type}`));
   for (const method of methods) walkOperations(method.program.operations, operation => {
-    if (operation.op !== 'declare' || !operation.value) return;
+    if (operation.op !== 'declare') return;
+    // Declared with no initializer, a class object is still constructed:
+    // `util::sum16_creator sum16;` runs sum16_creator's default constructor,
+    // and its methods are then called on it. Only a class with out-of-line
+    // methods of its own (one MAME uses as an object, not plain data).
+    //
+    // Only src/lib/util's classes, which utilLibrarySources brings in for
+    // exactly this. A device's own helper struct built as a local keeps the
+    // struct-local path: DISCRETE's dst_transform builds a `double_stack` on
+    // every step, and as a constructed device object Donkey Kong's sound ran
+    // at a quarter of its speed.
+    if (!operation.value && operation.valueType) {
+      const type = operation.valueType.replace(/^util::/, '');
+      if (utilLibraryClasses(mameSrc).has(type) &&
+          classes.has(type) && !hierarchy.includes(type) && !/_device$/.test(type) &&
+          sourceMethods.some(helper => helper.className === type) && constructorOf(type)) {
+        operation.valueType = type;
+        operation.value = { kind: 'call', callee: { kind: 'identifier', name: `new::${type}` }, args: [] };
+      }
+      return;
+    }
+    if (!operation.value) return;
     const value = operation.value;
     const args = value.kind === 'cast' && operation.valueType === value.valueType ? [value.operand]
       : value.kind === 'call' && value.callee.kind === 'identifier' && value.callee.name === operation.valueType ? value.args
@@ -4746,6 +4824,56 @@ function helperLibrarySources(
     }
   }
   return libraries;
+}
+
+/**
+ * MAME's own utility library (src/lib/util), joined where a device builds one
+ * of its classes as a local: the Sega 8-bit slot's `util::sum16_creator sum16;`
+ * totals the cartridge's checksum with `sum16.append(...)`. Emu.h brings the
+ * library in, so no `#include` names it; the `util::` spelling does. Only a
+ * class the library defines out of line joins, header and implementation both.
+ */
+function utilLibrarySources(
+  mameSrc: string,
+  sources: readonly { file: string; source: string }[],
+): { file: string; source: string }[] {
+  const own = sources.map(({ source }) => stripCppComments(source)).join('\n');
+  const wanted = new Set([...own.matchAll(/(?<![\w:])util::(\w+)\s+\w+\s*[;({]/g)].map(match => match[1]!));
+  if (!wanted.size) return [];
+  const libraries: { file: string; source: string }[] = [];
+  const seen = new Set(sources.map(({ file }) => file));
+  for (const [name, header] of utilLibraryClasses(mameSrc)) {
+    if (!wanted.has(name)) continue;
+    const implementation = header.replace(/\.h$/, '.cpp');
+    for (const file of [header, implementation]) {
+      if (seen.has(file) || !existsSync(join(mameSrc, file))) continue;
+      seen.add(file);
+      libraries.push({ file, source: readFileSync(join(mameSrc, file), 'utf8') });
+    }
+  }
+  return libraries;
+}
+
+const utilLibraryClassCache = new Map<string, Map<string, string>>();
+
+/** Each class src/lib/util's headers define, and the header defining it. */
+function utilLibraryClasses(mameSrc: string): Map<string, string> {
+  const cached = utilLibraryClassCache.get(mameSrc);
+  if (cached) return cached;
+  const classes = new Map<string, string>();
+  const directory = join(mameSrc, 'src/lib/util');
+  if (existsSync(directory)) {
+    for (const file of readdirSync(directory).sort()) {
+      if (!file.endsWith('.h') || !existsSync(join(directory, file.replace(/\.h$/, '.cpp')))) continue;
+      const text = stripCppComments(readFileSync(join(directory, file), 'utf8'));
+      if (!/\bnamespace\s+util\b/.test(text)) continue;
+      for (const match of text.matchAll(/^\s*class\s+(\w+)\s*(?::[^;{]*)?\{/gm)) {
+        if (!classes.has(match[1]!)) classes.set(match[1]!, `src/lib/util/${file}`);
+      }
+    }
+  }
+  utilLibraryClassCache.set(mameSrc, classes);
+  return classes;
 }
 
 function formatLibrarySources(
@@ -6642,22 +6770,57 @@ export function constructorTableValues(
   for (const match of source.matchAll(
     /\bstatic\s+(?:(?:const|constexpr|inline)\s+)+[\w:]+\s+(\w+)\s*\[[^\]]*\]\s*=\s*\{([^{}]*)\}\s*;/g,
   )) {
-    const values = splitMameArgs(match[2]!).map(value => value.trim()).filter(Boolean)
+    const values = splitMameArgs(match[2]!.replace(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, '')).map(value => value.trim()).filter(Boolean)
       .map(value => constantValue(value, constants) ?? Number(value.replace(/f$/i, '')));
     if (values.length && values.every(value => Number.isFinite(value))) tables.set(match[1]!, values);
   }
   const result: Record<string, number[]> = {};
   if (!tables.size) return result;
-  const constructor = new RegExp(`\\b${concreteClass}::${concreteClass}\\s*\\(`).exec(source);
-  if (!constructor) return result;
-  const open = source.indexOf('(', constructor.index);
-  const close = matchingPair(source, open, '(', ')');
-  const brace = close < 0 ? -1 : source.indexOf('{', close + 1);
-  if (brace < 0) return result;
-  for (const initializer of source.slice(close + 1, brace).matchAll(/\b(m_\w+)\s*\(\s*(\w+)\s*\)/g)) {
-    const table = tables.get(initializer[2]!);
-    if (table) result[initializer[1]!] = table;
-  }
+  // The constructor, then each base constructor it calls, with the tables its
+  // arguments name bound to the base's parameters: the 315-5246 passes
+  // `line_315_5124` to sega315_5124_device's last parameter, which keeps it
+  // as `m_line_timing(line_timing)`. Read only in the concrete class, the
+  // VDP's line timings were all zero and its VBLANK interrupt came a line
+  // early.
+  const constructorsOf = (className: string) => [...source.matchAll(new RegExp(`\\b${className}::${className}\\s*\\(`, 'g'))]
+    .flatMap(found => {
+      const open = source.indexOf('(', found.index!);
+      const close = matchingPair(source, open, '(', ')');
+      const brace = close < 0 ? -1 : source.indexOf('{', close + 1);
+      if (brace < 0) return [];
+      const between = source.slice(close + 1, brace).trim();
+      return [{
+        parameters: splitMameArgs(source.slice(open + 1, close)).map(parameterName),
+        initializers: splitMameArgs(between.startsWith(':') ? between.slice(1) : '').flatMap(initializer => {
+          const parsed = /^([\w:]+)\s*\(([\s\S]*)\)$/.exec(initializer.trim());
+          return parsed ? [{ name: parsed[1]!, args: splitMameArgs(parsed[2]!).map(arg => arg.trim()) }] : [];
+        }),
+      }];
+    });
+  const walk = (className: string, arity: number | undefined, bound: Map<string, string>, depth: number): void => {
+    if (depth > 6) return;
+    const candidates = constructorsOf(className);
+    const constructor = arity === undefined ? candidates[0] : candidates.find(candidate => candidate.parameters.length === arity);
+    if (!constructor) return;
+    const named = (arg: string) => bound.get(arg) ?? (tables.has(arg) ? arg : undefined);
+    for (const initializer of constructor.initializers) {
+      if (/^m_\w+$/.test(initializer.name) && initializer.args.length === 1) {
+        const table = named(initializer.args[0]!);
+        if (table && result[initializer.name] === undefined) result[initializer.name] = tables.get(table)!;
+        continue;
+      }
+      const base = initializer.name.split('::').at(-1)!;
+      const parameters = constructorsOf(base).find(candidate => candidate.parameters.length === initializer.args.length)?.parameters;
+      if (!parameters) continue;
+      const next = new Map<string, string>();
+      parameters.forEach((parameter, index) => {
+        const table = named(initializer.args[index]!);
+        if (table) next.set(parameter, table);
+      });
+      if (next.size) walk(base, initializer.args.length, next, depth + 1);
+    }
+  };
+  walk(concreteClass, undefined, new Map(), 0);
   return result;
 }
 
@@ -8120,6 +8283,10 @@ function inlineConstructor(
       }
       let cursor = parametersClose + 1;
       while (/\s/.test(body[cursor] ?? '')) cursor++;
+      // `sum16_creator() noexcept { reset(); }`: the specifier says nothing
+      // about what the constructor does.
+      const specifier = /^noexcept\b\s*(?:\([^()]*\)\s*)?/.exec(body.slice(cursor));
+      if (specifier) cursor += specifier[0].length;
       const initializers: { name: string; args: string[] }[] = [];
       if (body[cursor] === ':') {
         cursor++;

@@ -19,7 +19,7 @@ import type { Regions, BoardConfig, BoardSnapshot, CassetteMedia, DiskMedia, His
 import type { GeneratedAudioRoute, GeneratedHandlerProgram } from '../ir/board.ts';
 import { executeGeneratedHandler, markBigEndianWords } from '../ir/execute.ts';
 import type { GeneratedSpeakerFilterPlan, GeneratedSpeakerLayout } from '../ir/audio-protocol.ts';
-import { fetchRomBytes, fetchSampleSetBytes, machineSetKeys } from './rom-source.ts';
+import { cartridgeShelfDir, fetchRomBytes, fetchSampleSetBytes, machineSetKeys } from './rom-source.ts';
 import { machineIdentity, openSaveStore, saveId, type SaveRecord } from './savestore.ts';
 import { createNetplay, type Netplay } from './netplay.ts';
 import {
@@ -215,12 +215,17 @@ function romCategory(dataPath: string): string {
 }
 
 /**
- * The system folder a console's or computer's dumps live in: the console's own
- * directory (consoles/coleco), or the computer family's (computers/c64, which
- * the PAL and NTSC machines share). An arcade board has none.
+ * The system folder a console's or computer's dumps live in: the shelf of the
+ * console's software list (consoles/coleco; the Mark III's is consoles/sms,
+ * the Master System's list it shelves), or the computer family's
+ * (computers/c64, which the PAL and NTSC machines share). An arcade board has
+ * none.
  */
 export function romSystemKey(cfg: Pick<ShellConfig, 'software' | 'cart' | 'dataPath'>): string | undefined {
-  return cfg.software?.dumpsKey ?? (cfg.cart ? cfg.dataPath.replace(/^games\//, '') : undefined);
+  if (cfg.software?.dumpsKey) return cfg.software.dumpsKey;
+  if (!cfg.cart) return undefined;
+  const [category, game] = cfg.dataPath.replace(/^games\//, '').split('/');
+  return cartridgeShelfDir(category!, game!, cfg.cart.list);
 }
 
 /** result of checking an uploaded zip against the knowledge-graph manifest */

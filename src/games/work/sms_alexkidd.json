@@ -1,0 +1,354 @@
+{
+  "contract": "sms:alexkidd",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 59738
+      },
+      "rounds": 2272,
+      "timers": 1257,
+      "handlerCalls": 11509,
+      "interpreted": 28,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 9,
+          "samples": 29866
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5246.device_reset": 1,
+        "SEGA315_5246.device_start": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGA8_ROM_STD.late_bank_setup": 1,
+        "SEGA8_ROM_STD.rom_alloc": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SMS_CART_SLOT.call_load": 1,
+        "SMS_CART_SLOT.device_start": 1,
+        "SMS_CART_SLOT.get_default_card_software": 1,
+        "SMS_CART_SLOT.internal_header_logging": 1,
+        "SMS_CART_SLOT.save_ram": 1,
+        "SMS_CART_SLOT.sega8_get_pcb_id": 1,
+        "SMS_CART_SLOT.set_lphaser_xoffset": 1,
+        "SMS_CART_SLOT.setup_ram": 1,
+        "SMS_CART_SLOT.verify_cart": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 3584160
+      },
+      "rounds": 135825,
+      "timers": 75302,
+      "handlerCalls": 694098,
+      "interpreted": 28,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 245,
+          "samples": 1792046
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5246.device_reset": 1,
+        "SEGA315_5246.device_start": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGA8_ROM_STD.late_bank_setup": 1,
+        "SEGA8_ROM_STD.rom_alloc": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SMS_CART_SLOT.call_load": 1,
+        "SMS_CART_SLOT.device_start": 1,
+        "SMS_CART_SLOT.get_default_card_software": 1,
+        "SMS_CART_SLOT.internal_header_logging": 1,
+        "SMS_CART_SLOT.save_ram": 1,
+        "SMS_CART_SLOT.sega8_get_pcb_id": 1,
+        "SMS_CART_SLOT.set_lphaser_xoffset": 1,
+        "SMS_CART_SLOT.setup_ram": 1,
+        "SMS_CART_SLOT.verify_cart": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 10752481
+      },
+      "rounds": 406253,
+      "timers": 225902,
+      "handlerCalls": 2099698,
+      "interpreted": 28,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 725,
+          "samples": 5376214
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5246.device_reset": 1,
+        "SEGA315_5246.device_start": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGA8_ROM_STD.late_bank_setup": 1,
+        "SEGA8_ROM_STD.rom_alloc": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SMS_CART_SLOT.call_load": 1,
+        "SMS_CART_SLOT.device_start": 1,
+        "SMS_CART_SLOT.get_default_card_software": 1,
+        "SMS_CART_SLOT.internal_header_logging": 1,
+        "SMS_CART_SLOT.save_ram": 1,
+        "SMS_CART_SLOT.sega8_get_pcb_id": 1,
+        "SMS_CART_SLOT.set_lphaser_xoffset": 1,
+        "SMS_CART_SLOT.setup_ram": 1,
+        "SMS_CART_SLOT.verify_cart": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 17920800
+      },
+      "rounds": 678709,
+      "timers": 376502,
+      "handlerCalls": 3478294,
+      "interpreted": 28,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 1205,
+          "samples": 8960381
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5246.device_reset": 1,
+        "SEGA315_5246.device_start": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGA8_ROM_STD.late_bank_setup": 1,
+        "SEGA8_ROM_STD.rom_alloc": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SMS_CART_SLOT.call_load": 1,
+        "SMS_CART_SLOT.device_start": 1,
+        "SMS_CART_SLOT.get_default_card_software": 1,
+        "SMS_CART_SLOT.internal_header_logging": 1,
+        "SMS_CART_SLOT.save_ram": 1,
+        "SMS_CART_SLOT.sega8_get_pcb_id": 1,
+        "SMS_CART_SLOT.set_lphaser_xoffset": 1,
+        "SMS_CART_SLOT.setup_ram": 1,
+        "SMS_CART_SLOT.verify_cart": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 35841600
+      },
+      "rounds": 1337816,
+      "timers": 754026,
+      "handlerCalls": 7321071,
+      "interpreted": 140,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 4479,
+          "samples": 17920763
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5246.control_read": 112,
+        "SEGA315_5246.device_reset": 1,
+        "SEGA315_5246.device_start": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGA8_ROM_STD.late_bank_setup": 1,
+        "SEGA8_ROM_STD.rom_alloc": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SMS_CART_SLOT.call_load": 1,
+        "SMS_CART_SLOT.device_start": 1,
+        "SMS_CART_SLOT.get_default_card_software": 1,
+        "SMS_CART_SLOT.internal_header_logging": 1,
+        "SMS_CART_SLOT.save_ram": 1,
+        "SMS_CART_SLOT.sega8_get_pcb_id": 1,
+        "SMS_CART_SLOT.set_lphaser_xoffset": 1,
+        "SMS_CART_SLOT.setup_ram": 1,
+        "SMS_CART_SLOT.verify_cart": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "1000": {
+      "cycles": {
+        "maincpu": 59736000
+      },
+      "rounds": 2211845,
+      "timers": 1258657,
+      "handlerCalls": 12631001,
+      "interpreted": 501,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 11355,
+          "samples": 29867976
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5246.control_read": 473,
+        "SEGA315_5246.device_reset": 1,
+        "SEGA315_5246.device_start": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGA8_ROM_STD.late_bank_setup": 1,
+        "SEGA8_ROM_STD.rom_alloc": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SMS_CART_SLOT.call_load": 1,
+        "SMS_CART_SLOT.device_start": 1,
+        "SMS_CART_SLOT.get_default_card_software": 1,
+        "SMS_CART_SLOT.internal_header_logging": 1,
+        "SMS_CART_SLOT.save_ram": 1,
+        "SMS_CART_SLOT.sega8_get_pcb_id": 1,
+        "SMS_CART_SLOT.set_lphaser_xoffset": 1,
+        "SMS_CART_SLOT.setup_ram": 1,
+        "SMS_CART_SLOT.verify_cart": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "1400": {
+      "cycles": {
+        "maincpu": 83630401
+      },
+      "rounds": 3087437,
+      "timers": 1764047,
+      "handlerCalls": 17977588,
+      "interpreted": 901,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 19737,
+          "samples": 41815151
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5246.control_read": 873,
+        "SEGA315_5246.device_reset": 1,
+        "SEGA315_5246.device_start": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGA8_ROM_STD.late_bank_setup": 1,
+        "SEGA8_ROM_STD.rom_alloc": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SMS_CART_SLOT.call_load": 1,
+        "SMS_CART_SLOT.device_start": 1,
+        "SMS_CART_SLOT.get_default_card_software": 1,
+        "SMS_CART_SLOT.internal_header_logging": 1,
+        "SMS_CART_SLOT.save_ram": 1,
+        "SMS_CART_SLOT.sega8_get_pcb_id": 1,
+        "SMS_CART_SLOT.set_lphaser_xoffset": 1,
+        "SMS_CART_SLOT.setup_ram": 1,
+        "SMS_CART_SLOT.verify_cart": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "1800": {
+      "cycles": {
+        "maincpu": 107524800
+      },
+      "rounds": 3962436,
+      "timers": 2269743,
+      "handlerCalls": 23346283,
+      "interpreted": 1302,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 28729,
+          "samples": 53762364
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5246.control_read": 1273,
+        "SEGA315_5246.device_reset": 1,
+        "SEGA315_5246.device_start": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGA8_ROM_STD.late_bank_setup": 1,
+        "SEGA8_ROM_STD.rom_alloc": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SMS_CART_SLOT.call_load": 1,
+        "SMS_CART_SLOT.device_start": 1,
+        "SMS_CART_SLOT.get_default_card_software": 1,
+        "SMS_CART_SLOT.internal_header_logging": 1,
+        "SMS_CART_SLOT.save_ram": 1,
+        "SMS_CART_SLOT.sega8_get_pcb_id": 1,
+        "SMS_CART_SLOT.set_lphaser_xoffset": 1,
+        "SMS_CART_SLOT.setup_ram": 1,
+        "SMS_CART_SLOT.verify_cart": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    }
+  }
+}

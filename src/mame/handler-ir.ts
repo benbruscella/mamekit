@@ -2069,7 +2069,13 @@ class HandlerParser {
           templateArgs.every(arg => /^\d+$/.test(arg))
           ? `${property.text}_${templateArgs.join('_')}`
           : property.text;
-        expression = { kind: 'member', object: expression, property: specialized };
+        // `this->space()` is `space()`: the Sega VDP reaches its own VRAM
+        // space that way, where most devices write the bare name. In C++ the
+        // two are the same member; the explicit form only matters to name
+        // lookup inside a template, which is resolved by now.
+        expression = expression.kind === 'identifier' && expression.name === 'this'
+          ? { kind: 'identifier', name: specialized }
+          : { kind: 'member', object: expression, property: specialized };
       } else if (this.consume('::')) {
         const property = this.peek();
         if (property.kind !== 'identifier') return undefined;

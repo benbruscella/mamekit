@@ -318,6 +318,46 @@ void system1_state::sys1pio(machine_config &config)
   }]);
 }
 
+// The Mark III removes the Master System's slot and adds its own under the
+// same tag: the removal is of the inherited device, not the one after it.
+{
+  const [cfg] = parseMachineConfigs(`
+void sg1000m3_state::sg1000m3(machine_config &config)
+{
+  sms1_ntsc(config);
+  config.device_remove("slot");
+  SG1000MK3_CART_SLOT(config, "slot", sg1000mk3_cart, nullptr);
+  SPEAKER(config, "extra");
+  config.device_remove("extra");
+}
+`, {}, {});
+  eq('device_remove marks only a removal of the config\'s own earlier device', cfg.removedDevices, [
+    { tag: 'slot', raw: 'config.device_remove("slot")' },
+    { tag: 'extra', raw: 'config.device_remove("extra")', ownEarlier: true },
+  ]);
+}
+
+// A driver member the config sets to a constant is the member's value before
+// machine_start: the Mark III is a Mark III only through `m_is_mark_iii = true`.
+{
+  const [cfg] = parseMachineConfigs(`
+void sg1000m3_state::sg1000m3(machine_config &config)
+{
+  sms1_ntsc(config);
+  m_port_ctrl1->th_handler().set_nop();
+  m_has_bios_full = false;
+  m_is_mark_iii = true;
+  m_bios_pages = 2 * 4;
+  m_flags = m_other;
+}
+`, {}, {});
+  eq('a config\'s constant member assignments are kept in order', cfg.memberAssignments, [
+    { member: 'm_has_bios_full', value: 0, raw: 'm_has_bios_full = false' },
+    { member: 'm_is_mark_iii', value: 1, raw: 'm_is_mark_iii = true' },
+    { member: 'm_bios_pages', value: 8, raw: 'm_bios_pages = 2 * 4' },
+  ]);
+}
+
 {
   const [cfg] = parseMachineConfigs(`
 void pengo_state::pengou(machine_config &config)
@@ -1210,6 +1250,38 @@ ROM_END
 `);
 eq('ROM symbol aliases preserve PAL firmware requirements', aliasedFirmware.find(set => set.name === 'pal')?.regions,
   aliasedFirmware.find(set => set.name === 'base')?.regions);
+
+{
+  // The Master System's control port names its default card by a bus
+  // constant (controllers.cpp: SMS_CTRL_OPTION_JOYPAD = "mspad"); the graph
+  // resolves the name. An empty slot (`nullptr`) is no slot default at all.
+  // sms.cpp's raw-screen helper re-sets the rate after set_raw, keeping the
+  // remainder set_raw's u32 clock drops; that rate is the frame period.
+  const [config] = parseMachineConfigs(`
+void sms_state::sms2(machine_config &config)
+{
+	SMS_CONTROL_PORT(config, m_port_ctrl1, sms_control_port_devices, SMS_CTRL_OPTION_JOYPAD);
+	SMS_CONTROL_PORT(config, m_port_gg_ext, sms_control_port_devices, nullptr);
+	NES_CONTROL_PORT(config, m_ctrl1, nes_control_port1_devices, "joypad");
+	SCREEN(config, m_main_scr, SCREEN_TYPE_RASTER);
+	m_main_scr->set_raw(XTAL(10'738'635)/2, 342, 46, 312, 262, 27, 251);
+	m_main_scr->set_refresh_hz(XTAL(10'738'635)/2 / (342 * 262));
+}`, { m_port_ctrl1: 'ctrl1', m_port_gg_ext: 'ext', m_ctrl1: 'nes1', m_main_scr: 'screen' }, {});
+  const device = (tag: string) => config?.devices.find(candidate => candidate.tag === tag);
+  eq('a constant-named default card is kept by name', [device('ctrl1')?.slotDefaultName, device('ctrl1')?.slotDefault],
+    ['SMS_CTRL_OPTION_JOYPAD', undefined]);
+  eq('an empty slot names no card', [device('ext')?.slotOptions, device('ext')?.slotDefaultName], [undefined, undefined]);
+  eq('a quoted default card is unchanged', device('nes1')?.slotDefault, 'joypad');
+  eq('a refresh rate set after set_raw stands', device('screen')?.screenRefreshHz, 5369317.5 / (342 * 262));
+  const [reversed] = parseMachineConfigs(`
+void x_state::x(machine_config &config)
+{
+	SCREEN(config, m_screen, SCREEN_TYPE_RASTER);
+	m_screen->set_refresh_hz(60);
+	m_screen->set_raw(XTAL(10'738'635)/2, 342, 46, 312, 262, 27, 251);
+}`, { m_screen: 'screen' }, {});
+  eq('set_raw replaces a rate set before it', reversed?.devices[0]?.screenRefreshHz, undefined);
+}
 
 console.log(`\nparse.spec: ${totalPass} passed, ${totalFail} failed`);
 if (totalFail > 0) process.exitCode = 1;

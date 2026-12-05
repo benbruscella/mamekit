@@ -1,0 +1,61 @@
+{
+  "contract": "sg1000m3:nemesis",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [],
+    "items": [
+      {
+        "device": "",
+        "name": "m_rom",
+        "bytes": 131072
+      },
+      {
+        "device": "",
+        "name": "m_mainram",
+        "bytes": 8192
+      },
+      {
+        "device": "",
+        "name": "m_slot_rom",
+        "bytes": 131072
+      },
+      {
+        "device": "",
+        "name": "m_slot_cart_rom",
+        "bytes": 131072
+      }
+    ],
+    "skip": [
+      [0, 131072],
+      [139264, 401408]
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "972099f4163744b7",
+      "ram": "e7460f143f0dc808"
+    },
+    "600": {
+      "picture": "972099f4163744b7",
+      "ram": "09fd62d3f472e2d2"
+    },
+    "900": {
+      "picture": "01dcc4e81aeeb517",
+      "ram": "b87576bd3e8058ed"
+    },
+    "1200": {
+      "picture": "972099f4163744b7",
+      "ram": "9a43f170bd065a38"
+    },
+    "1500": {
+      "picture": "55b38ba1217b6f83",
+      "ram": "ad9e7993bdf29b4c"
+    }
+  }
+}

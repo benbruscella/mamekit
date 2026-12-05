@@ -4,6 +4,9 @@ import { isDeclaredFrameworkNoOp, isVideoPlanCall } from './framework-calls.ts';
 // A whole debugger registration chain is one declared call, by its root.
 assert.equal(isDeclaredFrameworkNoOp('state_add().callimport().callexport().formatstr().noshow'), true);
 assert.equal(isDeclaredFrameworkNoOp('save_item'), true);
+// MAME's UI crosshair, the whole chain: presentation, never machine state.
+assert.equal(isDeclaredFrameworkNoOp('machine().crosshair().get_crosshair().set_screen'), true);
+assert.equal(isDeclaredFrameworkNoOp('machine().crosshairs'), false);
 // Methods are matched on the last element, whatever the object.
 assert.equal(isDeclaredFrameworkNoOp('m_k052109_cb.resolve'), true);
 assert.equal(isDeclaredFrameworkNoOp('machine().bookkeeping().coin_counter_w'), true);

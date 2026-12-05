@@ -14,7 +14,9 @@ const bindings: FieldBinding[] = [
 
 // The #167 survey's schedule: Start held six frames every 300, from 300.
 assert.deepEqual(startSchedule(bindings, 1000).map(action => action.atFrame), [299, 599, 899]);
-assert.throws(() => startSchedule(bindings.slice(1), 1000), /no Start key/);
+// A pad with no Start (the Master System's) starts on player one's button 1.
+assert.deepEqual(startSchedule(bindings.slice(1), 1000).map(action => 'code' in action ? action.code : undefined), ['KeyX', 'KeyX', 'KeyX']);
+assert.throws(() => startSchedule(bindings.slice(2), 1000), /no Start key or first button/);
 
 // Frames follow runGameAcceptance: a key is held, then released, before the
 // next action is looked at, and an action whose frame has passed goes at once.

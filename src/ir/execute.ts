@@ -2740,10 +2740,23 @@ export function applyGeneratedMacro(name: string, args: unknown[]): unknown {
   // compares its `write_protected` feature with `std::strcmp`, and the NES
   // loader an `mmc1_type` against the prefix `"MMC1B"` with `strncmp`, which
   // unanswered was 0 -- equal -- for every MMC1 cartridge.
+  // A pointer into a buffer is read up to its terminator, or the bound: the
+  // Sega 8-bit slot's verify_cart compares `(const char *)&magic[0x7ff0]`
+  // with "TMR SEGA" inside the cartridge ROM it has just loaded.
   const bounded = name === 'strncmp' || name === 'std::strncmp';
   if (name === 'strcmp' || name === 'std::strcmp' || bounded) {
+    const limit = bounded ? Math.max(0, toNumber(args[2])) : Infinity;
     const string = (value: unknown): string => {
       if (typeof value === 'string') return value.split('\0')[0]!;
+      if (isGeneratedPointer(value)) {
+        let text = '';
+        for (let index = 0; index < limit; index++) {
+          const code = toNumber(pointerValue(value, index)) & 0xff;
+          if (!code) break;
+          text += String.fromCharCode(code);
+        }
+        return text;
+      }
       if (Array.isArray(value) || ArrayBuffer.isView(value)) {
         const bytes = Array.from(value as ArrayLike<number>);
         const end = bytes.indexOf(0);

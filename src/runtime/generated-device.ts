@@ -352,6 +352,12 @@ export interface GeneratedDeviceDefinition {
   /** Source-derived runtime entry points selected for direct generated code. */
   hotMethods?: string[];
   /**
+   * The palette_devices this one builds in device_add_mconfig and draws
+   * through (the Sega VDP's `m_palette_lut`), and the owner's method that
+   * fills each as it starts.
+   */
+  palettes?: { member: string; tag: string; init?: string; entries?: number }[];
+  /**
    * Devices this one instantiates in MAME's device_add_mconfig, keyed by the
    * finder member that reaches them.
    */
@@ -368,6 +374,8 @@ export interface GeneratedDeviceDefinition {
     slotOptions?: string;
     /** The child's own clock, where its constructor gives one (0 when it gives none). */
     clock?: number;
+    /** `DERIVED_CLOCK(n, d)`: the owner's clock times n over d. */
+    derivedClock?: [number, number];
     /** Where a sound child's outputs go (`add_route`): output -1 is ALL_OUTPUTS. */
     routes?: { output: number; target: string; gain: number }[];
     /** One tag per element of a `required_device_array`; the member is the array. */
@@ -2976,7 +2984,11 @@ class IrDevice implements Device {
         continue;
       }
       const handles = tags.map((tag, index) => {
-        const instance = new IrDevice(child.definition, child.clock ?? clock, {
+        // MAME's device_t: `m_owner->m_clock * num / den`, in u32.
+        const childClock = child.derivedClock
+          ? Math.floor(clock * child.derivedClock[0] / child.derivedClock[1]) >>> 0
+          : child.clock ?? clock;
+        const instance = new IrDevice(child.definition, childClock, {
           ...resourceOptions,
           owner: this.members.this,
           // Tagged below this device, as MAME tags it: the VRC7's DS1001 is
@@ -3039,6 +3051,15 @@ class IrDevice implements Device {
       });
       this.members[child.member] = child.tags ? handles.map(handle => handle.callable) : handles[0]!.callable;
       if (targets.length) for (const { instance } of handles) instance.startDeferred();
+    }
+
+    // The palette_devices this one builds for itself: a pen per entry, filled
+    // by the owner's init routine as palette_device::device_start runs it
+    // (`m_init(*this)`), and read back by the owner's `m_palette_lut->pen(i)`.
+    // A pen with no colour set is opaque black, as palette_t starts them.
+    for (const spec of definition.palettes ?? []) {
+      this.members[spec.member] = devicePalette(spec.entries ?? 1);
+      if (spec.init) this.invoke(spec.init, this.members[spec.member] as GeneratedCallArgument);
     }
 
     // `device_delegate::isnull()`: set exactly when something bound it. The
@@ -6056,6 +6077,29 @@ function generatedDeviceSpace(addressBits: number): GeneratedDeviceSpace {
     read_byte: address => memory[address & mask]!,
     write_byte: (address, data) => {
       memory[address & mask] = data & 0xff;
+      return 0;
+    },
+  };
+}
+
+/**
+ * A palette_device a generated device owns: MAME's set_pen_color overloads
+ * (a packed rgb_t, or three channels), and pen / pen_color reading the colour
+ * back. With no indirection, a pen is its colour (dipalette.cpp).
+ */
+function devicePalette(entries: number): Record<string, unknown> {
+  const pens = new Uint32Array(Math.max(1, entries)).fill(0xff000000);
+  const pen = (index: unknown) => pens[Number(index)] ?? 0xff000000;
+  return {
+    entries: () => pens.length,
+    pen,
+    pen_color: pen,
+    set_pen_color: (index: unknown, ...channels: unknown[]) => {
+      const at = Number(index);
+      if (at < 0 || at >= pens.length) return 0;
+      pens[at] = channels.length >= 3
+        ? rgbPixel(Number(channels[0]), Number(channels[1]), Number(channels[2]))
+        : Number(channels[0]) >>> 0;
       return 0;
     },
   };

@@ -121,7 +121,7 @@ export function identifyCartImage(
 export function resolveFlatCart(
   image: Uint8Array,
   catalog: SoftCatalog | null,
-  support: { slots: string[]; games: string[]; defaultSlot?: string },
+  support: { slots: string[]; games: string[]; defaultSlot?: string; unsupported?: Record<string, string> },
 ): ResolvedCart {
   const match = identifyCartImage(image, catalog);
   const meta = match?.entry;
@@ -142,7 +142,13 @@ export function resolveFlatCart(
   const tier: CartTier = !slotOk ? 'unsupported' : gameOk && exact ? 'tested' : 'experimental';
   let reason: string | undefined;
   if (tier === 'unsupported') {
-    reason = slot ? `${slot} boards are not supported yet` : 'unrecognised cartridge board';
+    // The slot's own reason when it has one, as the NES room gives it: a
+    // board MAME's slot never offers (the Master System's seojin, an SG-1000
+    // board) is not one this build has yet to reach.
+    const why = slot ? support.unsupported?.[slot] : undefined;
+    reason = !slot ? 'unrecognised cartridge board'
+      : why ? `board ${slot} does not build: ${why}`
+        : `${slot} boards are not supported yet`;
   } else if (tier === 'experimental') {
     reason = meta
       ? match?.verified

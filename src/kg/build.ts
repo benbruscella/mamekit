@@ -281,7 +281,11 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
     // `template <typename T> bombjack_base(machine_config &config, T &&psg_type)`
     // instantiates `psg_type(config, m_ay8910[0], ...)` with the caller's AY8910.
     ast.ast.units.flatMap(unit => unit.functions.filter(fn =>
-      /^machine_config\s*&\s*\w+\s*,/.test(fn.parameters))),
+      /^machine_config\s*&\s*\w+\s*,/.test(fn.parameters) ||
+      // A driver member that configures one device it is handed: sms.cpp's
+      // `template <typename X> screen_sms_ntsc_raw_params(screen_device &screen,
+      // X &&pixelclock)` calls `screen.set_raw(...)` for each screen it is given.
+      (fn.className !== undefined && /^\w+_device\s*&\s*\w+\s*(?:,|$)/.test(fn.parameters)))),
   // One definition per helper: a composed card's same-directory headers join
   // the family (the 1541 brings cbmiec.h), and then the bus's own static
   // `cbm_iec_slot_device::add` is found as an external and a family member
@@ -643,6 +647,7 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
   // graph with it parsed; the card then appears as a device of the slot's
   // config, tagged as MAME tags it (`iec8:c1541`), and its own
   // device_add_mconfig composes under that tag.
+  resolveNamedSlotDefaults(mameSrc, slashIncludes, machineConfigs);
   const processorCards = processorSlotCards(mameSrc, slashIncludes, machineConfigs);
   const composedCards = new Set<string>();
   const cardFiles = [...new Set([...processorCards.values()].flatMap(card => card.files))]
@@ -1076,6 +1081,7 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
         ? { stateMembers: driverStateMembers(ast, cfg.cls).map(member => JSON.stringify(member)) }
         : {}),
       ...(driverOptionalShares(ast, cfg.cls).length ? { optionalShares: driverOptionalShares(ast, cfg.cls) } : {}),
+      ...(driverOptionalDevices(ast, cfg.cls).length ? { optionalDevices: driverOptionalDevices(ast, cfg.cls) } : {}),
       ...(driverCreatedShares(ast, cfg.cls).length ? { createdShares: driverCreatedShares(ast, cfg.cls) } : {}),
       ...(driverMemoryBanks(ast, cfg.cls, memberTags).length
         ? { memoryBanks: driverMemoryBanks(ast, cfg.cls, memberTags).map(bank => JSON.stringify(bank)) }
@@ -1112,6 +1118,12 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
         : {}),
       ...(cfg.removedDevices.length
         ? { removedDevices: cfg.removedDevices.map(removal => removal.tag) }
+        : {}),
+      ...(cfg.memberAssignments?.length
+        ? { memberAssignments: cfg.memberAssignments.map(assignment => `${assignment.member}=${assignment.value}`) }
+        : {}),
+      ...(cfg.removedDevices.some(removal => removal.ownEarlier)
+        ? { removedOwnDevices: cfg.removedDevices.filter(removal => removal.ownEarlier).map(removal => removal.tag) }
         : {}),
       ...spanProps(cfgFunction?.span),
     });
@@ -2566,6 +2578,29 @@ export function driverOptionalShares(ast: MameAstIndex, className: string): stri
 }
 
 /**
+ * The driver state class's `optional_device` finders, each `member=tag`, as
+ * its hierarchy declares and constructs them. A machine whose configuration
+ * builds no device at that tag has the finder null, and MAME's own code tests
+ * it (`m_cardslot && m_cardslot->exists()`): the Master System II shares
+ * sms_state's read_bus with the Master System, but fits no card or expansion
+ * slot.
+ */
+export function driverOptionalDevices(ast: MameAstIndex, className: string): string[] {
+  const classes = new Map(
+    ast.ast.units.flatMap(unit => unit.classes).map(entry => [entry.name, entry]),
+  );
+  const finders = new Map<string, string>();
+  for (const name of sourceClassHierarchy(ast, className).reverse()) {
+    const body = stripComments(classes.get(name)?.body ?? '');
+    for (const declared of body.matchAll(/\boptional_device\s*<[^<>;]*>\s+(m_\w+)\s*;/g)) {
+      const tag = new RegExp(`\\b${declared[1]}\\s*\\(\\s*\\*this\\s*,\\s*"([^"]+)"\\s*\\)`).exec(body)?.[1];
+      if (tag) finders.set(declared[1]!, tag);
+    }
+  }
+  return [...finders].map(([member, tag]) => `${member}=${tag}`);
+}
+
+/**
  * The shares the driver state class makes itself: `memory_share_creator<T>
  * m_x` built `m_x(*this, "tag", bytes, ENDIANNESS_...)`. No address map gives
  * such a share a size; its constructor does. Missile Command's 64 KB of video
@@ -3715,9 +3750,14 @@ function emitSourceHandlerClosure(
   // the base method is never lowered at all: the Game Boy's divider and serial
   // power-on values were never assigned, so `m_shift` stayed undefined and
   // `m_divcount` ran away from its first frame.
+  // The named class need not define the method itself: `sms1_state::
+  // machine_reset()` is sms_state's, the nearest class up sms1_state's chain
+  // that does, as C++ resolves it. The call keeps its source spelling, so it
+  // is recorded as that handler's alias; unresolved it fell to device_t's
+  // empty default, and the Mark III never enabled its cartridge.
   for (const match of fn.body.matchAll(/\b(\w+)::(\w+)\s*\(/g)) {
     const [, baseClass, baseMethod] = match;
-    const base = ast.findFunction(baseClass!, baseMethod!);
+    const base = ast.findFunction(baseClass!, baseMethod!) ?? ast.findFunctionInHierarchy(baseClass!, baseMethod!);
     if (!base || base === fn) continue;
     const baseId = emitSourceHandlerClosure(
       g,
@@ -3728,7 +3768,8 @@ function emitSourceHandlerClosure(
       base.span,
       visited,
     );
-    g.edge(handlerId, baseId, 'CALLS_HANDLER');
+    g.edge(handlerId, baseId, 'CALLS_HANDLER',
+      base.className && base.className !== baseClass ? { finder: `${baseClass}::${baseMethod}` } : undefined);
   }
   // A call through a typed finder into a board device defined in the driver
   // tree (`m_adpcm_sound->write(data)`, required_device<williams_adpcm_sound_device>)
@@ -3838,6 +3879,57 @@ function emitSourceHandlerClosure(
 }
 
 /**
+ * The string constants a slot's bus sources define for its option names, and
+ * a reader that writes them back as the strings they stand for. A bus may name
+ * its cards through constants instead of quoting them: controllers.cpp has
+ * `char const *const SMS_CTRL_OPTION_JOYPAD = "mspad";`, and both the
+ * option table (`device.option_add(SMS_CTRL_OPTION_JOYPAD, SMS_JOYPAD)`) and
+ * the driver's default card use the name.
+ */
+function busOptionSources(busDirs: string[]): { read: (file: string) => string; constants: Map<string, string> } {
+  const constants = new Map<string, string>();
+  for (const dir of busDirs) {
+    for (const name of readdirSync(dir).filter(file => file.endsWith('.cpp'))) {
+      const text = stripComments(readFileSync(join(dir, name), 'utf8'));
+      for (const match of text.matchAll(/\b(?:char\s+const|const\s+char)\s*\*\s*const\s+([A-Z][A-Z0-9_]*)\s*=\s*"([^"]*)"\s*;/g)) {
+        constants.set(match[1]!, match[2]!);
+      }
+    }
+  }
+  const pattern = constants.size ? new RegExp(`\\b(${[...constants.keys()].join('|')})\\b`, 'g') : undefined;
+  const cache = new Map<string, string>();
+  const read = (file: string): string => {
+    let text = cache.get(file);
+    if (text === undefined) {
+      text = readFileSync(file, 'utf8');
+      if (pattern) text = text.replace(pattern, name => JSON.stringify(constants.get(name)));
+      cache.set(file, text);
+    }
+    return text;
+  };
+  return { read, constants };
+}
+
+/** A slot default card named by a bus constant becomes the option it names. */
+function resolveNamedSlotDefaults(
+  mameSrc: string,
+  slashIncludes: string[],
+  machineConfigs: { devices: { slotDefault?: string; slotDefaultName?: string }[] }[],
+): void {
+  const named = machineConfigs.flatMap(cfg => cfg.devices).filter(dev => dev.slotDefaultName && !dev.slotDefault);
+  if (!named.length) return;
+  const busDirs = [...new Set(
+    slashIncludes.filter(inc => inc.startsWith('bus/')).map(inc => join(mameSrc, 'src/devices', dirname(inc))),
+  )].filter(dir => existsSync(dir));
+  const { constants } = busOptionSources(busDirs);
+  for (const dev of named) {
+    const option = constants.get(dev.slotDefaultName!);
+    if (option !== undefined) dev.slotDefault = option;
+    else console.warn(`  ! slot default ${dev.slotDefaultName} names no string constant of its bus`);
+  }
+}
+
+/**
  * For slot devices declared with an options table and a quoted default
  * (NES_CONTROL_PORT(config, m_ctrl1, nes_control_port1_devices, "joypad")),
  * resolve the default option to its device class and extract that device's
@@ -3860,6 +3952,7 @@ function resolveSlotInputs(
     slashIncludes.filter(inc => inc.startsWith('bus/')).map(inc => join(mameSrc, 'src/devices', dirname(inc))),
   )].filter(d => existsSync(d));
   if (!busDirs.length) return;
+  const bus = busOptionSources(busDirs);
 
   // (slotOptions, slotDefault) -> InputPorts node id, or null when unresolved
   const cache = new Map<string, string | null>();
@@ -3873,7 +3966,7 @@ function resolveSlotInputs(
       // 1) the options function: void nes_control_port1_devices(device_slot_interface &device)
       let deviceType: string | undefined;
       for (const f of files) {
-        const src = readFileSync(join(dir, f), 'utf8');
+        const src = bus.read(join(dir, f));
         const optionFunction = new RegExp(
           `void\\s+${slotOptions}\\s*\\(\\s*device_slot_interface\\s*&[^)]*\\)\\s*\\{([\\s\\S]*?)\\}`,
         ).exec(src);
@@ -3886,15 +3979,21 @@ function resolveSlotInputs(
       if (!deviceType) continue;
       // 2) the device definition: DEFINE_DEVICE_TYPE(NES_JOYPAD, nes_joypad_device, ...)
       for (const f of files) {
-        const raw = readFileSync(join(dir, f), 'utf8');
-        const dm = new RegExp(`DEFINE_DEVICE_TYPE\\(\\s*${deviceType}\\s*,\\s*(\\w+)\\s*,`).exec(raw);
+        const raw = bus.read(join(dir, f));
+        // or the private form, whose class follows the interface it is
+        // offered as: DEFINE_DEVICE_TYPE_PRIVATE(SMS_JOYPAD,
+        // device_sms_control_interface, sms_joypad_device, ...)
+        const dm = new RegExp(`DEFINE_DEVICE_TYPE\\(\\s*${deviceType}\\s*,\\s*(\\w+)\\s*,`).exec(raw) ??
+          new RegExp(`DEFINE_DEVICE_TYPE_PRIVATE\\(\\s*${deviceType}\\s*,\\s*\\w+\\s*,\\s*(?:\\w+::)*(\\w+)\\s*,`).exec(raw);
         if (!dm) continue;
         const cls = dm[1];
-        // 3) ioport_constructor cls::device_input_ports() { return INPUT_PORTS_NAME(nes_joypad); }
+        // 3) ioport_constructor cls::device_input_ports() { return INPUT_PORTS_NAME(nes_joypad); },
+        // or the same declared inside the class body.
         const stripped = stripComments(raw);
+        const classBody = new RegExp(`\\bclass\\s+${cls}\\b[^;{]*\\{([\\s\\S]*?)\\n\\};`).exec(stripped)?.[1] ?? '';
         const pm = new RegExp(
           `${cls}::device_input_ports\\(\\)[^{]*\\{[^}]*INPUT_PORTS_NAME\\(\\s*(\\w+)\\s*\\)`,
-        ).exec(stripped);
+        ).exec(stripped) ?? /\bdevice_input_ports\s*\(\s*\)[^{;]*\{[^}]*INPUT_PORTS_NAME\(\s*(\w+)\s*\)/.exec(classBody);
         if (!pm) continue;
         const portsName = pm[1];
         const def = parseInputPorts(stripped, parseTextMacros(stripped)).find(p => p.name === portsName);
@@ -3923,12 +4022,12 @@ function resolveSlotInputs(
       for (const f of readdirSync(dir).filter(name => name.endsWith('.cpp'))) {
         const table = new RegExp(
           `void\\s+${slotOptions}\\s*\\(\\s*device_slot_interface\\s*&[^)]*\\)\\s*\\{([\\s\\S]*?)\\}`,
-        ).exec(readFileSync(join(dir, f), 'utf8'))?.[1];
+        ).exec(bus.read(join(dir, f)))?.[1];
         if (!table) continue;
         const types = new Map([...table.matchAll(/option_add(?:_internal)?\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)/g)]
           .map(match => [match[2]!, match[1]!]));
         const sources = readdirSync(dir).filter(name => name.endsWith('.cpp'))
-          .map(name => stripComments(readFileSync(join(dir, name), 'utf8')));
+          .map(name => stripComments(bus.read(join(dir, name))));
         return [...types].flatMap(([type, option]) => {
           const source = sources.find(text => new RegExp(`DEFINE_DEVICE_TYPE\\(\\s*${type}\\s*,`).test(text));
           return source && /\bSOFTWARE_LIST\s*\(/.test(source) && /\bGENERIC_CARTSLOT\s*\(/.test(source) ? [option] : [];
@@ -3957,7 +4056,7 @@ function resolveSlotInputs(
       for (const f of readdirSync(dir).filter(name => name.endsWith('.cpp'))) {
         const table = new RegExp(
           `void\\s+${slotOptions}\\s*\\(\\s*device_slot_interface\\s*&[^)]*\\)\\s*\\{([\\s\\S]*?)\\}`,
-        ).exec(readFileSync(join(dir, f), 'utf8'))?.[1];
+        ).exec(bus.read(join(dir, f)))?.[1];
         if (table) return [...table.matchAll(/option_add(?:_internal)?\(\s*"([^"]+)"/g)].map(match => match[1]!);
       }
     }
@@ -4011,10 +4110,11 @@ function processorSlotCards(
     slashIncludes.filter(inc => inc.startsWith('bus/')).map(inc => join(mameSrc, 'src/devices', dirname(inc))),
   )].filter(dir => existsSync(dir));
   if (!busDirs.length) return cards;
+  const bus = busOptionSources(busDirs);
   const sources = new Map<string, string>();
   const read = (file: string): string => {
     let text = sources.get(file);
-    if (text === undefined) { text = stripComments(readFileSync(file, 'utf8')); sources.set(file, text); }
+    if (text === undefined) { text = stripComments(bus.read(file)); sources.set(file, text); }
     return text;
   };
   const files = busDirs.flatMap(dir => readdirSync(dir).filter(name => name.endsWith('.cpp')).map(name => join(dir, name)));
@@ -4346,25 +4446,27 @@ export function gameSubgraph(graph: KnowledgeGraph, game: string): KnowledgeGrap
   }
 
   // Apply device_remove from most-derived to base.  Only devices declared by
-  // the removing config or one of its callees are affected, so a device with
-  // the same tag re-added by a still-more-derived config remains present.
+  // the removing config's callees are affected, so a device with the same tag
+  // re-added by a still-more-derived config remains present.  The removing
+  // config's own devices go only when it declared them before the call: the
+  // Mark III removes the Master System's "slot" and then adds its own under
+  // that tag, which taken out too left the machine with no cartridge slot.
   const removedDeviceIds = new Set<string>();
   for (const [configIndex, configId] of configOrder.entries()) {
     const config = nodes.find(node => node.id === configId);
-    const removedTags = Array.isArray(config?.props.removedDevices)
-      ? config.props.removedDevices.map(String)
-      : [];
+    const tagsOf = (prop: unknown) => Array.isArray(prop) ? prop.map(String) : [];
+    const removedTags = tagsOf(config?.props.removedDevices);
     if (!removedTags.length) continue;
-    const affectedConfigs = new Set(configOrder.slice(configIndex));
+    const ownTags = tagsOf(config?.props.removedOwnDevices);
+    const affectedConfigs = new Set(configOrder.slice(configIndex + 1));
     for (const edge of edges) {
-      if (
-        edge.rel !== 'HAS_DEVICE' ||
-        !affectedConfigs.has(edge.from)
-      ) continue;
+      if (edge.rel !== 'HAS_DEVICE') continue;
+      const own = edge.from === configId;
+      if (!own && !affectedConfigs.has(edge.from)) continue;
       const device = nodes.find(node => node.id === edge.to);
       if (
         device?.label === 'Device' &&
-        removedTags.includes(String(device.props.tag))
+        (own ? ownTags : removedTags).includes(String(device.props.tag))
       ) removedDeviceIds.add(device.id);
     }
   }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { indexMameHardware } from './hardware.ts';
-import { compileMameDevice, constructorInitialValues, memberDeclarations, structDeclarations, unresolvedNamespaceNames } from './device-compiler.ts';
+import { compileMameDevice, constructorInitialValues, constructorTableValues, memberDeclarations, structDeclarations, unresolvedNamespaceNames } from './device-compiler.ts';
 import { generatedDeviceMethodsSource } from './device-codegen.ts';
 import {
   clearGeneratedDevices,
@@ -560,4 +560,42 @@ console.log('device-compiler.spec: source-derived latch, ER2055, MB8844, TMS9928
   const compiled = compileMameDevice(mameSrc, vrc7);
   const writes = compiled.methods.filter(method => /(?:^|::)write_m$/.test(method.name)).map(method => method.name).sort();
   assert.deepEqual(writes, ['device_nes_cart_interface::write_m', 'write_m']);
+}
+
+// A file-scope table reaches a member through the constructor chain: the
+// 315-5246 hands `line_315_5124` to its base's last parameter, which keeps it
+// as `m_line_timing(line_timing)`. Read from the concrete class alone, the
+// VDP's line timings were zero and its VBLANK interrupt came a line early.
+// A comment inside the table (`28 /* not verified */`) is not an entry.
+assert.deepEqual(constructorTableValues('vdp2_device', `
+  static constexpr u8 line_a[4] = { 24, 24, 26 /* not verified */, 28 };
+  static constexpr u8 line_b[4] = { 1, 2, 3, 4 };
+  vdp_device::vdp_device(const machine_config &mconfig, const char *tag, device_t *owner, u32 clock)
+    : vdp_device(mconfig, VDP, tag, owner, clock, 4, line_b) { }
+  vdp_device::vdp_device(const machine_config &mconfig, device_type type, const char *tag, device_t *owner, u32 clock, int size, const u8 *line_timing)
+    : device_t(mconfig, type, tag, owner, clock), m_size(size), m_line_timing(line_timing) { }
+  vdp2_device::vdp2_device(const machine_config &mconfig, const char *tag, device_t *owner, u32 clock)
+    : vdp_device(mconfig, VDP2, tag, owner, clock, 8, line_a) { }
+`), { m_line_timing: [24, 24, 26, 28] });
+
+// The Master System II's VDP, from MAME's own source.
+{
+  const vdp = hardware.get('SEGA315_5246');
+  assert.ok(vdp, 'MAME hardware index should resolve SEGA315_5246');
+  const compiled = compileMameDevice(mameSrc, vdp);
+  assert.equal(compiled.summary.diagnostics, 0);
+  // Its device_add_mconfig only calls its base's and sets a palette: the base
+  // call is followed, so it builds the SEGAPSG, and `DERIVED_CLOCK(1, 3)` is a
+  // third of the VDP's clock. Taken as the VDP's whole clock, every tone
+  // played three times too high.
+  const psg = compiled.children?.find(child => child.member === 'm_snsnd');
+  assert.equal(psg?.type, 'SEGAPSG');
+  assert.deepEqual(psg?.derivedClock, [1, 3]);
+  // The palette it owns is built, at SEGA315_5124_PALETTE_SIZE (64 + 16)
+  // entries, and filled by its init: left out, every pen read 0 and the
+  // screen was black.
+  assert.deepEqual(compiled.palettes?.map(palette => ({ member: palette.member, entries: palette.entries })),
+    [{ member: 'm_palette_lut', entries: 80 }]);
+  const lineTiming = compiled.members.find(member => member.name === 'm_line_timing');
+  assert.deepEqual(lineTiming?.values, [24, 24, 26, 28, 21, 23, 24, 59]);
 }

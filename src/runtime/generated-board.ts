@@ -1095,6 +1095,9 @@ class IrBoard implements Board {
           // screen_device::frame_period(), in the seconds an attotime is held
           // in: the SNES PPU's device_reset times its first frame by it.
           frame_period: () => this.lineSeconds() * Math.max(1, machine.execution.screen.vtotal),
+          // screen_device::scan_period(), `m_scantime`: one line. The Sega
+          // VDP's device_start runs its line timer at that period.
+          scan_period: () => this.lineSeconds(),
           priority: () => this.videoPrimitives?.screenPriority?.() ?? 0,
           // MAME `screen_device::visible_area()`: the window inside the raster
           // that reaches the display, in the same coordinates a device plots.
@@ -2050,7 +2053,9 @@ class IrBoard implements Board {
         memregion: (...args: unknown[]) => {
           const tag = String(generatedCallValue(args[0]) ?? '');
           const bytes = regions[tag];
-          if (!bytes) throw new Error(`${machine.game}: no ROM region "${tag}"`);
+          // A region the machine does not have is MAME's nullptr, which the
+          // driver tests for: the Master System's setup_bios asks
+          // `memregion("user1") != nullptr`, and the Mark III has no BIOS.
           // The whole memory_region, as a device's own finder answers it: an
           // MBC2 pages its ROM from `&romregion->as_u8()`, and with no as_u8
           // its bank entries pointed into this object instead of the bytes.
@@ -2125,6 +2130,19 @@ class IrBoard implements Board {
         lines -= Math.floor(lines / vtotal) * vtotal;
         if (lines <= halfPixel) lines += vtotal;
         return lines * this.lineSeconds();
+      };
+      // MAME `screen_device::register_screen_bitmap`, as the device screen
+      // answers it: the bitmap is sized to the raster. The Master System
+      // (sms1) and the Mark III register their 3-D glasses' frame bitmaps on
+      // the main screen in video_start; resolved to nothing, the Mark III
+      // stopped at boot.
+      calls[`${screenMember}.register_screen_bitmap`] ??= bitmap => {
+        const target = bitmap as { allocate?: (width: number, height: number) => void } | undefined;
+        target?.allocate?.(
+          Math.max(1, machine.execution.screen.htotal ?? (machine.execution.screen.xOffset ?? 0) + machine.execution.screen.width),
+          vtotal,
+        );
+        return 0;
       };
     }
 
@@ -3253,6 +3271,11 @@ class IrBoard implements Board {
     // An optional_shared_ptr with no share behind it: Juno First runs
     // Tutankham's screen update without Tutankham's scroll register.
     for (const member of machine.execution.unmappedShareFinders ?? []) {
+      this.bindings.calls![`${member}.found`] ??= () => 0;
+    }
+    // An optional_device finder the configuration builds nothing for: null.
+    for (const member of machine.execution.absentDeviceFinders ?? []) {
+      this.state[member] ??= 0;
       this.bindings.calls![`${member}.found`] ??= () => 0;
     }
     for (const [tag, device] of this.devices) {
@@ -7139,9 +7162,8 @@ class IrBoard implements Board {
           ...bindings.referenceCalls,
           memregion: (...args: unknown[]) => {
             const tag = String(generatedCallValue(args[0]) ?? '');
-            const bytes = this.regions[`${deviceTag}:${tag}`] ?? this.regions[tag];
-            if (!bytes) throw new Error(`${this.machine.game}: no ROM region "${tag}"`);
-            return memoryRegionObject(bytes);
+            // An absent region is nullptr, as the board's own memregion answers it.
+            return memoryRegionObject(this.regions[`${deviceTag}:${tag}`] ?? this.regions[tag]);
           },
         },
       };
@@ -8019,6 +8041,10 @@ export function bindGeneratedInputState(
       // answers defval, not the input layer's idle 0xff (friskyt has no DEBUG
       // port, and seicross's portb_r reads it as read_safe(0)).
       read_safe: (fallback = 0) => inputs.has?.(tag) === false ? fallback : inputs.read(tag),
+      // optional_ioport::found(): the machine declares the port. The Master
+      // System driver asks `m_port_rapid.found()` before it reads the Japanese
+      // rapid-fire unit only smsj's ports have.
+      found: () => (inputs.has?.(tag) === false ? 0 : 1),
       write: (value: number, mask = 0xffffffff) => {
         for (const output of input.outputs ?? []) {
           if ((mask & output.mask) === 0) continue;

@@ -86,7 +86,12 @@ export function lowerScreen(devices: KGNode[], g: Graph, machine: KGNode, graph:
       hbend = x0; hbstart = x1 + 1;
       vbend = y0; vbstart = y1 + 1;
     }
-    frameAttoseconds = 1_000_000_000_000_000_000n / BigInt(Math.trunc(pixclock)) * BigInt(htotal) * BigInt(vtotal);
+    // A set_refresh_hz after set_raw replaces m_refresh and nothing else:
+    // sms.cpp's raw helpers re-set the rate from the undivided pixel clock.
+    const refreshHz = screenDev?.props.screenRefreshHz;
+    frameAttoseconds = refreshHz
+      ? hzToFrameAttoseconds(Number(refreshHz))
+      : 1_000_000_000_000_000_000n / BigInt(Math.trunc(pixclock)) * BigInt(htotal) * BigInt(vtotal);
   } else if (screenDev?.props.screenRefreshHz && screenDev.props.screenVisarea) {
     const [x0, x1, y0, y1] = screenDev.props.screenVisarea as number[];
     // A vector device has no blanking interval, so the visible rectangle bounds
@@ -98,9 +103,7 @@ export function lowerScreen(devices: KGNode[], g: Graph, machine: KGNode, graph:
     htotal = w; vtotal = h;
     const refreshHz = Number(screenDev.props.screenRefreshHz);
     pixclock = refreshHz * htotal * vtotal;
-    frameAttoseconds = Number.isSafeInteger(refreshHz)
-      ? 1_000_000_000_000_000_000n / BigInt(refreshHz)
-      : BigInt(Math.floor(1e18 / refreshHz));
+    frameAttoseconds = hzToFrameAttoseconds(refreshHz);
   } else {
     throw new Error('screen raw params missing');
   }
@@ -182,4 +185,9 @@ function physicalAspect(screen: KGNode | undefined): [number, number] | undefine
   const divisor = (a: number, b: number): number => (b ? divisor(b, a % b) : a);
   const common = divisor(aspect[0], aspect[1]);
   return [aspect[0] / common, aspect[1] / common];
+}
+
+/** MAME `HZ_TO_ATTOSECONDS(hz)`: whole in integers, a double division otherwise. */
+function hzToFrameAttoseconds(hz: number): bigint {
+  return Number.isSafeInteger(hz) ? 1_000_000_000_000_000_000n / BigInt(hz) : BigInt(Math.floor(1e18 / hz));
 }

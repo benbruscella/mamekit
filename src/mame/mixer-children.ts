@@ -42,13 +42,27 @@ function readMixerChildren(mameSrc: string, type: string): MixerChild[] {
     .filter(file => existsSync(join(mameSrc, file)));
   const sources = files.map(file => ({ file, source: readFileSync(join(mameSrc, file), 'utf8') }));
   const ast = new MameAstIndex(parseMameAst(sources));
-  const mconfig = ast.findFunctionInHierarchy(definition.className, 'device_add_mconfig')?.body;
-  if (!mconfig) return [];
+  // A derived device's config runs its base's where it calls it: the
+  // 315-5246's is `sega315_5124_device::device_add_mconfig(config);` and a
+  // palette setter, and the base builds the SEGAPSG it mixes.
+  const expand = (body: string, depth = 0): string => depth > 8 ? body : body.replace(
+    /\b(\w+)::device_add_mconfig\s*\(\s*config\s*\)\s*;/g,
+    (whole, base: string) => {
+      const inherited = ast.findFunctionInHierarchy(base, 'device_add_mconfig')?.body;
+      return inherited === undefined ? whole : expand(inherited, depth + 1);
+    });
+  const own = ast.findFunctionInHierarchy(definition.className, 'device_add_mconfig')?.body;
+  if (!own) return [];
+  const mconfig = expand(own);
   const all = sources.map(({ source }) => source).join('\n');
   const children: MixerChild[] = [];
   for (const created of mconfig.matchAll(/\b([A-Z_][A-Z0-9_]{2,})\s*\(\s*config\s*,\s*(m_\w+)\b/g)) {
     const [, childType, member] = created;
-    const route = new RegExp(String.raw`\b${member}\s*->\s*add_route\s*\(\s*\w+\s*,\s*\*\s*this\s*,\s*([\d.]+)`).exec(mconfig);
+    // Routed on its own line, or chained on the constructor:
+    // `SEGAPSG(config, m_snsnd, DERIVED_CLOCK(1, 3)).add_route(ALL_OUTPUTS, *this, 1.0, 0)`.
+    const statement = mconfig.slice(created.index ?? 0, mconfig.indexOf(';', created.index ?? 0));
+    const route = new RegExp(String.raw`\b${member}\s*->\s*add_route\s*\(\s*\w+\s*,\s*\*\s*this\s*,\s*([\d.]+)`).exec(mconfig) ??
+      /\.\s*add_route\s*\(\s*\w+\s*,\s*\*\s*this\s*,\s*([\d.]+)/.exec(statement);
     if (!route) continue;
     const tag = new RegExp(String.raw`\b${member}\s*\(\s*\*\s*this\s*,\s*"([^"]+)"`).exec(all)?.[1];
     if (!tag) continue;

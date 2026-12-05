@@ -139,9 +139,20 @@ export function isNoEffectFrameworkChain(name: string): boolean {
   return isFrameworkAccessor(callRoot(name)) && NO_EFFECT_METHODS.has(callMethod(name));
 }
 
+/**
+ * Call chains through a framework object that is presentation, matched on the
+ * chain's start. MAME's UI crosshair (crosshair_manager) says which screens
+ * draw a gun's crosshair: MAME's own UI, never machine state. The Master
+ * System's video_start shows it on every screen for the 3-D glasses
+ * (`machine().crosshair().get_crosshair(0).set_screen(...)`); MAMEKIT's
+ * light-gun aim is the host's own (src/runtime/input.ts).
+ */
+const NO_EFFECT_CHAINS = ['machine().crosshair'];
+
 /** True when MAMEKIT answers this call on purpose without executing it. */
 export function isDeclaredFrameworkNoOp(name: string): boolean {
-  return NO_EFFECT_ROOTS.has(callRoot(name)) ||
+  return NO_EFFECT_CHAINS.some(chain => name === chain || name.startsWith(`${chain}(`)) ||
+    NO_EFFECT_ROOTS.has(callRoot(name)) ||
     NO_EFFECT_METHODS.has(callMethod(name)) ||
     isFrameworkAccessor(name) ||
     isDelegateConstructor(name) ||

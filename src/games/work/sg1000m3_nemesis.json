@@ -1,0 +1,317 @@
+{
+  "contract": "sg1000m3:nemesis",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 59737
+      },
+      "rounds": 1866,
+      "timers": 1232,
+      "handlerCalls": 11411,
+      "interpreted": 38,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 4,
+          "samples": 29866
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5124.device_reset": 1,
+        "SEGA315_5124.device_start": 1,
+        "SEGA8_ROM_NEMESIS.device_reset": 1,
+        "SEGA8_ROM_NEMESIS.device_start": 1,
+        "SEGA8_ROM_NEMESIS.late_bank_setup": 1,
+        "SEGA8_ROM_NEMESIS.rom_alloc": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SG1000MK3_CART_SLOT.call_load": 1,
+        "SG1000MK3_CART_SLOT.device_start": 1,
+        "SG1000MK3_CART_SLOT.get_default_card_software": 1,
+        "SG1000MK3_CART_SLOT.internal_header_logging": 1,
+        "SG1000MK3_CART_SLOT.save_ram": 1,
+        "SG1000MK3_CART_SLOT.sega8_get_pcb_id": 1,
+        "SG1000MK3_CART_SLOT.set_lphaser_xoffset": 1,
+        "SG1000MK3_CART_SLOT.setup_ram": 1,
+        "SG1000MK3_CART_SLOT.verify_cart": 1,
+        "SG1000_EXPANSION_SLOT.device_start": 1,
+        "SMS_CARD_SLOT.device_start": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_CONTROL_PORT.out_w": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "SMS_JOYPAD.out_w": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sg1000m3_state.machine_reset": 1,
+        "sms1_state.video_start": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 17920801
+      },
+      "rounds": 589609,
+      "timers": 370763,
+      "handlerCalls": 3218757,
+      "interpreted": 605,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 2928,
+          "samples": 8960381
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5124.control_read": 567,
+        "SEGA315_5124.device_reset": 1,
+        "SEGA315_5124.device_start": 1,
+        "SEGA8_ROM_NEMESIS.device_reset": 1,
+        "SEGA8_ROM_NEMESIS.device_start": 1,
+        "SEGA8_ROM_NEMESIS.late_bank_setup": 1,
+        "SEGA8_ROM_NEMESIS.rom_alloc": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SG1000MK3_CART_SLOT.call_load": 1,
+        "SG1000MK3_CART_SLOT.device_start": 1,
+        "SG1000MK3_CART_SLOT.get_default_card_software": 1,
+        "SG1000MK3_CART_SLOT.internal_header_logging": 1,
+        "SG1000MK3_CART_SLOT.save_ram": 1,
+        "SG1000MK3_CART_SLOT.sega8_get_pcb_id": 1,
+        "SG1000MK3_CART_SLOT.set_lphaser_xoffset": 1,
+        "SG1000MK3_CART_SLOT.setup_ram": 1,
+        "SG1000MK3_CART_SLOT.verify_cart": 1,
+        "SG1000_EXPANSION_SLOT.device_start": 1,
+        "SMS_CARD_SLOT.device_start": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_CONTROL_PORT.out_w": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "SMS_JOYPAD.out_w": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sg1000m3_state.machine_reset": 1,
+        "sms1_state.video_start": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 35841601
+      },
+      "rounds": 1201450,
+      "timers": 741563,
+      "handlerCalls": 6426366,
+      "interpreted": 1205,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 5928,
+          "samples": 17920763
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5124.control_read": 1167,
+        "SEGA315_5124.device_reset": 1,
+        "SEGA315_5124.device_start": 1,
+        "SEGA8_ROM_NEMESIS.device_reset": 1,
+        "SEGA8_ROM_NEMESIS.device_start": 1,
+        "SEGA8_ROM_NEMESIS.late_bank_setup": 1,
+        "SEGA8_ROM_NEMESIS.rom_alloc": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SG1000MK3_CART_SLOT.call_load": 1,
+        "SG1000MK3_CART_SLOT.device_start": 1,
+        "SG1000MK3_CART_SLOT.get_default_card_software": 1,
+        "SG1000MK3_CART_SLOT.internal_header_logging": 1,
+        "SG1000MK3_CART_SLOT.save_ram": 1,
+        "SG1000MK3_CART_SLOT.sega8_get_pcb_id": 1,
+        "SG1000MK3_CART_SLOT.set_lphaser_xoffset": 1,
+        "SG1000MK3_CART_SLOT.setup_ram": 1,
+        "SG1000MK3_CART_SLOT.verify_cart": 1,
+        "SG1000_EXPANSION_SLOT.device_start": 1,
+        "SMS_CARD_SLOT.device_start": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_CONTROL_PORT.out_w": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "SMS_JOYPAD.out_w": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sg1000m3_state.machine_reset": 1,
+        "sms1_state.video_start": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 53762400
+      },
+      "rounds": 1794653,
+      "timers": 1112180,
+      "handlerCalls": 9891305,
+      "interpreted": 1805,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 8556,
+          "samples": 26881182
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5124.control_read": 1767,
+        "SEGA315_5124.device_reset": 1,
+        "SEGA315_5124.device_start": 1,
+        "SEGA8_ROM_NEMESIS.device_reset": 1,
+        "SEGA8_ROM_NEMESIS.device_start": 1,
+        "SEGA8_ROM_NEMESIS.late_bank_setup": 1,
+        "SEGA8_ROM_NEMESIS.rom_alloc": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SG1000MK3_CART_SLOT.call_load": 1,
+        "SG1000MK3_CART_SLOT.device_start": 1,
+        "SG1000MK3_CART_SLOT.get_default_card_software": 1,
+        "SG1000MK3_CART_SLOT.internal_header_logging": 1,
+        "SG1000MK3_CART_SLOT.save_ram": 1,
+        "SG1000MK3_CART_SLOT.sega8_get_pcb_id": 1,
+        "SG1000MK3_CART_SLOT.set_lphaser_xoffset": 1,
+        "SG1000MK3_CART_SLOT.setup_ram": 1,
+        "SG1000MK3_CART_SLOT.verify_cart": 1,
+        "SG1000_EXPANSION_SLOT.device_start": 1,
+        "SMS_CARD_SLOT.device_start": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_CONTROL_PORT.out_w": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "SMS_JOYPAD.out_w": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sg1000m3_state.machine_reset": 1,
+        "sms1_state.video_start": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 71683200
+      },
+      "rounds": 2412262,
+      "timers": 1482984,
+      "handlerCalls": 13099797,
+      "interpreted": 2405,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 11564,
+          "samples": 35841563
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5124.control_read": 2367,
+        "SEGA315_5124.device_reset": 1,
+        "SEGA315_5124.device_start": 1,
+        "SEGA8_ROM_NEMESIS.device_reset": 1,
+        "SEGA8_ROM_NEMESIS.device_start": 1,
+        "SEGA8_ROM_NEMESIS.late_bank_setup": 1,
+        "SEGA8_ROM_NEMESIS.rom_alloc": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SG1000MK3_CART_SLOT.call_load": 1,
+        "SG1000MK3_CART_SLOT.device_start": 1,
+        "SG1000MK3_CART_SLOT.get_default_card_software": 1,
+        "SG1000MK3_CART_SLOT.internal_header_logging": 1,
+        "SG1000MK3_CART_SLOT.save_ram": 1,
+        "SG1000MK3_CART_SLOT.sega8_get_pcb_id": 1,
+        "SG1000MK3_CART_SLOT.set_lphaser_xoffset": 1,
+        "SG1000MK3_CART_SLOT.setup_ram": 1,
+        "SG1000MK3_CART_SLOT.verify_cart": 1,
+        "SG1000_EXPANSION_SLOT.device_start": 1,
+        "SMS_CARD_SLOT.device_start": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_CONTROL_PORT.out_w": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "SMS_JOYPAD.out_w": 2,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sg1000m3_state.machine_reset": 1,
+        "sms1_state.video_start": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    },
+    "1500": {
+      "cycles": {
+        "maincpu": 89604001
+      },
+      "rounds": 3003034,
+      "timers": 1853595,
+      "handlerCalls": 16561175,
+      "interpreted": 3007,
+      "streams": {
+        "sms_vdp:snsnd": {
+          "updates": 14180,
+          "samples": 44801982
+        }
+      },
+      "interpretedByName": {
+        "SEGA315_5124.control_read": 2968,
+        "SEGA315_5124.device_reset": 1,
+        "SEGA315_5124.device_start": 1,
+        "SEGA8_ROM_NEMESIS.device_reset": 1,
+        "SEGA8_ROM_NEMESIS.device_start": 1,
+        "SEGA8_ROM_NEMESIS.late_bank_setup": 1,
+        "SEGA8_ROM_NEMESIS.rom_alloc": 1,
+        "SEGA8_ROM_STD.device_reset": 1,
+        "SEGA8_ROM_STD.device_start": 1,
+        "SEGAPSG.device_clock_changed": 1,
+        "SEGAPSG.device_start": 1,
+        "SG1000MK3_CART_SLOT.call_load": 1,
+        "SG1000MK3_CART_SLOT.device_start": 1,
+        "SG1000MK3_CART_SLOT.get_default_card_software": 1,
+        "SG1000MK3_CART_SLOT.internal_header_logging": 1,
+        "SG1000MK3_CART_SLOT.save_ram": 1,
+        "SG1000MK3_CART_SLOT.sega8_get_pcb_id": 1,
+        "SG1000MK3_CART_SLOT.set_lphaser_xoffset": 1,
+        "SG1000MK3_CART_SLOT.setup_ram": 1,
+        "SG1000MK3_CART_SLOT.verify_cart": 1,
+        "SG1000_EXPANSION_SLOT.device_start": 1,
+        "SMS_CARD_SLOT.device_start": 1,
+        "SMS_CONTROL_PORT.device_start": 2,
+        "SMS_CONTROL_PORT.out_w": 2,
+        "SMS_JOYPAD.device_start": 2,
+        "SMS_JOYPAD.out_w": 2,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "sg1000m3_state.machine_reset": 1,
+        "sms1_state.video_start": 1,
+        "sms_state.machine_reset": 1,
+        "sms_state.machine_start": 1,
+        "sms_state.setup_bios": 1
+      }
+    }
+  }
+}

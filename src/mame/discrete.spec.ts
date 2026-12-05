@@ -27,6 +27,11 @@ assert.deepEqual(blocks[4]!.custom, { type: 1, cDefault: 0, length: 4, c: [22250
 const references = aggregateFunctionReferences(table.value);
 const definition = JSON.parse(JSON.stringify(compileMameDevice(mameSrc, hardware, 'DISCRETE', new Set(), { references })));
 assert.equal(definition.summary.diagnostics, 0, 'discrete.cpp and every node class the table names lower whole');
+// dst_transform's `double_stack stack;` is the device's own struct, built as
+// a local on every step: it stays a struct local, never a constructed device
+// object (that rewrite is for src/lib/util's classes). As one, Donkey Kong's
+// sound ran at a quarter of its speed and Battlezone's at a fortieth.
+assert.ok(!JSON.stringify(definition).includes('new::double_stack'), 'double_stack is not allocated as a device object');
 for (const reference of references) {
   const node = /<(\w+)>/.exec(reference)![1]!;
   assert.ok(definition.allocations?.[node], `${node} is compiled`);

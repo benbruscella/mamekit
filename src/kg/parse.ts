@@ -1273,6 +1273,13 @@ export interface DeviceDef {
   slotOptions?: string;
   slotDefault?: string;
   /**
+   * A default card named by a string constant of the slot's bus rather than
+   * quoted: `SMS_CONTROL_PORT(..., sms_control_port_devices,
+   * SMS_CTRL_OPTION_JOYPAD)`, where controllers.cpp defines it as "mspad".
+   * The graph resolves it against the bus sources into slotDefault.
+   */
+  slotDefaultName?: string;
+  /**
    * The address a bus slot is configured at, written before its options
    * table: `CBM_IEC_SLOT(config, "iec8", 8, cbm_iec_devices, "c1541")` is
    * the drive a C64 calls device 8.
@@ -1320,8 +1327,21 @@ export interface MachineConfigDef {
   patches: { tag: string; addrMaps: Record<string, string>; raw: string }[];
   /** remove_addrmap calls applied to devices inherited from a called config. */
   removedAddrMaps: { tag: string; space: string; raw: string }[];
-  /** Devices explicitly removed from a called/base machine configuration. */
-  removedDevices: { tag: string; raw: string }[];
+  /**
+   * Devices explicitly removed from a called/base machine configuration.
+   * `ownEarlier` marks a removal of a device this config had itself declared
+   * before the call; one it declares after (the Mark III removes the Master
+   * System's "slot" and adds its own under the tag) stays.
+   */
+  removedDevices: { tag: string; raw: string; ownEarlier?: true }[];
+  /**
+   * Driver members the config sets as plain constants (`m_is_mark_iii = true;`),
+   * in statement order. MAME runs the config at construction, so each is the
+   * member's value before machine_start; a config called first and overridden
+   * after (the Mark III calls sms1_ntsc, which sets m_has_bios_full = true,
+   * then sets it false) is composed base first.
+   */
+  memberAssignments?: { member: string; value: number; raw: string }[];
   /**
    * Configuration applied to a device instantiated by a called base config.
    * Kept separate from address-map and gfx-decode patches because these
@@ -2073,6 +2093,8 @@ export function parseMachineConfigs(
     };
 
     const expandHelper = (statement: string, depth = 0): string[] => {
+      const deviceHelper = expandDeviceHelper(statement, depth);
+      if (deviceHelper) return deviceHelper;
       const call = /^(?:(\w+)::)?(\w+)\s*\(\s*config\s*,([\s\S]*)\)$/.exec(statement.trim());
       // An unqualified call names a member of this class or of a base class
       // (calorie_state calls bombjack_state::bombjack_base); take it only when
@@ -2094,6 +2116,36 @@ export function parseMachineConfigs(
       const expanded = forwarded.replace(/"(?:[^"\\]|\\.)*"|\b\w+\b/g, token => bindings.get(token) ?? token);
       return splitStatements(expanded).flatMap(child => expandHelper(child, depth + 1));
     };
+    // A member that configures the one device it is handed, called with that
+    // device: `screen_sms_ntsc_raw_params(*m_main_scr, XTAL(10'738'635)/2)`.
+    // The device parameter becomes the caller's finder (`screen.set_raw(...)`
+    // reads as `m_main_scr->set_raw(...)`) and every other parameter its
+    // argument, so the statements land as if the caller had written them.
+    function expandDeviceHelper(statement: string, depth: number): string[] | undefined {
+      const call = /^(?:(\w+)::)?(\w+)\s*\(([\s\S]*)\)$/.exec(statement.trim());
+      if (!call) return undefined;
+      const named = helpers.filter(candidate => candidate.name === call[2] &&
+        /^\w+_device\s*&/.test(candidate.parameters) &&
+        (call[1] ? candidate.className === call[1] : true));
+      const helper = named.find(candidate => candidate.className === cls) ??
+        (named.length === 1 ? named[0] : undefined);
+      if (!helper) return undefined;
+      if (depth >= 8) throw new Error(`recursive machine-config helper ${helper.className}::${call[2]}`);
+      const parameters = splitArgs(helper.parameters).map(parameter => /([\w]+)\s*$/.exec(parameter)?.[1]);
+      const args = splitArgs(call[3]!).map(arg => arg.trim());
+      if (parameters.length !== args.length || parameters.some(parameter => !parameter)) {
+        throw new Error(`unsupported machine-config helper arguments: ${statement}`);
+      }
+      const device = /^\*?\s*(m_\w+(?:\s*\[\s*\d+\s*\])?|"[^"]*")$/.exec(args[0]!)?.[1];
+      if (!device) throw new Error(`unsupported machine-config helper device argument: ${statement}`);
+      const deviceParameter = parameters[0]!;
+      const bindings = new Map(parameters.slice(1).map((parameter, index) => [parameter!, `(${args[index + 1]!})`]));
+      const forwarded = stripComments(helper.body).replace(/std::forward\s*<\w+>\s*\(\s*(\w+)\s*\)/g, '$1');
+      const expanded = forwarded
+        .replace(new RegExp(`\\b${deviceParameter}\\s*(?:\\.|->)`, 'g'), `${device}->`)
+        .replace(/"(?:[^"\\]|\\.)*"|\b\w+\b/g, token => bindings.get(token) ?? token);
+      return splitStatements(expanded).flatMap(child => expandHelper(child, depth + 1));
+    }
     const statements = splitStatements(body).flatMap(statement => expandHelper(statement));
     // MAME occasionally instantiates a finder array in a small counted loop
     // instead of spelling out each device (Mario's four sound latches). Expand
@@ -2136,11 +2188,24 @@ export function parseMachineConfigs(
       // composed before executable hardware is selected; retaining the base
       // device changes nullable-finder branches in driver handlers (System 1
       // selects its PIO rather than the removed 8255, for example).
+      // A driver member set to a constant, `m_has_jpn_sms_cart_slot = true`.
+      const memberAssignment = /^(m_\w+)\s*=\s*([^=].*)$/.exec(s);
+      if (memberAssignment) {
+        const text = memberAssignment[2]!.trim();
+        const value = text === 'true' ? 1 : text === 'false' ? 0 : evalExpr(text, consts);
+        if (value !== null && Number.isFinite(value)) {
+          (cfg.memberAssignments ??= []).push({ member: memberAssignment[1]!, value, raw: s });
+          continue;
+        }
+      }
+
       const deviceRemoval = /^config\.device_remove\(\s*"([^"]+)"\s*\)$/.exec(s);
       if (deviceRemoval) {
+        const tag = deviceRemoval[1]!.replace(/^:/, '');
         cfg.removedDevices.push({
-          tag: deviceRemoval[1]!.replace(/^:/, ''),
+          tag,
           raw: s,
+          ...(cfg.devices.some(device => device.tag === tag) ? { ownEarlier: true as const } : {}),
         });
         continue;
       }
@@ -2272,14 +2337,17 @@ export function parseMachineConfigs(
         // IEC slot does. That address is not an emulated clock frequency.
         const slotIndex = args.findIndex((argument, index) => {
           const options = argument.trim();
-          if (index < 2 || !/^\w+$/.test(options) || !args[index + 1]?.trim().startsWith('"')) return false;
+          const card = args[index + 1]?.trim() ?? '';
+          if (index < 2 || !/^\w+$/.test(options) || !(card.startsWith('"') || (/^[A-Z][A-Z0-9_]*$/.test(card) && card !== 'NULL'))) return false;
           return /_devices$/.test(options) || new RegExp(
             `\\b(?:void\\s+)?${options}\\s*\\(\\s*device_slot_interface\\s*&`,
           ).test(src) || (index === 2 && /(?:_PORT|_CONNECTOR|_SLOT)$/.test(type));
         });
         if (slotIndex >= 0) {
           dev.slotOptions = args[slotIndex].trim();
-          dev.slotDefault = unquote(args[slotIndex + 1]);
+          const card = args[slotIndex + 1]!.trim();
+          if (card.startsWith('"')) dev.slotDefault = unquote(card);
+          else dev.slotDefaultName = card;
           // Not a clock, but still a fact of the slot's own.
           const address = slotIndex === 3 ? evalExpr(args[2] ?? '', consts) : null;
           if (address !== null) dev.slotAddress = address;
@@ -2435,6 +2503,10 @@ export function parseMachineConfigs(
             if (a.length >= 7) {
               dev.screenRaw = { pixclock: a[0], htotal: a[1], hbend: a[2], hbstart: a[3], vtotal: a[4], vbend: a[5], vbstart: a[6] };
               dev.screenRawExpr = raw.map(value => value.trim());
+              // set_raw sets m_refresh, so a rate set before it is gone; one
+              // set after it stands (the Master System's helpers re-set the
+              // rate to keep the remainder set_raw's u32 clock discards).
+              delete dev.screenRefreshHz;
             }
           } else if (method === 'set_video_attributes') {
             const open = s.indexOf('(', s.indexOf(method));

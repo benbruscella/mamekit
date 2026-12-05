@@ -52,9 +52,37 @@ function slotSource(mameSrc: string, type: string): SlotSource | undefined {
   };
 }
 
+/**
+ * The slot class and the classes it derives from, nearest first, as its header
+ * declares them. One header often declares a family of slots over one base
+ * (sega8_slot.h: the SG-1000, Mark III, Master System and Game Gear slots over
+ * sega8_cart_slot_device), so a fact is the one the slot's own class or its
+ * nearest base states, not whichever the header happens to spell first.
+ */
+function classChain(source: SlotSource): string[] {
+  const chain = [source.className];
+  for (let depth = 0; depth < 8; depth++) {
+    const current = chain.at(-1)!;
+    const base = new RegExp(`\\bclass\\s+${current}\\s*:\\s*public\\s+(\\w+)`).exec(source.header)?.[1];
+    if (!base || chain.includes(base)) break;
+    chain.push(base);
+  }
+  return chain;
+}
+
+/** The body of `class name { ... }` in the slot's header, or undefined. */
+function classBody(source: SlotSource, name: string): string | undefined {
+  const head = new RegExp(`\\bclass\\s+${name}\\s*(?::[^{;]*)?\\{`).exec(source.header);
+  return head ? braced(source.header, head.index + head[0].length - 1) : undefined;
+}
+
 /** The one-line `const char *name() ... { return "..."; }` override of a slot. */
 function stringOverride(source: SlotSource, name: string): string | undefined {
   const pattern = new RegExp(`\\b${name}\\s*\\(\\s*\\)[^{;]*\\{\\s*return\\s*"([^"]*)"\\s*;`);
+  for (const className of classChain(source)) {
+    const found = pattern.exec(classBody(source, className) ?? '')?.[1];
+    if (found !== undefined) return found;
+  }
   return pattern.exec(source.header)?.[1] ?? pattern.exec(source.implementation)?.[1];
 }
 
@@ -97,9 +125,11 @@ function namedString(source: SlotSource, expression: string): string | undefined
 }
 
 function defaultOption(source: SlotSource): string | undefined {
-  const signature = new RegExp(
-    `\\b${source.className}\\s*::\\s*get_default_card_software\\s*\\([^)]*\\)[^{;]*\\{`,
-  ).exec(source.implementation);
+  // The slot's own override, or the one it inherits: sms_cart_slot_device
+  // takes sega8_cart_slot_device's.
+  const signature = classChain(source).map(className => new RegExp(
+    `\\b${className}\\s*::\\s*get_default_card_software\\s*\\([^)]*\\)[^{;]*\\{`,
+  ).exec(source.implementation)).find(Boolean);
   if (!signature) return undefined;
   const body = braced(source.implementation, signature.index + signature[0].length - 1);
   const fallback = [...body.matchAll(/\bsoftware_get_default_slot\s*\(\s*([^()]+?)\s*\)/g)].at(-1)?.[1];
@@ -170,9 +200,16 @@ export function cartSlotFacts(
 }
 
 /**
+ * The interfaces one `image_interface()` names: the Mark III's slot accepts
+ * `"sms_cart,sg1000_cart"`, both lists' parts.
+ */
+export const slotInterfaces = (facts: CartSlotFacts): string[] =>
+  facts.interface.split(',').map(name => name.trim()).filter(Boolean);
+
+/**
  * The cartridge slot among a machine's devices: the one whose
- * `image_interface()` is the software list's own part interface, or the first
- * image device when the list is not at hand to say.
+ * `image_interface()` names the software list's own part interface, or the
+ * first image device when the list is not at hand to say.
  */
 export function machineCartSlot(
   mameSrc: string,
@@ -183,7 +220,7 @@ export function machineCartSlot(
   for (const device of devices) {
     const facts = cartSlotFacts(mameSrc, device.type, device.tag);
     if (!facts) continue;
-    if (!listInterface || facts.interface === listInterface) return facts;
+    if (!listInterface || slotInterfaces(facts).includes(listInterface)) return facts;
     first ??= facts;
   }
   return listInterface ? undefined : first;
