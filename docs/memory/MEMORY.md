@@ -23,6 +23,7 @@
 - [Gen cache policy](gen-cache-policy.md) · [Gen cache masks breaks](gen-cache-masks-breaks.md) · [Warm cache outlives code](warm-cache-outlives-code.md) · [Semantic baseline attribution](semantic-baseline-attribution.md)
 - [Load-dependent #319](load-dependent-319.md) — mslug browser flake was the RTC reading the host clock in ?qa=1; polepos = host fault
 - [Hung run JS stack](hung-run-js-stack.md) · [Node version pin](node-version-pin.md) · [Host machine faults](host-machine-faults.md) · [Acceptance segfault](node-rom-inflate-segfault.md) · [npm exit codes through a pipe](npm-exit-code-through-pipe.md) · [Acceptance run flake](acceptance-run-flake.md)
+- [CI sparse MAME lists](ci-sparse-mame-lists.md) — a new console's hash/<list>.xml goes in all three sparse blocks of ci.yml
 - [Stale goldens on main](stale-goldens-on-main.md) · [Branch 101 stale goldens](branch-101-stale-goldens.md) · [Known broken targets](known-broken-targets.md) · [Final validation #240](final-validation-240.md)
 - [e2e webServer is the browser check](e2e-webserver-is-the-browser-check.md) · [e2e live-audio gap](e2e-live-audio-gap.md) (whole-run silence is the machine; rerun) · [Acceptance harness coverage gap](acceptance-harness-coverage-gap.md) · [Browser/Node contract divergence](browser-node-contract-divergence.md)
 - [Artwork CDN bucket](artwork-cdn-bucket.md) · [Data inbox #159](data-inbox-159.md) · [ROM library](rom-library.md) · [Kept set requirements #232](kept-set-requirements-232.md) · [Browser memory + ROM library](browser-memory-rom-library.md)
