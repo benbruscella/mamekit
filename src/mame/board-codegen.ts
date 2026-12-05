@@ -35,6 +35,19 @@ import { compiledLambdaKey, DEFAULT_CONSTANTS, programLambdas } from '../ir/exec
  * rather than compile to a reference to nothing. A share becomes `m_<tag>`
  * plus any declared aliases; a device finder keeps its source member spelling.
  */
+/**
+ * Each `host.child` finder pair the device tree gives, as the interpreter
+ * builds them (execute.ts deviceChildFinders): `m_audio.m_audio_SINH`.
+ */
+function boardChildFinders(machine: BoardIr): string[] {
+  const devices = machine.devices ?? [];
+  const hosts = new Map(devices.flatMap(device => device.member ? [[device.tag, device.member] as const] : []));
+  return devices.flatMap(device => {
+    const host = device.hostTag === undefined ? undefined : hosts.get(device.hostTag);
+    return host && device.member ? [`${host}.${device.member}`] : [];
+  });
+}
+
 function boardMemberNames(machine: BoardIr): Map<string, string> {
   const names = new Map<string, string>();
   // Share-bound members are byte-addressed memory, and MAME drivers do pointer
@@ -53,6 +66,10 @@ function boardMemberNames(machine: BoardIr): Map<string, string> {
       if (indexed) names.set(`m_${indexed[1]}`, '');
     }
   }
+  // A driver-init delegate member is state the video runtime binds, which a
+  // handler asks `isnull()` of: Galaxian's screen update tests
+  // m_draw_bullet_ptr before drawing bullets, and unknown it declined.
+  for (const member of Object.keys(machine.video?.delegates ?? {})) names.set(member, '');
   for (const binding of machine.execution.shareBindings ?? []) {
     names.set(binding.member, memory);
     names.set(`m_${binding.share}`, memory);
@@ -297,6 +314,12 @@ function wiredHotMethods(machine: BoardIr, ownerClass: string): string[] {
   // A driver timer's callback is an entry point too: Donkey Kong's
   // scanline_callback fires on every line, 264 times a frame.
   for (const timer of machine.execution.genericTimers ?? []) claim(timer.handler);
+  // So is a port's PORT_CUSTOM_MEMBER, read with its port: the Neo Geo's
+  // get_audio_result on every AUDIO_COIN read the 68000 makes.
+  for (const custom of machine.execution.customs ?? []) claim(custom.handler);
+  // And a driver-init delegate's fixed target (video.delegates), for the
+  // callers left interpreted: they reach it through the member.
+  for (const target of Object.values(machine.video?.delegates ?? {})) claim(target ?? undefined);
   for (const callback of machine.callbacks ?? []) {
     if (callback.targetClass && callback.targetMethod) {
       claim(`${callback.targetClass}.${callback.targetMethod}`);
@@ -313,7 +336,46 @@ function wiredHotMethods(machine: BoardIr, ownerClass: string): string[] {
       if (separator > 0) claim(`${name.slice(0, separator)}.${name.slice(separator + 2)}`);
     }
   }
+  // A method whose address the driver keeps in a member, called through it:
+  // `m_map_color = &cosmic_state::panic_map_color` lowers to the method's
+  // name, and `(this->*m_map_color)(x, y)` in Panic's screen update is every
+  // pixel, ten million calls a run on the interpreter.
+  const owners = new Map<string, string[]>();
+  for (const handler of machine.handlers ?? []) {
+    (owners.get(handler.method) ?? owners.set(handler.method, []).get(handler.method)!).push(handler.ownerClass);
+  }
+  for (const handler of machine.handlers ?? []) {
+    for (const name of memberPointerTargets(handler.program?.operations)) {
+      for (const owner of owners.get(name) ?? []) claim(`${owner}.${name}`);
+    }
+  }
   return [...names];
+}
+
+/** The method names a program stores into a member: `m_x = &cls::method`, which the board lowers to `m_x = "method"`. */
+function memberPointerTargets(operations: unknown): string[] {
+  const names: string[] = [];
+  const visit = (value: unknown): void => {
+    if (!value || typeof value !== 'object') return;
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item);
+      return;
+    }
+    const node = value as {
+      op?: string;
+      target?: { kind?: string; name?: string };
+      value?: { kind?: string; value?: unknown; operator?: string; operand?: { kind?: string; name?: string } };
+    };
+    if (node.op === 'assign' && node.target?.kind === 'identifier' && node.target.name?.startsWith('m_')) {
+      if (node.value?.kind === 'string' && typeof node.value.value === 'string') names.push(node.value.value);
+      // Or still spelled as the address: `&cosmic_state::panic_map_color`.
+      const operand = node.value?.kind === 'unary' && node.value.operator === '&' ? node.value.operand : undefined;
+      if (operand?.kind === 'identifier' && operand.name?.includes('::')) names.push(operand.name.slice(operand.name.lastIndexOf('::') + 2));
+    }
+    for (const child of Object.values(value)) visit(child);
+  };
+  visit(operations);
+  return names;
 }
 
 /**
@@ -413,6 +475,43 @@ function containsWideLiteral(handler: GeneratedHandler): boolean {
   return JSON.stringify(handler.program?.operations ?? []).includes('"wide":');
 }
 
+/**
+ * A call through a driver-init delegate whose target the game fixes
+ * (`video.delegates`) is a call to that target. Galaxian's common_init sets
+ * `m_extend_tile_info_ptr` to frogger_extend_tile_info, which writes its tile
+ * code back through `uint16_t *code`: called through the delegate member it
+ * reached the interpreter on every tile, while called by name from an emitted
+ * caller it compiles in the same closure and takes real pointers.
+ */
+function callingDelegateTargets(
+  program: NonNullable<GeneratedHandler['program']>,
+  machine: BoardIr,
+  ownerClass: string,
+): NonNullable<GeneratedHandler['program']> {
+  const targets = new Map<string, string>();
+  for (const [member, target] of Object.entries(machine.video?.delegates ?? {})) {
+    if (!target) continue;
+    const dot = target.lastIndexOf('.');
+    if (target.slice(0, dot) === ownerClass) targets.set(member, target.slice(dot + 1));
+  }
+  if (!targets.size) return program;
+  let changed = false;
+  const rewrite = (value: unknown): unknown => {
+    if (!value || typeof value !== 'object') return value;
+    if (Array.isArray(value)) return value.map(rewrite);
+    const node = value as { kind?: string; callee?: { kind?: string; name?: string } };
+    const copy: Record<string, unknown> = {};
+    for (const [key, child] of Object.entries(value)) copy[key] = rewrite(child);
+    if (node.kind === 'call' && node.callee?.kind === 'identifier' && targets.has(node.callee.name ?? '')) {
+      changed = true;
+      copy.callee = { ...node.callee, name: targets.get(node.callee.name!) };
+    }
+    return copy;
+  };
+  const operations = rewrite(program.operations) as typeof program.operations;
+  return changed ? { ...program, operations } : program;
+}
+
 export function boardCodegenScope(machine: BoardIr, ownerClass: string): CodegenScope {
   const handlers = (machine.handlers ?? []).filter(handler =>
     handler.program && handler.program.diagnostics.length === 0 &&
@@ -484,6 +583,7 @@ export function boardCodegenScope(machine: BoardIr, ownerClass: string): Codegen
     timers: [],
     boardScope: true,
     concreteDeviceMembers: (machine.devices ?? []).flatMap(device => device.member ? [device.member] : []),
+    childFinders: boardChildFinders(machine),
     methods: [...[...byMethod.values()].map((handler): CodegenScope['methods'][number] => {
       // The interpreter derives Which from the expanded method name's _N
       // suffix, overriding whatever the handler's constant table says; the
@@ -492,7 +592,7 @@ export function boardCodegenScope(machine: BoardIr, ownerClass: string): Codegen
       return {
         name: handler.method,
         parameters: handler.parameters ?? '',
-        program: handler.program!,
+        program: callingDelegateTargets(handler.program!, machine, ownerClass),
         source: handler.source ?? { file: machine.driverFile, line: 0 },
         constants: {
           ...handler.constants,

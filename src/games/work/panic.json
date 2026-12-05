@@ -8,7 +8,7 @@
       "rounds": 314,
       "timers": 1,
       "handlerCalls": 0,
-      "interpreted": 8265,
+      "interpreted": 73,
       "streams": {
         "dac": {
           "updates": 4,
@@ -29,8 +29,7 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "cosmic_state.machine_reset": 1,
-        "cosmic_state.machine_start": 1,
-        "cosmic_state.panic_map_color": 8192
+        "cosmic_state.machine_start": 1
       }
     },
     "60": {
@@ -40,7 +39,7 @@
       "rounds": 22923,
       "timers": 119,
       "handlerCalls": 113,
-      "interpreted": 491593,
+      "interpreted": 73,
       "streams": {
         "dac": {
           "updates": 242,
@@ -61,8 +60,7 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "cosmic_state.machine_reset": 1,
-        "cosmic_state.machine_start": 1,
-        "cosmic_state.panic_map_color": 491520
+        "cosmic_state.machine_start": 1
       }
     },
     "180": {
@@ -72,7 +70,7 @@
       "rounds": 69882,
       "timers": 359,
       "handlerCalls": 353,
-      "interpreted": 1474633,
+      "interpreted": 73,
       "streams": {
         "dac": {
           "updates": 722,
@@ -93,8 +91,7 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "cosmic_state.machine_reset": 1,
-        "cosmic_state.machine_start": 1,
-        "cosmic_state.panic_map_color": 1474560
+        "cosmic_state.machine_start": 1
       }
     },
     "300": {
@@ -104,7 +101,7 @@
       "rounds": 116747,
       "timers": 599,
       "handlerCalls": 594,
-      "interpreted": 2457673,
+      "interpreted": 73,
       "streams": {
         "dac": {
           "updates": 1202,
@@ -125,8 +122,7 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "cosmic_state.machine_reset": 1,
-        "cosmic_state.machine_start": 1,
-        "cosmic_state.panic_map_color": 2457600
+        "cosmic_state.machine_start": 1
       }
     },
     "600": {
@@ -136,7 +132,7 @@
       "rounds": 234299,
       "timers": 1199,
       "handlerCalls": 1601,
-      "interpreted": 4915273,
+      "interpreted": 73,
       "streams": {
         "dac": {
           "updates": 2442,
@@ -157,8 +153,7 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "cosmic_state.machine_reset": 1,
-        "cosmic_state.machine_start": 1,
-        "cosmic_state.panic_map_color": 4915200
+        "cosmic_state.machine_start": 1
       }
     },
     "900": {
@@ -168,7 +163,7 @@
       "rounds": 351794,
       "timers": 1799,
       "handlerCalls": 3829,
-      "interpreted": 7372873,
+      "interpreted": 73,
       "streams": {
         "dac": {
           "updates": 3828,
@@ -189,8 +184,7 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "cosmic_state.machine_reset": 1,
-        "cosmic_state.machine_start": 1,
-        "cosmic_state.panic_map_color": 7372800
+        "cosmic_state.machine_start": 1
       }
     },
     "1200": {
@@ -200,7 +194,7 @@
       "rounds": 469337,
       "timers": 2399,
       "handlerCalls": 5779,
-      "interpreted": 9830474,
+      "interpreted": 74,
       "streams": {
         "dac": {
           "updates": 5178,
@@ -222,8 +216,7 @@
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
         "cosmic_state.machine_reset": 1,
-        "cosmic_state.machine_start": 1,
-        "cosmic_state.panic_map_color": 9830400
+        "cosmic_state.machine_start": 1
       }
     }
   }

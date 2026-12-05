@@ -4394,7 +4394,13 @@ function methodSignature(name: string, parameters: string): string {
     const named = /^(.*?[\w>*&\]])\s*\b([A-Za-z_]\w*)\s*((?:\[[^\]]*\])*)$/.exec(plain);
     return (named && !/^(?:const|unsigned|signed|long|short|int|char|bool|float|double|void|struct)$/.test(named[2]!) && named[1]!.trim()
       ? `${named[1]!.trim()}${named[3] ?? ''}`
-      : plain).replace(/\s+/g, ' ');
+      : plain).replace(/\s+/g, ' ')
+      // emu's `u8` is `uint8_t`, and so on: VRC4's `write_m(offs_t, u8)`
+      // overrides device_nes_cart_interface's `write_m(offs_t, uint8_t)`.
+      // Spelled apart, the two stood as an overload set, and every VRC7
+      // PRG-RAM write -- a million a run in Lagrange Point -- was resolved on
+      // the interpreter.
+      .replace(/\b([us])(8|16|32|64)\b/g, (_whole, sign: string, bits: string) => `${sign === 'u' ? 'uint' : 'int'}${bits}_t`);
   });
   return `${name}(${types.join(',')})`;
 }

@@ -389,3 +389,121 @@ console.log('emit-handler-codegen.spec: emitted board handlers match the interpr
   assert.ok(emitted.includes('dsp_device.dsp_int_w'));
   assert.ok(!emitted.includes('dsp_device.dsp_addrsel_w'));
 }
+
+// A device's own finder reached through the device (`m_audio->m_audio_SINH`)
+// is the finder the board binds, emitted as the interpreter resolves it. Read
+// as a field of the device's reference it was undefined, and kungfum's
+// m62_flipscreen_w dropped every write to its netlist's sound inhibit (#326).
+{
+  const flip = handler(
+    'flipscreen_w',
+    'uint8_t data',
+    'if (m_audio->m_audio_SINH != nullptr) m_audio->m_audio_SINH->write((data >> 3) & 1);',
+  );
+  const machine = {
+    ...board([flip]),
+    devices: [
+      { id: 'device:audio', tag: 'audio', type: 'AUDIO', clock: 0, member: 'm_audio' },
+      { id: 'device:audio/sinh', tag: 'audio:sinh', type: 'NETLIST_LOGIC_INPUT', clock: 0, hostTag: 'audio', member: 'm_audio_SINH' },
+    ],
+  } as unknown as BoardIr;
+  const writes: unknown[][] = [[], []];
+  let run = 0;
+  const makeBindings = (): GeneratedHandlerBindings => {
+    const log = writes[run++]!;
+    return { members: { m_audio_SINH: { write: (value: number) => { log.push(value); return 0; } } }, calls: {} };
+  };
+  bothWays(machine, flip, makeBindings, { data: 0x08 });
+  assert.deepEqual(writes[0], [1], 'the interpreter writes the inhibit');
+  assert.deepEqual(writes[1], writes[0], 'emitted code writes it as the interpreter does');
+}
+
+// `!= nullptr` on a value that resolves to nothing is false, as the
+// interpreter reads undefined as 0: Number(undefined) is NaN, and emitted
+// code took a missing finder for a present one (#326).
+{
+  const probe = handler(
+    'probe_w',
+    'uint8_t data',
+    'if (m_audio->m_missing != nullptr) m_present->write(1); if (m_present != nullptr) m_present->write(2);',
+  );
+  const machine = {
+    ...board([probe]),
+    devices: [
+      { id: 'device:audio', tag: 'audio', type: 'AUDIO', clock: 0, member: 'm_audio' },
+      { id: 'device:present', tag: 'present', type: 'LATCH', clock: 0, member: 'm_present' },
+    ],
+  } as unknown as BoardIr;
+  const writes: unknown[][] = [[], []];
+  let run = 0;
+  const makeBindings = (): GeneratedHandlerBindings => {
+    const log = writes[run++]!;
+    return { members: { m_audio: {}, m_present: { write: (value: number) => { log.push(value); return 0; } } }, calls: {} };
+  };
+  bothWays(machine, probe, makeBindings, { data: 0 });
+  assert.deepEqual(writes[0], [2], 'the interpreter finds nothing there, and the present device');
+  assert.deepEqual(writes[1], writes[0], 'emitted code agrees');
+}
+
+// A method whose address the driver keeps in a member is a root: Panic's
+// `m_map_color = &cosmic_state::panic_map_color`, lowered to the method's
+// name, is called through the member for every pixel (#326).
+{
+  const start = handler('video_start_panic', '', 'm_map_color = &cosmic_state::panic_map_color;');
+  const mapColor = handler('panic_map_color', 'uint8_t x, uint8_t y', 'return (x ^ y) & 7;');
+  const unused = handler('cosmica_map_color', 'uint8_t x, uint8_t y', 'return x & 7;');
+  const emitted = generatedBoardHandlersSource(board([start, mapColor, unused])).handlers;
+  assert.ok(emitted.includes('test_state.panic_map_color'), 'the stored method compiles');
+  assert.ok(!emitted.includes('test_state.cosmica_map_color'), 'one no member holds does not');
+}
+
+// A call through a driver-init delegate whose target the game fixes
+// (video.delegates) is emitted as a call to that target, so a target that
+// writes through pointer parameters compiles with its caller and takes real
+// pointers: frogger's extend_tile_info on every tile (#326).
+{
+  const caller = handler('bg_get_tile_info', 'int tile_index',
+    'uint8_t color = tile_index & 7; uint16_t code = 5; m_extend_tile_info_ptr(&code, &color, 0, 0, 0); m_videoram[0] = color; m_videoram[1] = code;');
+  const callee = handler('frogger_extend_tile_info', 'uint16_t *code, uint8_t *color, uint8_t attrib, uint8_t x, uint8_t y',
+    '*color = ((*color >> 1) & 0x03) | ((*color << 2) & 0x04); *code |= 0x100;');
+  const machine = {
+    ...board([caller, callee], ['videoram']),
+    video: { tilemaps: [{ member: 'm_bg_tilemap', tileInfo: 'test_state.bg_get_tile_info' }], delegates: { m_extend_tile_info_ptr: 'test_state.frogger_extend_tile_info' } },
+  } as unknown as BoardIr;
+  const emitted = generatedBoardHandlersSource(machine);
+  assert.ok(emitted.handlers.includes('test_state.bg_get_tile_info'));
+  const compiledHandlers = (0, eval)(`(${emitted.source})`) as BoardIr['compiledHandlers'];
+  const members = { m_videoram: new Uint16Array(2) };
+  executeGeneratedMachineProgram({ ...machine, compiledHandlers, compiledHandlerLinks: emitted.links }, caller, { members, calls: {} }, { tile_index: 3 });
+  assert.deepEqual([...members.m_videoram], [5, 0x105], 'the target wrote through both pointers');
+}
+
+// A port's PORT_CUSTOM_MEMBER is a root: the Neo Geo's get_audio_result is
+// read with every AUDIO_COIN read (#326).
+{
+  const custom = handler('get_audio_result', '', 'return m_videoram[0];');
+  const machine = board([custom], ['videoram']);
+  (machine.execution as { customs?: unknown[] }).customs = [{ port: 'AUDIO', mask: 0xff00, member: 'get_audio_result', handler: 'test_state.get_audio_result', activeLow: false }];
+  assert.deepEqual(generatedBoardHandlersSource(machine).handlers, ['test_state.get_audio_result']);
+}
+
+// `draw = cliprect` into a rectangle local is a copy, as its declaration is:
+// aliased, narrowing `draw` narrowed the caller's clip rectangle (Galaxian's
+// background_draw_colorsplit, frogger's playfield, #326).
+{
+  const narrow = handler('narrow', 'rectangle &cliprect',
+    'rectangle draw = cliprect; draw.max_x = 3; draw = cliprect; draw.min_x = 5; m_videoram[0] = draw.min_x;');
+  const machine = board([narrow], ['videoram']);
+  (machine.execution as { screenUpdate?: unknown }).screenUpdate = { handler: 'test_state.narrow' };
+  const makeBindings = (): GeneratedHandlerBindings => ({ members: { m_videoram: new Uint8Array(1) }, calls: {} });
+  const clip = () => ({ min_x: 0, max_x: 7, min_y: 0, max_y: 7 });
+  const interpretedClip = clip();
+  const compiledClip = clip();
+  const emitted = generatedBoardHandlersSource(machine);
+  assert.ok(emitted.handlers.includes('test_state.narrow'), `narrow was not selected (got ${emitted.handlers.join(', ')})`);
+  executeGeneratedMachineProgram(machine, narrow, makeBindings(), { cliprect: interpretedClip });
+  const compiledHandlers = (0, eval)(`(${emitted.source})`) as BoardIr['compiledHandlers'];
+  executeGeneratedMachineProgram({ ...machine, compiledHandlers, compiledHandlerLinks: emitted.links }, narrow, makeBindings(), { cliprect: compiledClip });
+  assert.deepEqual(compiledClip, interpretedClip, 'the caller keeps its rectangle');
+  assert.deepEqual(compiledClip, clip());
+}

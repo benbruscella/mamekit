@@ -548,3 +548,16 @@ console.log('device-compiler.spec: source-derived latch, ER2055, MB8844, TMS9928
     assert.deepEqual(chain.tables?.m_sel, [0, 0]);
   }
 }
+
+// emu's `u8` is `uint8_t`: VRC4's `write_m(offs_t offset, u8 data)` overrides
+// device_nes_cart_interface's `write_m(offs_t offset, uint8_t data)` rather
+// than standing beside it as an overload, which left every VRC7 PRG-RAM write
+// to the interpreter's overload search (#326). The base stays reachable by
+// its qualified name, as `device_nes_cart_interface::write_m(...)` calls it.
+{
+  const vrc7 = hardware.get('NES_VRC7');
+  assert.ok(vrc7, 'MAME hardware index should resolve NES_VRC7');
+  const compiled = compileMameDevice(mameSrc, vrc7);
+  const writes = compiled.methods.filter(method => /(?:^|::)write_m$/.test(method.name)).map(method => method.name).sort();
+  assert.deepEqual(writes, ['device_nes_cart_interface::write_m', 'write_m']);
+}

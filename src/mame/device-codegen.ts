@@ -52,6 +52,12 @@ export interface CodegenScope {
   boardScope?: boolean;
   /** Configured hardware finders cannot resolve through unrelated driver methods. */
   concreteDeviceMembers?: readonly string[];
+  /**
+   * Each `host.child` finder pair of the board's device tree: a device's own
+   * finder reached through the device (`m_audio->m_audio_SINH`) is the finder
+   * the board binds, as the interpreter's referenceMember resolves it.
+   */
+  childFinders?: readonly string[];
 }
 
 interface EmitContext {
@@ -868,7 +874,13 @@ function isBusEntryPoint(method: GeneratedDeviceMethod): boolean {
   // &space, offs_t offset)`: the Taito SJ security interface's, which
   // Elevator Action's main CPU polls four hundred times a frame.
   const parameters = method.parameters.split(',').map(parameter => parameter.trim());
-  if (/^address_space\s*&\s*\w+$/.test(parameters[0] ?? '')) parameters.shift();
+  if (/^address_space\s*&\s*\w+$/.test(parameters[0] ?? '')) {
+    parameters.shift();
+    // A read taking the space alone: the watchdog's `reset_r(address_space
+    // &space)`, which Bomb Jack's main CPU reads eight hundred thousand times
+    // a run.
+    if (!parameters.length && /_r$/.test(method.name)) return true;
+  }
   const first = parameters[0] ?? '';
   // MAME's handlers take the address first and call it `offset`, always. The
   // NAME is the discriminator, not the arity: a ColecoVision cartridge's
@@ -1446,6 +1458,16 @@ function emitOperation(
     };${pointee ? ` let ${pointee}${annotation} = runtime.dereference(${localName(operation.name)});` : ''}`;
   }
   if (operation.op === 'assign') {
+    // `draw = cliprect` into a rectangle local copies, as its declaration
+    // does: aliased, Galaxian's background_draw_colorsplit narrowed `draw`
+    // and with it the caller's own clip rectangle, and Frogger's playfield
+    // drew into a strip of the screen.
+    if (context.boardScope && operation.operator === '=' && operation.target.kind === 'identifier' &&
+        context.locals.get(operation.target.name)?.replace(/\bconst\b/g, '').trim() === 'rectangle' &&
+        !allocatesAggregate(operation.value)) {
+      return `${pad}${localName(operation.target.name)} = ` +
+        `((value) => Object.assign(Object.create(Object.getPrototypeOf(value)), value))(${emitExpression(operation.value, context)});`;
+    }
     // `static_cast<base &>(*this) = config`: each field of the base the
     // object inherits is assigned as its own member would be.
     if (operation.target.kind === 'cast' && isThisDereference(operation.target.operand) && operation.operator === '=') {
@@ -2103,6 +2125,29 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
       if (integral(expression.left, leftType) && integral(expression.right, rightType)) {
         return `(((${left}) ${operator} (${right})) ? 1 : 0)`;
       }
+      // Against zero (`nullptr` lowers to it), a value of no known number type
+      // may be absent: the interpreter reads undefined as 0, and Number() of it
+      // is NaN, which is never 0, so `if (m_finder != nullptr)` held for a
+      // finder that resolved to nothing. A present object stays NaN, not null.
+      if (operator === '===' || operator === '!==') {
+        const zero = (value: GeneratedExpression) => value.kind === 'number' && value.value === 0;
+        // Only a name, a field or a call can be absent: arithmetic is always a
+        // number, and an element read already defaults to 0.
+        const absent = (value: GeneratedExpression, type: string | undefined) =>
+          ['identifier', 'member', 'call'].includes(value.kind) && !integral(value, type);
+        // Through a temporary, so the read happens once and TypeScript sees
+        // no `??` it can prove unreachable (TS2869).
+        const present = (emitted: string) => {
+          const held = methodTemp(context);
+          return `((${held} = ${emitted}) == null ? 0 : Number(${held}))`;
+        };
+        if (zero(expression.right) && absent(expression.left, leftType)) {
+          return `((${present(left)} ${operator} 0) ? 1 : 0)`;
+        }
+        if (zero(expression.left) && absent(expression.right, rightType)) {
+          return `((0 ${operator} ${present(right)}) ? 1 : 0)`;
+        }
+      }
       return `((Number(${left}) ${operator} Number(${right})) ? 1 : 0)`;
     }
     // An operand declared unsigned shifts logically in C++ whatever its sign
@@ -2181,6 +2226,14 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
     // it. The D64 loader's sector loop never ended while it read the wrapper.
     const pointerLocal = (expression.object.kind === 'identifier' && context.locals.has(expression.object.name)) ||
       expression.object.kind === 'index';
+    // A device's own finder reached through the device is the finder the
+    // board binds (execute.ts referenceMember). Read as a field of the
+    // device's reference it was undefined: kungfum's m62_flipscreen_w lost
+    // every write to the netlist's sound inhibit input.
+    if (context.boardScope && expression.object.kind === 'identifier' && !context.locals.has(expression.object.name) &&
+        context.definition.childFinders?.includes(`${expression.object.name}.${expression.property}`)) {
+      return emitExpression({ kind: 'identifier', name: expression.property }, context);
+    }
     // A driver member may hold a pointer into a table of structs: CPS1's
     // machine_reset_cps leaves `m_game_config` at its game's row of
     // cps1_config_table, and `m_game_config->bank_mapper` reads that row. The

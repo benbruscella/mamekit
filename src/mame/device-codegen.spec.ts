@@ -1341,3 +1341,27 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
   assert.deepEqual([coinRuntime.members.m_total, lockouts], [5, [0x10]], 'the lockout is the board\'s binding');
   assert.equal(coinMethods.read!(coinRuntime), 5);
 }
+
+// A read taking the space alone is a bus entry point: the watchdog's
+// `reset_r(address_space &space)`, read hundreds of thousands of times a run
+// (#326). A method of the same shape not named as a read is not.
+{
+  const watchdog = generatedDeviceMethodsSource({
+    ...definition,
+    methods: [
+      {
+        name: 'reset_r',
+        parameters: 'address_space &space',
+        source: { file: 'src/devices/test.cpp', line: 30 },
+        program: compileMameHandler('m_total = m_total + 1; return 0xff;'),
+      },
+      {
+        name: 'helper',
+        parameters: 'address_space &space',
+        source: { file: 'src/devices/test.cpp', line: 31 },
+        program: compileMameHandler('m_total = 0; m_total = m_total + 2;'),
+      },
+    ],
+  });
+  assert.deepEqual([...watchdog.methods], ['reset_r']);
+}
