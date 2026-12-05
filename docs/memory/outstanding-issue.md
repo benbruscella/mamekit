@@ -1,6 +1,6 @@
 ---
 name: outstanding-issue
-description: "#247 (the outstanding-gaps epic) closed 2026-12-01; a new finding gets its own issue; #309 accuracy, #310 speed, #311 tooling"
+description: "#247 (the outstanding-gaps epic) closed 2026-12-01; a new finding gets its own issue; #309 accuracy, #310 speed (closed; continued in #326), #311 tooling"
 metadata:
   type: feedback
 ---
