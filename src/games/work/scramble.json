@@ -9,7 +9,7 @@
       "rounds": 7,
       "timers": 1,
       "handlerCalls": 26,
-      "interpreted": 57,
+      "interpreted": 38,
       "streams": {
         "8910.0": {
           "updates": 2,
@@ -40,8 +40,6 @@
         "galaxian_state.screen_update_galaxian": 3,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
-        "galaxian_state.theend_ppi8255_r": 4,
-        "galaxian_state.theend_ppi8255_w": 15,
         "galaxian_state.theend_protection_alt_r_0": 1,
         "galaxian_state.theend_protection_alt_r_1": 1,
         "galaxian_state.video_start": 1
@@ -55,7 +53,7 @@
       "rounds": 387,
       "timers": 120,
       "handlerCalls": 161753,
-      "interpreted": 160696,
+      "interpreted": 50411,
       "streams": {
         "8910.0": {
           "updates": 109,
@@ -83,16 +81,12 @@
         "Z80.device_start": 2,
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
-        "galaxian_state.konami_ay8910_r": 31557,
-        "galaxian_state.konami_ay8910_w": 31597,
         "galaxian_state.konami_sound_control_w": 9,
         "galaxian_state.konami_sound_filter_w": 1,
         "galaxian_state.scramble_draw_background": 550,
         "galaxian_state.screen_update_galaxian": 550,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
-        "galaxian_state.theend_ppi8255_r": 47112,
-        "galaxian_state.theend_ppi8255_w": 19,
         "galaxian_state.theend_protection_alt_r_0": 1,
         "galaxian_state.theend_protection_alt_r_1": 1,
         "galaxian_state.video_start": 1
@@ -106,7 +100,7 @@
       "rounds": 1202,
       "timers": 362,
       "handlerCalls": 463204,
-      "interpreted": 459110,
+      "interpreted": 135605,
       "streams": {
         "8910.0": {
           "updates": 299,
@@ -135,16 +129,12 @@
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
         "galaxian_state.coin_count_0_w": 18,
-        "galaxian_state.konami_ay8910_r": 96158,
-        "galaxian_state.konami_ay8910_w": 96198,
         "galaxian_state.konami_sound_control_w": 9,
         "galaxian_state.konami_sound_filter_w": 1,
         "galaxian_state.scramble_draw_background": 1009,
         "galaxian_state.screen_update_galaxian": 1009,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
-        "galaxian_state.theend_ppi8255_r": 131130,
-        "galaxian_state.theend_ppi8255_w": 19,
         "galaxian_state.theend_protection_alt_r_0": 19,
         "galaxian_state.theend_protection_alt_r_1": 19,
         "galaxian_state.video_start": 1
@@ -158,7 +148,7 @@
       "rounds": 2114,
       "timers": 604,
       "handlerCalls": 614623,
-      "interpreted": 592120,
+      "interpreted": 139039,
       "streams": {
         "8910.0": {
           "updates": 493,
@@ -187,16 +177,12 @@
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
         "galaxian_state.coin_count_0_w": 138,
-        "galaxian_state.konami_ay8910_r": 160760,
-        "galaxian_state.konami_ay8910_w": 160800,
         "galaxian_state.konami_sound_control_w": 9,
         "galaxian_state.konami_sound_filter_w": 1,
         "galaxian_state.scramble_draw_background": 2366,
         "galaxian_state.screen_update_galaxian": 2366,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
-        "galaxian_state.theend_ppi8255_r": 131494,
-        "galaxian_state.theend_ppi8255_w": 27,
         "galaxian_state.theend_protection_alt_r_0": 139,
         "galaxian_state.theend_protection_alt_r_1": 139,
         "galaxian_state.video_start": 1
@@ -210,7 +196,7 @@
       "rounds": 3514,
       "timers": 968,
       "handlerCalls": 825730,
-      "interpreted": 774659,
+      "interpreted": 145048,
       "streams": {
         "8910.0": {
           "updates": 1106,
@@ -239,16 +225,12 @@
         "Z80.interface_post_reset": 2,
         "Z80.set_service_attention_5_0": 2,
         "galaxian_state.coin_count_0_w": 318,
-        "galaxian_state.konami_ay8910_r": 248552,
-        "galaxian_state.konami_ay8910_w": 248992,
         "galaxian_state.konami_sound_control_w": 13,
         "galaxian_state.konami_sound_filter_w": 3,
         "galaxian_state.scramble_draw_background": 4826,
         "galaxian_state.screen_update_galaxian": 4826,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
-        "galaxian_state.theend_ppi8255_r": 132034,
-        "galaxian_state.theend_ppi8255_w": 33,
         "galaxian_state.theend_protection_alt_r_0": 319,
         "galaxian_state.theend_protection_alt_r_1": 319,
         "galaxian_state.video_start": 1
@@ -262,7 +244,7 @@
       "rounds": 4438,
       "timers": 1210,
       "handlerCalls": 963247,
-      "interpreted": 891020,
+      "interpreted": 151882,
       "streams": {
         "8910.0": {
           "updates": 2306,
@@ -292,8 +274,6 @@
         "Z80.set_service_attention_5_0": 2,
         "galaxian_state.coin_count_0_w": 438,
         "galaxian_state.galaxian_draw_pixel": 56,
-        "galaxian_state.konami_ay8910_r": 301928,
-        "galaxian_state.konami_ay8910_w": 304244,
         "galaxian_state.konami_sound_control_w": 19,
         "galaxian_state.konami_sound_filter_w": 6,
         "galaxian_state.scramble_draw_background": 7835,
@@ -301,8 +281,6 @@
         "galaxian_state.screen_update_galaxian": 7835,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
-        "galaxian_state.theend_ppi8255_r": 132500,
-        "galaxian_state.theend_ppi8255_w": 466,
         "galaxian_state.theend_protection_alt_r_0": 439,
         "galaxian_state.theend_protection_alt_r_1": 439,
         "galaxian_state.video_start": 1
@@ -316,7 +294,7 @@
       "rounds": 6768,
       "timers": 1816,
       "handlerCalls": 1315018,
-      "interpreted": 1182600,
+      "interpreted": 178252,
       "streams": {
         "8910.0": {
           "updates": 7779,
@@ -347,8 +325,6 @@
         "Z80.set_service_attention_5_0": 2,
         "galaxian_state.coin_count_0_w": 738,
         "galaxian_state.galaxian_draw_pixel": 112,
-        "galaxian_state.konami_ay8910_r": 426708,
-        "galaxian_state.konami_ay8910_w": 440714,
         "galaxian_state.konami_sound_control_w": 59,
         "galaxian_state.konami_sound_filter_w": 23,
         "galaxian_state.scramble_draw_background": 20037,
@@ -356,8 +332,6 @@
         "galaxian_state.screen_update_galaxian": 20037,
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
-        "galaxian_state.theend_ppi8255_r": 134000,
-        "galaxian_state.theend_ppi8255_w": 2926,
         "galaxian_state.theend_protection_alt_r_0": 739,
         "galaxian_state.theend_protection_alt_r_1": 739,
         "galaxian_state.video_start": 1

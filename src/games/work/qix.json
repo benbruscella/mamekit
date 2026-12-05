@@ -10,7 +10,7 @@
       "rounds": 22385,
       "timers": 790,
       "handlerCalls": 2981,
-      "interpreted": 1117,
+      "interpreted": 1052,
       "streams": {
         "discrete": {
           "updates": 5,
@@ -28,29 +28,11 @@
         "MC6845.device_clock_changed": 1,
         "MC6845.device_reset": 1,
         "MC6845.device_start": 1,
-        "MC6845.recompute_parameters": 15,
-        "MC6845.register_w": 14,
         "PIA6821.device_reset": 6,
         "PIA6821.device_start": 6,
-        "PIA6821.porta_w": 2,
-        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dso_output_node.interface__discrete_step_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_input_interface": 3,
-        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_step_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_step_interface": 2,
-        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 4,
-        "discrete_dst_transform_node.interface__discrete_step_interface": 4,
-        "qix_state.coinctr_w": 1,
         "qix_state.deferred_sndpia1_porta_w": 1,
         "qix_state.qix_R2G2B2I2": 1024,
-        "qix_state.video_start": 1,
-        "qix_state.vsync_changed": 2
+        "qix_state.video_start": 1
       }
     },
     "10": {
@@ -62,7 +44,7 @@
       "rounds": 223186,
       "timers": 10459,
       "handlerCalls": 29755,
-      "interpreted": 1135,
+      "interpreted": 1052,
       "streams": {
         "discrete": {
           "updates": 41,
@@ -80,29 +62,11 @@
         "MC6845.device_clock_changed": 1,
         "MC6845.device_reset": 1,
         "MC6845.device_start": 1,
-        "MC6845.recompute_parameters": 15,
-        "MC6845.register_w": 14,
         "PIA6821.device_reset": 6,
         "PIA6821.device_start": 6,
-        "PIA6821.porta_w": 2,
-        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dso_output_node.interface__discrete_step_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_input_interface": 3,
-        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_step_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_step_interface": 2,
-        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 4,
-        "discrete_dst_transform_node.interface__discrete_step_interface": 4,
-        "qix_state.coinctr_w": 1,
         "qix_state.deferred_sndpia1_porta_w": 1,
         "qix_state.qix_R2G2B2I2": 1024,
-        "qix_state.video_start": 1,
-        "qix_state.vsync_changed": 20
+        "qix_state.video_start": 1
       }
     },
     "30": {
@@ -114,7 +78,7 @@
       "rounds": 670899,
       "timers": 31999,
       "handlerCalls": 99936,
-      "interpreted": 1715,
+      "interpreted": 1576,
       "streams": {
         "discrete": {
           "updates": 122,
@@ -132,30 +96,12 @@
         "MC6845.device_clock_changed": 1,
         "MC6845.device_reset": 1,
         "MC6845.device_start": 1,
-        "MC6845.recompute_parameters": 15,
-        "MC6845.register_w": 14,
         "PIA6821.device_reset": 6,
         "PIA6821.device_start": 6,
-        "PIA6821.porta_w": 5,
-        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dso_output_node.interface__discrete_step_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_input_interface": 5,
-        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_step_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_step_interface": 2,
-        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 4,
-        "discrete_dst_transform_node.interface__discrete_step_interface": 4,
-        "qix_state.coinctr_w": 12,
         "qix_state.deferred_sndpia1_porta_w": 4,
         "qix_state.pia_w_callback": 8,
         "qix_state.qix_R2G2B2I2": 1537,
-        "qix_state.video_start": 1,
-        "qix_state.vsync_changed": 60
+        "qix_state.video_start": 1
       }
     },
     "60": {
@@ -167,7 +113,7 @@
       "rounds": 1342479,
       "timers": 64309,
       "handlerCalls": 152018,
-      "interpreted": 1839,
+      "interpreted": 1610,
       "streams": {
         "discrete": {
           "updates": 242,
@@ -185,30 +131,12 @@
         "MC6845.device_clock_changed": 1,
         "MC6845.device_reset": 1,
         "MC6845.device_start": 1,
-        "MC6845.recompute_parameters": 15,
-        "MC6845.register_w": 14,
         "PIA6821.device_reset": 6,
         "PIA6821.device_start": 6,
-        "PIA6821.porta_w": 5,
-        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dso_output_node.interface__discrete_step_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_input_interface": 5,
-        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_step_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_step_interface": 2,
-        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 4,
-        "discrete_dst_transform_node.interface__discrete_step_interface": 4,
-        "qix_state.coinctr_w": 42,
         "qix_state.deferred_sndpia1_porta_w": 4,
         "qix_state.pia_w_callback": 8,
         "qix_state.qix_R2G2B2I2": 1571,
-        "qix_state.video_start": 1,
-        "qix_state.vsync_changed": 120
+        "qix_state.video_start": 1
       }
     },
     "180": {
@@ -220,7 +148,7 @@
       "rounds": 7386673,
       "timers": 355099,
       "handlerCalls": 448852,
-      "interpreted": 4592,
+      "interpreted": 3531,
       "streams": {
         "discrete": {
           "updates": 1325,
@@ -238,30 +166,12 @@
         "MC6845.device_clock_changed": 1,
         "MC6845.device_reset": 2,
         "MC6845.device_start": 1,
-        "MC6845.recompute_parameters": 29,
-        "MC6845.register_w": 28,
         "PIA6821.device_reset": 12,
         "PIA6821.device_start": 6,
-        "PIA6821.porta_w": 12,
-        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dso_output_node.interface__discrete_step_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_input_interface": 10,
-        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_step_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_step_interface": 2,
-        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 4,
-        "discrete_dst_transform_node.interface__discrete_step_interface": 4,
-        "qix_state.coinctr_w": 293,
         "qix_state.deferred_sndpia1_porta_w": 10,
         "qix_state.pia_w_callback": 16,
         "qix_state.qix_R2G2B2I2": 3461,
-        "qix_state.video_start": 1,
-        "qix_state.vsync_changed": 661
+        "qix_state.video_start": 1
       }
     },
     "300": {
@@ -273,7 +183,7 @@
       "rounds": 10072993,
       "timers": 484339,
       "handlerCalls": 458570,
-      "interpreted": 4954,
+      "interpreted": 3532,
       "streams": {
         "discrete": {
           "updates": 1805,
@@ -291,30 +201,12 @@
         "MC6845.device_clock_changed": 1,
         "MC6845.device_reset": 2,
         "MC6845.device_start": 1,
-        "MC6845.recompute_parameters": 29,
-        "MC6845.register_w": 28,
         "PIA6821.device_reset": 12,
         "PIA6821.device_start": 6,
-        "PIA6821.porta_w": 13,
-        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dso_output_node.interface__discrete_step_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_input_interface": 10,
-        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_step_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_step_interface": 2,
-        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 4,
-        "discrete_dst_transform_node.interface__discrete_step_interface": 4,
-        "qix_state.coinctr_w": 413,
         "qix_state.deferred_sndpia1_porta_w": 11,
         "qix_state.pia_w_callback": 16,
         "qix_state.qix_R2G2B2I2": 3461,
-        "qix_state.video_start": 1,
-        "qix_state.vsync_changed": 901
+        "qix_state.video_start": 1
       }
     },
     "480": {
@@ -326,7 +218,7 @@
       "rounds": 14102411,
       "timers": 678199,
       "handlerCalls": 595659,
-      "interpreted": 9439,
+      "interpreted": 3566,
       "streams": {
         "discrete": {
           "updates": 4918,
@@ -344,30 +236,12 @@
         "MC6845.device_clock_changed": 1,
         "MC6845.device_reset": 2,
         "MC6845.device_start": 1,
-        "MC6845.recompute_parameters": 29,
-        "MC6845.register_w": 28,
         "PIA6821.device_reset": 12,
         "PIA6821.device_start": 6,
-        "PIA6821.porta_w": 15,
-        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dso_output_node.interface__discrete_step_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_input_interface": 3916,
-        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_step_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_step_interface": 2,
-        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 4,
-        "discrete_dst_transform_node.interface__discrete_step_interface": 4,
-        "qix_state.coinctr_w": 596,
         "qix_state.deferred_sndpia1_porta_w": 13,
         "qix_state.pia_w_callback": 16,
         "qix_state.qix_R2G2B2I2": 3493,
-        "qix_state.video_start": 1,
-        "qix_state.vsync_changed": 1261
+        "qix_state.video_start": 1
       }
     },
     "600": {
@@ -379,7 +253,7 @@
       "rounds": 16788599,
       "timers": 807439,
       "handlerCalls": 625686,
-      "interpreted": 12466,
+      "interpreted": 3603,
       "streams": {
         "discrete": {
           "updates": 7417,
@@ -397,30 +271,12 @@
         "MC6845.device_clock_changed": 1,
         "MC6845.device_reset": 2,
         "MC6845.device_start": 1,
-        "MC6845.recompute_parameters": 29,
-        "MC6845.register_w": 28,
         "PIA6821.device_reset": 12,
         "PIA6821.device_start": 6,
-        "PIA6821.porta_w": 48,
-        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dso_output_node.interface__discrete_step_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_input_interface": 6513,
-        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_step_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_step_interface": 2,
-        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 4,
-        "discrete_dst_transform_node.interface__discrete_step_interface": 4,
-        "qix_state.coinctr_w": 716,
         "qix_state.deferred_sndpia1_porta_w": 46,
         "qix_state.pia_w_callback": 16,
         "qix_state.qix_R2G2B2I2": 3497,
-        "qix_state.video_start": 1,
-        "qix_state.vsync_changed": 1501
+        "qix_state.video_start": 1
       }
     },
     "900": {
@@ -432,7 +288,7 @@
       "rounds": 23504041,
       "timers": 1130539,
       "handlerCalls": 703234,
-      "interpreted": 20642,
+      "interpreted": 3705,
       "streams": {
         "discrete": {
           "updates": 13900,
@@ -451,30 +307,12 @@
         "MC6845.device_clock_changed": 1,
         "MC6845.device_reset": 2,
         "MC6845.device_start": 1,
-        "MC6845.recompute_parameters": 29,
-        "MC6845.register_w": 28,
         "PIA6821.device_reset": 12,
         "PIA6821.device_start": 6,
-        "PIA6821.porta_w": 148,
-        "discrete_dso_output_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dso_output_node.interface__discrete_step_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_input_interface": 13587,
-        "discrete_dss_input_data_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dss_input_data_node.interface__discrete_step_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_comp_adder_node.interface__discrete_step_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_crfilter_node.interface__discrete_step_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_sound_output_interface": 2,
-        "discrete_dst_switch_node.interface__discrete_step_interface": 2,
-        "discrete_dst_transform_node.interface__discrete_sound_output_interface": 4,
-        "discrete_dst_transform_node.interface__discrete_step_interface": 4,
-        "qix_state.coinctr_w": 1016,
         "qix_state.deferred_sndpia1_porta_w": 146,
         "qix_state.pia_w_callback": 16,
         "qix_state.qix_R2G2B2I2": 3497,
-        "qix_state.video_start": 1,
-        "qix_state.vsync_changed": 2101
+        "qix_state.video_start": 1
       }
     }
   }

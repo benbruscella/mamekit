@@ -221,10 +221,20 @@ function bothWays(
 // Selection is a property of the IR. A flat handler stays on the interpreter
 // however hot it might be, so nothing gains emitted code by accident.
 {
-  const flat = handler('latch_w', 'uint8_t data', 'm_latch = data;');
+  const flat = handler('set_latch', 'uint8_t value', 'm_latch = value;');
   const emitted = generatedBoardHandlersSource(board([flat]));
   assert.deepEqual(emitted.handlers, []);
   assert.equal(emitted.source, '{}');
+}
+
+// A bus entry point is the exception, by MAME's spelling: a write handler a
+// map installs without the address takes `data` alone, like the watchdog's
+// `reset_w(u8 data = 0)`, and the older shape hands the space first.
+{
+  const latch = handler('latch_w', 'uint8_t data', 'm_latch = data;');
+  const status = handler('status_r', 'address_space &space, offs_t offset', 'return m_latch & offset;');
+  assert.deepEqual(generatedBoardHandlersSource(board([latch, status])).handlers.sort(),
+    ['test_state.latch_w', 'test_state.status_r']);
 }
 
 
@@ -337,4 +347,45 @@ console.log('emit-handler-codegen.spec: emitted board handlers match the interpr
   const { interpreted, compiled } = bothWays(machine, count, makeBindings);
   assert.equal(interpreted, 0x80);
   assert.equal(compiled, 0x80, "m_spriteram->length() is the device's call, not the handle's .length");
+}
+
+// A nested write into a board member nothing has written yet materialises
+// every level, as the interpreter's writableIndexObject does (#310): Midway
+// SSIO's `m_duty_cycle[0][1] = data >> 4` stored into a fresh 0 and was lost.
+{
+  const duty = handler('porta0_w', 'uint8_t data', 'm_duty_cycle[0][0] = data & 15; m_duty_cycle[0][1] = data >> 4;');
+  const { states } = bothWays(board([duty]), duty, () => ({ members: {}, calls: {} }), { data: 0xa7 });
+  const [interpreted, compiled] = states as [{ m_duty_cycle: number[][] }, { m_duty_cycle: number[][] }];
+  assert.deepEqual(compiled.m_duty_cycle, interpreted.m_duty_cycle);
+  assert.deepEqual([...compiled.m_duty_cycle[0]!], [7, 10]);
+}
+
+// A device the board composes (its class on a board device entry) compiles
+// with the board's handlers; a packaged device's methods do not.
+{
+  const composed = handler('porta_w', 'uint8_t data', 'm_latch = data;', 'sound_board_device');
+  const packaged = handler('write', 'offs_t offset, uint8_t data', 'm_latch = data;', 'chip_device');
+  const machine = {
+    ...board([composed, packaged]),
+    devices: [{ id: 'device:sound', tag: 'sound', type: 'SOUND_BOARD', clock: 0, className: 'sound_board_device', classHierarchy: ['sound_board_device'] }],
+  } as BoardIr;
+  assert.deepEqual(generatedBoardHandlersSource(machine).handlers, ['sound_board_device.porta_w']);
+}
+
+// A delegate member whose target writes back through reference parameters
+// keeps its caller interpreted: the interpreter passes those arguments as
+// lvalues from the target's parameter list, an emitted call would pass
+// values (wardner's DSP address select, #310).
+{
+  const caller = handler('dsp_addrsel_w', 'u16 data', 'm_host_addr_cb(data, m_seg, m_addr);', 'dsp_device');
+  const plain = handler('dsp_int_w', 'int state', 'm_int = state;', 'dsp_device');
+  const target = handler('host_addrsel', 'u16 data, u32 &seg, u32 &addr', 'seg = data >> 13; addr = data & 0x1fff;');
+  const machine = {
+    ...board([caller, plain, target]),
+    devices: [{ id: 'device:dsp', tag: 'dsp', type: 'DSP', clock: 0, className: 'dsp_device', classHierarchy: ['dsp_device'] }],
+    callbacks: [{ id: 'callback:dsp.host_addr', delegate: true, member: 'm_host_addr_cb', targetClass: 'test_state', targetMethod: 'host_addrsel' }],
+  } as unknown as BoardIr;
+  const emitted = generatedBoardHandlersSource(machine).handlers;
+  assert.ok(emitted.includes('dsp_device.dsp_int_w'));
+  assert.ok(!emitted.includes('dsp_device.dsp_addrsel_w'));
 }

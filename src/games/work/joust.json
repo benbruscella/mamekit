@@ -9,7 +9,7 @@
       "rounds": 333,
       "timers": 11,
       "handlerCalls": 24,
-      "interpreted": 34,
+      "interpreted": 23,
       "streams": {
         "dac": {
           "updates": 6,
@@ -30,10 +30,8 @@
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
         "WILLIAMS_BLITTER_SC1.device_reset": 1,
-        "williams_state.count240_callback": 2,
         "williams_state.deferred_snd_cmd_w_2": 2,
         "williams_state.machine_reset": 1,
-        "williams_state.va11_callback": 9,
         "williams_state.video_start": 1
       }
     },
@@ -45,7 +43,7 @@
       "rounds": 19583,
       "timers": 660,
       "handlerCalls": 165,
-      "interpreted": 683,
+      "interpreted": 23,
       "streams": {
         "dac": {
           "updates": 242,
@@ -66,10 +64,8 @@
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
         "WILLIAMS_BLITTER_SC1.device_reset": 1,
-        "williams_state.count240_callback": 120,
         "williams_state.deferred_snd_cmd_w_2": 2,
         "williams_state.machine_reset": 1,
-        "williams_state.va11_callback": 540,
         "williams_state.video_start": 1
       }
     },
@@ -81,7 +77,7 @@
       "rounds": 58642,
       "timers": 1980,
       "handlerCalls": 434,
-      "interpreted": 2003,
+      "interpreted": 23,
       "streams": {
         "dac": {
           "updates": 722,
@@ -102,10 +98,8 @@
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
         "WILLIAMS_BLITTER_SC1.device_reset": 1,
-        "williams_state.count240_callback": 360,
         "williams_state.deferred_snd_cmd_w_2": 2,
         "williams_state.machine_reset": 1,
-        "williams_state.va11_callback": 1620,
         "williams_state.video_start": 1
       }
     },
@@ -117,7 +111,7 @@
       "rounds": 97706,
       "timers": 3300,
       "handlerCalls": 710,
-      "interpreted": 3323,
+      "interpreted": 23,
       "streams": {
         "dac": {
           "updates": 1202,
@@ -138,10 +132,8 @@
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
         "WILLIAMS_BLITTER_SC1.device_reset": 1,
-        "williams_state.count240_callback": 600,
         "williams_state.deferred_snd_cmd_w_2": 2,
         "williams_state.machine_reset": 1,
-        "williams_state.va11_callback": 2700,
         "williams_state.video_start": 1
       }
     },
@@ -153,7 +145,7 @@
       "rounds": 195319,
       "timers": 6600,
       "handlerCalls": 186525,
-      "interpreted": 6624,
+      "interpreted": 24,
       "streams": {
         "dac": {
           "updates": 2402,
@@ -174,10 +166,8 @@
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
         "WILLIAMS_BLITTER_SC1.device_reset": 1,
-        "williams_state.count240_callback": 1200,
         "williams_state.deferred_snd_cmd_w_2": 3,
         "williams_state.machine_reset": 1,
-        "williams_state.va11_callback": 5400,
         "williams_state.video_start": 1
       }
     },
@@ -189,7 +179,7 @@
       "rounds": 498368,
       "timers": 16720,
       "handlerCalls": 537630,
-      "interpreted": 16765,
+      "interpreted": 45,
       "streams": {
         "dac": {
           "updates": 22178,
@@ -210,10 +200,8 @@
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
         "WILLIAMS_BLITTER_SC1.device_reset": 2,
-        "williams_state.count240_callback": 3040,
         "williams_state.deferred_snd_cmd_w_2": 12,
         "williams_state.machine_reset": 2,
-        "williams_state.va11_callback": 13680,
         "williams_state.video_start": 1
       }
     },
@@ -225,7 +213,7 @@
       "rounds": 598318,
       "timers": 20020,
       "handlerCalls": 566158,
-      "interpreted": 20067,
+      "interpreted": 47,
       "streams": {
         "dac": {
           "updates": 26230,
@@ -246,10 +234,8 @@
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
         "WILLIAMS_BLITTER_SC1.device_reset": 2,
-        "williams_state.count240_callback": 3640,
         "williams_state.deferred_snd_cmd_w_2": 14,
         "williams_state.machine_reset": 2,
-        "williams_state.va11_callback": 16380,
         "williams_state.video_start": 1
       }
     },
@@ -261,7 +247,7 @@
       "rounds": 733480,
       "timers": 24420,
       "handlerCalls": 621658,
-      "interpreted": 24563,
+      "interpreted": 143,
       "streams": {
         "dac": {
           "updates": 44341,
@@ -282,10 +268,8 @@
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
         "WILLIAMS_BLITTER_SC1.device_reset": 2,
-        "williams_state.count240_callback": 4440,
         "williams_state.deferred_snd_cmd_w_2": 110,
         "williams_state.machine_reset": 2,
-        "williams_state.va11_callback": 19980,
         "williams_state.video_start": 1
       }
     },
@@ -297,7 +281,7 @@
       "rounds": 782743,
       "timers": 26070,
       "handlerCalls": 640718,
-      "interpreted": 26273,
+      "interpreted": 203,
       "streams": {
         "dac": {
           "updates": 47601,
@@ -318,10 +302,8 @@
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
         "WILLIAMS_BLITTER_SC1.device_reset": 2,
-        "williams_state.count240_callback": 4740,
         "williams_state.deferred_snd_cmd_w_2": 170,
         "williams_state.machine_reset": 2,
-        "williams_state.va11_callback": 21330,
         "williams_state.video_start": 1
       }
     },
@@ -333,7 +315,7 @@
       "rounds": 832183,
       "timers": 27720,
       "handlerCalls": 660907,
-      "interpreted": 27959,
+      "interpreted": 239,
       "streams": {
         "dac": {
           "updates": 53998,
@@ -354,10 +336,8 @@
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
         "WILLIAMS_BLITTER_SC1.device_reset": 2,
-        "williams_state.count240_callback": 5040,
         "williams_state.deferred_snd_cmd_w_2": 206,
         "williams_state.machine_reset": 2,
-        "williams_state.va11_callback": 22680,
         "williams_state.video_start": 1
       }
     },
@@ -369,7 +349,7 @@
       "rounds": 897833,
       "timers": 29920,
       "handlerCalls": 686359,
-      "interpreted": 30250,
+      "interpreted": 330,
       "streams": {
         "dac": {
           "updates": 59603,
@@ -391,10 +371,8 @@
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
         "WILLIAMS_BLITTER_SC1.device_reset": 2,
-        "williams_state.count240_callback": 5440,
         "williams_state.deferred_snd_cmd_w_2": 296,
         "williams_state.machine_reset": 2,
-        "williams_state.va11_callback": 24480,
         "williams_state.video_start": 1
       }
     }

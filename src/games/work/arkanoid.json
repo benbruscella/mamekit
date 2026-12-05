@@ -8,7 +8,7 @@
       "rounds": 103,
       "timers": 0,
       "handlerCalls": 2471,
-      "interpreted": 1011,
+      "interpreted": 30,
       "streams": {
         "aysnd": {
           "updates": 4,
@@ -32,7 +32,6 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
         "WATCHDOG_TIMER.set_vblank_count": 1,
@@ -41,17 +40,12 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 2,
-        "arkanoid_68705p5_device.mcu_pc_r": 969,
-        "arkanoid_68705p5_device.mcu_pc_w": 3,
         "arkanoid_mcu_device_base.device_start": 1,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 3,
-        "taito68705_mcu_device_base.pa_value": 3
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "60": {
@@ -61,7 +55,7 @@
       "rounds": 10952,
       "timers": 59,
       "handlerCalls": 170307,
-      "interpreted": 54859,
+      "interpreted": 151,
       "streams": {
         "aysnd": {
           "updates": 240,
@@ -85,10 +79,8 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 4768,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 118,
         "YM2149.ay8910_statesave": 1,
@@ -96,19 +88,12 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 5,
-        "arkanoid_68705p5_device.mcu_pc_r": 16531,
-        "arkanoid_68705p5_device.mcu_pc_w": 9543,
-        "arkanoid_mcu_device_base.data_w": 4768,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 5,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 9543,
-        "taito68705_mcu_device_base.pa_value": 9543
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "300": {
@@ -118,7 +103,7 @@
       "rounds": 57508,
       "timers": 299,
       "handlerCalls": 916650,
-      "interpreted": 274809,
+      "interpreted": 631,
       "streams": {
         "aysnd": {
           "updates": 1200,
@@ -142,10 +127,8 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 26715,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 598,
         "YM2149.ay8910_statesave": 1,
@@ -153,19 +136,12 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 5,
-        "arkanoid_68705p5_device.mcu_pc_r": 60425,
-        "arkanoid_68705p5_device.mcu_pc_w": 53437,
-        "arkanoid_mcu_device_base.data_w": 26715,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 5,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 53437,
-        "taito68705_mcu_device_base.pa_value": 53437
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "600": {
@@ -175,7 +151,7 @@
       "rounds": 111029,
       "timers": 599,
       "handlerCalls": 1689263,
-      "interpreted": 500932,
+      "interpreted": 1231,
       "streams": {
         "aysnd": {
           "updates": 2404,
@@ -199,10 +175,8 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 49207,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1198,
         "YM2149.ay8910_statesave": 1,
@@ -210,19 +184,12 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 9,
-        "arkanoid_68705p5_device.mcu_pc_r": 105960,
-        "arkanoid_68705p5_device.mcu_pc_w": 98403,
-        "arkanoid_mcu_device_base.data_w": 49196,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 118,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 98403,
-        "taito68705_mcu_device_base.pa_value": 98403
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "900": {
@@ -232,7 +199,7 @@
       "rounds": 143530,
       "timers": 899,
       "handlerCalls": 1692563,
-      "interpreted": 505132,
+      "interpreted": 1831,
       "streams": {
         "aysnd": {
           "updates": 3604,
@@ -256,10 +223,8 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 49507,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1798,
         "YM2149.ay8910_statesave": 1,
@@ -267,19 +232,12 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 9,
-        "arkanoid_68705p5_device.mcu_pc_r": 106560,
-        "arkanoid_68705p5_device.mcu_pc_w": 99003,
-        "arkanoid_mcu_device_base.data_w": 49496,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 718,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 99003,
-        "taito68705_mcu_device_base.pa_value": 99003
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "1200": {
@@ -289,7 +247,7 @@
       "rounds": 175846,
       "timers": 1199,
       "handlerCalls": 1720451,
-      "interpreted": 508235,
+      "interpreted": 2431,
       "streams": {
         "aysnd": {
           "updates": 5481,
@@ -313,10 +271,8 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 49807,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 2398,
         "YM2149.ay8910_statesave": 1,
@@ -324,19 +280,12 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 9,
-        "arkanoid_68705p5_device.mcu_pc_r": 106916,
-        "arkanoid_68705p5_device.mcu_pc_w": 99359,
-        "arkanoid_mcu_device_base.data_w": 49674,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 1319,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 99359,
-        "taito68705_mcu_device_base.pa_value": 99359
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "1500": {
@@ -346,7 +295,7 @@
       "rounds": 208176,
       "timers": 1499,
       "handlerCalls": 1749802,
-      "interpreted": 513046,
+      "interpreted": 3031,
       "streams": {
         "aysnd": {
           "updates": 7228,
@@ -370,10 +319,8 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 50107,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 2998,
         "YM2149.ay8910_statesave": 1,
@@ -381,19 +328,12 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 14,
-        "arkanoid_68705p5_device.mcu_pc_r": 108714,
-        "arkanoid_68705p5_device.mcu_pc_w": 99791,
-        "arkanoid_mcu_device_base.data_w": 49886,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 1919,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 99791,
-        "taito68705_mcu_device_base.pa_value": 99791
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "1800": {
@@ -403,7 +343,7 @@
       "rounds": 241438,
       "timers": 1799,
       "handlerCalls": 1812514,
-      "interpreted": 542684,
+      "interpreted": 3631,
       "streams": {
         "aysnd": {
           "updates": 8933,
@@ -427,10 +367,8 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 50407,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 3598,
         "YM2149.ay8910_statesave": 1,
@@ -438,20 +376,12 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 1539,
-        "arkanoid_68705p5_device.mcu_pb_r": 254,
-        "arkanoid_68705p5_device.mcu_pc_r": 123686,
-        "arkanoid_68705p5_device.mcu_pc_w": 103261,
-        "arkanoid_mcu_device_base.data_w": 50863,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 2519,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 103261,
-        "taito68705_mcu_device_base.pa_value": 103261
+        "taito68705_mcu_device_base.device_start": 1
       }
     },
     "2000": {
@@ -461,7 +391,7 @@
       "rounds": 263085,
       "timers": 1999,
       "handlerCalls": 1834190,
-      "interpreted": 550285,
+      "interpreted": 4032,
       "streams": {
         "aysnd": {
           "updates": 10130,
@@ -485,10 +415,8 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 50607,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 3998,
         "YM2149.ay8910_statesave": 1,
@@ -497,20 +425,12 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "arkanoid_68705p5_device.mcu_pa_w": 1852,
-        "arkanoid_68705p5_device.mcu_pb_r": 332,
-        "arkanoid_68705p5_device.mcu_pc_r": 127265,
-        "arkanoid_68705p5_device.mcu_pc_w": 104057,
-        "arkanoid_mcu_device_base.data_w": 51104,
         "arkanoid_mcu_device_base.device_start": 1,
-        "arkanoid_state.arkanoid_d008_w": 2920,
         "arkanoid_state.machine_reset": 1,
         "arkanoid_state.machine_start": 1,
         "arkanoid_state.video_start": 1,
         "taito68705_mcu_device_base.device_reset": 1,
-        "taito68705_mcu_device_base.device_start": 1,
-        "taito68705_mcu_device_base.latch_control": 104057,
-        "taito68705_mcu_device_base.pa_value": 104057
+        "taito68705_mcu_device_base.device_start": 1
       }
     }
   }

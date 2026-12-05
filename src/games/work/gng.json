@@ -9,7 +9,7 @@
       "rounds": 12,
       "timers": 4,
       "handlerCalls": 0,
-      "interpreted": 236,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 3,
@@ -30,7 +30,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -38,9 +37,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4,
         "ymfm_saved_state.save": 202
       }
     },
@@ -52,7 +48,7 @@
       "rounds": 1077,
       "timers": 300,
       "handlerCalls": 4108,
-      "interpreted": 236,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 172,
@@ -73,7 +69,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -81,9 +76,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4,
         "ymfm_saved_state.save": 202
       }
     },
@@ -95,7 +87,7 @@
       "rounds": 5512,
       "timers": 1506,
       "handlerCalls": 39081,
-      "interpreted": 236,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 844,
@@ -116,7 +108,6 @@
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -124,9 +115,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 1,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4,
         "ymfm_saved_state.save": 202
       }
     },
@@ -138,7 +126,7 @@
       "rounds": 8396,
       "timers": 2409,
       "handlerCalls": 92614,
-      "interpreted": 1017,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 10092,
@@ -151,17 +139,14 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 170,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 610,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -169,9 +154,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4,
         "ymfm_saved_state.save": 202
       }
     },
@@ -183,7 +165,7 @@
       "rounds": 15004,
       "timers": 4520,
       "handlerCalls": 234621,
-      "interpreted": 3128,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 35494,
@@ -196,17 +178,14 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 590,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 2301,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -214,9 +193,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4,
         "ymfm_saved_state.save": 202
       }
     },
@@ -228,7 +204,7 @@
       "rounds": 19940,
       "timers": 6027,
       "handlerCalls": 345043,
-      "interpreted": 5803,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 55504,
@@ -241,17 +217,14 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 890,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 3501,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -259,9 +232,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 1179,
         "ymfm_saved_state.save": 202
       }
     },
@@ -273,7 +243,7 @@
       "rounds": 29813,
       "timers": 9042,
       "handlerCalls": 550593,
-      "interpreted": 9980,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 93421,
@@ -286,17 +256,14 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 1490,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 5910,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -304,9 +271,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 2347,
         "ymfm_saved_state.save": 202
       }
     },
@@ -318,7 +282,7 @@
       "rounds": 39525,
       "timers": 12056,
       "handlerCalls": 758199,
-      "interpreted": 14319,
+      "interpreted": 221,
       "streams": {
         "ym1": {
           "updates": 131500,
@@ -331,17 +295,14 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 2090,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 8317,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 2,
@@ -349,9 +310,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 3679,
         "ymfm_saved_state.save": 202
       }
     },
@@ -363,7 +321,7 @@
       "rounds": 49461,
       "timers": 15071,
       "handlerCalls": 959109,
-      "interpreted": 18582,
+      "interpreted": 425,
       "streams": {
         "ym1": {
           "updates": 169305,
@@ -376,18 +334,15 @@
       },
       "interpretedByName": {
         "BUFFERED_SPRITERAM8.device_start": 1,
-        "BUFFERED_SPRITERAM8.write": 2690,
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 10729,
         "LS259.device_reset": 1,
         "LS259.device_start": 1,
         "MC6809.device_pre_save": 1,
         "MC6809.device_reset": 1,
         "MC6809.device_start": 1,
         "MC6809.reset_state": 1,
-        "YM2203.ymfm_sync_check_interrupts": 8,
         "Z80.device_pre_save": 1,
         "Z80.device_reset": 2,
         "Z80.device_start": 1,
@@ -396,9 +351,6 @@
         "gng_state.machine_reset": 1,
         "gng_state.machine_start": 1,
         "gng_state.video_start": 1,
-        "gng_state.ym_reset_w": 2,
-        "opn_registers_base<false>.operator_map": 2,
-        "opn_registers_base<false>.write": 4726,
         "ymfm_saved_state.save": 404
       }
     }

@@ -153,7 +153,7 @@
       "rounds": 74913,
       "timers": 30134,
       "handlerCalls": 4386211,
-      "interpreted": 28,
+      "interpreted": 27,
       "streams": {
         "soundbd": {
           "updates": 4685,
@@ -170,7 +170,6 @@
         "MOS6532.device_start": 1,
         "PIA6821.device_reset": 2,
         "PIA6821.device_start": 2,
-        "PIA6821.porta_w": 1,
         "PIT8253.device_resolve_objects": 1,
         "PIT8253.device_start": 1,
         "PIT8253.set_clk_0": 1,
@@ -190,7 +189,7 @@
       "rounds": 100298,
       "timers": 32614,
       "handlerCalls": 9237824,
-      "interpreted": 600,
+      "interpreted": 596,
       "streams": {
         "soundbd": {
           "updates": 8285,
@@ -207,7 +206,6 @@
         "MOS6532.device_start": 1,
         "PIA6821.device_reset": 2,
         "PIA6821.device_start": 2,
-        "PIA6821.porta_w": 4,
         "PIT8253.device_resolve_objects": 1,
         "PIT8253.device_start": 1,
         "PIT8253.set_clk_0": 1,
@@ -228,7 +226,7 @@
       "rounds": 112537,
       "timers": 33854,
       "handlerCalls": 11661553,
-      "interpreted": 600,
+      "interpreted": 596,
       "streams": {
         "soundbd": {
           "updates": 10085,
@@ -245,7 +243,6 @@
         "MOS6532.device_start": 1,
         "PIA6821.device_reset": 2,
         "PIA6821.device_start": 2,
-        "PIA6821.porta_w": 4,
         "PIT8253.device_resolve_objects": 1,
         "PIT8253.device_start": 1,
         "PIT8253.set_clk_0": 1,
@@ -266,7 +263,7 @@
       "rounds": 174196,
       "timers": 50818,
       "handlerCalls": 14092159,
-      "interpreted": 8934,
+      "interpreted": 5013,
       "streams": {
         "soundbd": {
           "updates": 44249,
@@ -283,7 +280,6 @@
         "MOS6532.device_start": 1,
         "PIA6821.device_reset": 2,
         "PIA6821.device_start": 2,
-        "PIA6821.porta_w": 3921,
         "PIT8253.device_resolve_objects": 1,
         "PIT8253.device_start": 1,
         "PIT8253.set_clk_0": 1,
@@ -305,7 +301,7 @@
       "rounds": 220614,
       "timers": 62044,
       "handlerCalls": 16536374,
-      "interpreted": 16926,
+      "interpreted": 9139,
       "streams": {
         "soundbd": {
           "updates": 66502,
@@ -322,7 +318,6 @@
         "MOS6532.device_start": 1,
         "PIA6821.device_reset": 2,
         "PIA6821.device_start": 2,
-        "PIA6821.porta_w": 7787,
         "PIT8253.device_resolve_objects": 1,
         "PIT8253.device_start": 1,
         "PIT8253.set_clk_0": 1,
@@ -344,7 +339,7 @@
       "rounds": 269986,
       "timers": 79093,
       "handlerCalls": 18960118,
-      "interpreted": 16929,
+      "interpreted": 9140,
       "streams": {
         "soundbd": {
           "updates": 98438,
@@ -361,7 +356,6 @@
         "MOS6532.device_start": 1,
         "PIA6821.device_reset": 2,
         "PIA6821.device_start": 2,
-        "PIA6821.porta_w": 7789,
         "PIT8253.device_resolve_objects": 1,
         "PIT8253.device_start": 1,
         "PIT8253.set_clk_0": 1,
@@ -383,7 +377,7 @@
       "rounds": 316035,
       "timers": 90560,
       "handlerCalls": 21410441,
-      "interpreted": 24868,
+      "interpreted": 13011,
       "streams": {
         "soundbd": {
           "updates": 120609,
@@ -400,7 +394,6 @@
         "MOS6532.device_start": 1,
         "PIA6821.device_reset": 2,
         "PIA6821.device_start": 2,
-        "PIA6821.porta_w": 11857,
         "PIT8253.device_resolve_objects": 1,
         "PIT8253.device_start": 1,
         "PIT8253.set_clk_0": 1,
@@ -422,7 +415,7 @@
       "rounds": 353676,
       "timers": 101135,
       "handlerCalls": 23793329,
-      "interpreted": 24873,
+      "interpreted": 13013,
       "streams": {
         "soundbd": {
           "updates": 142424,
@@ -439,7 +432,6 @@
         "MOS6532.device_start": 1,
         "PIA6821.device_reset": 2,
         "PIA6821.device_start": 2,
-        "PIA6821.porta_w": 11860,
         "PIT8253.device_resolve_objects": 1,
         "PIT8253.device_start": 1,
         "PIT8253.set_clk_0": 1,
@@ -461,7 +453,7 @@
       "rounds": 361032,
       "timers": 101548,
       "handlerCalls": 24559702,
-      "interpreted": 24873,
+      "interpreted": 13013,
       "streams": {
         "soundbd": {
           "updates": 145068,
@@ -478,7 +470,6 @@
         "MOS6532.device_start": 1,
         "PIA6821.device_reset": 2,
         "PIA6821.device_start": 2,
-        "PIA6821.porta_w": 11860,
         "PIT8253.device_resolve_objects": 1,
         "PIT8253.device_start": 1,
         "PIT8253.set_clk_0": 1,

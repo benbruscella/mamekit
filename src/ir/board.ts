@@ -428,6 +428,20 @@ export const HOST_SERVICE_CALLS: readonly string[] = [
   'machine().side_effects_disabled',
   // running_machine::phase(): RESET while the board resets, RUNNING after.
   'machine().phase',
+  // A device method runs in its caller's time, so a synchronize it posts
+  // runs at once and both branches MAME picks between on this answer do the
+  // same thing (generated-device binds it). ymfm asks it on every status
+  // change: `ymfm_sync_check_interrupts`.
+  'machine().scheduler().currently_executing',
+  // The interleave a device asks for itself, bound for every device: the
+  // Taito SJ security interface's ten microseconds on each status poll.
+  'machine().scheduler().perfect_quantum',
+  'machine().scheduler().add_quantum',
+  // The coin lockouts, which the board binds as machine state (a locked-out
+  // coin reads as released). A driver's output latch sets them beside its
+  // bank and flip bits: Bubble Bobble's MCU port 1, every write it makes.
+  'machine().bookkeeping().coin_lockout_w',
+  'machine().bookkeeping().coin_lockout_global_w',
   // The scheduler's clock. Hardware that measures an interval differences two
   // readings of it, and a chip that does so on every register access -- the
   // Game Boy PPU brings its whole state machine up to date that way -- left
@@ -1347,13 +1361,18 @@ export interface GeneratedStateMember {
   name: string;
   /** Constant scalar initializer from the source constructor/declaration. */
   initial?: number;
-  /** 1 for `bool`; otherwise the declared integer width. Absent only on a delegate. */
+  /** 1 for `bool`; otherwise the declared integer width. Absent only on a delegate or a pointer. */
   bits?: 1 | 8 | 16 | 32;
   /**
    * A `*_delegate` member: MAME's null delegate until the driver binds one,
    * so `isnull()` answers true (System 16A's `m_lamp_changed_w`).
    */
   delegate?: true;
+  /**
+   * A raw pointer to an object (`emu_timer *m_raster_irq = nullptr`): null
+   * until the driver points it at one.
+   */
+  pointer?: true;
   signed?: boolean;
   /** Element count when the member is a fixed C array (`uint8_t m_io[0x10]`). */
   arrayLength?: number;
@@ -1543,6 +1562,8 @@ export interface GeneratedHandlerRuntime {
   ): (...args: any[]) => unknown;
   /** The container an indexed write stores into, materialised on first use. */
   writableMember(name: string): unknown;
+  /** An inner index of a write, its element allocated when missing (execute.ts generatedWritableElement). */
+  writableElement(parent: unknown, index: unknown): unknown;
   /** MAME `scheduler().synchronize(callback, parameter)`; `''` only ends the slice (execute.ts generatedSynchronize). */
   synchronize(callback: string, parameter: unknown): number;
   /**

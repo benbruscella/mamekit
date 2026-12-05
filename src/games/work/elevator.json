@@ -9,7 +9,7 @@
       "rounds": 108,
       "timers": 0,
       "handlerCalls": 22,
-      "interpreted": 57,
+      "interpreted": 52,
       "streams": {
         "ay1": {
           "updates": 4,
@@ -56,7 +56,6 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 1,
         "TAITO_SJ_SECURITY_MCU.device_reset": 1,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
@@ -78,9 +77,7 @@
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 1,
-        "taitosj_state.sndnmi_msk_w": 3,
-        "taitosj_state.sound_semaphore2_clear_w_cb": 1,
-        "taitosj_state.soundlatch_r": 1
+        "taitosj_state.sound_semaphore2_clear_w_cb": 1
       }
     },
     "60": {
@@ -91,7 +88,7 @@
       "rounds": 3162167,
       "timers": 96,
       "handlerCalls": 165724,
-      "interpreted": 165643,
+      "interpreted": 350,
       "streams": {
         "ay1": {
           "updates": 243,
@@ -138,14 +135,10 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 1,
-        "TAITO_SJ_SECURITY_MCU.data_r": 164851,
-        "TAITO_SJ_SECURITY_MCU.data_w": 2,
         "TAITO_SJ_SECURITY_MCU.device_reset": 1,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 357,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 118,
         "Z80.device_reset": 2,
@@ -164,9 +157,7 @@
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 1,
-        "taitosj_state.sndnmi_msk_w": 80,
         "taitosj_state.sound_semaphore2_clear_w_cb": 1,
-        "taitosj_state.soundlatch_r": 2,
         "taitosj_state.soundlatch_w_cb": 1
       }
     },
@@ -178,7 +169,7 @@
       "rounds": 6382469,
       "timers": 193,
       "handlerCalls": 334832,
-      "interpreted": 334977,
+      "interpreted": 650,
       "streams": {
         "ay1": {
           "updates": 483,
@@ -225,14 +216,10 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 1,
-        "TAITO_SJ_SECURITY_MCU.data_r": 333811,
-        "TAITO_SJ_SECURITY_MCU.data_w": 2,
         "TAITO_SJ_SECURITY_MCU.device_reset": 1,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 357,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 238,
         "Z80.device_reset": 2,
@@ -251,9 +238,7 @@
         "taitosj_state.machine_reset": 1,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 1,
-        "taitosj_state.sndnmi_msk_w": 154,
         "taitosj_state.sound_semaphore2_clear_w_cb": 1,
-        "taitosj_state.soundlatch_r": 2,
         "taitosj_state.soundlatch_w_cb": 1
       }
     },
@@ -265,7 +250,7 @@
       "rounds": 7264500,
       "timers": 290,
       "handlerCalls": 428986,
-      "interpreted": 404317,
+      "interpreted": 1005,
       "streams": {
         "ay1": {
           "updates": 726,
@@ -312,14 +297,10 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
-        "TAITO_SJ_SECURITY_MCU.data_r": 369832,
-        "TAITO_SJ_SECURITY_MCU.data_w": 68,
         "TAITO_SJ_SECURITY_MCU.device_reset": 2,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 33172,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_fired": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 358,
@@ -339,9 +320,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 234,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 4,
         "taitosj_state.soundlatch_w_cb": 2
       }
     },
@@ -353,7 +332,7 @@
       "rounds": 8643100,
       "timers": 387,
       "handlerCalls": 433575,
-      "interpreted": 408952,
+      "interpreted": 1485,
       "streams": {
         "ay1": {
           "updates": 966,
@@ -400,14 +379,10 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
-        "TAITO_SJ_SECURITY_MCU.data_r": 373673,
-        "TAITO_SJ_SECURITY_MCU.data_w": 248,
         "TAITO_SJ_SECURITY_MCU.device_reset": 2,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 33232,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_fired": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 478,
@@ -427,9 +402,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 308,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 4,
         "taitosj_state.soundlatch_w_cb": 2
       }
     },
@@ -441,7 +414,7 @@
       "rounds": 9773459,
       "timers": 484,
       "handlerCalls": 438026,
-      "interpreted": 413449,
+      "interpreted": 1965,
       "streams": {
         "ay1": {
           "updates": 1206,
@@ -488,14 +461,10 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
-        "TAITO_SJ_SECURITY_MCU.data_r": 377376,
-        "TAITO_SJ_SECURITY_MCU.data_w": 428,
         "TAITO_SJ_SECURITY_MCU.device_reset": 2,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 33292,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_fired": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 598,
@@ -515,9 +484,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 382,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 4,
         "taitosj_state.soundlatch_w_cb": 2
       }
     },
@@ -529,7 +496,7 @@
       "rounds": 9787125,
       "timers": 581,
       "handlerCalls": 491823,
-      "interpreted": 414117,
+      "interpreted": 2375,
       "streams": {
         "ay1": {
           "updates": 1446,
@@ -576,14 +543,10 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
-        "TAITO_SJ_SECURITY_MCU.data_r": 377436,
-        "TAITO_SJ_SECURITY_MCU.data_w": 488,
         "TAITO_SJ_SECURITY_MCU.device_reset": 2,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 33352,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_fired": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 718,
@@ -603,9 +566,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 459,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 5,
         "taitosj_state.soundlatch_w_cb": 3
       }
     },
@@ -617,7 +578,7 @@
       "rounds": 9814225,
       "timers": 775,
       "handlerCalls": 492969,
-      "interpreted": 415302,
+      "interpreted": 3048,
       "streams": {
         "ay1": {
           "updates": 1926,
@@ -664,14 +625,10 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
-        "TAITO_SJ_SECURITY_MCU.data_r": 377556,
-        "TAITO_SJ_SECURITY_MCU.data_w": 608,
         "TAITO_SJ_SECURITY_MCU.device_reset": 2,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 33472,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_fired": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 958,
@@ -691,9 +648,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 610,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 6,
         "taitosj_state.soundlatch_w_cb": 4
       }
     },
@@ -705,7 +660,7 @@
       "rounds": 9841548,
       "timers": 970,
       "handlerCalls": 494353,
-      "interpreted": 416484,
+      "interpreted": 3720,
       "streams": {
         "ay1": {
           "updates": 2406,
@@ -752,14 +707,10 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
-        "TAITO_SJ_SECURITY_MCU.data_r": 377676,
-        "TAITO_SJ_SECURITY_MCU.data_w": 728,
         "TAITO_SJ_SECURITY_MCU.device_reset": 2,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 33592,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_fired": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1198,
@@ -779,9 +730,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 760,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 6,
         "taitosj_state.soundlatch_w_cb": 4
       }
     },
@@ -793,7 +742,7 @@
       "rounds": 9869136,
       "timers": 1164,
       "handlerCalls": 496199,
-      "interpreted": 417664,
+      "interpreted": 4392,
       "streams": {
         "ay1": {
           "updates": 2886,
@@ -840,14 +789,10 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
-        "TAITO_SJ_SECURITY_MCU.data_r": 377796,
-        "TAITO_SJ_SECURITY_MCU.data_w": 848,
         "TAITO_SJ_SECURITY_MCU.device_reset": 2,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 33712,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_fired": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1438,
@@ -867,9 +812,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 908,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 6,
         "taitosj_state.soundlatch_w_cb": 4
       }
     },
@@ -881,7 +824,7 @@
       "rounds": 9894767,
       "timers": 1342,
       "handlerCalls": 497863,
-      "interpreted": 418746,
+      "interpreted": 5008,
       "streams": {
         "ay1": {
           "updates": 3326,
@@ -928,14 +871,10 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
-        "TAITO_SJ_SECURITY_MCU.data_r": 377906,
-        "TAITO_SJ_SECURITY_MCU.data_w": 958,
         "TAITO_SJ_SECURITY_MCU.device_reset": 2,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 33822,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_fired": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1658,
@@ -955,9 +894,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 1044,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 6,
         "taitosj_state.soundlatch_w_cb": 4
       }
     },
@@ -969,7 +906,7 @@
       "rounds": 9971273,
       "timers": 1455,
       "handlerCalls": 499298,
-      "interpreted": 419636,
+      "interpreted": 5403,
       "streams": {
         "ay1": {
           "updates": 3676,
@@ -1016,14 +953,10 @@
         "M68705P5.m6805_hmos_device::internal_map": 1,
         "M68705P5.m68705_device::device_start": 1,
         "M68705P5.m68705_device::internal_map": 1,
-        "M68705P5.port_ddr_w_3": 2,
-        "TAITO_SJ_SECURITY_MCU.data_r": 378165,
-        "TAITO_SJ_SECURITY_MCU.data_w": 1034,
         "TAITO_SJ_SECURITY_MCU.device_reset": 2,
         "TAITO_SJ_SECURITY_MCU.device_start": 1,
         "WATCHDOG_TIMER.device_reset": 2,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_w": 33892,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_fired": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1798,
@@ -1044,9 +977,7 @@
         "taitosj_state.machine_reset": 2,
         "taitosj_state.machine_start": 1,
         "taitosj_state.reset_common": 2,
-        "taitosj_state.sndnmi_msk_w": 1133,
         "taitosj_state.sound_semaphore2_clear_w_cb": 2,
-        "taitosj_state.soundlatch_r": 7,
         "taitosj_state.soundlatch_w_cb": 5
       }
     }

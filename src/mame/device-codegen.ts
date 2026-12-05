@@ -2,7 +2,7 @@ import type { GeneratedExpression, GeneratedHandlerOperation } from '../ir/board
 import { applyGeneratedMacro, DEFAULT_CONSTANTS, deviceLambdaName, isFloatingExpression, isThisDereference, programLambdas, STRING_MUTATORS } from '../ir/execute.ts';
 import { HOST_SERVICE_CALLS, VIDEO_FRAMEWORK_CHAIN_CALLS } from '../ir/board.ts';
 import { cppDefaultArgument } from '../ir/execute.ts';
-import { isNoEffectStatement } from '../ir/framework-calls.ts';
+import { isNoEffectFrameworkChain, isNoEffectStatement } from '../ir/framework-calls.ts';
 import { childExpressions as childExpressionsOf, walkExpressions, walkOperations, operationExpressions } from '../ir/walk.ts';
 import { TYPE_WORDS } from './handler-ir.ts';
 import type {
@@ -321,6 +321,22 @@ export function generatedDeviceMethodsSource(
     .filter(method => codegenWrappedParameters(method).length === 0)
     .map(method =>
       `${JSON.stringify(method.name)}: method_${safeName(method.name)}`).join(',\n    ');
+  // Those methods again, each with its ABI, apart from the map: a caller that
+  // holds the object (ymfm's engine calls `m_regs.write(index, data,
+  // keyon_channel, keyon_opmask)` on every register write) hands each
+  // reference as an lvalue, as either executor builds one, and the runtime
+  // calls the emitted method when every reference arrives so
+  // (generated-device.ts, REFERENCE_METHODS). Any other call stays with the
+  // interpreter.
+  const referenceEntries = supported
+    .filter(method => codegenWrappedParameters(method).length > 0 && methodCounts.get(method.name) === 1)
+    .map(method => {
+      const { lvalues, returned, arity } = referenceAbi(method);
+      return `${JSON.stringify(method.name)}: { call: method_${safeName(method.name)}, lvalues: [${lvalues.join(', ')}], returned: ${returned}, arity: ${arity} }`;
+    });
+  const referenceTable = referenceEntries.length
+    ? `\n  Object.defineProperty(__methodTable, Symbol.for('mamekit.referenceMethods'), { value: {\n    ${referenceEntries.join(',\n    ')}\n  } });`
+    : '';
   // std::min and std::max as <algorithm> defines them: the first argument
   // unless the second compares less (or greater). Math.min answers NaN for a
   // NaN argument where C++ answers the other one -- DISCRETE's RC integrator
@@ -417,7 +433,7 @@ ${functions}
   // CALL_METHOD's direct targets: each emitted method by its name.
   const __methodTable${typescript ? ': Record<string, any>' : ''} = {
     ${entries}
-  };
+  };${referenceTable}
   return __methodTable;
 })()`;
   return { source, methods: [...supportedNames], links: [...links].sort() };
@@ -848,7 +864,12 @@ function isStreamRenderer(method: GeneratedDeviceMethod): boolean {
 }
 
 function isBusEntryPoint(method: GeneratedDeviceMethod): boolean {
-  const first = method.parameters.split(',')[0]?.trim() ?? '';
+  // The older handler shape hands the space first, `data_r(address_space
+  // &space, offs_t offset)`: the Taito SJ security interface's, which
+  // Elevator Action's main CPU polls four hundred times a frame.
+  const parameters = method.parameters.split(',').map(parameter => parameter.trim());
+  if (/^address_space\s*&\s*\w+$/.test(parameters[0] ?? '')) parameters.shift();
+  const first = parameters[0] ?? '';
   // MAME's handlers take the address first and call it `offset`, always. The
   // NAME is the discriminator, not the arity: a ColecoVision cartridge's
   // `read(offs_t offset, int _8000, int _a000, int _c000, int _e000)` carries
@@ -856,7 +877,11 @@ function isBusEntryPoint(method: GeneratedDeviceMethod): boolean {
   // fetch, because the game code lives in cartridge ROM. Nor is the type: the
   // SNES PPU's `read(uint32_t offset, uint8_t wrio_bit7)` is every $21xx
   // register access the 65C816 makes.
-  return /^(?:offs_t|u?int(?:8|16|32)_t|u(?:8|16|32)|unsigned|int)\s+offset$/.test(first);
+  if (/^(?:offs_t|u?int(?:8|16|32)_t|u(?:8|16|32)|unsigned|int)\s+offset$/.test(first)) return true;
+  // A write handler a map installs without the address takes the data alone,
+  // and MAME calls it `data`, always: the watchdog's `reset_w(u8 data = 0)`,
+  // which Spy Hunter's main CPU writes three thousand times a frame.
+  return parameters.length === 1 && /^(?:u?int(?:8|16|32|64)_t|u(?:8|16|32|64))\s+data(?:\s*=\s*\w+)?$/.test(first);
 }
 
 /**
@@ -868,7 +893,9 @@ function isBusEntryPoint(method: GeneratedDeviceMethod): boolean {
  */
 function isLineEntryPoint(method: GeneratedDeviceMethod): boolean {
   const parameters = method.parameters.trim();
-  return /^int\s+state$/.test(parameters) || (parameters === '' && /_r$/.test(method.name));
+  // A map's read handler that takes no address is spelled `read()` as often
+  // (generic_latch_8_device::read, the sound CPU's every latch poll).
+  return /^int\s+state$/.test(parameters) || (parameters === '' && /(?:_r|^read)$/.test(method.name));
 }
 
 /**
@@ -936,6 +963,17 @@ export function supportsMethod(
     visitOperationExpressions(operation, expression => {
       if (expression.kind === 'call' && expression.callee.kind === 'member' &&
           videoFrameworkChainName(expression, definition)) chainReceivers.add(expression.callee.object);
+      // Nor is a host-bound call's: `machine().scheduler().currently_executing()`
+      // is one lookup by its whole name, and `machine().scheduler()` is never a
+      // value of its own. Checked alone it declined ymfm's
+      // ymfm_sync_check_interrupts on every YM chip, five hundred calls a frame
+      // on Mortal Kombat.
+      if (expression.kind === 'call' && expression.callee.kind === 'member') {
+        const linked = linkedMemberCallName(expression);
+        if (linked !== undefined && linked.split('().').length > 2 && (
+          HOST_SERVICE_CALLS.includes(linked) || (definition.links ?? []).some(link => link.call === linked)
+        )) chainReceivers.add(expression.callee.object);
+      }
       // `sizeof(uint16_t)` names a type, which is no value in scope: the
       // emitter's sizeof answers it from the name (buffered_spriteram's
       // `length()`, #246), so the operand is never emitted on its own.
@@ -974,6 +1012,10 @@ export function supportsMethod(
           members.has(expression.name) ||
           constants.has(expression.name) ||
           (expression.name.includes('::') && DEFAULT_CONSTANTS[expression.name] !== undefined) ||
+          // Unqualified too, as frameworkConstant emits it: diexec.h's
+          // SUSPEND_REASON_CLOCK kept the 6803's execute_set_input, every
+          // ADPCM interrupt Kung-Fu Master's sound CPU takes, interpreted.
+          DEFAULT_CONSTANTS[expression.name] !== undefined ||
           constants.has(expression.name.split('::').at(-1)!) ||
           compiled.has(expression.name) ||
           callees.has(expression.name) ||
@@ -1161,10 +1203,7 @@ function emitMethod(
     locals: new Map(parameters.map(parameter => [parameter.name, parameter.valueType])),
     wrappedReferences: new Set(
       parameters
-        .filter(parameter =>
-          isMutableReference(parameter.valueType) &&
-          parameter.name !== returnedReference &&
-          assignsIdentifier(method.program.operations, parameter.name, !isObjectReference(parameter.valueType)))
+        .filter(parameter => isWrappedReference(method, parameter, returnedReference))
         .map(parameter => parameter.name),
     ),
     returnedReference,
@@ -1839,6 +1878,28 @@ function literalIdentifier(name: string, context: EmitContext): number | undefin
   return Number.isInteger(value) ? value : undefined;
 }
 
+/**
+ * The container an indexed write stores into, as the interpreter's
+ * writableIndexObject finds it: a board member by name, materialised on first
+ * write, and each inner index of a nested target (`m_duty_cycle[0][0] = v`)
+ * allocated in place when missing. Read plainly, a member nothing had written
+ * yet read as 0 and the store went nowhere.
+ */
+function writableIndexObject(expression: GeneratedExpression, context: EmitContext): string {
+  if (expression.kind === 'identifier' && expression.name.startsWith('m_') && !context.locals.has(expression.name)) {
+    return `runtime.writableMember(${JSON.stringify(expression.name)})`;
+  }
+  if (expression.kind === 'index' && !isDirectArray(expression.object, context) && rootsAtMember(expression.object, context)) {
+    return `runtime.writableElement(${writableIndexObject(expression.object, context)}, ${emitExpression(expression.index, context)})`;
+  }
+  return emitExpression(expression, context);
+}
+
+function rootsAtMember(expression: GeneratedExpression, context: EmitContext): boolean {
+  if (expression.kind === 'identifier') return expression.name.startsWith('m_') && !context.locals.has(expression.name);
+  return expression.kind === 'index' && rootsAtMember(expression.object, context);
+}
+
 function emitExpression(expression: GeneratedExpression, context: EmitContext): string {
   if (context.splitLocals?.size && (expression.kind === 'binary' || expression.kind === 'cast')) {
     const read = emitSplitRead(expression, context);
@@ -2050,6 +2111,12 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
     // of times a second.
     if (expression.operator === '>>' && /^(?:const\s+)?(?:uint(?:8|16|32)_t|u(?:8|16|32)|unsigned(?:\s+int)?|offs_t)$/.test(leftType ?? '')) {
       return `((${left}) >>> (${right}))`;
+    }
+    // A declared signed operand of 32 bits or fewer is held narrowed, so it is
+    // in int32 range and `>>` is the interpreter's shift (arithmetic when
+    // negative, and the same as logical when not), as `>>=` already does.
+    if (expression.operator === '>>' && /^(?:const\s+)?(?:int(?:8|16|32)_t|s(?:8|16|32)|int|signed(?:\s+int)?)$/.test(leftType ?? '')) {
+      return `((${left}) >> (${right}))`;
     }
     if (expression.operator === '>>') return `runtime.shiftRight(${left}, ${right})`;
     // `rectangle & rectangle` is an intersection.
@@ -3065,14 +3132,14 @@ function linkedMemberCallName(
 ): string | undefined {
   if (expression.callee.kind !== 'member') return undefined;
   const object = expression.callee.object;
-  if (
-    object.kind !== 'call' ||
-    object.args.length ||
-    object.callee.kind !== 'identifier'
-  ) {
-    return undefined;
-  }
-  return `${object.callee.name}().${expression.callee.property}`;
+  if (object.kind !== 'call' || object.args.length) return undefined;
+  // `machine().time` or a longer chain of argument-free links,
+  // `machine().scheduler().currently_executing`: the interpreter keys a call
+  // by the whole chain the same way.
+  const receiver = object.callee.kind === 'identifier'
+    ? object.callee.name
+    : linkedMemberCallName(object);
+  return receiver === undefined ? undefined : `${receiver}().${expression.callee.property}`;
 }
 
 /**
@@ -3230,11 +3297,9 @@ function emitAssignment(
     // the write. That is how the Game Boy's `m_gb_io[0] = 0xCF | data` never
     // reached the joypad register.
     const directArray = isDirectArray(expression.object, context);
-    const object = !directArray && expression.object.kind === 'identifier' &&
-        expression.object.name.startsWith('m_') &&
-        !context.locals.has(expression.object.name)
-      ? `runtime.writableMember(${JSON.stringify(expression.object.name)})`
-      : emitExpression(expression.object, context);
+    const object = directArray
+      ? emitExpression(expression.object, context)
+      : writableIndexObject(expression.object, context);
     const index = emitExpression(expression.index, context);
     if (directArray) {
       const current = `${object}[${index}]`;
@@ -3533,6 +3598,32 @@ function emitReferenceArgument(
       : '';
   return `({ generatedLValue: true, get: () => ${emitExpression(expression, context)}, ` +
     `set: (value${annotation}) => { ${target.code} = ${wrapTarget('value', target)}; }${address} })`;
+}
+
+/**
+ * How an emitted method takes its C++ references: the parameters it reads
+ * and writes as lvalues (`.get()`/`.set()`), and the one it takes by value
+ * and hands back as its result (singleReturnedReference), or -1. The emitted
+ * method's own context (wrappedReferences) is built from the same rule.
+ */
+function referenceAbi(method: GeneratedDeviceMethod): { lvalues: number[]; returned: number; arity: number } {
+  const parameters = tryParseParameters(method.parameters) ?? [];
+  const returnedReference = singleReturnedReference(method);
+  return {
+    lvalues: parameters.flatMap((parameter, index) => isWrappedReference(method, parameter, returnedReference) ? [index] : []),
+    returned: returnedReference === undefined ? -1 : parameters.findIndex(parameter => parameter.name === returnedReference),
+    arity: parameters.length,
+  };
+}
+
+function isWrappedReference(
+  method: GeneratedDeviceMethod,
+  parameter: { name: string; valueType: string },
+  returnedReference: string | undefined,
+): boolean {
+  return isMutableReference(parameter.valueType) &&
+    parameter.name !== returnedReference &&
+    assignsIdentifier(method.program.operations, parameter.name, !isObjectReference(parameter.valueType));
 }
 
 /**
@@ -4660,7 +4751,27 @@ function noEffectChainRoot(expression: GeneratedExpression, compiled: ReadonlySe
   }
   if (!chained || link.kind !== 'call' || link.callee.kind !== 'identifier') return undefined;
   const name = link.callee.name;
-  return !compiled.has(name) && isNoEffectStatement(name) ? name : undefined;
+  if (!compiled.has(name) && isNoEffectStatement(name)) return name;
+  // A framework chain ending in a method declared without effect
+  // (`machine().bookkeeping().coin_counter_w(1, data & 1)`), when nothing in
+  // its arguments has an effect of its own: Gun.Smoke's control_w, every
+  // bank switch, stayed interpreted for its coin meters.
+  const whole = expression.kind === 'call' ? linkedMemberCallName(expression) : undefined;
+  return whole !== undefined && !compiled.has(name) && isNoEffectFrameworkChain(whole) &&
+    expression.kind === 'call' && expression.args.every(argument => effectFree(argument, compiled)) ? whole : undefined;
+}
+
+/**
+ * Whether evaluating the expression can change nothing: no assignment, no
+ * increment, no lambda, and no call but emucore.h's `BIT(x, n)`, which both
+ * executors answer as bit arithmetic (qix's `coin_counter_w(0, BIT(data, 1))`).
+ */
+function effectFree(expression: GeneratedExpression, compiled: ReadonlySet<string>): boolean {
+  if (expression.kind === 'assignment' || expression.kind === 'lambda') return false;
+  if (expression.kind === 'unary' && (expression.operator === '++' || expression.operator === '--')) return false;
+  if (expression.kind === 'call' && !(expression.callee.kind === 'identifier' && expression.callee.name === 'BIT' && !compiled.has('BIT'))) return false;
+  if (expression.kind === 'call') return expression.args.every(argument => effectFree(argument, compiled));
+  return childExpressionsOf(expression).every(child => effectFree(child, compiled));
 }
 
 /** MAME's memory finders, which C++ arithmetic treats as the pointer they hold. */

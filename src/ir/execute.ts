@@ -39,6 +39,22 @@ export const GENERATED_STRUCT = Symbol.for('mamekit.struct');
  */
 export const UNION_VIEW = Symbol.for('mamekit.unionView');
 
+/**
+ * On a union view: for each scalar field of 8, 16 or 32 bits at an aligned
+ * offset, its path from the union and the typed array over the union's bytes
+ * it reads as (`lane[index]`). A field's address is still its path (a save
+ * state names the union, and two fields compare by path), and the path array
+ * carries the lane, so a read through the pointer is one typed load instead
+ * of a walk down the union: the TMS34010's `int32_t *rd = &AREG(n)` once an
+ * instruction. A path rebuilt by a state load has no lane and walks.
+ */
+export const UNION_LANES = Symbol.for('mamekit.unionLanes');
+export const UNION_LANE = Symbol.for('mamekit.unionLane');
+
+export interface UnionLanePath extends ReadonlyArray<string> {
+  readonly [UNION_LANE]?: { readonly lane: { [index: number]: number }; readonly index: number };
+}
+
 /** How a growable vector makes a new element (another vector, a struct). */
 const GENERATED_ELEMENT = Symbol.for('mamekit.vectorElement');
 
@@ -164,6 +180,13 @@ export function generatedBoundSearch(
  * passes those as lvalues, with `get()` and `set()`.
  */
 export const REFERENCE_PARAMETERS = Symbol.for('mamekit.referenceParameters');
+
+/**
+ * On an emitted method map: the methods that write through a C++ reference,
+ * each with how it takes them (device-codegen.ts referenceAbi). They are
+ * not in the map, whose callers hand plain values.
+ */
+export const REFERENCE_METHODS = Symbol.for('mamekit.referenceMethods');
 
 function generatedStruct(pairs: readonly unknown[]): Record<string, unknown> {
   const entries: [string, unknown][] = [];
@@ -978,6 +1001,7 @@ function preparedHandlerRuntime(
       members[name] = allocated;
       return allocated;
     },
+    writableElement: generatedWritableElement,
     member: name => {
       const getter = bindings.getters?.[name];
       if (getter) return getter();
@@ -2704,6 +2728,10 @@ export function applyGeneratedMacro(name: string, args: unknown[]): unknown {
   }
   // MAME's downcast<T>(x) is a checked static_cast: the object itself.
   if (name === 'downcast' && args.length === 1) return args[0];
+  // The machine-level membank("tag") finder, as applyIdentifierCall answers
+  // it: the tag as a reference, which a later ->set_entry() resolves. Neo
+  // Geo's init_audio, emitted, keeps them in m_bank_audio_cart[].
+  if (name === 'membank') return reference(String(args[0] ?? ''));
   // As the C library and as `std::` spell it: the floppy drive's call_load
   // compares its `write_protected` feature with `std::strcmp`, and the NES
   // loader an `mmc1_type` against the prefix `"MMC1B"` with `strncmp`, which
@@ -3802,6 +3830,22 @@ function writableIndexObject(
   return current;
 }
 
+/**
+ * One step of `writableIndexObject` for emitted code: the element an inner
+ * index of a write names, allocated in place when nothing indexable is there
+ * yet. `m_duty_cycle[0][0] = v` on a board member nothing has written stored
+ * into a fresh value and was lost (Midway SSIO's AY volumes, #310).
+ */
+export function generatedWritableElement(parent: unknown, index: unknown): unknown {
+  const at = toNumber(index);
+  const child = isIndexableMemory(parent) || isGeneratedPointer(parent) ? indexValue(parent, at) : 0;
+  if (isIndexableMemory(child) || isGeneratedPointer(child)) return child;
+  if (!Array.isArray(parent)) return child;
+  const allocated: unknown[] = [];
+  parent[at] = allocated;
+  return allocated;
+}
+
 function assignCallResult(
   target: Extract<GeneratedExpression, { kind: 'call' }>,
   value: unknown,
@@ -4540,7 +4584,9 @@ export function generatedFieldAddress(object: unknown, property: string): Genera
   const view = object && typeof object === 'object'
     ? (object as { [UNION_VIEW]?: { root: object; path: readonly string[] } })[UNION_VIEW]
     : undefined;
-  return view ? { generatedPointer: true, source: view.root, path: [...view.path, property], offset: 0 } : undefined;
+  if (!view) return undefined;
+  const lane = (object as { [UNION_LANES]?: Record<string, UnionLanePath> })[UNION_LANES]?.[property];
+  return { generatedPointer: true, source: view.root, path: lane ?? [...view.path, property], offset: 0 };
 }
 
 const STRUCT_FIELD_VIEWS = new WeakMap<object, { keys: string[]; fields: ArrayLike<unknown> }>();
@@ -4589,7 +4635,11 @@ function pathHolder(pointer: GeneratedPointer): Record<string, unknown> {
 
 function pointerValue(pointer: GeneratedPointer, index: number): unknown {
   const offset = pointer.offset + index;
-  if (pointer.path) return offset === 0 ? pathHolder(pointer)[pointer.path.at(-1)!] ?? 0 : 0;
+  if (pointer.path) {
+    if (offset !== 0) return 0;
+    const lane = (pointer.path as UnionLanePath)[UNION_LANE];
+    return lane ? lane.lane[lane.index] : pathHolder(pointer)[pointer.path.at(-1)!] ?? 0;
+  }
   if (pointer.target) return offset === 0 ? pointer.target.get() : 0;
   return indexValue(pointer.source, offset);
 }
@@ -4614,7 +4664,10 @@ export function setGeneratedPointerElement(pointer: unknown, index: number, valu
 function setPointerValue(pointer: GeneratedPointer, index: number, value: unknown): void {
   const offset = pointer.offset + index;
   if (pointer.path) {
-    if (offset === 0) pathHolder(pointer)[pointer.path.at(-1)!] = value;
+    if (offset !== 0) return;
+    const lane = (pointer.path as UnionLanePath)[UNION_LANE];
+    if (lane) lane.lane[lane.index] = toNumber(value);
+    else pathHolder(pointer)[pointer.path.at(-1)!] = value;
     return;
   }
   if (pointer.target) {
@@ -5197,6 +5250,9 @@ export function dereferenceGeneratedFast(value: unknown): unknown {
       if ((value as GeneratedPointer).target === undefined) {
         const read = ((value as GeneratedPointer).source as ArrayLike<unknown>)[(value as GeneratedPointer).offset];
         if (read !== undefined && read !== null) return read;
+        // A union field's (UNION_LANES): its lane.
+        const lane = ((value as GeneratedPointer).path as UnionLanePath | undefined)?.[UNION_LANE];
+        if (lane && (value as GeneratedPointer).offset === 0) return lane.lane[lane.index];
       }
     } else if (!Array.isArray(value) && !ArrayBuffer.isView(value)) {
       return value;

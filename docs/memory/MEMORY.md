@@ -21,6 +21,7 @@
 - [listxml fact oracle](listxml-fact-oracle.md) · [MAME listxml port audit](mame-listxml-port-audit.md) — -listxml is ground truth
 - [Dist rebuild pitfalls](dist-rebuild-pitfalls.md) · [Dist rebuild breaks sweeps](dist-rebuild-breaks-sweeps.md) · [Single-target gen scope](single-target-gen-scope.md) · [Stale main dist baseline](stale-main-dist-baseline.md) · [Disabled-target diagnosis](disabled-target-diagnosis.md)
 - [Gen cache policy](gen-cache-policy.md) · [Gen cache masks breaks](gen-cache-masks-breaks.md) · [Warm cache outlives code](warm-cache-outlives-code.md) · [Semantic baseline attribution](semantic-baseline-attribution.md)
+- [Load-dependent #319](load-dependent-319.md) — mslug browser flake was the RTC reading the host clock in ?qa=1; polepos = host fault
 - [Hung run JS stack](hung-run-js-stack.md) · [Node version pin](node-version-pin.md) · [Host machine faults](host-machine-faults.md) · [Acceptance segfault](node-rom-inflate-segfault.md) · [npm exit codes through a pipe](npm-exit-code-through-pipe.md) · [Acceptance run flake](acceptance-run-flake.md)
 - [Stale goldens on main](stale-goldens-on-main.md) · [Branch 101 stale goldens](branch-101-stale-goldens.md) · [Known broken targets](known-broken-targets.md) · [Final validation #240](final-validation-240.md)
 - [e2e webServer is the browser check](e2e-webserver-is-the-browser-check.md) · [e2e live-audio gap](e2e-live-audio-gap.md) (whole-run silence is the machine; rerun) · [Acceptance harness coverage gap](acceptance-harness-coverage-gap.md) · [Browser/Node contract divergence](browser-node-contract-divergence.md)
@@ -52,6 +53,7 @@
 ## Performance
 - [Gates #311](gates-311.md) — MAME hashes in src/games/mame/, meter must be uncounted, sweep breaks on mid-run regen, remove_*_callback in two places, composite children via CALLS
 - [Speed gates #314](speed-gates-314.md) — merged #315; fps only warns; work counts in src/games/work/ are the gate (5% + 1,000); perf counters need sudo on CI
+- [Speed #310](speed-310.md) — fallbacks closed (composed devices never compiled; nested-write and reference-delegate parity bugs); fps lever now typed pointers in emitted code
 - [Speed #309](speed-309.md) — local matrix pass ≠ CI floors; diff against a main worktree with --cpu-prof; card-scope bindings, hi/lo attotime, flat timer list, sound_stream object ref
 - [Interpreter share is the budget](interpreter-share-is-the-budget.md) · [Emulation hot paths](emulation-hot-paths.md) · [Runtime cost of declared types](runtime-cost-of-declared-types.md) · [Dictionary-mode call tables](dictionary-mode-call-tables.md) · [SNES speed #174](snes-speed-174.md)
 
