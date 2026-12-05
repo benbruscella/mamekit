@@ -43,7 +43,7 @@
       "rounds": 1551,
       "timers": 59,
       "handlerCalls": 77338,
-      "interpreted": 74123,
+      "interpreted": 12,
       "streams": {
         "aysnd": {
           "updates": 182,
@@ -61,7 +61,6 @@
         "NSC8105.ram_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 74111,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -78,7 +77,7 @@
       "rounds": 4678,
       "timers": 179,
       "handlerCalls": 212800,
-      "interpreted": 207511,
+      "interpreted": 12,
       "streams": {
         "aysnd": {
           "updates": 542,
@@ -96,7 +95,6 @@
         "NSC8105.ram_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 207499,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -113,7 +111,7 @@
       "rounds": 7802,
       "timers": 299,
       "handlerCalls": 367524,
-      "interpreted": 360161,
+      "interpreted": 12,
       "streams": {
         "aysnd": {
           "updates": 902,
@@ -131,7 +129,6 @@
         "NSC8105.ram_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 360149,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -148,7 +145,7 @@
       "rounds": 15346,
       "timers": 599,
       "handlerCalls": 582512,
-      "interpreted": 563733,
+      "interpreted": 13,
       "streams": {
         "aysnd": {
           "updates": 2334,
@@ -166,7 +163,6 @@
         "NSC8105.ram_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 563720,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -183,7 +179,7 @@
       "rounds": 22536,
       "timers": 899,
       "handlerCalls": 598397,
-      "interpreted": 564419,
+      "interpreted": 13,
       "streams": {
         "aysnd": {
           "updates": 4608,
@@ -201,7 +197,6 @@
         "NSC8105.ram_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 564406,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -218,7 +213,7 @@
       "rounds": 29716,
       "timers": 1199,
       "handlerCalls": 614958,
-      "interpreted": 565141,
+      "interpreted": 13,
       "streams": {
         "aysnd": {
           "updates": 6997,
@@ -236,7 +231,6 @@
         "NSC8105.ram_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 565128,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -253,7 +247,7 @@
       "rounds": 36893,
       "timers": 1499,
       "handlerCalls": 654533,
-      "interpreted": 569710,
+      "interpreted": 13,
       "streams": {
         "aysnd": {
           "updates": 17343,
@@ -271,7 +265,6 @@
         "NSC8105.ram_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 569697,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -288,7 +281,7 @@
       "rounds": 44146,
       "timers": 1799,
       "handlerCalls": 690372,
-      "interpreted": 572623,
+      "interpreted": 14,
       "streams": {
         "aysnd": {
           "updates": 24346,
@@ -306,7 +299,6 @@
         "NSC8105.ram_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 572609,
         "Z80.device_pre_save": 1,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,

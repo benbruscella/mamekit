@@ -8,7 +8,7 @@
       "rounds": 3,
       "timers": 0,
       "handlerCalls": 988,
-      "interpreted": 977,
+      "interpreted": 14,
       "streams": {
         "8910.0": {
           "updates": 2,
@@ -19,7 +19,6 @@
         "AY8910.ay8910_statesave": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 963,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
@@ -40,7 +39,7 @@
       "rounds": 417,
       "timers": 118,
       "handlerCalls": 28877,
-      "interpreted": 16783,
+      "interpreted": 2832,
       "streams": {
         "8910.0": {
           "updates": 116,
@@ -51,7 +50,6 @@
         "AY8910.ay8910_statesave": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 13695,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 118,
         "Z80.device_reset": 1,
@@ -63,7 +61,6 @@
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
-        "zigzagb_state.coin_count_0_w": 256,
         "zigzagb_state.machine_start": 1
       }
     },
@@ -74,7 +71,7 @@
       "rounds": 1274,
       "timers": 358,
       "handlerCalls": 45397,
-      "interpreted": 17651,
+      "interpreted": 3460,
       "streams": {
         "8910.0": {
           "updates": 309,
@@ -85,7 +82,6 @@
         "AY8910.ay8910_statesave": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 13935,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 358,
         "Z80.device_reset": 1,
@@ -97,7 +93,6 @@
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
-        "zigzagb_state.coin_count_0_w": 256,
         "zigzagb_state.machine_start": 1
       }
     },
@@ -108,7 +103,7 @@
       "rounds": 2157,
       "timers": 598,
       "handlerCalls": 61654,
-      "interpreted": 18473,
+      "interpreted": 4042,
       "streams": {
         "8910.0": {
           "updates": 502,
@@ -119,7 +114,6 @@
         "AY8910.ay8910_statesave": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 14175,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 598,
         "Z80.device_reset": 1,
@@ -131,7 +125,6 @@
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
-        "zigzagb_state.coin_count_0_w": 256,
         "zigzagb_state.machine_start": 1
       }
     },
@@ -142,7 +135,7 @@
       "rounds": 3415,
       "timers": 958,
       "handlerCalls": 116549,
-      "interpreted": 31741,
+      "interpreted": 16884,
       "streams": {
         "8910.0": {
           "updates": 939,
@@ -153,7 +146,6 @@
         "AY8910.ay8910_statesave": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 14601,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 958,
         "Z80.device_reset": 1,
@@ -165,7 +157,6 @@
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
-        "zigzagb_state.coin_count_0_w": 256,
         "zigzagb_state.machine_start": 1
       }
     },
@@ -176,7 +167,7 @@
       "rounds": 4224,
       "timers": 1198,
       "handlerCalls": 143707,
-      "interpreted": 32537,
+      "interpreted": 17440,
       "streams": {
         "8910.0": {
           "updates": 1262,
@@ -187,7 +178,6 @@
         "AY8910.ay8910_statesave": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 14841,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1198,
         "Z80.device_reset": 1,
@@ -199,7 +189,6 @@
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
-        "zigzagb_state.coin_count_0_w": 256,
         "zigzagb_state.machine_start": 1
       }
     },
@@ -210,7 +199,7 @@
       "rounds": 6236,
       "timers": 1798,
       "handlerCalls": 211725,
-      "interpreted": 34498,
+      "interpreted": 18801,
       "streams": {
         "8910.0": {
           "updates": 2117,
@@ -221,7 +210,6 @@
         "AY8910.ay8910_statesave": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset_r": 15441,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1798,
         "Z80.device_pre_save": 1,
@@ -234,7 +222,6 @@
         "galaxian_state.stars_init": 1,
         "galaxian_state.state_save_register": 1,
         "galaxian_state.video_start": 1,
-        "zigzagb_state.coin_count_0_w": 256,
         "zigzagb_state.machine_start": 1
       }
     }

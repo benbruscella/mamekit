@@ -8,7 +8,7 @@
       "rounds": 30262,
       "timers": 30261,
       "handlerCalls": 29774,
-      "interpreted": 198,
+      "interpreted": 196,
       "streams": {
         "maincpu:nesapu": {
           "updates": 4,
@@ -59,8 +59,6 @@
         "nes_state.machine_reset": 1,
         "nes_state.machine_start": 1,
         "nes_state.video_start": 1,
-        "opll_registers.operator_map": 1,
-        "opll_registers.write": 1,
         "ymfm_saved_state.save": 149
       }
     },
@@ -71,7 +69,7 @@
       "rounds": 9092069,
       "timers": 9092192,
       "handlerCalls": 7424046,
-      "interpreted": 227886,
+      "interpreted": 21746,
       "streams": {
         "maincpu:nesapu": {
           "updates": 1367,
@@ -83,8 +81,6 @@
         }
       },
       "interpretedByName": {
-        "DS1001.address_w": 20,
-        "DS1001.data_w": 20,
         "DS1001.device_clock_changed": 1,
         "DS1001.device_reset": 1,
         "DS1001.device_start": 1,
@@ -107,9 +103,6 @@
         "NES_CONTROL_PORT.read_bit34": 6912,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 6912,
-        "NES_JOYPAD.set_latch": 864,
-        "NES_JOYPAD.write": 1728,
-        "NES_JOYPAD.write_strobe": 1728,
         "NES_VRC7.chr8": 1,
         "NES_VRC7.common_start": 1,
         "NES_VRC7.device_start": 1,
@@ -120,8 +113,6 @@
         "NES_VRC7.prg_alloc": 1,
         "NES_VRC7.set_vrc_lines": 1,
         "NES_VRC7.vram_alloc": 1,
-        "NES_VRC7.write_h": 4921,
-        "NES_VRC7.write_m": 196837,
         "PPU_2C02.device_config_complete": 1,
         "PPU_2C02.device_start": 1,
         "PPU_2C02.spriteram_dma": 216,
@@ -134,8 +125,6 @@
         "nes_state.machine_start": 1,
         "nes_state.screen_vblank_nes": 598,
         "nes_state.video_start": 1,
-        "opll_registers.operator_map": 1,
-        "opll_registers.write": 21,
         "ymfm_saved_state.save": 149
       }
     },
@@ -146,7 +135,7 @@
       "rounds": 18184227,
       "timers": 18184400,
       "handlerCalls": 15133946,
-      "interpreted": 443519,
+      "interpreted": 47566,
       "streams": {
         "maincpu:nesapu": {
           "updates": 2879,
@@ -158,8 +147,6 @@
         }
       },
       "interpretedByName": {
-        "DS1001.address_w": 20,
-        "DS1001.data_w": 20,
         "DS1001.device_clock_changed": 1,
         "DS1001.device_reset": 1,
         "DS1001.device_start": 1,
@@ -182,9 +169,6 @@
         "NES_CONTROL_PORT.read_bit34": 15232,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 15232,
-        "NES_JOYPAD.set_latch": 1904,
-        "NES_JOYPAD.write": 3808,
-        "NES_JOYPAD.write_strobe": 3808,
         "NES_VRC7.chr8": 1,
         "NES_VRC7.common_start": 1,
         "NES_VRC7.device_start": 1,
@@ -195,8 +179,6 @@
         "NES_VRC7.prg_alloc": 1,
         "NES_VRC7.set_vrc_lines": 1,
         "NES_VRC7.vram_alloc": 1,
-        "NES_VRC7.write_h": 11591,
-        "NES_VRC7.write_m": 374780,
         "PPU_2C02.device_config_complete": 1,
         "PPU_2C02.device_start": 1,
         "PPU_2C02.spriteram_dma": 476,
@@ -209,8 +191,6 @@
         "nes_state.machine_start": 1,
         "nes_state.screen_vblank_nes": 1198,
         "nes_state.video_start": 1,
-        "opll_registers.operator_map": 1,
-        "opll_registers.write": 21,
         "ymfm_saved_state.save": 149
       }
     },
@@ -221,7 +201,7 @@
       "rounds": 27276423,
       "timers": 27276649,
       "handlerCalls": 22986719,
-      "interpreted": 691519,
+      "interpreted": 77266,
       "streams": {
         "maincpu:nesapu": {
           "updates": 4402,
@@ -233,8 +213,6 @@
         }
       },
       "interpretedByName": {
-        "DS1001.address_w": 20,
-        "DS1001.data_w": 20,
         "DS1001.device_clock_changed": 1,
         "DS1001.device_reset": 1,
         "DS1001.device_start": 1,
@@ -257,9 +235,6 @@
         "NES_CONTROL_PORT.read_bit34": 24832,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 24832,
-        "NES_JOYPAD.set_latch": 3104,
-        "NES_JOYPAD.write": 6208,
-        "NES_JOYPAD.write_strobe": 6208,
         "NES_VRC7.chr8": 1,
         "NES_VRC7.common_start": 1,
         "NES_VRC7.device_start": 1,
@@ -270,8 +245,6 @@
         "NES_VRC7.prg_alloc": 1,
         "NES_VRC7.set_vrc_lines": 1,
         "NES_VRC7.vram_alloc": 1,
-        "NES_VRC7.write_h": 18803,
-        "NES_VRC7.write_m": 579868,
         "PPU_2C02.device_config_complete": 1,
         "PPU_2C02.device_start": 1,
         "PPU_2C02.spriteram_dma": 776,
@@ -284,8 +257,6 @@
         "nes_state.machine_start": 1,
         "nes_state.screen_vblank_nes": 1798,
         "nes_state.video_start": 1,
-        "opll_registers.operator_map": 1,
-        "opll_registers.write": 21,
         "ymfm_saved_state.save": 149
       }
     },
@@ -296,7 +267,7 @@
       "rounds": 36368620,
       "timers": 36368897,
       "handlerCalls": 30843131,
-      "interpreted": 939751,
+      "interpreted": 106966,
       "streams": {
         "maincpu:nesapu": {
           "updates": 5924,
@@ -308,8 +279,6 @@
         }
       },
       "interpretedByName": {
-        "DS1001.address_w": 20,
-        "DS1001.data_w": 20,
         "DS1001.device_clock_changed": 1,
         "DS1001.device_reset": 1,
         "DS1001.device_start": 1,
@@ -332,9 +301,6 @@
         "NES_CONTROL_PORT.read_bit34": 34432,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 34432,
-        "NES_JOYPAD.set_latch": 4304,
-        "NES_JOYPAD.write": 8608,
-        "NES_JOYPAD.write_strobe": 8608,
         "NES_VRC7.chr8": 1,
         "NES_VRC7.common_start": 1,
         "NES_VRC7.device_start": 1,
@@ -345,8 +311,6 @@
         "NES_VRC7.prg_alloc": 1,
         "NES_VRC7.set_vrc_lines": 1,
         "NES_VRC7.vram_alloc": 1,
-        "NES_VRC7.write_h": 26015,
-        "NES_VRC7.write_m": 785188,
         "PPU_2C02.device_config_complete": 1,
         "PPU_2C02.device_start": 1,
         "PPU_2C02.spriteram_dma": 1076,
@@ -359,8 +323,6 @@
         "nes_state.machine_start": 1,
         "nes_state.screen_vblank_nes": 2398,
         "nes_state.video_start": 1,
-        "opll_registers.operator_map": 1,
-        "opll_registers.write": 21,
         "ymfm_saved_state.save": 149
       }
     },
@@ -371,7 +333,7 @@
       "rounds": 45460799,
       "timers": 45461127,
       "handlerCalls": 38521917,
-      "interpreted": 1153485,
+      "interpreted": 134823,
       "streams": {
         "maincpu:nesapu": {
           "updates": 7320,
@@ -383,8 +345,6 @@
         }
       },
       "interpretedByName": {
-        "DS1001.address_w": 276,
-        "DS1001.data_w": 276,
         "DS1001.device_clock_changed": 1,
         "DS1001.device_reset": 1,
         "DS1001.device_start": 1,
@@ -407,9 +367,6 @@
         "NES_CONTROL_PORT.read_bit34": 43424,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 43424,
-        "NES_JOYPAD.set_latch": 5428,
-        "NES_JOYPAD.write": 10856,
-        "NES_JOYPAD.write_strobe": 10856,
         "NES_VRC7.chr8": 1,
         "NES_VRC7.common_start": 1,
         "NES_VRC7.device_start": 1,
@@ -420,8 +377,6 @@
         "NES_VRC7.prg_alloc": 1,
         "NES_VRC7.set_vrc_lines": 1,
         "NES_VRC7.vram_alloc": 1,
-        "NES_VRC7.write_h": 36761,
-        "NES_VRC7.write_m": 953931,
         "PPU_2C02.device_config_complete": 1,
         "PPU_2C02.device_start": 1,
         "PPU_2C02.spriteram_dma": 1357,
@@ -434,8 +389,6 @@
         "nes_state.machine_start": 1,
         "nes_state.screen_vblank_nes": 2998,
         "nes_state.video_start": 1,
-        "opll_registers.operator_map": 1,
-        "opll_registers.write": 277,
         "ymfm_saved_state.save": 149
       }
     },
@@ -446,7 +399,7 @@
       "rounds": 54552995,
       "timers": 54553375,
       "handlerCalls": 46215091,
-      "interpreted": 1367194,
+      "interpreted": 164673,
       "streams": {
         "maincpu:nesapu": {
           "updates": 8520,
@@ -458,8 +411,6 @@
         }
       },
       "interpretedByName": {
-        "DS1001.address_w": 710,
-        "DS1001.data_w": 710,
         "DS1001.device_clock_changed": 1,
         "DS1001.device_pre_save": 1,
         "DS1001.device_reset": 1,
@@ -483,9 +434,6 @@
         "NES_CONTROL_PORT.read_bit34": 53024,
         "NES_JOYPAD.device_start": 3,
         "NES_JOYPAD.read_bit0": 53024,
-        "NES_JOYPAD.set_latch": 6628,
-        "NES_JOYPAD.write": 13256,
-        "NES_JOYPAD.write_strobe": 13256,
         "NES_VRC7.chr8": 1,
         "NES_VRC7.common_start": 1,
         "NES_VRC7.device_start": 1,
@@ -496,8 +444,6 @@
         "NES_VRC7.prg_alloc": 1,
         "NES_VRC7.set_vrc_lines": 1,
         "NES_VRC7.vram_alloc": 1,
-        "NES_VRC7.write_h": 49329,
-        "NES_VRC7.write_m": 1117920,
         "PPU_2C02.device_config_complete": 1,
         "PPU_2C02.device_start": 1,
         "PPU_2C02.spriteram_dma": 1657,
@@ -510,8 +456,6 @@
         "nes_state.machine_start": 1,
         "nes_state.screen_vblank_nes": 3598,
         "nes_state.video_start": 1,
-        "opll_registers.operator_map": 1,
-        "opll_registers.write": 711,
         "ymfm_saved_state.save": 298
       }
     }
