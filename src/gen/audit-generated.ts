@@ -6,7 +6,7 @@ import { decodeBoardIr } from '../ir/decode.ts';
 import { validateBoardIr } from '../ir/validate.ts';
 import { buildClosureFailures, readBuildManifest } from './build-manifest.ts';
 import { configurationFailures, droppedConfigurationIn } from './configuration-calls.ts';
-import { gameDataPath, generatedGameOutputs } from './output-layout.ts';
+import { gameDataPath, generatedGameOutputs, machineRoute } from './output-layout.ts';
 import { CANDIDATE_TARGETS } from './targets.ts';
 
 export { REQUIRED_TARGETS } from './targets.ts';
@@ -264,7 +264,7 @@ export function auditGenerated(outRoot: string): GeneratedAudit {
       if (!existsSync(join(dir, file))) failures.push(`${target}: missing ${file}`);
     }
     if (publishedTargets.has(target) &&
-      !existsSync(join(outRoot, `app/g/${target}/dossier/index.html`))) {
+      !existsSync(join(outRoot, `app/${machineRoute(category, target)}/dossier/index.html`))) {
       failures.push(`${target}: styled dossier route is missing`);
     }
     if (!existsSync(join(dir, 'generated/board.json'))) continue;

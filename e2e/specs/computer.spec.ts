@@ -134,7 +134,7 @@ async function screenText(page: import('@playwright/test').Page): Promise<string
 async function playLocalSet(
   page: import('@playwright/test').Page, set: string, firmware: string[], region?: string, machine = MACHINE,
 ): Promise<void> {
-  await page.goto(`/app/g/${machine}/`);
+  await page.goto(`/app/computers/${machine}/`);
   await page.locator('[data-room]').waitFor({ state: 'visible' });
   if (region) await page.locator(`[data-region-control] [data-region="${region}"]`).click();
   const chooser = page.waitForEvent('filechooser');
@@ -175,7 +175,7 @@ test.describe('software room', () => {
     const faults = watchFaults(page);
     const { family, versions } = versionsOf(await (await page.request.get('/games.json')).json());
     test.skip(versions.length < 2, 'the machine has no other regional version');
-    await page.goto(`/app/g/${family}/`);
+    await page.goto(`/app/computers/${family}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
     const control = page.locator('[data-region-control]');
     await expect(control.locator('[data-region="auto"]')).toHaveAttribute('aria-pressed', 'true');
@@ -201,7 +201,7 @@ test.describe('software room', () => {
     const listings = config.shelves ?? [];
     test.skip(!listings.length, 'the machine declares no software list this tree holds');
     const faults = watchFaults(page);
-    await page.goto(`/app/g/${MACHINE}/`);
+    await page.goto(`/app/computers/${MACHINE}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
     // The same top bar as the menu and a console's room, COMPUTERS lit.
     await expect(page.locator('[data-top-bar] [data-tab="computers"]')).toHaveAttribute('aria-current', 'page');
@@ -235,7 +235,7 @@ test.describe('software room', () => {
       shelfIndex(listing.list).filter(title => title.art?.cart).map(title => ({ list: listing.list, title })))[0];
     test.skip(!covered, 'no title on a shelf has a cover (.data is not in this checkout, or nothing is checked)');
     const faults = watchFaults(page);
-    await page.goto(`/app/g/${MACHINE}/`);
+    await page.goto(`/app/computers/${MACHINE}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
     if ((config.shelves ?? []).length > 1) await page.locator(`[data-media-tab="${covered!.list}"]`).click();
     await page.locator('[data-shelf-search]').fill(covered!.title.title);
@@ -253,7 +253,7 @@ test.describe('software room', () => {
     const main = join(family, 'c64.zip');
     test.skip(!existsSync(main), 'no local c64.zip under .data/roms');
     const faults = watchFaults(page);
-    await page.goto(`/app/g/${MACHINE}/`);
+    await page.goto(`/app/computers/${MACHINE}/`);
     const bar = page.locator('[data-firmware-status]');
     await expect(bar).toBeVisible();
     await expect(bar.locator('[data-firmware="c64"]')).toHaveAttribute('data-kept', 'false');
@@ -292,7 +292,7 @@ test.describe('software room', () => {
       db.close();
     }, game);
     // By hand: the shelf now holds the tape too, and playLocalSet plays its first set.
-    await page.goto(`/app/g/${MACHINE}/`);
+    await page.goto(`/app/computers/${MACHINE}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
     const owned = page.locator('[data-owned-set]');
     await expect(owned).toHaveCount(1, { timeout: 30_000 });
@@ -496,7 +496,7 @@ test.describe('software room', () => {
       return false;
     });
     expect(left).toBe(true);
-    await page.goto(`/app/g/${MACHINE}/`);
+    await page.goto(`/app/computers/${MACHINE}/`);
     const kept = page.locator('[data-owned-set]').first();
     await expect(kept).toBeVisible({ timeout: 30_000 });
     await kept.locator('[data-play]').click();
@@ -540,7 +540,7 @@ test.describe('software room', () => {
       return undefined;
     });
     expect(Object.values(kept ?? {}).map(image => image.name)).toContain(second);
-    await page.goto(`/app/g/${MACHINE}/`);
+    await page.goto(`/app/computers/${MACHINE}/`);
     const shelved = page.locator('[data-owned-set]').first();
     await expect(shelved).toBeVisible({ timeout: 30_000 });
     await shelved.locator('[data-play]').click();
@@ -671,7 +671,7 @@ test.describe('software room', () => {
     const listed = firstListed();
     test.skip(!listed, 'no title is on the mountable shelf');
     const faults = watchFaults(page);
-    await page.goto(`/app/g/${MACHINE}/`);
+    await page.goto(`/app/computers/${MACHINE}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
     if ((config.shelves ?? []).length > 1) await page.locator(`[data-media-tab="${mountable!.list}"]`).click();
     await page.locator('[data-shelf-search]').fill(listed!.title);

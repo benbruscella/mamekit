@@ -41,6 +41,14 @@ export function gameDataPath(category: GameCategory, game: string): string {
   return `games/${category}/${game}`;
 }
 
+/**
+ * A machine's page in the app, relative to `app/`: under its section, as its
+ * data is under its category. `/app/arcade/qbert/`, `/app/consoles/nes/`.
+ */
+export function machineRoute(category: GameCategory, game: string): string {
+  return `${category}/${game}`;
+}
+
 export interface GeneratedGameOutput {
   category: GameCategory;
   game: string;

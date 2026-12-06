@@ -1690,7 +1690,12 @@ executors.
    on every page was 250 modules and 90 MB of JavaScript ahead of the menu's
    first paint. The Node acceptance harness loads a machine through the same
    module, so a device missing from a closure fails a contract.
-3. The route `/app/g/<target>/` resolves the target's generated `dataPath`.
+3. The route names what the page is. `/app/<section>/` (`arcade`, `consoles`,
+   `computers`) is the menu on that section; `/app/` is the section the
+   visitor left, else the first, and takes its address. `/app/<section>/<target>/`
+   is a machine, and resolves the target's generated `dataPath`. The section
+   is the target's output category, so a machine's page and its data sit
+   under the same name.
 4. The app fetches `games/<category>/<target>/config.json` while the machine
    module loads.
 5. Arcade targets boot from the set this browser already keeps for the

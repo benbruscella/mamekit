@@ -31,7 +31,7 @@ import { emptyMediaSlots, softwarePart, withoutSlotFirmware } from './title-star
 import { chooseVersion, versionFilters, versionLabel, type MachineVersion } from './machine-versions.ts';
 import { runRoom, type OwnedItem, type RoomApi } from './room.ts';
 import { mediumNoun, type ShelfIndex, type ShelfListing, type ShelfTitle } from './shelf.ts';
-import { sectionsOf } from './topbar.ts';
+import { machineUrl, sectionsOf } from './topbar.ts';
 
 export { mediumNoun };
 
@@ -996,7 +996,7 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
       if (firmware) fact('Firmware', firmwareNames);
       body.appendChild(rows);
       const dossier = document.createElement('a');
-      dossier.href = `g/${encodeURIComponent(head.game)}/dossier/`;
+      dossier.href = `${machineUrl('computers', head.game)}dossier/`;
       dossier.textContent = 'Full dossier';
       dossier.style.cssText = 'padding:9px 18px;border-radius:8px;font-weight:700;text-decoration:none;border:2px solid #2a3160;color:#9fb0ff';
       const done = api.button('Close', true, true);

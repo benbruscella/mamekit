@@ -27,7 +27,7 @@ import {
 } from './cover-crop.ts';
 import { createBoard, loadGeneratedBoard } from './generated-board.ts';
 import { openCartStore } from './cartstore.ts';
-import { buildTopBar, typingTarget, type TopSection } from './topbar.ts';
+import { buildTopBar, machineUrl, sectionFromPath, sectionUrl, typingTarget, type TopSection } from './topbar.ts';
 
 interface GameEntry {
   game: string;
@@ -152,6 +152,11 @@ export function menuEntries<T extends Pick<GameEntry, 'game' | 'kind' | 'fullnam
 
 function entryTab(entry: Pick<GameEntry, 'kind'>): MenuTab {
   return entry.kind === 'console' || entry.kind === 'computer' ? entry.kind : 'arcade';
+}
+
+/** The section a machine's page is under. */
+function entrySection(entry: Pick<GameEntry, 'kind'>): TopSection {
+  return entry.kind === 'console' ? 'consoles' : entry.kind === 'computer' ? 'computers' : 'arcade';
 }
 
 /**
@@ -283,24 +288,27 @@ export async function runMenu(): Promise<void> {
     sessionStorage.removeItem(MENU_PLACE);
     if (raw) remembered = JSON.parse(raw) as MenuPlace;
   } catch { /* no session storage: the menu opens at its top */ }
-  // active tab from ?tab=consoles (deep-linkable, Pages-safe); switching
-  // rewrites the query via replaceState so reload/share lands on the same tab
-  const requested = new URLSearchParams(location.search).get('tab');
-  const requestedTab: MenuTab = requested === 'consoles'
-    ? 'console'
-    : requested === 'computers' ? 'computer' : 'arcade';
+  // The section is the route: /app/arcade/, /app/consoles/, /app/computers/
+  // (real directories, so a static host serves them). The bare /app/ is the
+  // section the visitor left, else the first one, and takes that address; a
+  // `?tab=` link from before the routes still lands on its section.
+  const legacy = new URLSearchParams(location.search).get('tab');
+  const requestedSection = sectionFromPath(location.pathname)
+    ?? (legacy === 'arcade' || legacy === 'consoles' || legacy === 'computers' ? legacy : undefined);
+  const requestedTab: MenuTab = requestedSection ? tabOf(requestedSection) : remembered?.tab ?? 'arcade';
   if (remembered && remembered.tab !== requestedTab) remembered = undefined;
   let activeTab: MenuTab =
     populatedTabs.includes(requestedTab) ? requestedTab : populatedTabs[0] ?? 'arcade';
+  history.replaceState(history.state, '', sectionUrl(sectionOf(activeTab)));
   const search = document.createElement('input');
   search.placeholder = 'Search titles, makers, years…';
   if (remembered?.search) search.value = remembered.search;
-  const setTab = (tab: MenuTab) => {
+  // Switching is a navigation, without a page load: Back returns to the
+  // section before.
+  const setTab = (tab: MenuTab, navigate = true) => {
     if (tab === activeTab) return;
     activeTab = tab;
-    history.replaceState(null, '', tab === 'console'
-      ? '?tab=consoles'
-      : tab === 'computer' ? '?tab=computers' : location.pathname);
+    if (navigate) history.pushState(null, '', sectionUrl(sectionOf(tab)));
     bar.setActive(sectionOf(tab));
     const shelf = document.querySelector<HTMLElement>('[data-game-wall]');
     if (shelf) shelf.style.maxWidth = menuShelfMaxWidth(tab);
@@ -313,6 +321,10 @@ export async function runMenu(): Promise<void> {
     search,
   });
   root.appendChild(bar.element);
+  addEventListener('popstate', () => {
+    const section = sectionFromPath(location.pathname);
+    if (section && populatedTabs.includes(tabOf(section))) setTab(tabOf(section), false);
+  });
 
   // --- shelves ------------------------------------------------------------------
   const wall = el('div', `display:flex;flex-wrap:wrap;gap:34px 26px;justify-content:center;
@@ -400,7 +412,7 @@ export async function runMenu(): Promise<void> {
   const openEntry = (entry: GameEntry) => {
     rememberPlace(entry.game);
     if (entry.kind === 'console' || entry.kind === 'computer') {
-      location.href = `g/${encodeURIComponent(entry.game)}/`;
+      location.href = machineUrl(entrySection(entry), entry.game);
     }
     else void openLearnModal(entry);
   };
@@ -744,7 +756,7 @@ export async function runMenu(): Promise<void> {
       return a;
     };
     if (entry.supported !== false || entry.preview) {
-      links.appendChild(mkBtn(entry.preview ? '▶ Test' : '▶ Play', `g/${game}/`, true));
+      links.appendChild(mkBtn(entry.preview ? '▶ Test' : '▶ Play', machineUrl(entrySection(entry), entry.game), true));
     } else {
       const soon = el('span', `padding:9px 18px;border-radius:8px;font-weight:700;
         border:2px solid #555;color:#aaa;max-width:100%;overflow-wrap:anywhere`);
@@ -761,7 +773,7 @@ export async function runMenu(): Promise<void> {
     );
     viewer.target = '_blank';
     links.appendChild(viewer);
-    const dossier = mkBtn('Full dossier', `g/${game}/dossier/`, false);
+    const dossier = mkBtn('Full dossier', `${machineUrl(entrySection(entry), entry.game)}dossier/`, false);
     links.appendChild(dossier);
     card.appendChild(links);
 

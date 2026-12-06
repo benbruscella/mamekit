@@ -1618,8 +1618,12 @@ opt-in local artwork/history assets, so it is manual by design.
 All runtime paths must remain relative, with one exception: the shipped
 artwork is loaded root-relative (`/artwork/...`, `webArtworkUrl` in
 `src/runtime/artwork-source.ts`), because `dist`'s root is the site root on
-Pages and under `--serve` alike. Pretty routes are real
-`app/g/<target>/index.html` files with `<base href="../../">`. Production audio
+Pages and under `--serve` alike. Routes are real
+directories, because a static host rewrites nothing: `app/<section>/index.html`
+with `<base href="../">` for a menu section, and
+`app/<section>/<target>/index.html` with `<base href="../../">` for a machine
+(`machineRoute` in the build, `sectionUrl` and `machineUrl` in the runtime).
+`app/g/<target>/`, a machine's address before the sections, forwards to it. Production audio
 requires HTTPS because AudioWorklet requires a secure context.
 
 `dist/index.html` is the front door, written by `src/gen/home.ts` after the

@@ -422,7 +422,7 @@ their own specs (`console.spec.ts`, `computer.spec.ts`).
 The Node contracts above import generated modules directly, so the app is
 absent from them: no DOM, no canvas, no AudioWorklet, no keyboard. A broken
 audio route or a stalled blit passes `test:games` and still ships. The browser
-suite drives `/app/g/<game>/`, feeds the app's own ROM picker from
+suite drives `/app/<section>/<game>/`, feeds the app's own ROM picker from
 `.data/roms`, and replays the same token schedule through window key events,
 then compares:
 

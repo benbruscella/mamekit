@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import { artworkDir } from '../paths.ts';
 import { cachedDriverCommitActivity, type DriverCommitActivity } from './driver-history.ts';
 import { loadDriverCredits } from './driver-attribution.ts';
+import { gameCategory, machineRoute } from './output-layout.ts';
 import { machineDossierMarkdown as renderDossierMarkdown, type DossierData } from './dossier.ts';
 import type { lowerMachine } from './lower-machine.ts';
 import type { GenerateOptions } from './generate.ts';
@@ -125,7 +126,7 @@ export function writeExhibit(data: Awaited<ReturnType<typeof lowerMachine>>, opt
       })),
     } : {}),
   };
-  const dossierMarkdown = renderDossierMarkdown(dossier);
+  const dossierMarkdown = renderDossierMarkdown(dossier, machineRoute(gameCategory(kind ?? 'arcade'), opts.game));
   writeFileSync(join(opts.outDir, 'dossier.json'), JSON.stringify(dossier, null, 2));
   writeFileSync(join(opts.outDir, 'DOSSIER.md'), dossierMarkdown);
   writeFileSync(join(opts.outDir, `${opts.game}-dossier.md`), dossierMarkdown);

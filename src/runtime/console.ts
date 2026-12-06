@@ -32,7 +32,7 @@ import { artworkSources } from './artwork-source.ts';
 import { consoleDeckSvg } from './console-art.ts';
 import { runRoom, type OwnedItem, type RoomApi, type RoomMedia } from './room.ts';
 import type { ShelfIndex, ShelfListing } from './shelf.ts';
-import { sectionsOf } from './topbar.ts';
+import { machineUrl, sectionsOf } from './topbar.ts';
 
 const GOLD = '#f2c200';
 const ACCENT = '#e60012'; // NES front-loader stripe red
@@ -939,7 +939,7 @@ export async function runConsole(cfg: ShellConfig): Promise<void> {
     }
 
     const dossier = document.createElement('a');
-    dossier.href = `g/${encodeURIComponent(cfg.game)}/dossier/`;
+    dossier.href = `${machineUrl('consoles', cfg.game)}dossier/`;
     dossier.textContent = 'Full dossier';
     dossier.style.cssText = `padding:9px 18px;border-radius:8px;font-weight:700;text-decoration:none;
       border:2px solid #2a3160;color:#9fb0ff`;

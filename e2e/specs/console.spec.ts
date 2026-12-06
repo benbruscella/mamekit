@@ -60,7 +60,7 @@ test.describe('console room', () => {
 
   test('lists supported titles with art, their versions beneath them', async ({ page }) => {
     const faults = watchFaults(page);
-    await page.goto(`/app/g/${MACHINE}/`);
+    await page.goto(`/app/consoles/${MACHINE}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
     const search = page.locator('[data-shelf-search]');
 
@@ -115,7 +115,7 @@ test.describe('console room', () => {
   // with either letter opened a cartridge's details in the middle of a word.
   test('typing in the search box only searches', async ({ page }) => {
     const faults = watchFaults(page);
-    await page.goto(`/app/g/${MACHINE}/`);
+    await page.goto(`/app/consoles/${MACHINE}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
     await expect(page.locator('[data-shelf-title]').first()).toBeVisible();
     const search = page.locator('[data-shelf-search]');
@@ -140,7 +140,7 @@ test.describe('console room', () => {
     const menuBar = page.locator('[data-top-bar]');
     await expect(menuBar).toBeVisible();
     const tabs = await menuBar.locator('[data-tab]').allTextContents();
-    await page.goto(`/app/g/${MACHINE}/`);
+    await page.goto(`/app/consoles/${MACHINE}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
     const roomBar = page.locator('[data-top-bar]');
     expect(await roomBar.locator('[data-tab]').allTextContents()).toEqual(tabs);
@@ -152,7 +152,7 @@ test.describe('console room', () => {
   // Issue #330: closing a machine put the visitor back at the top of the
   // menu. It comes back to the shelf, search and tile it was opened from.
   test('the menu comes back where it was left', async ({ page }) => {
-    await page.goto('/app/?tab=consoles');
+    await page.goto('/app/consoles/');
     const badge = page.locator(`[data-cart-badge="${MACHINE}"]`);
     await expect(badge).toBeVisible();
     const search = page.locator('[data-top-bar] input');
@@ -179,7 +179,7 @@ test.describe('console room', () => {
     test.skip(!process.env.MAMEKIT_E2E_ROMSEARCH,
       'set MAMEKIT_E2E_ROMSEARCH=1 to fetch a real cartridge');
     const faults = watchFaults(page);
-    await page.goto(`/app/g/${MACHINE}/`);
+    await page.goto(`/app/consoles/${MACHINE}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
 
     const title = shelf.titles.find(item => item.name === 'smb');

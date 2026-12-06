@@ -1,14 +1,23 @@
 import assert from 'node:assert/strict';
-import { SECTION_LABEL, buildTopBar, sectionUrl, sectionsOf, typingTarget } from './topbar.ts';
+import { SECTION_LABEL, buildTopBar, machineUrl, sectionFromPath, sectionUrl, sectionsOf, typingTarget } from './topbar.ts';
 
 // One bar for the menu and both rooms: the sections come from the manifest,
 // never a list, and a section's address is the menu's own tab address.
 assert.deepEqual(sectionsOf([{}, { kind: 'computer' }, { kind: 'console' }]), ['arcade', 'consoles', 'computers']);
 assert.deepEqual(sectionsOf([{ kind: 'console' }]), ['consoles']);
 assert.deepEqual(sectionsOf([]), []);
-assert.equal(sectionUrl('arcade'), './');
-assert.equal(sectionUrl('consoles'), './?tab=consoles');
-assert.equal(sectionUrl('computers'), './?tab=computers');
+// A section is a route of its own, /app/<section>/.
+assert.equal(sectionUrl('arcade'), './arcade/');
+assert.equal(sectionUrl('consoles'), './consoles/');
+assert.equal(sectionUrl('computers'), './computers/');
+assert.equal(sectionFromPath('/app/consoles/'), 'consoles');
+assert.equal(sectionFromPath('/app/arcade'), 'arcade', 'before the host adds the slash');
+assert.equal(sectionFromPath('/mamekit/app/computers/'), 'computers', 'under any site root');
+assert.equal(sectionFromPath('/app/'), undefined, 'the bare app names no section');
+assert.equal(sectionFromPath('/app/consoles/nes/'), undefined, 'a machine is not a section');
+assert.equal(machineUrl('arcade', 'qbert'), './arcade/qbert/');
+assert.equal(machineUrl('consoles', 'nes'), './consoles/nes/');
+assert.equal(sectionFromPath('/app/browse/'), undefined);
 assert.deepEqual(Object.keys(SECTION_LABEL), ['arcade', 'consoles', 'computers']);
 assert.equal(typeof buildTopBar, 'function');
 

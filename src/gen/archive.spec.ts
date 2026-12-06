@@ -126,7 +126,7 @@ assert.match(authorHtml, /Credited by MAMEDEV/);
 assert.match(authorHtml, /never from commit history/);
 assert.doesNotMatch(authorHtml, /contributors?<|top contributor|commits/i);
 const dossierHtml = readFileSync(
-  join(appDir, 'g', 'kungfum', 'dossier', 'index.html'),
+  join(appDir, 'arcade', 'kungfum', 'dossier', 'index.html'),
   'utf8',
 );
 assert.match(dossierHtml, /Download kungfum-dossier\.md/);

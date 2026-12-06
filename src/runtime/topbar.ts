@@ -15,9 +15,25 @@ export const SECTION_LABEL: Record<TopSection, string> = {
   computers: 'COMPUTERS',
 };
 
-/** The menu's address for a section, relative to the app's base. */
+/**
+ * The menu's address for a section, relative to the app's base: a route of
+ * its own, `/app/arcade/`, `/app/consoles/`, `/app/computers/`. Each is a
+ * real directory in the build, as a machine's page under it is, because a
+ * static host rewrites nothing.
+ */
 export function sectionUrl(section: TopSection): string {
-  return section === 'arcade' ? './' : `./?tab=${section}`;
+  return `./${section}/`;
+}
+
+/** A machine's page, under its section: `/app/arcade/qbert/`, `/app/consoles/nes/`. */
+export function machineUrl(section: TopSection, game: string): string {
+  return `./${section}/${encodeURIComponent(game)}/`;
+}
+
+/** The section a path names: its last segment, with or without the closing slash. */
+export function sectionFromPath(pathname: string): TopSection | undefined {
+  const last = /\/([^/]+)\/?$/.exec(pathname)?.[1];
+  return last === 'arcade' || last === 'consoles' || last === 'computers' ? last : undefined;
 }
 
 /** The sections a manifest fills, in the bar's order: a machine with no kind is an arcade one. */

@@ -9,7 +9,7 @@
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { generatedGameOutputs } from './output-layout.ts';
+import { gameCategory, generatedGameOutputs, machineRoute } from './output-layout.ts';
 import { standardPadButton } from '../runtime/gamepad.ts';
 
 export type HomeKind = 'arcade' | 'console' | 'computer';
@@ -404,17 +404,17 @@ function computerSvg(): string {
 
 const ROOM: Record<HomeKind, { title: string; href: string; blurb: string; go: string }> = {
   arcade: {
-    title: 'Arcade', href: 'app/',
+    title: 'Arcade', href: 'app/arcade/',
     blurb: 'The coin-op boards, with their flyers, bezels and marquees. Drop a ROM set once and the cabinet stays lit.',
     go: 'Walk the arcade',
   },
   console: {
-    title: 'Consoles', href: 'app/?tab=consoles',
+    title: 'Consoles', href: 'app/consoles/',
     blurb: 'Living-room hardware with a cartridge shelf per machine. Pick a cart and boot it, no dump wrangling.',
     go: 'Open the console room',
   },
   computer: {
-    title: 'Computers', href: 'app/?tab=computers',
+    title: 'Computers', href: 'app/computers/',
     blurb: 'Home computers with a software shelf per list: tapes, disks and carts, and a keyboard you type on directly.',
     go: 'Open the software room',
   },
@@ -461,7 +461,7 @@ export function homePageHtml(data: HomeData): string {
   const summary = kinds.map(kind => plural(counts[kind], KIND_LABEL[kind])).join(' · ');
 
   const strip = featuredCovers(machines).map(machine =>
-    `<a href="app/g/${encodeURIComponent(machine.game)}/" title="${escapeHtml(machine.title)}">` +
+    `<a href="app/${machineRoute(gameCategory(machine.kind), encodeURIComponent(machine.game))}/" title="${escapeHtml(machine.title)}">` +
     `<img src="artwork/covers/${encodeURIComponent(machine.game)}.webp" alt="${escapeHtml(machine.title)} flyer" loading="lazy" width="300" height="400">` +
     `<small>${escapeHtml(machine.title)}</small>${escapeHtml([machine.manufacturer, machine.year].filter(Boolean).join(' · '))}</a>`).join('');
 

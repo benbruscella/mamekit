@@ -3,7 +3,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cacheIdentityFromEnv, cachingDisabled, copyTree, entryTree, genCacheRoot, hashTree, readEntry, writeEntry } from './gen-cache.ts';
 import { deriveBezelArtwork, copyBezelArtwork } from './bezel-artwork.ts';
-import { GAME_CATEGORIES, gameOutputDir } from './output-layout.ts';
+import { GAME_CATEGORIES, gameOutputDir, machineRoute } from './output-layout.ts';
 import { emitArchiveRoutes } from './archive.ts';
 import { emitHomePage } from './home.ts';
 import { readBuildManifest } from './build-manifest.ts';
@@ -212,8 +212,9 @@ if (location.protocol === 'http:' && !/^(localhost|127\\.|192\\.168\\.|10\\.)/.t
   location.replace(location.href.replace(/^http:/, 'https:'));
 }
 
-// game comes from the pretty route /app/g/<game>/ or the legacy ?g= param
-const game = decodeURIComponent(/\\/g\\/([^/]+)\\/?$/.exec(location.pathname)?.[1] ?? '')
+// The machine comes from its route, /app/<section>/<game>/, or the legacy
+// ?g= param. A section alone, /app/consoles/, is the menu.
+const game = decodeURIComponent(/\\/(?:arcade|consoles|computers)\\/([^/]+)\\/?$/.exec(location.pathname)?.[1] ?? '')
   || new URLSearchParams(location.search).get('g');
 const fail = (err: unknown) => {
   console.error(err);
@@ -273,9 +274,36 @@ ${PAGE_BACKDROP}
 </html>
 `);
 
-  // pretty per-game routes: /app/g/<game>/ as REAL directories (static hosts
-  // have no rewrites). <base href="../../"> makes every relative URL resolve
-  // exactly as it does on /app/, so the one compiled bundle serves all routes.
+  // The menu's sections are routes of their own: /app/arcade/, /app/consoles/
+  // and /app/computers/, real directories for the same reason a game's is.
+  // The menu reads its section from the path (sectionFromPath); /app/ itself
+  // opens the section the visitor left, else the first, and takes its address.
+  for (const section of ['arcade', 'consoles', 'computers']) {
+    mkdirSync(join(appDir, section), { recursive: true });
+    writeFileSync(join(appDir, section, 'index.html'), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAME History</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>👾</text></svg>">
+${PAGE_BACKDROP}
+</head>
+<body>
+<script type="module" src="./main.js?v=${stamp}"></script>
+<noscript>mamekit needs JavaScript.</noscript>
+</body>
+</html>
+`);
+  }
+
+  // A machine's route is under its section, /app/<section>/<game>/, as a REAL
+  // directory (static hosts have no rewrites). <base href="../../"> makes every
+  // relative URL resolve exactly as it does on /app/, so the one compiled
+  // bundle serves all routes. The address from before the sections,
+  // /app/g/<game>/, forwards to it with its query and fragment, so a link
+  // already shared still opens the machine.
   for (const category of GAME_CATEGORIES) {
     const categoryDir = join(outRoot, 'games', category);
     if (!existsSync(categoryDir)) continue;
@@ -285,8 +313,23 @@ ${PAGE_BACKDROP}
       if (!existsSync(join(gameDir, 'meta.json'))) continue;
       let title = entry;
       try { title = JSON.parse(readFileSync(join(gameDir, 'meta.json'), 'utf8')).title ?? entry; } catch { /* keep slug */ }
-      const dir = join(appDir, 'g', entry);
+      const dir = join(appDir, machineRoute(category, entry));
       mkdirSync(dir, { recursive: true });
+      const former = join(appDir, 'g', entry);
+      const moved = `../../${machineRoute(category, encodeURIComponent(entry))}/`;
+      mkdirSync(former, { recursive: true });
+      writeFileSync(join(former, 'index.html'), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moved</title>
+<link rel="canonical" href="${moved}">
+<script>location.replace(${JSON.stringify(moved)} + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0;url=${moved}"></noscript>
+</head>
+<body><a href="${moved}">This machine has moved.</a></body>
+</html>
+`);
       writeFileSync(join(dir, 'index.html'), `<!doctype html>
 <html lang="en">
 <head>

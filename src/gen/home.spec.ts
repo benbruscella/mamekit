@@ -64,7 +64,7 @@ assert.match(html, /<b>46<\/b><span>years of nostalgia/, 'the oldest machine is 
 // Relative routes only: the page must work under a Pages base path.
 assert.match(html, /href="app\/"/);
 assert.match(html, /href="app\/browse\/"/);
-assert.match(html, /href="app\/g\/pacman\/"/);
+assert.match(html, /href="app\/arcade\/pacman\/"/);
 assert.match(html, /src="artwork\/covers\/pacman\.webp"/);
 assert.doesNotMatch(html, /covers\/c64\.webp/, 'no flyer, no strip entry');
 assert.doesNotMatch(html, /href="\//, 'no root-absolute URLs');
@@ -94,9 +94,9 @@ assert.match(html, /FightBox R10-Pro/);
 // One room per kind present, each a link into its tab of the app.
 assert.match(html, /Three rooms/);
 assert.match(html, /<h2>Arcade, Consoles and Computers\.<\/h2>/);
-assert.match(html, /class="room" href="app\/"/);
-assert.match(html, /class="room" href="app\/\?tab=consoles"/);
-assert.match(html, /class="room" href="app\/\?tab=computers"/);
+assert.match(html, /class="room" href="app\/arcade\/"/);
+assert.match(html, /class="room" href="app\/consoles\/"/);
+assert.match(html, /class="room" href="app\/computers\/"/);
 assert.match(html, /artwork\/media\/cabinets\/pacman\.webp/, 'the arcade room shows cabinets');
 assert.match(html, /artwork\/media\/consoles\/nes\.webp/, 'the console room shows the hardware');
 assert.match(html, /aria-label="Home computer"/, 'a computer without a photograph is drawn');
@@ -109,7 +109,7 @@ assert.doesNotMatch(photographed, /computers\/c64p\.webp/, 'NTSC and PAL of one 
 assert.doesNotMatch(photographed, /aria-label="Home computer"/, 'and it is not drawn as well');
 const arcadeOnly = homePageHtml({ machines: [machine('pacman', '1980')], keyFor });
 assert.match(arcadeOnly, /One room/);
-assert.doesNotMatch(arcadeOnly, /tab=consoles/, 'a room with nothing in it is not offered');
+assert.doesNotMatch(arcadeOnly, /app\/consoles\//, 'a room with nothing in it is not offered');
 assert.match(html, /Unofficial\. We build and test on one; FightBox is not affiliated/, 'the partnership is plainly unofficial');
 
 // What the machines remember between visits is counted, never asserted: one
