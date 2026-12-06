@@ -6,7 +6,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('routes', () => {
-  const current = (section: string) => `[data-top-bar] [data-tab="${section}"][aria-current="page"]`;
+  const current = (section: string) => `[data-side-nav] [data-tab="${section}"][aria-current="page"]`;
 
   test('the bare app takes the first section\'s address', async ({ page }) => {
     await page.goto('/app/');
@@ -20,9 +20,9 @@ test.describe('routes', () => {
   test('addresses stay under /app/ after the bare app takes a section', async ({ page }) => {
     await page.goto('/app/');
     await expect(page).toHaveURL(/\/app\/arcade\/$/);
-    await page.locator('[data-top-bar] [data-tab="consoles"]').click();
-    await page.locator('[data-top-bar] [data-tab="computers"]').click();
-    await page.locator('[data-top-bar] [data-tab="consoles"]').click();
+    await page.locator('[data-side-nav] [data-tab="consoles"]').click();
+    await page.locator('[data-side-nav] [data-tab="computers"]').click();
+    await page.locator('[data-side-nav] [data-tab="consoles"]').click();
     await expect(page).toHaveURL(url => url.pathname === '/app/consoles/');
     // The tile moves under the pointer, so the click does not wait for it to settle.
     await page.locator('[data-cart-badge="coleco"]').click({ force: true });
@@ -33,9 +33,9 @@ test.describe('routes', () => {
   test('a section is a route, and Back returns to the one before', async ({ page }) => {
     await page.goto('/app/arcade');
     await expect(page).toHaveURL(/\/app\/arcade\/$/);
-    await page.locator('[data-top-bar] [data-tab="consoles"]').click();
+    await page.locator('[data-side-nav] [data-tab="consoles"]').click();
     await expect(page).toHaveURL(/\/app\/consoles\/$/);
-    await page.locator('[data-top-bar] [data-tab="computers"]').click();
+    await page.locator('[data-side-nav] [data-tab="computers"]').click();
     await expect(page).toHaveURL(/\/app\/computers\/$/);
     await page.reload();
     await expect(page.locator(current('computers'))).toBeVisible();
@@ -60,7 +60,7 @@ test.describe('routes', () => {
     const same = (): Promise<boolean> => page.evaluate(() => (window as unknown as { sameDocument?: boolean }).sameDocument === true);
     await page.locator('[data-cart-badge="coleco"]').click({ force: true });
     await page.locator('[data-room="coleco"]').waitFor({ state: 'visible' });
-    await page.locator('[data-top-bar] [data-tab="computers"]').click();
+    await page.locator('[data-side-nav] [data-tab="computers"]').click();
     await expect(page).toHaveURL(url => url.pathname === '/app/computers/');
     await expect(page.locator(current('computers'))).toBeVisible();
     await expect(page.locator('[data-room]')).toHaveCount(0);
@@ -79,7 +79,7 @@ test.describe('routes', () => {
   test('a machine sits under its section', async ({ page }) => {
     await page.goto('/app/consoles/nes/');
     await page.locator('[data-room]').waitFor({ state: 'visible' });
-    await page.locator('[data-top-bar] [data-tab="consoles"]').click();
+    await page.locator('[data-side-nav] [data-tab="consoles"]').click();
     await expect(page).toHaveURL(/\/app\/consoles\/$/);
   });
 

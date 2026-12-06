@@ -1750,9 +1750,15 @@ executors.
    the device view's `select()` and `disable()` reach `bus.selectView`: an
    MBC's cartridge RAM is there only while its RAM-enable register says so.
    **The shelf (issue #330).** Consoles and computers share one room
-   (`src/runtime/room.ts`): the top bar the menu also wears
-   (`src/runtime/topbar.ts`), the masthead, the visitor's own files, and one
-   shelf per software list. What differs between a cartridge slot and a tape
+   (`src/runtime/room.ts`): the top bar and side nav the menu also wears
+   (`src/runtime/topbar.ts`: the name, a centred search, the archive link;
+   `src/runtime/sidenav.ts`: the sections and, under each, every machine
+   with a room, read from the manifest), a banner for the machine (its
+   picture, name and figures from its generated config: titles, processor,
+   screen), and one shelf per software list. The room hangs three views in
+   the nav: the library, the visitor's own collection (what was played,
+   bookmarked or inserted) and what was played lately; `view=` in the
+   address holds the choice. What differs between a cartridge slot and a tape
    deck reaches it as a `RoomMedia` (`console.ts`, `software.ts`): how a file
    is identified and kept, how a title is drawn, how the machine boots with
    it. The room names no machine, list or medium.

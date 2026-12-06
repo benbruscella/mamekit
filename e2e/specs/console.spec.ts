@@ -140,18 +140,20 @@ test.describe('console room', () => {
 
   // One bar on every page (#330): the room wears the menu's, and its tabs
   // lead back to the menu's shelves.
-  test('wears the same top bar as the menu', async ({ page }) => {
+  test('wears the same top bar and side nav as the menu', async ({ page }) => {
     await page.goto('/app/');
-    const menuBar = page.locator('[data-top-bar]');
-    await expect(menuBar).toBeVisible();
-    const tabs = await menuBar.locator('[data-tab]').allTextContents();
+    await expect(page.locator('[data-top-bar]')).toBeVisible();
+    const menuNav = page.locator('[data-side-nav]');
+    await expect(menuNav).toBeVisible();
+    const tabs = await menuNav.locator('[data-tab]').allTextContents();
     await page.goto(`/app/consoles/${MACHINE}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
-    const roomBar = page.locator('[data-top-bar]');
-    expect(await roomBar.locator('[data-tab]').allTextContents()).toEqual(tabs);
-    await expect(roomBar.locator('[data-tab="consoles"]')).toHaveAttribute('aria-current', 'page');
-    await roomBar.locator('[data-tab="arcade"]').click();
-    await expect(page.locator('[data-top-bar] [data-tab="arcade"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-top-bar]')).toBeVisible();
+    const roomNav = page.locator('[data-side-nav]');
+    expect(await roomNav.locator('[data-tab]').allTextContents()).toEqual(tabs);
+    await expect(roomNav.locator('[data-tab="consoles"]')).toHaveAttribute('aria-current', 'page');
+    await roomNav.locator('[data-tab="arcade"]').click();
+    await expect(page.locator('[data-side-nav] [data-tab="arcade"]')).toHaveAttribute('aria-current', 'page');
   });
 
   // Issue #330: closing a machine put the visitor back at the top of the
@@ -172,8 +174,8 @@ test.describe('console room', () => {
     await expect(page.locator(`[data-selected="${MACHINE}"]`)).toBeVisible();
     await page.keyboard.press('Enter');
     await page.locator('[data-room]').waitFor({ state: 'visible' });
-    await page.locator('[data-top-bar] [data-tab="consoles"]').click();
-    await expect(page.locator('[data-top-bar] [data-tab="consoles"]')).toHaveAttribute('aria-current', 'page');
+    await page.locator('[data-side-nav] [data-tab="consoles"]').click();
+    await expect(page.locator('[data-side-nav] [data-tab="consoles"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('[data-top-bar] input')).toHaveValue('nintendo');
     await expect(page.locator(`[data-selected="${MACHINE}"]`)).toBeVisible();
   });

@@ -69,8 +69,8 @@ export interface ShelfTitle {
   year: string;
   publisher: string;
   versions: ShelfVersion[];
-  /** shelf art under artwork/carts/<list>/: the whole medium, or its label only */
-  art?: { cart?: string; sticker?: string };
+  /** shelf art under artwork/carts/<list>/: the whole medium, or its label only; and a screen of the game, where one was fetched */
+  art?: { cart?: string; sticker?: string; snap?: string };
 }
 
 /** shelf/<list>.json */
@@ -309,6 +309,8 @@ export interface ShelfPlace {
   title?: string;
   /** the version of it, when not the default */
   version?: string;
+  /** the visitor's own files in place of the list: all of them, or those played, latest first */
+  view?: 'collection' | 'recent';
   query: ShelfQuery;
 }
 
@@ -317,6 +319,7 @@ export function placeToSearch(place: ShelfPlace): string {
   if (place.list) params.set('list', place.list);
   if (place.title) params.set('title', place.title);
   if (place.version) params.set('version', place.version);
+  if (place.view) params.set('view', place.view);
   const { query } = place;
   if (query.text) params.set('q', query.text);
   if (query.check) params.set('check', query.check);
@@ -333,7 +336,9 @@ export function placeFromSearch(search: string): ShelfPlace {
   const params = new URLSearchParams(search);
   const check = params.get('check');
   const sort = params.get('sort');
+  const view = params.get('view');
   return {
+    ...(view === 'collection' || view === 'recent' ? { view } : {}),
     ...(params.get('list') ? { list: params.get('list')! } : {}),
     ...(params.get('title') ? { title: params.get('title')! } : {}),
     ...(params.get('version') ? { version: params.get('version')! } : {}),
@@ -347,4 +352,13 @@ export function placeFromSearch(search: string): ShelfPlace {
       sort: sort === 'year' || sort === 'publisher' ? sort : 'title',
     },
   };
+}
+
+/**
+ * A list's most released titles first: the ones MAME's list holds the most
+ * versions of. Regional releases, revisions and reissues pile up on the games
+ * that sold, so this is the shelf's own measure of what was famous.
+ */
+export function mostReleased<T extends { versions: readonly unknown[] }>(titles: readonly T[], count: number): T[] {
+  return [...titles].sort((a, b) => b.versions.length - a.versions.length).slice(0, count);
 }

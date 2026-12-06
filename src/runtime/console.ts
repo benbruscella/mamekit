@@ -32,6 +32,7 @@ import { artworkSources } from './artwork-source.ts';
 import { consoleDeckSvg } from './console-art.ts';
 import { runRoom, type OwnedItem, type RoomApi, type RoomMedia } from './room.ts';
 import { passedCheck, type ShelfIndex, type ShelfListing } from './shelf.ts';
+import { machineStats, navMachines } from './sidenav.ts';
 import { machineUrl, sectionsOf } from './topbar.ts';
 
 const GOLD = '#f2c200';
@@ -952,6 +953,8 @@ export async function runConsole(cfg: ShellConfig): Promise<void> {
     game: cfg.game,
     section: 'consoles',
     sections: sectionsOf(manifest),
+    machines: navMachines(manifest),
+    stats: machineStats(cfg.board, listings.reduce((sum, listing) => sum + listing.titles, 0)),
     heading: {
       title: (entry?.fullname ?? cfg.title).replace(/\s*\(.*\)$/, ''),
       sub: [entry?.manufacturer, entry?.year].filter(Boolean).join(' · '),

@@ -17,11 +17,12 @@
 
 import { fetchRomBytes } from './rom-source.ts';
 import {
-  EMPTY_QUERY, mediumNoun, placeFromSearch, placeToSearch, queryShelf, shelfFacets, shelfRows,
-  type ShelfIndex, type ShelfListing, type ShelfMatch, type ShelfPlace, type ShelfQuery, type ShelfRow,
+  EMPTY_QUERY, mediumNoun, placeFromSearch, placeToSearch, queryShelf, shelfFacets, shelfRows, versionRegions,
+  mostReleased, passedCheck, type ShelfIndex, type ShelfListing, type ShelfMatch, type ShelfPlace, type ShelfQuery, type ShelfRow,
   type ShelfTitle, type ShelfVersion,
 } from './shelf.ts';
 import { machineStarted, navigate, takeView } from './router.ts';
+import { buildSideNav, withSideNav, type NavMachine } from './sidenav.ts';
 import { buildTopBar, sectionUrl, typingTarget, type TopSection } from './topbar.ts';
 import { artworkSources } from './artwork-source.ts';
 
@@ -88,6 +89,10 @@ export interface RoomMedia {
   section: TopSection;
   /** the sections the menu has machines in */
   sections: readonly TopSection[];
+  /** every machine with a room, for the side nav (sidenav.ts) */
+  machines: readonly NavMachine[];
+  /** what the banner says of the machine beside its name: a figure over its label */
+  stats?: readonly { value: string; label: string }[];
   heading: { title: string; sub: string; beta?: boolean };
   /** the machine's photograph in the artwork tree, and what is drawn until it loads */
   photo?: string;
@@ -169,14 +174,14 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     background:linear-gradient(#06070f, #0b0d1d 30%, #10142a)`);
   root.setAttribute('data-room', media.game);
   root.setAttribute(media.section === 'consoles' ? 'data-console-room' : 'data-software-room', media.game);
-  document.body.appendChild(root);
 
   // --- the top bar, the same on every page ------------------------------------------
   const search = document.createElement('input');
   search.placeholder = 'Search titles, publishers, years…';
   search.setAttribute('data-shelf-search', '');
   search.value = initial.query.text;
-  root.appendChild(buildTopBar({ sections: media.sections, active: media.section }).element);
+  const nav = buildSideNav({ sections: media.sections, machines: media.machines, section: media.section, game: media.game });
+  document.body.appendChild(withSideNav(buildTopBar({ search }).element, nav.element, root));
 
   // --- toasts, buttons, modals --------------------------------------------------------
   const toastHost = el('div', 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:6px;align-items:center');
@@ -245,12 +250,14 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   };
   const api: RoomApi = { toast, button, openModal, repaintOwned: () => paintOwned(), play: item => bootItem(item) };
 
-  // --- masthead: the machine, and the search of its shelf ------------------------------
-  const masthead = el('div', `display:flex;align-items:stretch;gap:18px 26px;flex-wrap:wrap;
-    max-width:1280px;margin:0 auto;padding:22px 36px 6px;box-sizing:border-box`);
+  // --- the banner: the machine, large, with what the build knows of it ------------------
+  const masthead = el('div', `display:flex;align-items:center;gap:20px 34px;flex-wrap:wrap;box-sizing:border-box;
+    padding:26px 36px;border-bottom:1px solid #1c2247;
+    background:radial-gradient(120% 160% at 0% 0%,#1a2046 0%,#0c0f24 55%,#080a17 100%)`);
+  masthead.setAttribute('data-machine-banner', '');
   if (media.photo || media.drawnHero) {
-    const hero = el('div', `width:200px;height:112px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
-      filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))`);
+    const hero = el('div', `width:300px;height:168px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+      filter:drop-shadow(0 14px 26px rgba(0,0,0,.6))`);
     hero.setAttribute('data-machine-hero', '');
     if (media.drawnHero) hero.innerHTML = media.drawnHero;
     else hero.style.display = 'none';
@@ -267,31 +274,37 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     }
     masthead.appendChild(hero);
   }
-  // The name over its line, then the search: the column is as tall as the picture
-  // beside it, the search on its bottom edge.
-  const heading = el('div', 'min-width:0;flex:1 1 320px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;gap:10px');
-  const named = el('div', '');
-  const h1 = el('h1', `margin:0;font-size:30px;font-weight:900;color:${GOLD};line-height:1.1`);
+  const heading = el('div', 'min-width:0;flex:1 1 320px');
+  const h1 = el('h1', 'margin:0;font-size:38px;font-weight:900;color:#fff;line-height:1.08;letter-spacing:-.5px');
   h1.textContent = media.heading.title;
   if (media.heading.beta) {
-    const beta = el('span', `margin-left:10px;padding:2px 8px;border-radius:999px;border:1px solid ${GOLD};
+    const beta = el('span', `margin-left:12px;padding:2px 8px;border-radius:999px;border:1px solid ${GOLD};color:${GOLD};
       font:800 10px ui-monospace,monospace;letter-spacing:1px;vertical-align:middle`);
     beta.textContent = 'BETA';
     h1.appendChild(beta);
   }
-  const sub = el('div', 'color:#8f99d2;font-size:13px;margin-top:4px');
+  const sub = el('div', `color:${GOLD};font:700 13px ui-sans-serif,system-ui;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px`);
   sub.textContent = media.heading.sub;
-  named.append(h1, sub);
-  search.type = 'search';
-  search.style.cssText = `width:100%;box-sizing:border-box;padding:9px 16px;border-radius:20px;border:2px solid #2a3160;
-    background:#0a0c1c;color:#eee;font:14px ui-sans-serif,system-ui;outline:none`;
-  search.addEventListener('focus', () => { search.style.borderColor = GOLD; });
-  search.addEventListener('blur', () => { search.style.borderColor = '#2a3160'; });
-  heading.append(named, search);
+  heading.append(sub, h1);
   masthead.appendChild(heading);
+  if (media.stats?.length) {
+    const stats = el('div', `flex:0 0 auto;display:grid;grid-template-columns:auto auto;gap:14px 30px;
+      padding-left:30px;border-left:1px solid #2a3160`);
+    stats.setAttribute('data-machine-stats', '');
+    for (const stat of media.stats) {
+      const cell = el('div', 'min-width:0');
+      const value = el('div', 'font:800 19px ui-sans-serif,system-ui;color:#fff;white-space:nowrap');
+      value.textContent = stat.value;
+      const label = el('div', 'font:700 10px ui-sans-serif,system-ui;letter-spacing:1.4px;color:#7f8ac9;white-space:nowrap;margin-top:1px');
+      label.textContent = stat.label;
+      cell.append(value, label);
+      stats.appendChild(cell);
+    }
+    masthead.appendChild(stats);
+  }
   root.appendChild(masthead);
 
-  const board = el('div', 'max-width:1280px;margin:0 auto;padding:0 36px;box-sizing:border-box');
+  const board = el('div', 'padding:0 36px;box-sizing:border-box');
   root.appendChild(board);
   for (const banner of media.banners) {
     const b = el('div', `box-sizing:border-box;padding:10px 18px;border:1px solid ${TONE[banner.tone]};border-radius:10px;
@@ -313,45 +326,13 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     return h;
   };
 
-  // --- the visitor's own files, above the shelf, hidden until the first arrives -------
-  const ownHead = rowHead('SAVED');
-  ownHead.style.display = 'none';
-  // One row that scrolls sideways: however much is saved, the shelf and what a
-  // search finds on it stay on the first screen.
-  const ownRow = el('div', 'display:flex;gap:22px;justify-content:flex-start;overflow-x:auto;padding:10px 8px 8px;scrollbar-width:thin');
+  // --- the visitor's own files: the collection, a view of the shelf's stage ------------
+  const ownRow = el('div', `display:none;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+    align-items:start;justify-items:center;gap:28px 18px;position:relative;z-index:1`);
   ownRow.setAttribute('data-own-shelf', '');
-  // A mouse with no sideways scroll, a keyboard or a finger all need a way
-  // along it: an arrow at each end that has more, over a fade of what is cut.
-  const ownStrip = el('div', 'position:relative');
-  const ownArrow = (side: 'left' | 'right'): HTMLButtonElement => {
-    const arrow = document.createElement('button');
-    arrow.setAttribute('data-saved-scroll', side);
-    arrow.setAttribute('aria-label', side === 'left' ? 'Earlier saved titles' : 'More saved titles');
-    arrow.textContent = side === 'left' ? '‹' : '›';
-    arrow.style.cssText = `position:absolute;${side}:0;top:0;bottom:12px;width:64px;z-index:3;display:none;border:0;cursor:pointer;
-      align-items:center;justify-content:${side === 'left' ? 'flex-start' : 'flex-end'};padding:0;
-      background:linear-gradient(to ${side === 'left' ? 'right' : 'left'},#06070f 35%,transparent)`;
-    const knob = el('span', `display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;
-      background:${GOLD};color:#1b1b1b;font:800 26px/1 ui-sans-serif,system-ui;box-shadow:0 6px 16px rgba(0,0,0,.6);padding-bottom:4px`);
-    knob.textContent = arrow.textContent;
-    arrow.textContent = '';
-    arrow.appendChild(knob);
-    arrow.addEventListener('click', () => ownRow.scrollBy({ left: (side === 'left' ? -1 : 1) * ownRow.clientWidth * 0.8, behavior: 'smooth' }));
-    return arrow;
-  };
-  const earlier = ownArrow('left');
-  const later = ownArrow('right');
-  const paintArrows = (): void => {
-    earlier.style.display = ownRow.scrollLeft > 4 ? 'flex' : 'none';
-    later.style.display = ownRow.scrollLeft + ownRow.clientWidth < ownRow.scrollWidth - 4 ? 'flex' : 'none';
-  };
-  ownRow.addEventListener('scroll', paintArrows, { passive: true });
-  new ResizeObserver(paintArrows).observe(ownRow);
-  ownStrip.append(ownRow, earlier, later);
-  board.append(ownHead, ownStrip);
 
   // --- the shelf -----------------------------------------------------------------------
-  const shelfHead = rowHead('THE SHELF');
+  const shelfHead = rowHead('THE LIBRARY');
   board.appendChild(shelfHead);
   const tabs = el('div', 'display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px');
   tabs.setAttribute('role', 'tablist');
@@ -429,7 +410,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   grid.setAttribute('data-shelf', '');
   const lip = el('div', `position:absolute;left:8px;right:8px;bottom:10px;height:18px;border-radius:4px;
     background:linear-gradient(#575268,#211f2c 42%,#090a10 45%);box-shadow:0 8px 18px rgba(0,0,0,.8)`);
-  stage.append(grid, lip);
+  stage.append(grid, ownRow, lip);
   board.appendChild(stage);
   // The shelf's end: the next titles are painted as it comes into view.
   const sentinel = el('div', 'height:1px');
@@ -457,6 +438,13 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   const owned: { item: OwnedItem; tile: Tile; cover: HTMLElement; needs: HTMLElement }[] = [];
   let selected = -1;
   let openTitle: string | undefined = initial.title;
+  /** What the stage shows: the list's titles, or the visitor's own files. */
+  type View = 'library' | 'collection' | 'recent';
+  let view: View = initial.view ?? 'library';
+  // When each saved file was last played, for Recently Played.
+  const recentKey = `mamekit-recent:${media.game}`;
+  let played: Record<string, number> = {};
+  try { played = JSON.parse(localStorage.getItem(recentKey) ?? '{}') as Record<string, number>; } catch { /* none kept */ }
 
   const keptItem = (list: string, name: string): OwnedItem | undefined =>
     owned.find(entry => entry.item.list === list && entry.item.set === name)?.item;
@@ -466,6 +454,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   const place = (): ShelfPlace => ({
     ...(active && media.listings.length > 1 ? { list: active.list } : {}),
     ...(openTitle ? { title: openTitle } : {}),
+    ...(view !== 'library' ? { view } : {}),
     query,
   });
   /** The room's own address for its place: a title's stable URL. */
@@ -478,6 +467,103 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     clearTimeout(writing);
     writing = setTimeout(() => { if (inRoom) history.replaceState(history.state, '', roomUrl()); }, 150);
   };
+
+  // --- the room's views, in the side nav under the machines ---------------------------
+  // They belong to this machine, not to the site: they sit under its name, over its picture.
+  const viewHead = el('div', `padding:2px 12px 8px;font:800 11px ui-sans-serif,system-ui;letter-spacing:2px;color:${GOLD};line-height:1.4`);
+  viewHead.setAttribute('data-nav-context', '');
+  viewHead.textContent = (media.machines.find(machine => machine.game === media.game)?.title ?? 'This machine').toUpperCase();
+  nav.extra.appendChild(viewHead);
+  // Under them, a montage of the machine's own library: the covers of the shelf's
+  // most released titles (the ones with the most versions in MAME's list), in grey.
+  const montage = el('div', `position:absolute;inset:0;pointer-events:none;overflow:hidden;
+    filter:grayscale(1) brightness(.85);opacity:.4;
+    -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.3) 0,#000 70%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.3) 0,#000 70%)`);
+  montage.setAttribute('data-nav-montage', '');
+  montage.setAttribute('aria-hidden', 'true');
+  nav.extra.style.position = 'relative';
+  nav.extra.appendChild(montage);
+  // Rows of three from the bottom up, each row shifted and every cover turned a little, until the block is full.
+  const MONTAGE_ROW = 94;
+  const MONTAGE_TURNS = [-7, 5, -5, 6, -6, 4, 8, -4, 3];
+  let montageShelf: ShelfIndex | undefined;
+  const paintMontage = (shelf: ShelfIndex | undefined = montageShelf): void => {
+    if (!shelf) return;
+    montageShelf = shelf;
+    montage.textContent = '';
+    const rowCount = Math.min(14, Math.ceil(Math.max(300, nav.extra.clientHeight) / MONTAGE_ROW) + 1);
+    // Covers and game screens by turns, the most released titles lowest, where the eye lands.
+    const ranked = mostReleased(shelf.titles.filter(title => title.art?.cart ?? title.art?.sticker), shelf.titles.length)
+      .sort((a, b) => Number(b.versions.some(passedCheck)) - Number(a.versions.some(passedCheck)));
+    const screens = ranked.filter(title => title.art?.snap);
+    const covers = [...ranked];
+    for (let at = 0; at < rowCount * 3; at++) {
+      const row = Math.floor(at / 3);
+      const screen = (at + row) % 2 === 1 ? screens.shift() : undefined;
+      const title = screen ?? covers.shift();
+      if (!title) break;
+      const left = -14 + (at % 3) * 84 + (row % 2 ? 40 : 0);
+      const bottom = -22 + row * MONTAGE_ROW + ((at * 7) % 3) * 8;
+      const cover = el('div', `position:absolute;left:${left}px;bottom:${bottom}px;width:${TILE_W}px;height:${TILE_H}px;
+        transform-origin:left bottom;transform:scale(.56) rotate(${MONTAGE_TURNS[at % MONTAGE_TURNS.length]}deg)`);
+      if (screen) {
+        const shot = document.createElement('img');
+        shot.alt = '';
+        shot.decoding = 'async';
+        shot.style.cssText = `position:absolute;left:0;bottom:0;width:100%;height:${Math.round(TILE_W * 0.82)}px;object-fit:cover;
+          box-sizing:border-box;border:6px solid #2a2d3a;border-radius:10px;background:#000;image-rendering:pixelated`;
+        const [web, archival] = artworkSources(`carts/${shelf.list}/${screen.art!.snap}`);
+        shot.addEventListener('error', () => { if (shot.src.endsWith(web)) shot.src = archival; else cover.remove(); });
+        shot.src = web;
+        cover.appendChild(shot);
+      } else {
+        cover.innerHTML = media.draw(shelf, title, title.versions[0]!, false);
+        media.decorate(cover, shelf.list, title.art);
+      }
+      montage.appendChild(cover);
+    }
+  };
+  addEventListener('resize', () => paintMontage(), { signal });
+  const viewItems = new Map<View, { item: HTMLButtonElement; count: HTMLElement }>();
+  for (const [key, label] of [['library', 'Library'], ['collection', 'My Collection'], ['recent', 'Recently Played']] as const) {
+    const item = document.createElement('button');
+    item.setAttribute('data-nav-view', key);
+    const name = el('span', 'flex:1 1 auto;text-align:left;overflow:hidden;text-overflow:ellipsis');
+    name.textContent = label;
+    const count = el('span', 'flex:0 0 auto;font:700 11px ui-monospace,monospace;color:#7f8ac9');
+    item.append(name, count);
+    item.addEventListener('click', () => setView(key, true));
+    viewItems.set(key, { item, count });
+    nav.extra.appendChild(item);
+  }
+  nav.extra.style.display = 'flex';
+  const paintViews = (): void => {
+    for (const [key, { item, count }] of viewItems) {
+      const on = key === view;
+      item.setAttribute('aria-pressed', String(on));
+      item.style.cssText = `position:relative;z-index:1;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:calc(100% - 14px);margin-left:14px;padding:6px 12px;
+        border:0;border-left:1px solid #1c2247;border-radius:0 8px 8px 0;cursor:pointer;
+        font:${on ? 700 : 400} 13px ui-sans-serif,system-ui;white-space:nowrap;
+        ${on ? `background:rgba(242,194,0,.12);color:#fff;box-shadow:inset 3px 0 0 ${GOLD}` : 'background:transparent;color:#c3c9ee'}`;
+      count.textContent = key === 'library' ? media.listings.reduce((sum, listing) => sum + listing.titles, 0).toLocaleString()
+        : key === 'collection' ? (owned.length ? String(owned.length) : '') : '';
+    }
+    const own = view !== 'library';
+    shelfHead.firstElementChild!.textContent = view === 'collection' ? 'MY COLLECTION' : view === 'recent' ? 'RECENTLY PLAYED' : 'THE LIBRARY';
+    grid.style.display = own ? 'none' : 'grid';
+    ownRow.style.display = own ? 'grid' : 'none';
+    // A list's filters are the library's; the visitor's own files answer the search.
+    for (const control of [checkFilter, publisherFilter, decadeFilter, regionFilter, sortBy, keptToggle]) control.hidden = own;
+    tabs.style.visibility = own ? 'hidden' : '';
+  };
+  function setView(next: View, user = false): void {
+    view = next;
+    selected = -1;
+    paintViews();
+    paintFilters();
+    render();
+    if (user) { writePlace(); scrollTo({ top: 0 }); }
+  }
 
   // --- tabs: one per list, when the machine has several --------------------------------
   const tabButtons = new Map<string, HTMLButtonElement>();
@@ -521,7 +607,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     }
     // A filter the new list has nothing for falls back to "all".
     target.value = options.some(([key]) => key === value) ? value : '';
-    target.style.display = options.length > 1 ? '' : 'none';
+    target.style.display = options.length > 1 && view === 'library' ? '' : 'none';
     return target.value;
   };
   const paintFilters = (): void => {
@@ -540,7 +626,8 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     keptToggle.style.cssText = `padding:7px 12px;border-radius:8px;font:700 12px ui-sans-serif,system-ui;cursor:pointer;
       ${query.kept ? `background:${GOLD};color:#1b1b1b;border:2px solid ${GOLD}` : 'background:#111633;color:#cbd1ff;border:2px solid #303a78'}`;
     const filtered = Boolean(query.text || query.check || query.publisher || query.decade || query.region || query.kept);
-    clear.style.display = filtered ? '' : 'none';
+    clear.style.display = filtered && (view === 'library' || query.text) ? '' : 'none';
+    keptToggle.hidden = view !== 'library';
   };
   const changed = (): void => { paintFilters(); render(); writePlace(); };
   checkFilter.addEventListener('change', () => { query.check = checkFilter.value as ShelfQuery['check']; changed(); });
@@ -605,77 +692,89 @@ export async function runRoom(media: RoomMedia): Promise<void> {
       host.appendChild(c);
     }
   }
+  const BOOKMARK = (filled: boolean): string =>
+    `<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 2h8v12l-4-3-4 3z" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  /** A title's card: its medium, its name and maker, where it is from, and what can be done with it. */
   function buildTitleTile(match: ShelfMatch): Tile {
     const list = index!;
     const { title } = match.row;
-    const head = title.versions[0]!;
-    const item = el('div', 'scroll-margin:100px 0 20px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;border-radius:10px');
+    const head = match.versions?.length === 1 ? title.versions[match.versions[0]!]! : title.versions[0]!;
+    const item = el('div', `scroll-margin:100px 0 20px;display:flex;flex-direction:column;align-items:stretch;gap:4px;
+      width:${TILE_W + 10}px;min-width:0;border-radius:10px`);
     item.setAttribute('data-shelf-title', title.name);
     item.dataset.list = list.list;
     item.tabIndex = -1;
     const kept = keptTitle(title);
     if (kept) item.dataset.kept = '';
-    const cover = coverEl(media.draw(list, title, head, kept));
+    const cover = coverEl(media.draw(list, title, title.versions[0]!, kept));
+    cover.style.alignSelf = 'center';
     media.decorate(cover, list.list, title.art);
-    // Under the medium, only what stands in a title's way: how its check came
-    // out otherwise is in its details and the filter. How many versions it has
-    // and whether one is saved here ride on the medium itself.
-    const badges = el('div', 'display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:15px');
-    if (head.check === 'failed') badges.appendChild(checkChip(head));
-    if (!kept) limitChips(badges, head);
-    appendMarks(badges, list.list, head);
-    const corner = (css: string): string => `position:absolute;z-index:2;padding:2px 8px;border-radius:999px;
-      background:rgba(8,10,24,.9);font:800 9px ui-monospace,monospace;letter-spacing:.6px;white-space:nowrap;${css}`;
     if (title.versions.length > 1) {
-      const more = el('span', corner('top:7px;right:7px;border:1px solid #aeb8ff;color:#d5daff;cursor:pointer'));
+      const more = el('span', `position:absolute;z-index:2;top:7px;right:7px;padding:2px 8px;border-radius:999px;cursor:pointer;
+        background:rgba(8,10,24,.9);border:1px solid #aeb8ff;color:#d5daff;font:800 9px ui-monospace,monospace;letter-spacing:.6px;white-space:nowrap`);
       more.textContent = `+${title.versions.length - 1} VERSION${title.versions.length > 2 ? 'S' : ''}`;
       more.title = 'Other regions, revisions and releases of this title';
       more.setAttribute('data-versions', '');
       more.addEventListener('click', ev => { ev.stopPropagation(); tile.info(); });
       cover.appendChild(more);
     }
-    if (kept) {
-      const saved = el('span', corner('bottom:7px;left:7px;border:1px solid #7fa9ff;color:#a9c4ff'));
-      saved.textContent = 'SAVED';
-      saved.title = 'Saved in this browser: it plays without fetching it again';
-      saved.setAttribute('data-saved', '');
-      cover.appendChild(saved);
-    }
-    item.append(cover, titleLine(title.title), badges);
+    const name = el('div', `margin-top:4px;color:#fff;font:700 13px ui-sans-serif,system-ui;line-height:1.25;
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word`);
+    name.textContent = title.title;
+    const maker = el('div', 'color:#8f99d2;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap');
+    maker.textContent = [title.publisher, title.year].filter(Boolean).join(' · ');
+    // Where the version played is from, then only what stands in its way: how
+    // its check came out otherwise is in its details and the filter.
+    const badges = el('div', 'display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-height:17px;margin-top:2px');
+    for (const region of versionRegions(head).slice(0, 3)) badges.appendChild(chip(region.toUpperCase(), '#5b659f', `This version: ${head.description}`));
+    if (head.check === 'failed') badges.appendChild(checkChip(head));
+    if (!kept) limitChips(badges, head);
+    appendMarks(badges, list.list, head);
+    item.append(cover, name, maker, badges);
     // A search that found the title through its versions says which.
     if (match.versions) {
-      const found = el('div', 'max-width:164px;color:#8f99d2;font-size:10px;text-align:center;line-height:1.3');
+      const found = el('div', 'color:#8f99d2;font-size:10px;line-height:1.3');
       found.setAttribute('data-matched-versions', '');
       found.textContent = match.versions.slice(0, 3).map(at => title.versions[at]!.tags.join(', ') || title.versions[at]!.name).join(' · ')
         + (match.versions.length > 3 ? ` · +${match.versions.length - 3}` : '');
       item.appendChild(found);
     }
-    const status = el('div', `max-width:164px;font:700 10px ui-monospace,monospace;letter-spacing:.5px;text-align:center;color:${GOLD};display:none`);
+    const status = el('div', `font:700 10px ui-monospace,monospace;letter-spacing:.5px;color:${GOLD};display:none`);
     status.setAttribute('data-status', '');
     item.appendChild(status);
     item.title = `${head.description} — ${[title.publisher, title.year].filter(Boolean).join(', ')}`;
     const tile: Tile = {
       item,
       key: `${list.list}:${title.name}`,
-      play: () => { void playVersion(list, title, match.versions?.length === 1 ? title.versions[match.versions[0]!]! : head, { cover, status }); },
+      play: () => { void playVersion(list, title, head, { cover, status }); },
       info: () => openTitlePanel(list, title),
       eject: () => {},
     };
-    const playBtn = smallButton('▶ Play', 'data-play', true, media.canPlay && (kept || !unavailable(head)));
-    playBtn.style.cssText += `;position:absolute;left:50%;transform:translateX(-50%);bottom:11px;opacity:0;
-      transition:opacity .15s ease;box-shadow:0 6px 14px rgba(0,0,0,.55)`;
+    const can = kept || !unavailable(head);
+    const buttons = el('div', 'display:flex;gap:6px;align-items:center;margin-top:4px');
+    const playBtn = smallButton('▶ Play', 'data-play', false, media.canPlay && can);
     playBtn.addEventListener('click', ev => { ev.stopPropagation(); tile.play(); });
     const infoBtn = smallButton('i', 'data-info', false, true);
-    infoBtn.style.cssText += `;position:absolute;top:8px;left:7px;padding:0;width:20px;height:20px;border-radius:10px;
-      line-height:1;background:rgba(8,10,24,.88);opacity:0;transition:opacity .15s ease`;
     infoBtn.title = 'Versions and details';
     infoBtn.addEventListener('click', ev => { ev.stopPropagation(); tile.info(); });
-    cover.append(playBtn, infoBtn);
-    const reveal = (shown: boolean): void => { playBtn.style.opacity = shown ? '1' : '0'; infoBtn.style.opacity = shown ? '1' : '0'; };
-    cover.addEventListener('mouseenter', () => reveal(true));
-    cover.addEventListener('mouseleave', () => reveal(false));
-    cover.addEventListener('focusin', () => reveal(true));
-    cover.addEventListener('focusout', () => reveal(false));
+    const mark = smallButton('', 'data-bookmark', false, can);
+    mark.innerHTML = BOOKMARK(kept);
+    mark.setAttribute('aria-pressed', String(kept));
+    mark.setAttribute('aria-label', kept ? 'In My Collection' : 'Add to My Collection');
+    mark.title = kept ? 'In My Collection' : 'Add to My Collection: saved in this browser, without playing it';
+    if (kept) mark.style.color = GOLD;
+    mark.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const saved = title.versions.map(version => keptItem(list.list, version.name)).find(Boolean);
+      if (saved) { setView('collection', true); flash(addOwned(saved).tile.item); return; }
+      void keepVersion(list, title, head, { cover, status }).then(kept => {
+        if (!kept) return;
+        toast(`${title.title}: added to My Collection`);
+        render();
+      });
+    });
+    buttons.append(playBtn, infoBtn, mark);
+    item.appendChild(buttons);
     cover.addEventListener('click', () => tile.play());
     return tile;
   }
@@ -690,6 +789,14 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     painted = Math.min(matches.length, painted + PAGE);
   }
 
+  function paintCount(): void {
+    const total = index?.titles.length ?? 0;
+    count.textContent = view !== 'library' ? `${savedTiles().length.toLocaleString()} saved`
+      : matches.length === total
+        ? `${total.toLocaleString()} title${total === 1 ? '' : 's'}`
+        : `${matches.length.toLocaleString()} of ${total.toLocaleString()}`;
+  }
+
   function render(): void {
     const keep = tiles()[selected]?.key;
     grid.textContent = '';
@@ -699,9 +806,8 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     paintOwned();
     paintMore();
     const total = index?.titles.length ?? 0;
-    count.textContent = matches.length === total
-      ? `${total.toLocaleString()} title${total === 1 ? '' : 's'}`
-      : `${matches.length.toLocaleString()} of ${total.toLocaleString()}`;
+    const saved = savedTiles().length;
+    paintCount();
     if (!matches.length) {
       const empty = el('div', 'grid-column:1/-1;padding:38px;color:#7982b8;text-align:center;line-height:1.7');
       empty.setAttribute('data-shelf-empty', '');
@@ -710,6 +816,11 @@ export async function runRoom(media: RoomMedia): Promise<void> {
         : 'Nothing on this shelf matches.';
       grid.appendChild(empty);
     }
+    ownEmpty.style.display = view !== 'library' && !saved ? '' : 'none';
+    ownEmpty.textContent = query.text && owned.length ? 'Nothing here matches.'
+      : view === 'recent' ? 'Nothing played yet. What you play is listed here, latest first.'
+        : 'Nothing saved yet. Play a title or bookmark it, or drop your own file anywhere on this page.';
+    paintViews();
     const at = keep ? tiles().findIndex(tile => tile.key === keep) : -1;
     selected = -1;
     if (at >= 0) select(at, false);
@@ -726,6 +837,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     if (active !== listing) return;
     index = loaded;
     rows = index ? shelfRows(index) : [];
+    if (index) paintMontage(index);
     if (index && tabButtons.has(listing.list)) {
       tabButtons.get(listing.list)!.textContent = tabText({ ...listing, titles: index.titles.length });
     }
@@ -740,7 +852,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
 
   // --- the visitor's own files ---------------------------------------------------------------
   function buildOwned(item: OwnedItem): typeof owned[number] {
-    const wrap = el('div', `scroll-margin:100px 70px 20px;display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:6px;width:${TILE_W + 20}px;border-radius:10px`);
+    const wrap = el('div', `scroll-margin:100px 0 20px;display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:6px;width:${TILE_W + 20}px;border-radius:10px`);
     wrap.setAttribute('data-owned', item.id);
     if (item.set) wrap.setAttribute('data-owned-set', item.set);
     wrap.dataset.tone = item.status.tone;
@@ -759,7 +871,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     const rebuild = (): void => {
       buttons.textContent = '';
       delete buttons.dataset.confirm;
-      const play = smallButton('▶ Play', 'data-play', true, item.canPlay);
+      const play = smallButton('▶ Play', 'data-play', false, item.canPlay);
       play.title = item.canPlay ? 'Run the machine with this loaded' : item.whyNot ?? 'This cannot be played here';
       play.addEventListener('click', ev => { ev.stopPropagation(); tile.play(); });
       const info = smallButton('i', 'data-info', false, true);
@@ -813,26 +925,20 @@ export async function runRoom(media: RoomMedia): Promise<void> {
       entry.needs.textContent = missing.length ? `NEEDS ${missing.join(' + ')}` : '';
       entry.needs.title = missing.length ? 'Play asks for it first; add it above to boot straight in' : '';
     }
-    // The saved row answers the same search and filters as the shelf under it:
-    // by its own words, or for a filter by the title it is a version of.
+    // The collection answers the search, and is laid out latest played first.
     const words = query.text.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const filtering = Boolean(query.check || query.publisher || query.decade || query.region);
-    const sets = new Set(filtering ? matches.flatMap(match => match.row.title.versions.map(version => version.name)) : []);
-    let shown = 0;
+    owned.sort((a, b) => (played[b.item.id] ?? 0) - (played[a.item.id] ?? 0));
     for (const entry of owned) {
       const { item } = entry;
       const text = `${item.title} ${item.sub} ${item.file} ${item.set ?? ''}`.toLocaleLowerCase();
-      const visible = filtering
-        ? item.list === index?.list && item.set !== undefined && sets.has(item.set)
-        : words.every(word => text.includes(word));
+      const visible = words.every(word => text.includes(word)) && (view !== 'recent' || played[item.id] !== undefined);
       entry.tile.item.style.display = visible ? 'flex' : 'none';
-      if (visible) shown++;
+      ownRow.appendChild(entry.tile.item);
     }
-    ownHead.style.display = shown ? '' : 'none';
-    ownRow.style.display = shown ? 'flex' : 'none';
-    ownHead.firstElementChild!.textContent = `SAVED · ${shown}`;
-    paintArrows();
+    ownRow.appendChild(ownEmpty);
   }
+  const ownEmpty = el('div', 'grid-column:1/-1;padding:38px;color:#7982b8;text-align:center;line-height:1.7;display:none');
+  ownEmpty.setAttribute('data-collection-empty', '');
   function addOwned(item: OwnedItem): typeof owned[number] {
     const existing = owned.find(entry => entry.item.id === item.id);
     if (existing) return existing;
@@ -840,6 +946,8 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     owned.push(entry);
     ownRow.appendChild(entry.tile.item);
     paintOwned();
+    paintCount();
+    paintViews();
     return entry;
   }
   async function removeOwned(item: OwnedItem): Promise<void> {
@@ -859,6 +967,10 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   // --- playing ---------------------------------------------------------------------------
   function bootItem(item: OwnedItem | null): void {
     if (!media.canPlay) { toast('This build cannot run the machine yet'); return; }
+    if (item) {
+      played[item.id] = Date.now();
+      try { localStorage.setItem(recentKey, JSON.stringify(played)); } catch { /* not kept */ }
+    }
     try {
       sessionStorage.setItem(placeKey, JSON.stringify({ scroll: scrollY, ...(tiles()[selected] ? { selected: tiles()[selected]!.key } : {}) } satisfies KeptPlace));
     } catch { /* no session storage: the room opens at its top */ }
@@ -875,16 +987,16 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   }
 
   const fetching = new Set<string>();
-  async function playVersion(
+  /** Fetch a version and save it in this browser; the item it became, or nothing when it could not be. */
+  async function keepVersion(
     list: ShelfIndex, title: ShelfTitle, version: ShelfVersion,
     feedback?: { cover?: HTMLElement; status: HTMLElement },
-  ): Promise<void> {
+  ): Promise<OwnedItem | undefined> {
     const kept = keptItem(list.list, version.name);
-    if (kept) { bootItem(kept); return; }
-    if (!media.canPlay) { toast('This build cannot run the machine yet'); return; }
+    if (kept) return kept;
     const why = unavailable(version);
-    if (why || !version.file) { toast(`${title.title}: ${why}`); return; }
-    if (fetching.has(version.file)) return;
+    if (why || !version.file) { toast(`${title.title}: ${why}`); return undefined; }
+    if (fetching.has(version.file)) return undefined;
     fetching.add(version.file);
     const restoreShadow = feedback?.cover?.style.boxShadow;
     if (feedback) {
@@ -894,23 +1006,30 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     }
     try {
       const bytes = await fetchRomBytes(`${list.dumpsKey}/${version.file}`);
-      if (!bytes) { toast(`${title.title}: no web source had it — insert your own copy instead`); return; }
+      if (!bytes) { toast(`${title.title}: no web source had it — insert your own copy instead`); return undefined; }
       // Named for the version asked for: two sets can be the same chips, and
       // the name is what tells the room which of them this is.
-      const kept = await media.ingest(`${version.name}.zip`, bytes, list.list);
-      if (typeof kept === 'string') { toast(kept); return; }
-      for (const item of kept) addOwned(item);
-      const item = kept.find(candidate => candidate.set === version.name) ?? kept[0];
-      if (!item) return;
-      if (item.canPlay && inRoom) bootItem(item);
-      else { render(); flash(addOwned(item).tile.item); if (item.whyNot) toast(`${item.title}: ${item.whyNot}`); }
+      const saved = await media.ingest(`${version.name}.zip`, bytes, list.list);
+      if (typeof saved === 'string') { toast(saved); return undefined; }
+      for (const item of saved) addOwned(item);
+      return saved.find(candidate => candidate.set === version.name) ?? saved[0];
     } finally {
-      fetching.delete(version.file!);
+      fetching.delete(version.file);
       if (feedback) {
         feedback.status.style.display = 'none';
         if (feedback.cover) feedback.cover.style.boxShadow = restoreShadow ?? '';
       }
     }
+  }
+  async function playVersion(
+    list: ShelfIndex, title: ShelfTitle, version: ShelfVersion,
+    feedback?: { cover?: HTMLElement; status: HTMLElement },
+  ): Promise<void> {
+    if (!media.canPlay) { toast('This build cannot run the machine yet'); return; }
+    const item = await keepVersion(list, title, version, feedback);
+    if (!item) return;
+    if (item.canPlay && inRoom) bootItem(item);
+    else { setView('collection'); flash(addOwned(item).tile.item); if (item.whyNot) toast(`${item.title}: ${item.whyNot}`); }
   }
 
   // --- a title's panel: its versions ----------------------------------------------------
@@ -1039,8 +1158,9 @@ export async function runRoom(media: RoomMedia): Promise<void> {
       catch { toast(`${file.name}: could not read the file`); continue; }
       const kept = await media.ingest(file.name, bytes, active?.list);
       if (typeof kept === 'string') { if (kept) toast(kept); continue; }
+      // A file of the visitor's own lands in their collection, in view.
+      if (kept.length) setView('collection');
       for (const item of kept) flash(addOwned(item).tile.item);
-      if (kept.length) render();
     }
   }
   picker.addEventListener('change', () => {
@@ -1067,9 +1187,9 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   }, { signal });
 
   // --- keyboard and pad ------------------------------------------------------------------
-  // Selection order mirrors the page: the visitor's own files, then the shelf.
-  const savedTiles = (): Tile[] => owned.map(entry => entry.tile).filter(tile => tile.item.style.display !== 'none');
-  const tiles = (): Tile[] => [...savedTiles(), ...shelfTiles];
+  // The selection walks what the stage shows: the list's titles, or the visitor's own files.
+  function savedTiles(): Tile[] { return owned.map(entry => entry.tile).filter(tile => tile.item.style.display !== 'none'); }
+  function tiles(): Tile[] { return view === 'library' ? shelfTiles : savedTiles(); }
   function select(at: number, scroll = true): void {
     const list = tiles();
     for (const tile of list) tile.item.style.outline = 'none';
@@ -1118,7 +1238,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
         ev.preventDefault();
       } else if (ev.key === 'ArrowDown' || ev.key === 'Enter') {
         search.blur();
-        select(shelfTiles.length ? savedTiles().length : 0);
+        select(0);
         ev.preventDefault();
       }
       return;
@@ -1188,6 +1308,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
 
   // --- go ----------------------------------------------------------------------------------
   paintTabs();
+  paintViews();
   paintFilters();
   const shelfReady = active ? showShelf(active) : Promise.resolve(render());
   if (!media.listings.length) shelfHead.style.display = 'none';

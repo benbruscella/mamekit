@@ -28,6 +28,7 @@ import {
 import { createBoard, loadGeneratedBoard } from './generated-board.ts';
 import { openCartStore } from './cartstore.ts';
 import { navigate, takeView } from './router.ts';
+import { buildSideNav, navMachines, withSideNav } from './sidenav.ts';
 import { buildTopBar, machineUrl, pinAppBase, sectionFromPath, sectionUrl, typingTarget, type TopSection } from './topbar.ts';
 
 interface GameEntry {
@@ -272,8 +273,6 @@ export async function runMenu(): Promise<void> {
   const signal = takeView();
   document.body.style.margin = '0';
   document.body.style.background = '#06070f';
-  document.body.appendChild(root);
-
   // --- the top bar, the same one the rooms wear (topbar.ts) -----------------------
   // Only sections the manifest actually fills are offered: a build with no
   // console target must not show a CONSOLES tab onto an empty shelf.
@@ -312,18 +311,19 @@ export async function runMenu(): Promise<void> {
     if (tab === activeTab) return;
     activeTab = tab;
     if (navigate) history.pushState(null, '', sectionUrl(sectionOf(tab)));
-    bar.setActive(sectionOf(tab));
+    nav.setActive(sectionOf(tab));
     const shelf = document.querySelector<HTMLElement>('[data-game-wall]');
     if (shelf) shelf.style.maxWidth = menuShelfMaxWidth(tab);
     applyFilter();
   };
-  const bar = buildTopBar({
+  const bar = buildTopBar({ search });
+  const nav = buildSideNav({
     sections: populatedTabs.map(sectionOf),
-    active: sectionOf(activeTab),
+    machines: navMachines(games),
+    section: sectionOf(activeTab),
     onSection: section => setTab(tabOf(section)),
-    search,
   });
-  root.appendChild(bar.element);
+  document.body.appendChild(withSideNav(bar.element, nav.element, root));
   addEventListener('popstate', () => {
     const section = sectionFromPath(location.pathname);
     if (section && populatedTabs.includes(tabOf(section))) setTab(tabOf(section), false);

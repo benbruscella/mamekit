@@ -205,7 +205,7 @@ test.describe('software room', () => {
     await page.goto(`/app/computers/${MACHINE}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
     // The same top bar as the menu and a console's room, COMPUTERS lit.
-    await expect(page.locator('[data-top-bar] [data-tab="computers"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-side-nav] [data-tab="computers"]')).toHaveAttribute('aria-current', 'page');
     if (listings.length > 1) {
       for (const listing of listings) await expect(page.locator(`[data-media-tab="${listing.list}"]`)).toBeVisible();
     }
@@ -497,7 +497,7 @@ test.describe('software room', () => {
       return false;
     });
     expect(left).toBe(true);
-    await page.goto(`/app/computers/${MACHINE}/`);
+    await page.goto(`/app/computers/${MACHINE}/?view=collection`);
     const kept = page.locator('[data-owned-set]').first();
     await expect(kept).toBeVisible({ timeout: 30_000 });
     await kept.locator('[data-play]').click();
@@ -541,7 +541,7 @@ test.describe('software room', () => {
       return undefined;
     });
     expect(Object.values(kept ?? {}).map(image => image.name)).toContain(second);
-    await page.goto(`/app/computers/${MACHINE}/`);
+    await page.goto(`/app/computers/${MACHINE}/?view=collection`);
     const shelved = page.locator('[data-owned-set]').first();
     await expect(shelved).toBeVisible({ timeout: 30_000 });
     await shelved.locator('[data-play]').click();

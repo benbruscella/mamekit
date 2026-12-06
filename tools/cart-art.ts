@@ -20,6 +20,8 @@
 //   node tools/cart-art.ts --check            report gaps, download nothing
 //   node tools/cart-art.ts --scope library    ... for every verified dump
 //   node tools/cart-art.ts --list nes --force
+//   node tools/cart-art.ts --list nes --snaps 30   a game screen (Named_Snaps) for the
+//                                             list's 30 most released titles that have a box
 //
 // What lands is the reduced `<name>.sticker.webp` and nothing else: the label
 // is drawn about 113 CSS px wide, so 200px is already generous, and these ship
@@ -52,7 +54,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path';
 import { verifiedCartDumps } from '../src/gen/cartridge-catalog.ts';
 import { DATA_DIR, romsDir } from '../src/paths.ts';
-import type { ShelfIndex } from '../src/runtime/shelf.ts';
+import { mostReleased, type ShelfIndex } from '../src/runtime/shelf.ts';
 
 /**
  * The libretro-thumbnails collection for each software list. Its names follow
@@ -64,6 +66,12 @@ const REPOS: Record<string, string> = {
   snes: 'libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System',
   // No-Intro files the Master System and the Mark III as one system.
   sms: 'libretro-thumbnails/Sega_-_Master_System_-_Mark_III',
+  coleco: 'libretro-thumbnails/Coleco_-_ColecoVision',
+  a2600: 'libretro-thumbnails/Atari_-_2600',
+  gameboy: 'libretro-thumbnails/Nintendo_-_Game_Boy',
+  // A computer's lists share its one collection.
+  spectrum_cass: 'libretro-thumbnails/Sinclair_-_ZX_Spectrum',
+  spectrum_cart: 'libretro-thumbnails/Sinclair_-_ZX_Spectrum',
 };
 const BOXART_DIR = 'Named_Boxarts';
 /**
@@ -109,7 +117,10 @@ const jobs = Number(flagValue('--jobs') ?? 8);
 if (!/^[a-z0-9_-]+$/i.test(list)) fail(`implausible list "${list}"`);
 if (scope !== 'shelf' && scope !== 'library') fail(`--scope must be shelf or library, got "${scope}"`);
 
-const machineDir = join(root, 'dist/games/consoles', list);
+// A console's list is named as its target; a computer's lists are named apart from it: --machine computers/spectrum.
+const machine = flagValue('--machine') ?? `consoles/${list}`;
+if (!/^[a-z0-9_-]+\/[a-z0-9_-]+$/i.test(machine)) fail(`implausible machine "${machine}"`);
+const machineDir = join(root, 'dist/games', machine);
 const artDir = join(root, DATA_DIR, `artwork/carts/${list}`);
 const cacheFile = join(root, '.cache/libretro-thumbnails', `${list}-boxarts.json`);
 const mappingFile = join(artDir, '_art-sources.json');
@@ -123,17 +134,27 @@ interface SoftEntry {
 }
 interface Catalog { entries: SoftEntry[] }
 
-const catalog = readJson<Catalog>(join(machineDir, 'softlist.json'),
-  'generate the console first: `npm run gen -- <target>`');
 // The shelf the room shows, as the generator wrote it.
 const shelf = scope === 'shelf'
   ? readJson<ShelfIndex>(join(machineDir, 'shelf', `${list}.json`),
-    'no shelf index: generate the console')
+    'no shelf index: generate the machine first: `npm run gen -- <target>`')
   : undefined;
+// A console writes its whole catalogue beside the shelf; a computer's shelf index is its catalogue.
+const catalog: Catalog = existsSync(join(machineDir, 'softlist.json')) || !shelf
+  ? readJson<Catalog>(join(machineDir, 'softlist.json'), 'generate the console first: `npm run gen -- <target>`')
+  : {
+      entries: shelf.titles.flatMap(title => title.versions.map(version => ({
+        name: version.name,
+        description: version.description ?? title.title ?? version.name,
+        ...(version.year ? { year: version.year } : {}),
+        ...(version.name !== title.name ? { cloneof: title.name } : {}),
+        slot: '',
+      }))),
+    };
 if (shelf && !shelf.titles.length) fail(`${list}: the shelf holds no title`);
 
 /** softlist short name -> the bucket file the shelf would fetch, from the local audit. */
-const availableDumps = verifiedCartDumps(join(romsDir(root), 'consoles', list));
+const availableDumps = verifiedCartDumps(join(romsDir(root), machine));
 
 const byName = new Map(catalog.entries.map(entry => [entry.name, entry]));
 const family = new Map<string, SoftEntry[]>();
@@ -239,6 +260,37 @@ for (const members of family.values()) {
 }
 
 writeMapping();
+
+// Game screens, for the room's montage: the collection names a title's screen as it names its box.
+const snapCount = Number(flagValue('--snaps') ?? 0);
+if (snapCount) {
+  if (!shelf) fail('--snaps reads the shelf: use --scope shelf');
+  requireCwebp();
+  mkdirSync(artDir, { recursive: true });
+  const boxed = shelf.titles.filter(title => {
+    const head = title.versions[0]!.name;
+    return picks.has(head) && existsSync(join(artDir, `${head}.sticker.webp`));
+  });
+  let got = 0;
+  const todo = mostReleased(boxed, snapCount).map(title => title.versions[0]!.name);
+  await Promise.all(Array.from({ length: Math.min(jobs, todo.length) }, async () => {
+    for (;;) {
+      const name = todo.shift();
+      if (!name) return;
+      const dest = join(artDir, `${name}.snap.webp`);
+      if (existsSync(dest) && !force) { got++; continue; }
+      const png = await download(`${RAW}/Named_Snaps/${picks.get(name)!.file}`, 1, true);
+      if (!png || !isPng(png)) continue;
+      const tmp = join(artDir, `_${name}.snap.png`);
+      writeFileSync(tmp, png);
+      execFileSync('cwebp', ['-q', String(quality), ...(pngWidth(png) > 256 ? ['-resize', '256', '0'] : []), '-quiet', tmp, '-o', dest], { stdio: 'pipe' });
+      rmSync(tmp, { force: true });
+      got++;
+    }
+  }));
+  console.log(`${got} game screens in ${rel(artDir)} — regenerate the target to pick these up.`);
+  process.exit(0);
+}
 
 const queue = missingArt
   .filter(item => picks.has(item.dump!.name))

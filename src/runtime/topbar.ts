@@ -1,12 +1,8 @@
 // The one top bar (#330): the boot menu, a console's room and a computer's
 // room all wear it, so going from one to another never rearranges the page.
-// Left to right: the name (the site's home page); in the middle, the sections
-// that have machines; the page's search box, where it has one in the bar (the
-// menu: a room's is under its machine's name), and the way into the archive.
-//
-// A page gives it what differs: which section is lit, what a section tab
-// does (the menu switches shelves in place, a room links back to the menu),
-// and its own search box.
+// Left to right: the name (the site's home page); in the middle, the search
+// box of whatever is under it; the way into the archive. The sections are the
+// side nav's (sidenav.ts).
 
 export type TopSection = 'arcade' | 'consoles' | 'computers';
 
@@ -57,18 +53,12 @@ export function sectionsOf(manifest: readonly { kind?: string }[]): TopSection[]
 }
 
 export interface TopBarOptions {
-  /** the sections that hold a machine, in order; one alone shows no tabs */
-  sections: readonly TopSection[];
-  active?: TopSection;
-  /** switch in place (the menu); absent, a tab is a link to the menu */
-  onSection?: (section: TopSection) => void;
   /** the page's search box, styled and placed by the bar */
   search?: HTMLInputElement;
 }
 
 export interface TopBar {
   element: HTMLElement;
-  setActive(section: TopSection): void;
 }
 
 const GOLD = '#f2c200';
@@ -76,11 +66,10 @@ const GOLD = '#f2c200';
 export function buildTopBar(options: TopBarOptions): TopBar {
   const bar = document.createElement('header');
   bar.setAttribute('data-top-bar', '');
-  // It stays at the top of the window: the sections and the search are one
-  // reach away however far down a shelf the visitor is.
-  // Three columns, the outer two alike, so the sections sit in the middle of
-  // the window whatever is either side of them.
-  bar.style.cssText = `position:sticky;top:0;z-index:45;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px 22px;
+  // It stays at the top of the window: the search is one reach away however
+  // far down a shelf the visitor is. Three columns, the outer two alike, so
+  // the search sits in the middle of the window whatever is either side.
+  bar.style.cssText = `position:sticky;top:0;z-index:45;display:grid;grid-template-columns:1fr minmax(0,560px) 1fr;align-items:center;gap:14px 22px;
     padding:14px 28px;border-bottom:4px solid ${GOLD};overflow:hidden;
     background:linear-gradient(#141838,#0c0f24);box-shadow:0 6px 30px rgba(242,194,0,.15);
     font:14px ui-sans-serif,system-ui`;
@@ -106,48 +95,22 @@ export function buildTopBar(options: TopBarOptions): TopBar {
   narrow.textContent = '@media (max-width:900px){[data-top-bar]{display:flex!important;flex-wrap:wrap}}';
   bar.appendChild(narrow);
 
-  const tabs = document.createElement('nav');
-  tabs.style.cssText = 'display:flex;gap:8px;flex:0 0 auto';
-  const pills = new Map<TopSection, HTMLElement>();
-  let active = options.active;
-  const paint = (): void => {
-    for (const [section, pill] of pills) {
-      const on = section === active;
-      pill.style.background = on ? GOLD : 'transparent';
-      pill.style.color = on ? '#1b1b1b' : '#9fb0ff';
-      pill.style.borderColor = on ? GOLD : '#2a3160';
-      if (on) pill.setAttribute('aria-current', 'page'); else pill.removeAttribute('aria-current');
-    }
-  };
-  if (options.sections.length > 1) {
-    for (const section of options.sections) {
-      const pill = document.createElement(options.onSection ? 'button' : 'a');
-      pill.textContent = SECTION_LABEL[section];
-      pill.setAttribute('data-tab', section);
-      pill.style.cssText = `padding:7px 18px;border-radius:20px;border:2px solid #2a3160;text-decoration:none;
-        font:800 11px ui-sans-serif,system-ui;letter-spacing:2px;cursor:pointer`;
-      if (pill instanceof HTMLAnchorElement) pill.href = sectionUrl(section);
-      else pill.addEventListener('click', () => options.onSection!(section));
-      pills.set(section, pill);
-      tabs.appendChild(pill);
-    }
-  }
-  bar.appendChild(tabs);
-  paint();
-  // The right column ends short of the corner sash.
-  const end = document.createElement('div');
-  end.style.cssText = 'display:flex;gap:14px;align-items:center;justify-content:flex-end;min-width:0;padding-right:122px';
-
+  const middle = document.createElement('div');
+  middle.style.cssText = 'display:flex;min-width:0';
   if (options.search) {
     const search = options.search;
     search.type = 'search';
-    search.style.cssText = `flex:1 1 220px;min-width:80px;max-width:420px;padding:9px 14px;
+    search.style.cssText = `flex:1 1 auto;min-width:80px;width:100%;box-sizing:border-box;padding:9px 16px;
       border-radius:20px;border:2px solid #2a3160;background:#0a0c1c;color:#eee;
       font:14px ui-sans-serif,system-ui;outline:none`;
     search.addEventListener('focus', () => { search.style.borderColor = GOLD; });
     search.addEventListener('blur', () => { search.style.borderColor = '#2a3160'; });
-    end.appendChild(search);
+    middle.appendChild(search);
   }
+  bar.appendChild(middle);
+  // The right column ends short of the corner sash.
+  const end = document.createElement('div');
+  end.style.cssText = 'display:flex;gap:14px;align-items:center;justify-content:flex-end;min-width:0;padding-right:122px';
 
   const browse = document.createElement('a');
   browse.href = 'browse/';
@@ -174,10 +137,7 @@ export function buildTopBar(options: TopBarOptions): TopBar {
   sashClip.appendChild(sash);
   bar.appendChild(sashClip);
 
-  return {
-    element: bar,
-    setActive(section) { active = section; paint(); },
-  };
+  return { element: bar };
 }
 
 /**

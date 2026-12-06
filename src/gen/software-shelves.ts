@@ -389,7 +389,7 @@ export function writeSoftwareShelves(options: SoftwareShelvesOptions): (Software
     writeFileSync(join(softwareDir, `${list.name}.json`), JSON.stringify(catalog));
     const available = manifests.flatMap(manifest => availabilityFromAudit(manifest, list.name));
     const art = options.artFor?.(list.name) ?? {};
-    const titled = Object.fromEntries(catalog.entries.flatMap(entry => art[entry.name]?.cart ? [[entry.name, art[entry.name]!.cart!]] : []));
+    const titled = Object.fromEntries(catalog.entries.flatMap(entry => (art[entry.name]?.cart ?? art[entry.name]?.sticker) ? [[entry.name, (art[entry.name]!.cart ?? art[entry.name]!.sticker)!]] : []));
     shelves.push({
       list: list.name,
       description: catalog.description,
@@ -423,7 +423,8 @@ export function writeSoftwareShelves(options: SoftwareShelvesOptions): (Software
       entries: catalog.entries,
       dumps: new Map(available.map(set => [set.name, set.file])),
       evidence: options.evidence ?? { target: '', titles: {} },
-      art: Object.fromEntries(Object.entries(art).flatMap(([name, files]) => files.cart ? [[name, { cart: files.cart }]] : [])),
+      // A cover photographed whole, or the box scan fetched for the title; and its game screen.
+      art,
       refresh: options.refresh ?? 60,
       mounts: entry => mountable && (imageDevice ? cartridgeChips(byName.get(entry.name)!) : readableImage(byName.get(entry.name)!)),
     });

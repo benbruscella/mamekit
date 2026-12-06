@@ -31,6 +31,7 @@ import { emptyMediaSlots, softwarePart, withoutSlotFirmware } from './title-star
 import { chooseVersion, versionFilters, versionLabel, type MachineVersion } from './machine-versions.ts';
 import { runRoom, type OwnedItem, type RoomApi } from './room.ts';
 import { mediumNoun, passedCheck, playableFirst, type ShelfIndex, type ShelfListing, type ShelfTitle } from './shelf.ts';
+import { machineStats, navMachines } from './sidenav.ts';
 import { machineUrl, sectionsOf } from './topbar.ts';
 
 export { mediumNoun };
@@ -899,9 +900,11 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
    * disk sleeve square -- so nothing of it is cropped. The drawing stays until
    * the cover has loaded: one that fails leaves it.
    */
-  function decorate(cover: HTMLElement, list: string | undefined, art: { cart?: string } | undefined): void {
-    if (!list || !art?.cart) return;
-    const [web] = artworkSources(`carts/${list}/${art.cart}`);
+  function decorate(cover: HTMLElement, list: string | undefined, art: { cart?: string; sticker?: string } | undefined): void {
+    // A box scan fetched for the title is its cover as much as one photographed whole.
+    const file = art?.cart ?? art?.sticker;
+    if (!list || !file) return;
+    const [web] = artworkSources(`carts/${list}/${file}`);
     const img = document.createElement('img');
     img.alt = '';
     img.loading = 'lazy';
@@ -930,6 +933,8 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
     game: cfg.game,
     section: 'computers',
     sections: sectionsOf(manifest),
+    machines: navMachines(manifest),
+    stats: machineStats(head.cfg.board, listings.reduce((sum, listing) => sum + listing.titles, 0)),
     heading: {
       title: versions.length > 1 ? familyTitle : (entry?.fullname ?? cfg.title).replace(/\s*\(.*\)$/, ''),
       sub: [head.entry?.manufacturer, head.entry?.year].filter(Boolean).join(' · '),
