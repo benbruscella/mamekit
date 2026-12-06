@@ -102,24 +102,29 @@ function byteLane(umask: number, littleEndian: boolean): number {
   return umask === HIGH_BYTE_LANE ? 0 : 1;
 }
 
+// Nothing is wired to the other lane, so it reads as the space's unmap value
+// (MAME's handler_entry_read_units starts from `m_space->unmap()`): System
+// 16B's 315-5195 mapper, `umask16(0x00ff)` under `unmap_value_high()`, reads
+// ff00 at an even word.
 function laneReadHandler(
   handler: ReadHandler,
   umask: number,
   littleEndian = false,
+  unmap = OPEN_BUS,
 ): ReadHandler {
   const lane = byteLane(umask, littleEndian);
   return (address, offset) =>
-    (address & 1) === lane ? handler(address, offset >>> 1) & 0xff : OPEN_BUS;
+    (address & 1) === lane ? handler(address, offset >>> 1) & 0xff : unmap;
 }
 
 function laneWordReadHandler(
   handler: ReadHandler,
   umask: number,
   littleEndian = false,
+  unmap = OPEN_BUS,
 ): WordReadHandler {
   const shift = byteLane(umask, littleEndian) === 0 ? 8 : 0;
-  // Nothing is wired to the other lane, so it reads as unmapped space.
-  const idle = umask === HIGH_BYTE_LANE ? OPEN_BUS : OPEN_BUS << 8;
+  const idle = shift ? unmap : unmap << 8;
   return (address, offset) => ((handler(address, offset >>> 1) & 0xff) << shift) | idle;
 }
 
@@ -266,6 +271,7 @@ export class Bus {
   ) {
     this.shares = shares;
     if (unmapHigh) this.readFns[0] = () => 0xff;
+    this.unmapByte = unmapHigh ? 0xff : OPEN_BUS;
     this.addressMask = Bus.addressMaskOf(ranges);
     this.mapping = { rom, registry, dataWidth, regions, endianness };
     for (const r of ranges) this.mapRange(r);
@@ -274,6 +280,9 @@ export class Bus {
     this.baseAddresses = this.base.slice();
     this.rebuildViews();
   }
+
+  /** What an unmapped byte reads: MAME `unmap_value_high()` or open bus. */
+  private unmapByte = OPEN_BUS;
 
   /** What the constructor was given, which an install maps its ranges with. */
   private readonly mapping: {
@@ -341,13 +350,13 @@ export class Bus {
     // device handler is native to the bus and indexed by word.
     const adaptRead = (h: ReadHandler): ReadHandler =>
       r.bank ? h
-        : lane !== undefined ? laneReadHandler(h, lane, littleEndian)
+        : lane !== undefined ? laneReadHandler(h, lane, littleEndian, this.unmapByte)
         : byteHandler ? h
         : dataWidth === 16 ? wordReadHandler(h, littleEndian)
           : h;
     const adaptWordRead = (h: ReadHandler): WordReadHandler | null =>
       r.bank ? (dataWidth === 16 ? (a, off) => ((h(a, off) << 8) | h(a, off + 1)) & 0xffff : null)
-        : lane !== undefined ? laneWordReadHandler(h, lane, littleEndian)
+        : lane !== undefined ? laneWordReadHandler(h, lane, littleEndian, this.unmapByte)
         : byteHandler ? (a, off) => ((h(a, off) << 8) | h(a, off + 1)) & 0xffff
         : dataWidth === 16 ? (a, off) => {
             const value = h(a, off >>> 1, 0xffff) & 0xffff;
@@ -508,6 +517,7 @@ export class Bus {
       this.laneRanges.set(key, own);
     }
 
+    if ((read && this.readFns.length > 255) || (write && this.writeFns.length > 255)) this.compactHandlers();
     const readIdx = read ? this.readFns.push(read) - 1 : 0;
     const writeIdx = write ? this.writeFns.push(write) - 1 : 0;
     if (wordRead && readIdx) this.wordReadFns[readIdx] = wordRead;
@@ -577,6 +587,55 @@ export class Bus {
       if (mirror === 0 || m === mirror) break;
     }
     }
+
+  /**
+   * Drop the handlers no address decodes to any more and renumber the rest.
+   * A space remapped while it runs installs over itself again and again:
+   * System 16B's 315-5195 mapper unmaps the whole 68000 space and installs
+   * every region afresh on each write to its region registers, a dozen
+   * handlers each time, where the decode tables index at most 255.
+   */
+  private compactHandlers(): void {
+    const compact = <F, W>(
+      fns: F[],
+      words: (W | undefined)[],
+      tables: Uint8Array[],
+      views: number[],
+    ): { fns: F[]; words: (W | undefined)[]; renumber: Uint8Array } => {
+      const used = new Uint8Array(256);
+      used[0] = 1;
+      for (const table of tables) for (let index = 0; index < table.length; index++) used[table[index]!] = 1;
+      for (const id of views) used[id] = 1;
+      const renumber = new Uint8Array(256);
+      const kept: F[] = [];
+      const keptWords: (W | undefined)[] = [];
+      for (let id = 0; id < fns.length; id++) {
+        if (!used[id]) continue;
+        renumber[id] = kept.length;
+        if (words[id]) keptWords[kept.length] = words[id];
+        kept.push(fns[id]!);
+      }
+      for (const table of tables) for (let index = 0; index < table.length; index++) table[index] = renumber[table[index]!]!;
+      return { fns: kept, words: keptWords, renumber };
+    };
+    const readTables = [this.readId, ...(this.baseReadId ? [this.baseReadId] : []), ...this.highReadId.values()];
+    const writeTables = [this.writeId, ...(this.baseWriteId ? [this.baseWriteId] : []), ...this.highWriteId.values()];
+    const reads = compact(this.readFns, this.wordReadFns, readTables, this.viewMappings.map(view => view.readIdx));
+    const writes = compact(this.writeFns, this.wordWriteFns, writeTables, this.viewMappings.map(view => view.writeIdx));
+    for (const view of this.viewMappings) {
+      view.readIdx = reads.renumber[view.readIdx]!;
+      view.writeIdx = writes.renumber[view.writeIdx]!;
+    }
+    this.readFns = reads.fns;
+    this.writeFns = writes.fns;
+    this.wordReadFns.length = 0;
+    this.wordWriteFns.length = 0;
+    reads.words.forEach((word, id) => { if (word) this.wordReadFns[id] = word; });
+    writes.words.forEach((word, id) => { if (word) this.wordWriteFns[id] = word; });
+    this.lastReadPage = -1;
+    this.lastWritePage = -1;
+    if (this.readFns.length > 255 || this.writeFns.length > 255) throw new Error('too many bus handlers');
+  }
 
   /** Save-state roots (machine-state.ts): the view selection; the overlays derive from it. */
   stateKeys(): readonly string[] {
@@ -809,4 +868,7 @@ export class Bus {
   out16be?: (port: number, data: number) => void;
   in16le?: (port: number) => number;
   out16le?: (port: number, data: number) => void;
+  /** The driver's AS_DATA map, installed only where it gives one (the i8751's MOVX space). */
+  dataRead?: (address: number) => number;
+  dataWrite?: (address: number, data: number) => void;
 }

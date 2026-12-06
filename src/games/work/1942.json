@@ -10,16 +10,7 @@
       "timers": 261,
       "handlerCalls": 0,
       "interpreted": 19,
-      "streams": {
-        "ay1": {
-          "updates": 4,
-          "samples": 3140
-        },
-        "ay2": {
-          "updates": 4,
-          "samples": 3140
-        }
-      },
+      "streams": {},
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
         "GENERIC_LATCH_8.device_reset": 2,
@@ -42,15 +33,15 @@
       "rounds": 28401,
       "timers": 15719,
       "handlerCalls": 7431,
-      "interpreted": 33,
+      "interpreted": 27,
       "streams": {
         "ay1": {
-          "updates": 243,
-          "samples": 188636
+          "updates": 60,
+          "samples": 187502
         },
         "ay2": {
-          "updates": 243,
-          "samples": 188636
+          "updates": 60,
+          "samples": 187502
         }
       },
       "interpretedByName": {
@@ -58,10 +49,10 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "Z80.device_reset": 6,
+        "Z80.device_reset": 4,
         "Z80.device_start": 2,
-        "Z80.interface_post_reset": 6,
-        "Z80.set_service_attention_5_0": 6,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
         "_1942_state.bankswitch_w": 2,
         "_1942_state.machine_reset": 1,
         "_1942_state.machine_start": 1,
@@ -76,15 +67,15 @@
       "rounds": 83479,
       "timers": 47159,
       "handlerCalls": 10704,
-      "interpreted": 33,
+      "interpreted": 27,
       "streams": {
         "ay1": {
-          "updates": 723,
-          "samples": 565916
+          "updates": 173,
+          "samples": 562502
         },
         "ay2": {
-          "updates": 723,
-          "samples": 565916
+          "updates": 173,
+          "samples": 562502
         }
       },
       "interpretedByName": {
@@ -92,10 +83,10 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "Z80.device_reset": 6,
+        "Z80.device_reset": 4,
         "Z80.device_start": 2,
-        "Z80.interface_post_reset": 6,
-        "Z80.set_service_attention_5_0": 6,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
         "_1942_state.bankswitch_w": 2,
         "_1942_state.machine_reset": 1,
         "_1942_state.machine_start": 1,
@@ -110,15 +101,15 @@
       "rounds": 138444,
       "timers": 78599,
       "handlerCalls": 13977,
-      "interpreted": 33,
+      "interpreted": 27,
       "streams": {
         "ay1": {
-          "updates": 1203,
-          "samples": 943197
+          "updates": 288,
+          "samples": 941252
         },
         "ay2": {
-          "updates": 1203,
-          "samples": 943197
+          "updates": 288,
+          "samples": 941252
         }
       },
       "interpretedByName": {
@@ -126,10 +117,10 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "Z80.device_reset": 6,
+        "Z80.device_reset": 4,
         "Z80.device_start": 2,
-        "Z80.interface_post_reset": 6,
-        "Z80.set_service_attention_5_0": 6,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
         "_1942_state.bankswitch_w": 2,
         "_1942_state.machine_reset": 1,
         "_1942_state.machine_start": 1,
@@ -144,15 +135,15 @@
       "rounds": 281927,
       "timers": 157199,
       "handlerCalls": 59703,
-      "interpreted": 1393,
+      "interpreted": 1387,
       "streams": {
         "ay1": {
-          "updates": 3644,
-          "samples": 1886398
+          "updates": 635,
+          "samples": 1886252
         },
         "ay2": {
-          "updates": 4578,
-          "samples": 1886398
+          "updates": 1906,
+          "samples": 1886252
         }
       },
       "interpretedByName": {
@@ -160,10 +151,10 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "Z80.device_reset": 6,
+        "Z80.device_reset": 4,
         "Z80.device_start": 2,
-        "Z80.interface_post_reset": 6,
-        "Z80.set_service_attention_5_0": 6,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
         "_1942_state.bankswitch_w": 1362,
         "_1942_state.machine_reset": 1,
         "_1942_state.machine_start": 1,
@@ -178,15 +169,15 @@
       "rounds": 424898,
       "timers": 235799,
       "handlerCalls": 108054,
-      "interpreted": 1727,
+      "interpreted": 1721,
       "streams": {
         "ay1": {
-          "updates": 8942,
-          "samples": 2829596
+          "updates": 2714,
+          "samples": 2827502
         },
         "ay2": {
-          "updates": 9776,
-          "samples": 2829596
+          "updates": 3668,
+          "samples": 2827502
         }
       },
       "interpretedByName": {
@@ -194,10 +185,10 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "Z80.device_reset": 6,
+        "Z80.device_reset": 4,
         "Z80.device_start": 2,
-        "Z80.interface_post_reset": 6,
-        "Z80.set_service_attention_5_0": 6,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
         "_1942_state.bankswitch_w": 1696,
         "_1942_state.machine_reset": 1,
         "_1942_state.machine_start": 1,
@@ -212,15 +203,15 @@
       "rounds": 568082,
       "timers": 314399,
       "handlerCalls": 143182,
-      "interpreted": 2057,
+      "interpreted": 2051,
       "streams": {
         "ay1": {
-          "updates": 12696,
-          "samples": 3772796
+          "updates": 4667,
+          "samples": 3772502
         },
         "ay2": {
-          "updates": 12513,
-          "samples": 3772796
+          "updates": 4011,
+          "samples": 3772502
         }
       },
       "interpretedByName": {
@@ -229,10 +220,10 @@
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
         "Z80.device_pre_save": 2,
-        "Z80.device_reset": 6,
+        "Z80.device_reset": 4,
         "Z80.device_start": 2,
-        "Z80.interface_post_reset": 6,
-        "Z80.set_service_attention_5_0": 6,
+        "Z80.interface_post_reset": 4,
+        "Z80.set_service_attention_5_0": 4,
         "_1942_state.bankswitch_w": 2024,
         "_1942_state.machine_reset": 1,
         "_1942_state.machine_start": 1,

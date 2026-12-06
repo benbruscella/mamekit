@@ -9,7 +9,7 @@
       "rounds": 5303,
       "timers": 0,
       "handlerCalls": 1026,
-      "interpreted": 75,
+      "interpreted": 74,
       "streams": {
         "psg": {
           "updates": 6,
@@ -24,7 +24,7 @@
         "AY8912.ay8910_statesave": 1,
         "I8035.data_map": 1,
         "I8035.device_config_complete": 1,
-        "I8035.device_reset": 2,
+        "I8035.device_reset": 1,
         "I8035.device_start": 1,
         "SAMPLES.load_samples": 1,
         "SAMPLES.names": 50,
@@ -47,7 +47,7 @@
       "rounds": 334155,
       "timers": 0,
       "handlerCalls": 20134,
-      "interpreted": 75,
+      "interpreted": 74,
       "streams": {
         "psg": {
           "updates": 242,
@@ -62,7 +62,7 @@
         "AY8912.ay8910_statesave": 1,
         "I8035.data_map": 1,
         "I8035.device_config_complete": 1,
-        "I8035.device_reset": 2,
+        "I8035.device_reset": 1,
         "I8035.device_start": 1,
         "SAMPLES.load_samples": 1,
         "SAMPLES.names": 50,
@@ -85,7 +85,7 @@
       "rounds": 1028118,
       "timers": 0,
       "handlerCalls": 34518,
-      "interpreted": 78,
+      "interpreted": 74,
       "streams": {
         "psg": {
           "updates": 722,
@@ -100,7 +100,7 @@
         "AY8912.ay8910_statesave": 1,
         "I8035.data_map": 1,
         "I8035.device_config_complete": 1,
-        "I8035.device_reset": 5,
+        "I8035.device_reset": 1,
         "I8035.device_start": 1,
         "SAMPLES.load_samples": 1,
         "SAMPLES.names": 50,
@@ -123,7 +123,7 @@
       "rounds": 1684563,
       "timers": 0,
       "handlerCalls": 87296,
-      "interpreted": 78,
+      "interpreted": 74,
       "streams": {
         "psg": {
           "updates": 1202,
@@ -138,7 +138,7 @@
         "AY8912.ay8910_statesave": 1,
         "I8035.data_map": 1,
         "I8035.device_config_complete": 1,
-        "I8035.device_reset": 5,
+        "I8035.device_reset": 1,
         "I8035.device_start": 1,
         "SAMPLES.load_samples": 1,
         "SAMPLES.names": 50,
@@ -161,7 +161,7 @@
       "rounds": 3333509,
       "timers": 0,
       "handlerCalls": 182860,
-      "interpreted": 87,
+      "interpreted": 80,
       "streams": {
         "psg": {
           "updates": 2402,
@@ -176,7 +176,7 @@
         "AY8912.ay8910_statesave": 1,
         "I8035.data_map": 1,
         "I8035.device_config_complete": 1,
-        "I8035.device_reset": 8,
+        "I8035.device_reset": 1,
         "I8035.device_start": 1,
         "SAMPLES.load_samples": 1,
         "SAMPLES.names": 50,
@@ -201,7 +201,7 @@
       "rounds": 4960682,
       "timers": 0,
       "handlerCalls": 257567,
-      "interpreted": 89,
+      "interpreted": 81,
       "streams": {
         "psg": {
           "updates": 3634,
@@ -216,7 +216,7 @@
         "AY8912.ay8910_statesave": 1,
         "I8035.data_map": 1,
         "I8035.device_config_complete": 1,
-        "I8035.device_reset": 10,
+        "I8035.device_reset": 2,
         "I8035.device_start": 1,
         "SAMPLES.load_samples": 1,
         "SAMPLES.names": 50,
@@ -241,7 +241,7 @@
       "rounds": 6245411,
       "timers": 0,
       "handlerCalls": 346403,
-      "interpreted": 90,
+      "interpreted": 82,
       "streams": {
         "psg": {
           "updates": 5015,
@@ -256,7 +256,7 @@
         "AY8912.ay8910_statesave": 1,
         "I8035.data_map": 1,
         "I8035.device_config_complete": 1,
-        "I8035.device_reset": 10,
+        "I8035.device_reset": 2,
         "I8035.device_start": 1,
         "SAMPLES.load_samples": 1,
         "SAMPLES.names": 50,

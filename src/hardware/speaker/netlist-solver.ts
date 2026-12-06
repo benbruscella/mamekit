@@ -290,10 +290,17 @@ function netlistTicks(seconds: number): number {
 /**
  * nltime_from_attotime (netlist.cpp): machine time as netlist time, cut down
  * to a whole tick. A driver's write lands there, so the solves it starts stay
- * on the tick grid.
+ * on the tick grid. A time already on a tick (a stream input's, whole ticks
+ * over 10^10) comes back from seconds within a few ulps of it, either side,
+ * so the cut allows for that: an ulp grows with the time, and a fixed 1e-6
+ * tick held only to about a second. Past it, Altered Beast's YM2151 samples
+ * at 62.5 kHz landed a tick early every other sample from 5.18 s, before the
+ * solve they belong after, and the System 16B mixer netlist drifted 22 dB
+ * below MAME's signal.
  */
-function fromMachineTime(seconds: number): number {
-  return Math.floor(seconds / NETLIST_TIME_QUANTUM + 1e-6) * NETLIST_TIME_QUANTUM;
+export function fromMachineTime(seconds: number): number {
+  const ticks = seconds / NETLIST_TIME_QUANTUM;
+  return Math.floor(ticks + Math.max(1e-6, Math.abs(ticks) * 1e-14)) * NETLIST_TIME_QUANTUM;
 }
 
 /** A time on netlist time's 100 ps grid, as seconds. */
@@ -351,6 +358,8 @@ export class GeneratedNetlistSolver {
   private readonly dynamic?: { lte: number; minStep: number };
   /** `NETLIST_INT_INPUT`s, in the plan's `paramInputs` order. */
   private readonly params: (GeneratedNetlistDac | undefined)[] = [];
+  /** The current source each `current` stream input sets, by input. */
+  private readonly inputCurrents: (GeneratedNetlistCurrent | undefined)[] = [];
   /** The logic nets: each one's value, the value pushed to it, and its listeners. */
   private readonly logic: readonly GeneratedNetlistLogicData[];
   private readonly logicStates: GeneratedNetlistLogicState[];
@@ -492,7 +501,7 @@ export class GeneratedNetlistSolver {
     const homes = plan.elements.map(element =>
       netlistElementPins(element).map(pin => groupOf.get(pin)).find(group => group !== undefined));
     this.inputGroups = plan.inputs.map(input => {
-      if (input.kind === 'resistor') return homes[input.element!] === undefined ? [] : [homes[input.element!]!];
+      if (input.kind === 'resistor' || input.kind === 'current') return homes[input.element!] === undefined ? [] : [homes[input.element!]!];
       const touched = new Set<number>();
       plan.elements.forEach((element, index) => {
         if (homes[index] !== undefined && netlistElementPins(element).includes(input.node!)) touched.add(homes[index]!);
@@ -602,7 +611,12 @@ export class GeneratedNetlistSolver {
           this.listeners[element.net]!.push({ kind: 'dsw', dsw: made });
           break;
         }
-        case 'cs': state.currents.push({ ...place(state, element.a, element.b), i: element.i }); break;
+        case 'cs': {
+          const made = { ...place(state, element.a, element.b), i: element.i };
+          state.currents.push(made);
+          if (element.input !== undefined) this.inputCurrents[element.input] = made;
+          break;
+        }
         case 'dac': {
           const made = { ...place(state, element.a, element.b), g: element.g, vin: element.vin, bits: element.bits, value: element.value, group: home };
           state.dacs.push(made);
@@ -747,7 +761,11 @@ export class GeneratedNetlistSolver {
         for (const group of this.voltsGroups[index]!) if (this.nowAt[group]! > at1) this.nowAt[group] = at1;
         continue;
       }
-      const apply = () => { this.inputG[index] = 1 / Math.max(value, this.gmin); };
+      const current = this.inputCurrents[index];
+      // nld_CS::update_param is a change_state with the new I.
+      const apply = current
+        ? () => { current.i = value; }
+        : () => { this.inputG[index] = 1 / Math.max(value, this.gmin); };
       const groups = this.inputGroups[index]!;
       if (!groups.length) apply();
       for (let g = 0; g < groups.length; g++) this.changeState(groups[g]!, at, g === 0 ? apply : () => {});

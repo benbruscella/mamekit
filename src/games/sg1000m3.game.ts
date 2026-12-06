@@ -75,9 +75,9 @@ export const sg1000m3 = {
         audio: {
           writes: 1201547,
           nonzeroWrites: 435096,
-          writeHash: 'a1513838',
-          pcmHash: 'c2d329ab',
-          rms: 0.11978,
+          writeHash: '56743d71',
+          pcmHash: '3e02b2ac',
+          rms: 0.119773,
         },
       }
     }

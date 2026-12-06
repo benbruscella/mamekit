@@ -23,6 +23,7 @@ interface RuntimeCpu {
   type?: string;
   ranges?: RuntimeRange[];
   io?: { ranges: RuntimeRange[] };
+  data?: { ranges: RuntimeRange[] };
 }
 
 export interface RuntimeConfigShape {
@@ -187,6 +188,7 @@ export function buildRuntimeReport(
   const allRanges = config.board.cpus.flatMap(cpu => [
     ...(cpu.ranges ?? []),
     ...(cpu.io?.ranges ?? []),
+    ...(cpu.data?.ranges ?? []),
   ]);
   const handlerNames = [...new Set(allRanges.flatMap(range =>
     [range.read, range.write].filter((name): name is string => !!name),

@@ -42,7 +42,11 @@ export type InstalledDelegate = (offset: number, ...rest: number[]) => unknown;
 export type InstalledEntry =
   | { kind: 'rom'; start: number; end: number; mirror: number; bytes: InstalledBytes; /** `install_ram`: written as well as read. */ writable?: boolean }
   | { kind: 'bank'; start: number; end: number; mirror: number; bank: InstalledBank; read: boolean; write: boolean }
-  | { kind: 'handler'; start: number; end: number; mirror: number; read?: InstalledDelegate; write?: InstalledDelegate }
+  | {
+    kind: 'handler'; start: number; end: number; mirror: number; read?: InstalledDelegate; write?: InstalledDelegate;
+    /** The unit mask after the delegate: an 8-bit handler wired to one lane of a wider bus. */
+    umask?: number;
+  }
   | { kind: 'tap'; start: number; end: number; name: string; read?: InstalledDelegate; write?: InstalledDelegate };
 
 /** MAME `memory_view`: a window whose contents switch between numbered entries. */
@@ -75,6 +79,18 @@ export interface InstalledView {
  * `(start, end, mask, mirror, select, delegate)` gives it second. Neo Geo's
  * input windows use the long form, mirrored over 0x01ff7e.
  */
+/**
+ * The unit mask MAME takes after a handler's delegate: System 16B's 315-5195
+ * mapper installs its 8-bit `read` over the 68000's whole space with
+ * `install_read_handler(0, 0xffffff, read8m_delegate(...), 0x00ff)`.
+ */
+function handlerUnitMask(rest: readonly unknown[]): number | undefined {
+  let last = -1;
+  rest.forEach((value, index) => { if (typeof value === 'function') last = index; });
+  const unit = last >= 0 ? rest[last + 1] : undefined;
+  return typeof unit === 'number' && unit !== 0 ? unit : undefined;
+}
+
 function handlerMirror(rest: readonly unknown[]): number {
   const delegate = rest.findIndex(value => typeof value === 'function');
   if (delegate >= 3) return Number(rest[1]) | 0;
@@ -146,6 +162,7 @@ export class RecordingAddressSpace {
       mirror: handlerMirror(rest),
       read: delegates[0],
       write: delegates[1],
+      ...(handlerUnitMask(rest) !== undefined ? { umask: handlerUnitMask(rest) } : {}),
     });
   }
 
@@ -205,6 +222,7 @@ export class RecordingAddressSpace {
       end,
       mirror: handlerMirror(rest),
       ...(side === 'read' ? { read: delegate } : { write: delegate }),
+      ...(handlerUnitMask(rest) !== undefined ? { umask: handlerUnitMask(rest) } : {}),
     });
   }
 

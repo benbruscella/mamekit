@@ -45,9 +45,9 @@ export const bankp = sourceTarget({
     audio: {
       writes: 1258313,
       nonzeroWrites: 524952,
-      writeHash: '862a5f90',
-      pcmHash: 'ccd67265',
-      rms: 0.123998,
+      writeHash: '50eed977',
+      pcmHash: '94e4bdf3',
+      rms: 0.123997,
     },
   },
 });

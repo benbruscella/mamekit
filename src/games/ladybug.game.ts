@@ -33,9 +33,9 @@ export const ladybug = sourceTarget({
     audio: {
       writes: 958171,
       nonzeroWrites: 236151,
-      writeHash: '69a6573e',
-      pcmHash: '3e12ef7d',
-      rms: 0.071111,
+      writeHash: '1ff4102b',
+      pcmHash: '6d59ce9e',
+      rms: 0.071107,
     },
   },
 });

@@ -732,6 +732,87 @@ registerGeneratedDevice({
 // `subtag("^cart:prg_rom")` from the card `nes_slot:nrom`.
 assert.equal(mameSubtag('nes_slot:nrom', '^cart:prg_rom'), 'nes_slot:cart:prg_rom');
 assert.equal(mameSubtag('nes_slot:nrom', 'eeprom'), 'nes_slot:nrom:eeprom');
+// The 315-5195 mapper's `u8 m_regs[0x20]` keeps only the low byte of a u16
+// stored into it; an array with starting values is still its element type.
+registerGeneratedDevice({
+  type: 'TYPED_VALUES_TEST', constants: {}, callbacks: [],
+  members: [{ name: 'm_regs', valueType: 'uint8_t[]', bits: 8, arrayLength: 2, values: [0, 0] }],
+  methods: [method('store', 'uint16_t value', 'm_regs[1] = value; return m_regs[1];')],
+  summary: { diagnostics: 0 },
+});
+assert.equal(createDevice('TYPED_VALUES_TEST').call('store', 0x838), 0x38,
+  'an initialised u8 array truncates as C++ stores it');
+
+// A devcb the device compiler synthesised for `m_cpu->set_input_line(LINE, s)`
+// names the finder and line it stands for.
+registerGeneratedDevice({
+  type: 'SIGNAL_LINE_TEST', constants: {},
+  callbacks: [{ signal: 'reset', member: 'm_reset', slots: 1, initial: 0,
+    inputLine: { finder: 'm_cpu', line: 'INPUT_LINE_RESET' } }],
+  members: [{ name: 'm_cpu', valueType: 'device_t*', initial: 0 }],
+  methods: [], summary: { diagnostics: 0 },
+} as GeneratedDeviceDefinition);
+const lineDevice = createDevice('SIGNAL_LINE_TEST');
+assert.equal(lineDevice.signalInputLine!('reset')?.line, 'INPUT_LINE_RESET');
+assert.equal(lineDevice.signalInputLine!('other'), undefined);
+
+// A timer held by a struct field comes from timer_alloc and calls back the
+// method it was allocated for (segaic16's `info->latch_timer`).
+registerGeneratedDevice({
+  type: 'ALLOCATED_TIMER_TEST', constants: {}, callbacks: [],
+  members: [
+    { name: 'm_info', valueType: 'info', fields: [{ name: 'timer', valueType: 'emu_timer*' }] },
+    { name: 'm_count', valueType: 'int', bits: 32, initial: 0 },
+  ],
+  timers: [{ member: 'm_other', callback: 'other' }, { member: '$timer:latch', callback: 'latch', allocated: true }],
+  methods: [
+    method('device_start', '', 'm_info.timer = timer_alloc(FUNC(test_device::latch), this); m_info.timer->adjust(0.01, 4);'),
+    method('latch', 'int param', 'm_count += param;'),
+    method('other', 'int param', 'm_count += 100;'),
+    method('count', '', 'return m_count;'),
+  ],
+  start: 'device_start',
+  summary: { diagnostics: 0 },
+} as GeneratedDeviceDefinition);
+const allocatedTimerDevice = createDevice('ALLOCATED_TIMER_TEST');
+allocatedTimerDevice.tick?.(0.02);
+assert.equal(allocatedTimerDevice.call('count'), 4, 'the struct-field timer fires its callback');
+
+// A delegate defaults to the method its constructor names, and a
+// `screen_device &` parameter is the screen the board hosts.
+registerGeneratedDevice({
+  type: 'DELEGATE_DEFAULT_TEST', constants: {}, callbacks: [],
+  members: [
+    { name: 'm_cb', valueType: 'test_delegate' },
+    { name: 'm_seen', valueType: 'int', bits: 32, initial: 0 },
+  ],
+  delegateDefaults: { m_cb: 'fill' },
+  methods: [
+    method('fill', 'int value', 'm_seen = value;'),
+    method('run', '', 'm_cb(5); return m_seen;'),
+    method('arm', 'screen_device &screen', 'return screen.time_until_pos(261);'),
+  ],
+  summary: { diagnostics: 0 },
+} as GeneratedDeviceDefinition);
+const delegateDevice = createDevice('DELEGATE_DEFAULT_TEST', {
+  calls: { screen: () => ({ time_until_pos: (line: number) => line * 2 }) },
+} as never);
+assert.equal(delegateDevice.call('run'), 5, 'an unconfigured delegate calls its constructor default');
+assert.equal(delegateDevice.call('arm', 0), 522, 'a screen_device parameter is the hosted screen');
+
+// total_cycles as MAME books it: a suspended processor's eaten slice counts
+// (the 68000's vpa_sync reads its E-clock phase there), and RESET's release
+// starts the count again from zero (interface_pre_reset).
+{
+  const counted = createDevice('ALLOCATED_TIMER_TEST') as unknown as {
+    totalCyclesNow(): number; eatCycles(cycles: number): void; restartTotalCycles(): void;
+  };
+  counted.eatCycles(19159);
+  assert.equal(counted.totalCyclesNow(), 19159, 'eaten cycles are total cycles');
+  counted.restartTotalCycles();
+  assert.equal(counted.totalCyclesNow(), 0, 'released from RESET, total_cycles starts from zero');
+}
+
 assert.equal(mameSubtag('nes_slot:nrom', ':maincpu'), 'maincpu');
 assert.equal(mameSubtag('a:b:c', '^^x'), 'a:x');
 

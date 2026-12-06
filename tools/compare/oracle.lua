@@ -148,7 +148,13 @@ end
 local function cpu_space(tag, name)
   local device = machine.devices[":" .. tag]
   if not device then return nil end
-  return device.spaces[name or "program"]
+  local space = device.spaces[name or "program"]
+  if space or name ~= "data" then return space end
+  -- AS_DATA under its device's own name: the MCS-51 calls it "xdata".
+  for _, candidate in pairs(device.spaces) do
+    if candidate.index == 1 then return candidate end
+  end
+  return device.spaces["xdata"]
 end
 
 -- The plan's addresses are bytes, as ours counts them. A bit-addressed space

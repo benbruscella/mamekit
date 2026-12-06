@@ -883,9 +883,14 @@ export function createStreamMixer(
     // sample, not at the next 50 Hz update. That sample, and the write's time.
     cut: undefined as number | undefined,
     cutTime: 0,
+    // When each feeder's next tick was queued (feeder.queued): the netlist's
+    // queue runs the last queued first among ticks due at the same time.
+    queued: 0,
     feeders: [...netlistFeeders].map(tag => ({
       tag,
       routes: netlist.feeds.filter(feed => feed.tag === tag),
+      // At reset the inputs' first ticks are queued in their channels' order.
+      queued: Math.min(...netlist.feeds.filter(feed => feed.tag === tag).map(feed => feed.input)) - netlist.feeds.length,
       native: 0,
       lanes: [] as Float64Array[],
       start: 0,
@@ -909,9 +914,22 @@ export function createStreamMixer(
       const chunkEnd = Math.min(nativeEnd, netlistNode.native + MAX_SAMPLES_PER_UPDATE);
       const nativeDue = chunkEnd - netlistNode.native;
       const end = chunkEnd / netlistRate;
+      // The block the chunk ends in: its inputs are handed over through the
+      // sample its update falls in (`handed` in tick), so they are rendered
+      // through that sample, inclusive.
+      let chunkBlock = netlistNode.blocks;
+      while (Math.floor((chunkBlock + 1) * netlistRate / STREAMS_UPDATE_FREQUENCY) < chunkEnd - 1) chunkBlock++;
+      // A write's cut is in the block in progress, which the counter reaches
+      // only as the loop passes the last block's end: a cut just past one had
+      // the next block's whole inputs rendered, 2,788 of Scramble's AY samples
+      // ahead of the sound CPU.
+      const chunkCut = netlistNode.cut !== undefined && chunkEnd - 1 <= netlistNode.cut;
       for (const feeder of netlistNode.feeders) {
         const rate = context.deviceStreamRate?.(feeder.tag) || STREAM_AUDIO_RATE;
-        const last = Math.floor(end * rate);
+        const handedThrough = chunkCut
+          ? Math.floor(netlistNode.cutTime * rate)
+          : Math.floor((chunkBlock + 1) * rate / STREAMS_UPDATE_FREQUENCY);
+        const last = Math.max(Math.floor(end * rate), handedThrough + 1);
         const due = Math.max(0, last - feeder.native);
         // What a write already rendered comes first; the rest is rendered now.
         const ahead = Math.min(due, feeder.lead[0]?.length ?? 0);
@@ -958,8 +976,15 @@ export function createStreamMixer(
       const tick = (until: number, inclusive: boolean): void => {
         for (;;) {
           let earliest: typeof netlistNode.feeders[number] | undefined;
+          // Among ticks due at the same time, the netlist's queue
+          // (timed_queue_linear::push) runs the one queued last: a new entry
+          // moves only past entries due earlier. Altered Beast's UPD7759 and
+          // YM2151 inputs tick together every 200 us, and which went first
+          // decided whether the speech current's change_state solve saw the
+          // YM's rails before or after their new samples.
           for (const feeder of netlistNode.feeders) {
-            if ((inclusive ? feeder.fire <= until : feeder.fire < until) && (!earliest || feeder.fire < earliest.fire)) earliest = feeder;
+            if ((inclusive ? feeder.fire <= until : feeder.fire < until) &&
+              (!earliest || feeder.fire < earliest.fire || (feeder.fire === earliest.fire && feeder.queued > earliest.queued))) earliest = feeder;
           }
           if (!earliest) return;
           const rate = context.deviceStreamRate?.(earliest.tag) || STREAM_AUDIO_RATE;
@@ -985,6 +1010,7 @@ export function createStreamMixer(
           }
           earliest.pos++;
           earliest.fire += Math.floor(NETLIST_TICKS / rate);
+          earliest.queued = ++netlistNode.queued;
         }
       };
       const made = new Float64Array(nativeDue);
@@ -1046,7 +1072,18 @@ export function createStreamMixer(
           if (feeder.observed) context.soundWrite(0, feeder.level, context.fraction(), `${feeder.tag}.stream`);
         }
       }
-      for (const feeder of netlistNode.feeders) feeder.next = Math.min(feeder.native, Math.max(feeder.start, feeder.from + feeder.pos));
+      // A block's last ticks run past what it was handed (they set nothing),
+      // but the next block starts again from just after its own start: what
+      // they passed over is that block's first input (kungfum's AY, one
+      // period late at 20.18 s), so it stays.
+      for (const feeder of netlistNode.feeders) {
+        const rate = context.deviceStreamRate?.(feeder.tag) || STREAM_AUDIO_RATE;
+        const periodic = Math.floor((netlistNode.blocks + 1) * netlistRate / STREAMS_UPDATE_FREQUENCY);
+        const nextFrom = (netlistNode.cut !== undefined && netlistNode.cut < periodic
+          ? Math.floor(netlistNode.cutTime * rate)
+          : Math.floor((netlistNode.blocks + 1) * rate / STREAMS_UPDATE_FREQUENCY)) + 1;
+        feeder.next = Math.min(feeder.native, Math.max(feeder.start, Math.min(feeder.from + feeder.pos, nextFrom)));
+      }
       // The netlist's own output, a stream like any other to a run that watches them.
       if (context.streamSamples && netlist.tag && nativeDue > 0) context.streamSamples(netlist.tag, netlistRate, [made], nativeDue);
       // Its route to the speaker scales it in the mix, after the stream.
@@ -1077,11 +1114,30 @@ export function createStreamMixer(
   /** The netlist on to speaker sample `target`: rendered at its own rate, then to the speaker's. */
   const renderNetlist = (target: number): void => {
     if (!netlistNode || !netlist) return;
+    // MAME updates the netlist's stream at its 50 Hz update and at a driver
+    // write into it, never between: a block is run whole, its inputs rendered
+    // through its end. Run to wherever the mix stood, a block ended there, and
+    // each input tick past the inputs rendered so far set nothing: Altered
+    // Beast's YM2151 (62.5 kHz) lost a sample at every chunk end, 16,000 a
+    // second, and its mixer netlist drifted 25 dB below MAME's signal. So the
+    // netlist runs through the blocks done by `target` (or a write's cut, run
+    // by netlistWrite), and the mix waits for it, as MAME's speaker does.
+    // Block k ends with sample floor((k + 1) * rate / 50); before the first
+    // ends there is nothing to run. Let through, sample 0 alone ran block 0's
+    // inputs to its end at power-on, and Scramble's AYs played 1,333 samples
+    // made before the sound CPU's first writes, a tone off from MAME's ever after.
+    const blocksDone = Math.floor(target * STREAMS_UPDATE_FREQUENCY / STREAM_AUDIO_RATE);
+    const nativeDone = Math.max(netlistNode.native,
+      blocksDone > 0 ? Math.floor(blocksDone * netlistRate / STREAMS_UPDATE_FREQUENCY) + 1 : 0);
     while (netlistNode.rendered < target) {
-      const count = Math.min(MAX_SAMPLES_PER_UPDATE, target - netlistNode.rendered);
-      // Its own samples due by the end of these speaker samples.
-      const nativeEnd = Math.floor((netlistNode.rendered + count) * netlistRate / STREAM_AUDIO_RATE);
+      // Its own samples due by the end of these speaker samples, as far as
+      // the blocks done reach.
+      const nativeEnd = Math.min(nativeDone,
+        Math.floor((netlistNode.rendered + Math.min(MAX_SAMPLES_PER_UPDATE, target - netlistNode.rendered)) * netlistRate / STREAM_AUDIO_RATE));
       renderNetlistNative(nativeEnd);
+      const count = Math.min(MAX_SAMPLES_PER_UPDATE, target - netlistNode.rendered,
+        Math.floor(netlistNode.native * STREAM_AUDIO_RATE / netlistRate) - netlistNode.rendered);
+      if (count <= 0) return;
       const written = netlistNode.native;
       if (netlistRate === STREAM_AUDIO_RATE) {
         const from = netlistNode.rendered - netlistNode.base;
@@ -1232,10 +1288,15 @@ export function createStreamMixer(
     return seconds === undefined ? target : Math.min(target, Math.floor(seconds * STREAM_AUDIO_RATE));
   }, Math.min(now(), Math.floor((context.settledTime?.() ?? Infinity) * STREAM_AUDIO_RATE)));
   const mix = () => {
-    const target = reached();
+    let target = reached();
     if (target <= state.emitted) return;
+    // The netlist first: the mix goes only as far as its blocks are done.
+    if (netlistNode) {
+      renderNetlist(target);
+      target = Math.min(target, netlistNode.rendered);
+      if (target <= state.emitted) return;
+    }
     for (const stream of streams) render(stream, target);
-    if (netlistNode) renderNetlist(target);
     const frac = context.fraction();
     const muted = context.systemMuted?.() ?? false;
     for (const stream of observed) {

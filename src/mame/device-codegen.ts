@@ -2423,6 +2423,14 @@ function expressionValueType(
       (expression.callee.property === 'begin' || expression.callee.property === 'end')) {
     return 'iterator*';
   }
+  // A memory region's base() is its first byte: the 315-5195 mapper installs
+  // `m_cpuregion->base() + rgnoffset` as ROM. Added as numbers, the region's
+  // bytes concatenated into a string and the 68000 read open bus.
+  if (expression.kind === 'call' && expression.callee.kind === 'member' && !expression.args.length &&
+      expression.callee.property === 'base' &&
+      /^(?:required|optional)_memory_region$/.test(expressionValueType(expression.callee.object, context)?.trim() ?? '')) {
+    return 'u8*';
+  }
   if (expression.kind === 'binary' && ['+', '-'].includes(expression.operator)) {
     const left = expressionValueType(expression.left, context);
     const right = expressionValueType(expression.right, context);
@@ -2801,12 +2809,16 @@ function emitCall(
     if (expression.callee.property === 'isnull') {
       // The board's binding for the devcb first, then the value's own answer
       // (a delegate slot: Midway's SSIO asks `m_custom_input[offset].isnull()`),
-      // as the interpreter resolves it; only then the counted fallback.
+      // as the interpreter resolves it; only then the counted fallback. A
+      // delegate nothing assigned is null and answers 1, as the interpreter's
+      // does: System 16B's `m_i8751_vblank_hook.isnull()` with no simulated
+      // MCU hook.
       const name = `${expressionName(expression.callee.object)}.isnull`;
       const link = callLink(context, name);
       const object = emitExpression(expression.callee.object, context);
       return `(${link} ? ${link}() : ` +
         `typeof (${object})?.isnull === 'function' ? (${object}).isnull() : ` +
+        `(${object}) == null || (${object}) === 0 ? 1 : ` +
         `(${fallbackLink(context, name)}?.() ?? 0))`;
     }
     const chain = videoFrameworkChainName(expression, context);

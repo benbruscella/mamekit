@@ -44,11 +44,11 @@ export const _1942 = sourceTarget({
       1200: { video: 'b1fd4e87', state: '84deeca8' },
     },
     audio: {
-      writes: 965836,
-      nonzeroWrites: 965834,
-      writeHash: '6c6b64c4',
-      pcmHash: 'ad1185a2',
-      rms: 0.053617,
+      writes: 965760,
+      nonzeroWrites: 965758,
+      writeHash: 'f4e6c10e',
+      pcmHash: '6dcd44ce',
+      rms: 0.053613,
     },
   },
 });

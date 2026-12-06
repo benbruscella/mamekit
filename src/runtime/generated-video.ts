@@ -882,6 +882,7 @@ export function generatedBusWrittenShares(machine: BoardIr): ReadonlySet<string>
     ...(cpu.ranges ?? []),
     ...(cpu.opcode?.ranges ?? []),
     ...(cpu.io?.ranges ?? []),
+    ...(cpu.data?.ranges ?? []),
   ]);
   for (const range of ranges) {
     if (range.share && range.kind === 'ram' && !range.readOnly) written.add(range.share);

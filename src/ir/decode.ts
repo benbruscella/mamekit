@@ -421,6 +421,12 @@ function decodeExecution(reader: Reader, value: unknown): void {
       decodeRanges(reader, io.ranges, `${path}.io.ranges`, source);
       if (io.space !== undefined) decodeAddressSpace(reader, io.space, `${path}.io.space`, source);
     }
+    if (cpu.data !== undefined) {
+      const data = reader.object(cpu.data, `${path}.data`, source);
+      decodeRanges(reader, data.ranges, `${path}.data.ranges`, source);
+      reader.optionalNumber(data.globalMask, `${path}.data.globalMask`, source);
+      if (data.space !== undefined) decodeAddressSpace(reader, data.space, `${path}.data.space`, source);
+    }
   }
 
   if (execution.bankDevices !== undefined) {

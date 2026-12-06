@@ -57,11 +57,11 @@ export const kungfum = sourceTarget({
       1800: { video: '527fff6d', state: 'a89dc8c7' },
     },
     audio: {
-      writes: 1533599,
-      nonzeroWrites: 1533599,
-      writeHash: '4aa1bb16',
-      pcmHash: 'd41a1fb8',
-      rms: 0.040374,
+      writes: 1533121,
+      nonzeroWrites: 1533121,
+      writeHash: '9704ff11',
+      pcmHash: 'dc07cbda',
+      rms: 0.040358,
     },
   },
 });

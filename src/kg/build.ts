@@ -1506,7 +1506,7 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
         : [];
       const constructed = deviceClass
         ? constructorConfigCalls(dev.config[0] ?? '', deviceClass, [combined, ...externalSources, ...classSources], consts)
-        : { calls: [], tags: [], clockConsumed: false };
+        : { calls: [], tags: [], finders: [], clockConsumed: false };
       configCalls.push(...constructed.calls);
       // A finder tag the constructor forwards to a memory share: the Williams
       // blitter's `set_vram_tag(std::forward<U>(vram_tag))` is `m_vram`, a
@@ -1516,6 +1516,19 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
           .map(([member, argument]) => `${member}=${/^"/.test(argument) ? argument.slice(1, -1) : (memberTags[argument] ?? argument).replace(/^m_/, '')}`)
         : [];
       if (shares.length) props.constructorShares = shares;
+      // A memory region the constructor points at one of its arguments: the
+      // 315-5195 mapper's `m_cpuregion`, the region of the processor it is
+      // handed (`SEGA_315_5195_MEM_MAPPER(config, m_mapper, clock, m_maincpu)`).
+      // Read in the device class's own header, where the overload is declared.
+      if (deviceClass) {
+        const ownSources = deviceClassSources(mameSrc, (hardwareIndex ??= indexMameHardware(mameSrc)).get(dev.type)?.sourceFile);
+        const regions = constructorConfigCalls(dev.config[0] ?? '', deviceClass, [...ownSources, combined, ...externalSources], consts).finders
+          .filter(({ member }) => ownSources.some(source =>
+            new RegExp(`\\b(?:required|optional)_memory_region\\s+${member}\\b`).test(source)))
+          .map(({ member, argument }) =>
+            `${member}=${/^"/.test(argument) ? argument.slice(1, -1) : (memberTags[argument] ?? argument).replace(/^m_/, '')}`);
+        if (regions.length) props.constructorRegions = regions;
+      }
 
       // A table the constructor hands a setter: `DISCRETE(config, m_discrete,
       // qix_discrete)` is `set_intf(qix_discrete)`, a file-scope aggregate
@@ -2664,6 +2677,22 @@ export function driverCreatedShares(ast: MameAstIndex, className: string): strin
  * finder, an ioport, a shared pointer -- is not a width and must keep whatever
  * the board put there.
  */
+/**
+ * Every class's integral `static constexpr` values, by qualified name:
+ * segaic16.h's `static constexpr unsigned TILEMAP_16B = 2;` is
+ * `segaic16_video_device::TILEMAP_16B`.
+ */
+export function classStaticConstants(classes: readonly (readonly [string, string])[]): Record<string, number> {
+  const constants: Record<string, number> = {};
+  for (const [name, body] of classes) {
+    for (const found of body.matchAll(/\bstatic\s+constexpr\s+[\w:]+(?:\s+[\w:]+)*\s+(\w+)\s*=\s*([^;{}]+);/g)) {
+      const value = evalExpr(found[2]!.replace(/'/g, ''), constants);
+      if (value !== null && Number.isFinite(value)) constants[`${name}::${found[1]!}`] = value;
+    }
+  }
+  return constants;
+}
+
 function driverStateMembers(
   ast: MameAstIndex,
   className: string,
@@ -2690,13 +2719,27 @@ function driverStateMembers(
         [...entry.body.matchAll(/\b(\w+)\s*=\s*INPUT_LINE_\w+/g)].map(match => match[1]!)),
     ]),
   );
+  // Enumerations the driver's classes declare: a member of one is an int.
+  // System 16B keeps its ROM board as `segas16b_rom_board m_romboard`, set by
+  // the game's init and read by every mapper region. An `enum class` with an
+  // underlying type is that type's width.
+  const enumBits = new Map<string, 1 | 8 | 16 | 32>();
+  for (const name of sourceClassHierarchy(ast, className)) {
+    for (const found of classes.get(name)?.body.matchAll(/\benum\s+(?:class\s+|struct\s+)?(\w+)\s*(?::\s*([\w:]+)\s*)?\{/g) ?? []) {
+      enumBits.set(found[1]!, (found[2] ? integerBits(found[2]) : undefined) ?? 32);
+    }
+  }
+  // A class's `static constexpr` values, by qualified name: System 16B's
+  // constructor starts `m_tilemap_type(segaic16_video_device::TILEMAP_16B)`.
+  // Unresolved it was 0, the Hang-On tilemap, which latches no page selects.
+  const classConstants = classStaticConstants([...classes].map(([name, declaration]) => [name, declaration.body]));
   // Base-first, so a derived class's redeclaration is the one that stands.
   for (const name of sourceClassHierarchy(ast, className).reverse()) {
     const declaration = classes.get(name);
     if (!declaration) continue;
     const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const initial = constructorInitialValues(name, declaration.body.replace(
-      new RegExp(`\\b${escapedName}\\s*\\(`, 'g'), `${name}::${name}(`));
+      new RegExp(`\\b${escapedName}\\s*\\(`, 'g'), `${name}::${name}(`), classConstants);
     for (const member of memberDeclarations(declaration)) {
       // A `const` member is a compile-time constant resolved by name, not
       // board state, and giving it a zeroed slot would shadow that.
@@ -2728,7 +2771,8 @@ function driverStateMembers(
       // `std::vector<uint16_t> m_paletteram;`: storage the driver sizes itself
       // (Neo Geo's video_start resizes it to both palette banks).
       const element = /^std::vector\s*<\s*([\w:]+)\s*>$/.exec(member.valueType.trim())?.[1];
-      const bits = integerBits(element ?? member.valueType);
+      const bits = integerBits(element ?? member.valueType) ??
+        enumBits.get((element ?? member.valueType).trim().split('::').at(-1)!);
       if (!bits) continue;
       const entry = {
         name: member.name,
@@ -3424,8 +3468,14 @@ export function constructorConfigCalls(
   className: string,
   sources: readonly string[],
   constants: Record<string, number>,
-): { calls: string[]; tags: { setter: string; argument: string }[]; clockConsumed: boolean } {
-  const none = { calls: [], tags: [], clockConsumed: false };
+): {
+  calls: string[];
+  tags: { setter: string; argument: string }[];
+  /** A finder the constructor points at one of its arguments itself: `m_cpuregion.set_tag(std::forward<T>(cpu_tag))`. */
+  finders: { member: string; argument: string }[];
+  clockConsumed: boolean;
+} {
+  const none = { calls: [], tags: [], finders: [], clockConsumed: false };
   // `TYPE(config, ...)`, or the same wrapped to keep a reference:
   // `snapshot_image_device &snapshot(SNAPSHOT(config, "snapshot", "sna,z80"))`.
   const added = /^\s*\w+\s*\(/.exec(addStatement) ?? /\b[A-Z_][A-Z0-9_]*\s*\(\s*config\b/.exec(addStatement);
@@ -3491,7 +3541,17 @@ export function constructorConfigCalls(
         .map(match => match ? { setter: match[1]!, parameters: splitMameArgs(match[2]!).map(argument => argument.trim()) } : undefined)
         .filter((setter): setter is { setter: string; parameters: string[] } =>
           Boolean(setter && setter.parameters.every(parameter => names.includes(parameter))));
-      if (!setters.length && !fixed.length && !several.length) continue;
+      // A finder the constructor re-points itself: the 315-5195 mapper's
+      // `(…, clock, T &&cpu_tag)` does `m_cpu.set_tag(std::forward<T>(cpu_tag));
+      // m_cpuregion.set_tag(std::forward<T>(cpu_tag));`, so the region it maps
+      // ROM from is the processor's own.
+      const finders = statements
+        .map(statement => /^(m_\w+)\s*\.\s*set_tag\s*\(\s*std::forward\s*<\s*\w+\s*>\s*\(\s*(\w+)\s*\)\s*\)$/.exec(statement))
+        .flatMap(match => {
+          const argument = match ? extra[names.indexOf(match[2]!)] : undefined;
+          return match && argument !== undefined ? [{ member: match[1]!, argument: argument.trim() }] : [];
+        });
+      if (!setters.length && !fixed.length && !several.length && !finders.length) continue;
       const tags: { setter: string; argument: string }[] = [];
       const calls = [
         ...fixed.map(setter => `${setter[1]}(${evalExpr(setter[2]!, constants)})`),
@@ -3521,6 +3581,7 @@ export function constructorConfigCalls(
       return {
         calls,
         tags,
+        finders,
         clockConsumed: setters.some(setter => names.indexOf(setter[2] ?? setter[3]) === 0) ||
           several.some(({ parameters }) => parameters.includes(names[0]!)),
       };
@@ -4960,7 +5021,9 @@ function expandSubmap(
  * driver member assigned a value (`m_pedal_count = 0;`) and a device method
  * called with values (`m_tms5220->rsq_w(1);`). Only statements outside any
  * loop or condition count; a delegate setter (`FUNC(...)`) is configuration,
- * lowered with the callbacks.
+ * lowered with the callbacks. Comments go first: System 16B's init_generic
+ * sets `m_romboard`, which lays out the 315-5195 mapper's ROM regions, on the
+ * line after one.
  */
 export function initMachineStatements(body: string, consts: Record<string, number>): string[] {
   const statements: string[] = [];
@@ -4983,7 +5046,7 @@ export function initMachineStatements(body: string, consts: Record<string, numbe
     }
     return out;
   };
-  for (const raw of flat(body).split(';')) {
+  for (const raw of flat(stripComments(body)).split(';')) {
     const statement = raw.trim();
     // A control statement without braces governs the next statement only.
     if (!statement || /^(?:if|for|while|switch|else|do|return)\b/.test(statement)) continue;

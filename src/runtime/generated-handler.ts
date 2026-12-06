@@ -125,13 +125,14 @@ export function generatedHandlerRegistry(
     ...(cpu.ranges ?? []),
     ...(cpu.opcode?.ranges ?? []),
     ...(cpu.io?.ranges ?? []),
+    ...(cpu.data?.ranges ?? []),
   ]);
   // The CPU whose map names a handler is the one whose address_space MAME
   // hands it, so resolve that before the handler is built rather than falling
   // back to the first CPU on a two-CPU board.
   const cpuTagFor = (key: string): string | undefined =>
     machine.execution.cpus.find(cpu =>
-      [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? []), ...(cpu.opcode?.ranges ?? [])]
+      [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? []), ...(cpu.data?.ranges ?? []), ...(cpu.opcode?.ranges ?? [])]
         .some(range => range.read === key || range.write === key))?.tag;
   for (const ranges of [
     ...(machine.maps ?? []).map(map => map.ranges),

@@ -969,4 +969,29 @@ check('DBL_MAX is the largest double', () => {
   assert.equal(executeGeneratedHandler(compileMameHandler('return DBL_MAX;'), {}), Number.MAX_VALUE);
 });
 
+// System 16B's `memory_mapper(sega_315_5195_mapper_device &mapper, int index)`
+// receives the mapper's `*this` as an l-value, and `mapper.map_as_rom(...)`
+// must reach the mapper itself rather than a property of the wrapper.
+check('a member reached through an l-value parameter belongs to its referent', () => {
+  const calls: number[] = [];
+  const device = { map_as_rom: (start: number) => { calls.push(start); return 0; } };
+  const mapper = { generatedLValue: true as const, get: () => device, set: () => {} };
+  const result = executeGeneratedProgram(compileMameHandler(normalizeMameExecutionSource(
+    'mapper.map_as_rom(0x40000); return 1;')), { members: { mapper } } as never);
+  assert.equal(result.value, 1);
+  assert.deepEqual(calls, [0x40000]);
+});
+
+// A function pointer field holding a function tests true, as in C++ and as
+// emitted code reads it: segaic16's `if (info->reset) (*info->reset)(screen, info);`.
+check('a function pointer holding a function is non-null', () => {
+  const calls: unknown[][] = [];
+  const entry = { reset: (...args: unknown[]) => { calls.push(args); return 0; } };
+  const result = executeGeneratedProgram(compileMameHandler(normalizeMameExecutionSource(
+    'struct tilemap_info *info = &m_bg_tilemap[0]; if (info->reset) (*info->reset)(7, 9); return 1;')),
+  { members: { m_bg_tilemap: [entry] } } as never);
+  assert.equal(result.value, 1);
+  assert.deepEqual(calls, [[7, 9]]);
+});
+
 console.log(`execute.spec: ${passed} passed, 0 failed`);

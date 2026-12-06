@@ -32,11 +32,11 @@ export const frogger = sourceTarget({
       900: { video: 'fda47fad', state: '3c3944ed' },
     },
     audio: {
-      writes: 712799,
-      nonzeroWrites: 712799,
-      writeHash: 'c9e8918f',
-      pcmHash: '15910e65',
-      rms: 0.067509,
+      writes: 712321,
+      nonzeroWrites: 712321,
+      writeHash: 'ea043132',
+      pcmHash: 'f8193c7e',
+      rms: 0.067499,
     },
   },
 });

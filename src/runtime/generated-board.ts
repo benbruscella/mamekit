@@ -473,6 +473,7 @@ const CYCLE_ROUNDING = 1e-6;
 /** device_execute_interface's suspend reasons (emu/diexec.h). */
 const SUSPEND_REASON_HALT = DEFAULT_CONSTANTS.SUSPEND_REASON_HALT!;
 const SUSPEND_REASON_RESET = DEFAULT_CONSTANTS.SUSPEND_REASON_RESET!;
+const SUSPEND_REASON_TRIGGER = DEFAULT_CONSTANTS.SUSPEND_REASON_TRIGGER!;
 const SUSPEND_ANY_REASON = DEFAULT_CONSTANTS.SUSPEND_ANY_REASON!;
 
 export function applyGeneratedCpuInputLine(
@@ -481,11 +482,17 @@ export function applyGeneratedCpuInputLine(
   state: number,
   setHeld: (held: boolean) => void,
   dataBus: number | (() => number) = 0xff,
+  inReset = false,
 ): void {
+  // As MAME's device_input applies RESET: asserting it only suspends the
+  // processor, and clearing it on one that was held resets the device. Held,
+  // the core keeps the state it stopped in, and a read of it in the meantime
+  // (its PC, which the 315-5195 mapper's open bus answers with) finds that;
+  // reset at the assert instead, Altered Beast's held 68000 read as PC 0.
   if (line === INPUT_LINE_RESET) {
     const active = state !== 0;
+    if (!active && inReset) cpu.reset();
     setHeld(active);
-    if (active) cpu.reset();
     return;
   }
   // NMI is a level, and the core takes one NMI on each rising edge. Pulsed
@@ -507,7 +514,11 @@ export function applyGeneratedCpuInputLine(
   } else {
     // CPUs such as the 6809 expose FIRQ as a distinct numbered input. Do not
     // collapse every non-special line onto IRQ0.
-    cpu.setInputLine(line, state === 2 ? 1 : state);
+    // A core compiled as its MAME class keeps HOLD_LINE: its device_input
+    // clears the line when the interrupt is taken (deviceInputLine). Made an
+    // assert, the 315-5195 mapper's IRQ4 to System 16B's 68000 stayed up
+    // after it was taken and was taken again at once.
+    cpu.setInputLine(line, state === 2 && !(cpu instanceof DeviceCpu) ? 1 : state);
   }
 }
 
@@ -570,6 +581,12 @@ class IrBoard implements Board {
   private readonly machine: BoardIr;
   private readonly cpus = new Map<string, Cpu>();
   private readonly cpuBuses = new Map<string, Bus>();
+  /**
+   * Each processor's program space as a device holding the processor reaches
+   * it (`m_cpu->space(AS_PROGRAM)`): the same object the driver's
+   * `m_maincpu->space(AS_PROGRAM)` answers, installers and all.
+   */
+  private readonly programSpaces = new Map<string, object>();
   private readonly cpuCycles = new Map<string, number>();
   private readonly cpuStalls = new Map<string, number>();
   /**
@@ -919,7 +936,7 @@ class IrBoard implements Board {
       execution: {
         ...machine.execution,
         screen: { ...machine.execution.screen },
-        cpus: machine.execution.cpus.map(cpu => ({ ...cpu, ...(cpu.io ? { io: { ...cpu.io } } : {}) })),
+        cpus: machine.execution.cpus.map(cpu => ({ ...cpu, ...(cpu.io ? { io: { ...cpu.io } } : {}), ...(cpu.data ? { data: { ...cpu.data } } : {}) })),
         ...(machine.execution.participants
           ? { participants: machine.execution.participants.map(participant => ({ ...participant })) }
           : {}),
@@ -975,7 +992,7 @@ class IrBoard implements Board {
     for (const cpu of machine.execution.cpus) {
       // The opcodes map's too: Sega's encrypted Z80s decrypt into a share only
       // their decrypted_opcodes map declares (`rom().share("decrypted_opcodes")`).
-      for (const range of [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? []), ...(cpu.opcode?.ranges ?? [])]) {
+      for (const range of [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? []), ...(cpu.data?.ranges ?? []), ...(cpu.opcode?.ranges ?? [])]) {
         if (!range.share) continue;
         this.shares[range.share] ??= new Uint8Array(range.end - range.start + 1);
       }
@@ -1203,7 +1220,7 @@ class IrBoard implements Board {
               if (!bytes) return 0;
               const words = machine.execution.cpus.some(cpu =>
                 cpu.space?.dataWidth === 16 &&
-                [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? [])].some(range => range.share === String(generatedCallValue(tag))));
+                [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? []), ...(cpu.data?.ranges ?? [])].some(range => range.share === String(generatedCallValue(tag))));
               const view = words ? new Uint16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength >>> 1) : bytes;
               return { ptr: () => view, bytes: () => bytes.length };
             },
@@ -1229,6 +1246,12 @@ class IrBoard implements Board {
           ...Object.fromEntries(Object.entries(specification.memoryShares ?? {})
             .flatMap(([member, share]) => this.shares[share]
               ? [[member, this.shares[share]]]
+              : [])),
+          // A memory region its constructor named: the 315-5195 mapper's
+          // `m_cpuregion`, the 68000's program ROM it maps windows of.
+          ...Object.fromEntries(Object.entries(specification.memoryRegions ?? {})
+            .flatMap(([member, region]) => regions[region]
+              ? [[member, memoryRegionObject(regions[region])]]
               : [])),
         };
         // A device whose children the board holds starts once they exist:
@@ -1387,20 +1410,37 @@ class IrBoard implements Board {
                 return Reflect.get(target, property);
               }
               const method = String(property);
+              // device_finder::target(): the processor the finder holds, this
+              // finder. Its classes answer DYNAMIC_CAST: the 315-5195 mapper
+              // asks `dynamic_cast<fd1089_base_device *>(m_cpu.target())`, and
+              // a plain 68000 is not one.
+              if (method === 'target') return () => receiver ?? target;
+              if (method === '$hierarchy') return this.devices.get(tag)?.classHierarchy?.();
               // MAME `device_memory_interface::space(AS_PROGRAM)`. A device
               // that reaches its host processor's bus takes this by
               // reference and keeps it: the Game Boy PPU copies OAM through
               // `m_program_space->read_byte(...)`, and with the call
               // unresolved every DMA wrote zeroes -- no game had any sprites.
               if (method === 'space') {
-                return () => ({
+                const fallback: Record<string, unknown> = {
                   read_byte: (address: number) =>
                     this.cpuBuses.get(cpuSpec.tag)?.read(address) ?? 0xff,
                   write_byte: (address: number, value: number) => {
                     this.cpuBuses.get(cpuSpec.tag)?.write(address, value);
                     return 0;
                   },
+                };
+                // Devices start before the board builds the processor's space,
+                // and keep what they were handed (the 315-5195 mapper's
+                // `m_space = &m_cpu->space(AS_PROGRAM)`), so the space is
+                // looked up as each call is made.
+                const space = new Proxy(fallback, {
+                  get: (_object, name) => {
+                    const built = this.programSpaces.get(cpuSpec.tag) as Record<string | symbol, unknown> | undefined;
+                    return built ? built[name] : fallback[name as string];
+                  },
                 });
+                return () => space;
               }
               if (method === 'cycles_to_attotime') {
                 return (cycles: number) => cycles * this.secondsPerCycleOf(cpuSpec);
@@ -1500,7 +1540,8 @@ class IrBoard implements Board {
               // device_execute_interface's surface; the board answers it, as
               // MAME's CPU does to whoever holds it. The Namco 06xx asks its
               // CPU `suspended(SUSPEND_REASON_HALT | ...)` before an NMI.
-              if (cpu instanceof DeviceCpu && !this.devices.get(tag)?.methodNames().includes(method)) {
+              const held = this.devices.get(tag);
+              if (cpu instanceof DeviceCpu && !(held?.hasMethod ? held.hasMethod(method) : held?.methodNames().includes(method))) {
                 const surface = this.deviceReferents.get(cpuSpec.tag) as Record<string, unknown> | undefined;
                 if (typeof surface?.[method] === 'function') return surface[method] as (...args: number[]) => unknown;
               }
@@ -1583,7 +1624,7 @@ class IrBoard implements Board {
           ...(specification.romMap?.length ? { romRead: this.deviceRomRead(specification.tag, specification.romMap, regions) } : {}),
           // A CPU compiled as a device: the spaces its owner maps -- program,
           // and IO and decrypted opcodes where the driver gives those maps.
-          ...((cpu => cpu ? { configuredSpaces: [0, ...(cpu.io ? [2] : []), ...(cpu.opcode ? [3] : [])] } : {})(
+          ...((cpu => cpu ? { configuredSpaces: [0, ...(cpu.data ? [1] : []), ...(cpu.io ? [2] : []), ...(cpu.opcode ? [3] : [])] } : {})(
             machine.execution.cpus.find(candidate => candidate.tag === specification.tag))),
           configuration: config,
           // Machine-config chained setup calls (m_starfield->set_starfield_config(...))
@@ -2721,6 +2762,23 @@ class IrBoard implements Board {
           bus.out16le = (port, data) => ioBus.write16le(port & mask, data);
         }
       }
+      if (specification.data) {
+        // The driver's AS_DATA map: an i8751's MOVX space, which System 16B
+        // wires to the 315-5195 mapper's registers.
+        const dataBus = new Bus(
+          specification.data.ranges,
+          new Uint8Array(0),
+          registry,
+          this.shares,
+          8,
+          regions,
+          specification.data.space?.endianness ?? this.devices.get(specification.tag)?.spaceConfig?.(1 /* AS_DATA */)?.endianness ?? 'big',
+          specification.data.unmapHigh === true,
+        );
+        const mask = specification.data.globalMask ?? 0xffff;
+        bus.dataRead = address => dataBus.read(address & mask);
+        bus.dataWrite = (address, data) => dataBus.write(address & mask, data);
+      }
       // MAME's installer on the built space, for driver code that installs at
       // run time (ngarcade_base_state::machine_start picks its input
       // handlers by which control ports are fitted). A delegate naming one of
@@ -2730,6 +2788,20 @@ class IrBoard implements Board {
         const recorder = new RecordingAddressSpace();
         (recorder as unknown as Record<string, (...rest: unknown[]) => void>)[method]!(...args);
         bus.install(recorder.entries.flatMap((entry): InstalledRange[] => {
+          // `install_ram(start, end, mirror, ptr)`: RAM over storage the caller
+          // hands in, a share's own bytes. The 315-5195 mapper installs System
+          // 16B's work, tile, text, sprite and palette RAM this way; without
+          // it every write fell through to the mapper's own registers.
+          if (entry.kind === 'rom' && entry.writable) {
+            return [{
+              start: entry.start,
+              end: entry.end,
+              kind: 'ram' as const,
+              ...(entry.mirror ? { mirror: entry.mirror } : {}),
+              bytes: entry.bytes,
+              ...view,
+            }];
+          }
           if (entry.kind === 'rom') {
             return [{
               start: entry.start,
@@ -2788,6 +2860,8 @@ class IrBoard implements Board {
             end: entry.end,
             kind: 'handler' as const,
             ...(entry.mirror ? { mirror: entry.mirror } : {}),
+            // An 8-bit handler on one byte lane, as its map range would be.
+            ...(entry.umask === 0x00ff || entry.umask === 0xff00 ? { umask: entry.umask, handlerWidth: 8 as const } : {}),
             ...(read ? { read } : {}),
             ...(write ? { write } : {}),
             ...view,
@@ -2797,6 +2871,7 @@ class IrBoard implements Board {
       };
       const installers = (view?: { viewTag: string; viewEntry: number }) => ({
         install_rom: (...args: unknown[]) => installInto('install_rom', args, view),
+        install_ram: (...args: unknown[]) => installInto('install_ram', args, view),
         install_read_bank: (...args: unknown[]) => installInto('install_read_bank', args, view),
         install_write_bank: (...args: unknown[]) => installInto('install_write_bank', args, view),
         install_readwrite_bank: (...args: unknown[]) => installInto('install_readwrite_bank', args, view),
@@ -2845,9 +2920,32 @@ class IrBoard implements Board {
       // `space(AS_PROGRAM).read_byte`: f5b3 on a 6507, which is 15b3, read as
       // unmapped. A shifted space's addresses are its own units, not masked here.
       const inSpace = (address: number): number => this.programAddress(specification.tag, address);
+      const littleProgram = this.devices.get(specification.tag)?.spaceConfig?.(0)?.endianness === 'little';
       const programSpace = {
         read_byte: (address: number) => bus.read(inSpace(address)),
         write_byte: (address: number, value: number) => bus.write(inSpace(address), value),
+        // A word in the space's own byte order: the 315-5195 mapper's open
+        // bus reads the word at the 68000's PC.
+        read_word: (address: number) => littleProgram ? bus.read16le(inSpace(address)) : bus.read16be(inSpace(address)),
+        // And written back: the mapper's register 5 has the MCU store a word
+        // on the 68000's bus (`m_space->write_word(addr, ...)`). Unbound, the
+        // store vanished, and Altered Beast's i8751 read back 0 for its ff00,
+        // took another path and sent the sound CPU dozens of extra commands.
+        // A mem_mask writes only the bytes it selects, as MAME's does.
+        write_word: (address: number, value: number, memMask?: number) => {
+          const at = inSpace(address);
+          const mask = memMask === undefined ? 0xffff : Number(memMask) & 0xffff;
+          if (mask === 0xffff) {
+            if (littleProgram) bus.write16le(at, value & 0xffff);
+            else bus.write16be(at, value & 0xffff);
+            return 0;
+          }
+          const low = littleProgram ? at : at + 1;
+          const high = littleProgram ? at + 1 : at;
+          if (mask & 0x00ff) bus.write(low, value & 0xff);
+          if (mask & 0xff00) bus.write(high, (value >>> 8) & 0xff);
+          return 0;
+        },
         ...installers(),
         // `install_view(start, end, view)`: the window. A view here overlays
         // the map beneath it entry by entry, and each entry's installs carry
@@ -2877,6 +2975,7 @@ class IrBoard implements Board {
       ].filter(Boolean) as string[]) {
         calls[`${owner}.space`] = () => programSpace;
       }
+      this.programSpaces.set(specification.tag, programSpace);
       // `space(AS_*).specific(m_program)`: the member is that space, so a
       // read through it runs the map's handlers exactly as the processor's do.
       for (const accessor of machine.execution.spaceAccessors ?? []) {
@@ -2945,6 +3044,10 @@ class IrBoard implements Board {
         ...(bus.out16le
           ? { out16le: (port: number, data: number) => bus.out16le!(port, data) }
           : {}),
+        ...(bus.dataRead ? {
+          dataRead: (address: number) => bus.dataRead!(address),
+          dataWrite: (address: number, data: number) => bus.dataWrite!(address, data),
+        } : {}),
         ...(specification.interruptAcknowledge ? {
           acknowledge: (level: number) => registry.read[specification.interruptAcknowledge!]?.(
             0xfffff0 | (level << 1),
@@ -3219,6 +3322,55 @@ class IrBoard implements Board {
         this.adjustGeneratedIcount(specification.tag, delta);
         return 0;
       };
+      // device_execute_interface::spin_until_time: suspended, eating its
+      // cycles, until that much time has passed, as a device finder's call
+      // is. System 16B's i8751 holds the 68000 off the bus for 20,000 cycles
+      // (spin_68k_w); unanswered, the 68000 ran on and raised the wrong IRQ.
+      //
+      // As MAME does it: suspend_until_trigger(SUSPEND_REASON_TRIGGER) and a
+      // scheduler timer, armed at the caller's time, that resumes it. The
+      // timer ends the round it falls in, and the rounds after it start
+      // there, so the processor's next slices are cut where MAME's are: run
+      // as cycles owed instead, the 68000 came back inside a round of ours,
+      // its slices ended elsewhere, and the instruction it stood in at
+      // VBLANK (the open bus the 315-5195 answers) was MAME's only now and
+      // then. Suspended, it eats whole cycles up to the timer (MAME's
+      // timeslice), so the time it stood held in RESET counts as well. A
+      // later spin re-arms the one timer, as MAME's new trigger id leaves
+      // the old timer resuming nothing.
+      const spinTimer = `$spin_until_time:${specification.tag}`;
+      this.genericTimerFires.set(spinTimer, () => {
+        const pending = this.pendingTimers.get(spinTimer);
+        if (!pending) return;
+        this.pendingTimers.delete(spinTimer);
+        this.holdCpu(specification.tag, SUSPEND_REASON_TRIGGER, false);
+      });
+      calls[`m_${specification.tag}.spin_until_time`] = seconds => {
+        const duration = Number(seconds);
+        if (this.roundTimers) {
+          if (!this.roundTimerMembers.has(spinTimer)) {
+            this.roundTimerMembers.add(spinTimer);
+            this.pendingTimers.version++;
+          }
+          this.holdCpu(specification.tag, SUSPEND_REASON_TRIGGER, true);
+          const at = this.machineSeconds() + Math.max(0, duration);
+          this.pendingTimers.set(spinTimer, { at, param: 0 });
+          this.roundTimerArmed?.(at - this.roundBaseSeconds);
+          // Suspending the processor that is running ends its slice.
+          if (this.runningCpu === specification.tag) this.cpus.get(specification.tag)?.abortTimeslice?.();
+          return 0;
+        }
+        // A board whose rounds do not end at timers keeps the spin as cycles
+        // owed, armed at the caller's time: a processor that already ran
+        // past that point in its slice owes only what is left, the whole
+        // cycles that fit before the trigger.
+        const perCycle = this.secondsPerCycleOf(specification);
+        const owed = this.runningCpu === specification.tag
+          ? duration / perCycle
+          : (this.machineSeconds() + duration - this.cpuSeconds(specification)) / perCycle;
+        this.adjustGeneratedIcount(specification.tag, -Math.max(0, Math.floor(owed + CYCLE_ROUNDING)), true);
+        return 0;
+      };
       // device_execute_interface::suspended() reads m_nextsuspend: held in
       // RESET or HALT from the moment the (synchronized) input line lands,
       // not from the next round. Double Dragon's shared RAM answers the main
@@ -3231,7 +3383,7 @@ class IrBoard implements Board {
       const cpuSpecification = machine.devices?.find(device => device.tag === specification.tag);
       const cpuMethodNames = [
         'set_input_line', 'set_input_line_and_vector', 'pulse_input_line', 'total_cycles',
-        'suspended', 'state_int', 'set_state_int', 'adjust_icount', 'found', 'set_unscaled_clock',
+        'suspended', 'state_int', 'set_state_int', 'adjust_icount', 'spin_until_time', 'found', 'set_unscaled_clock',
         'clocks_to_attotime', 'cycles_to_attotime', 'attotime_to_cycles', 'local_time', 'pc', 'pcbase',
       ];
       this.deviceReferents.set(specification.tag, Object.fromEntries(cpuMethodNames.map(name => [
@@ -3259,7 +3411,7 @@ class IrBoard implements Board {
       if (member) {
         const cpuMethods = [
           'set_input_line', 'set_input_line_and_vector', 'pulse_input_line', 'total_cycles',
-          'suspended', 'state_int', 'set_state_int', 'adjust_icount', 'found', 'set_unscaled_clock',
+          'suspended', 'state_int', 'set_state_int', 'adjust_icount', 'spin_until_time', 'found', 'set_unscaled_clock',
           'clocks_to_attotime', 'cycles_to_attotime', 'attotime_to_cycles', 'local_time', 'pc', 'pcbase',
         ];
         for (const name of cpuMethods) {
@@ -3298,7 +3450,7 @@ class IrBoard implements Board {
         ?.find(binding => binding.share === tag)?.bits;
       const cpuOwnedBits = machine.execution.cpus.some(cpu =>
         cpu.space?.dataWidth === 16 &&
-        [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? [])]
+        [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? []), ...(cpu.data?.ranges ?? [])]
           .some(range => range.share === tag))
         ? 16
         : undefined;
@@ -3331,8 +3483,21 @@ class IrBoard implements Board {
       this.bindings.calls![`${member}.found`] ??= () => 0;
     }
     for (const [tag, device] of this.devices) {
+      // A device that hosts its processor drives that processor's lines itself
+      // (hostedProcessors, below).
+      const hosts = (machine.devices ?? []).some(candidate => candidate.hostTag === tag);
       for (const signal of device.signalNames()) {
-        wireGeneratedDevice(device, machine, tag, signal, this.effects);
+        const bound = wireGeneratedDevice(device, machine, tag, signal, this.effects);
+        // A line the device drives on a processor it finds, with nothing in
+        // the configuration wired to it: delivered to that processor, as
+        // MAME's `m_cpu->set_input_line(...)` is. The 315-5195 mapper holds
+        // the 68000 in reset while System 16B's i8751 sets up the memory map.
+        const line = !bound.length && !hosts ? device.signalInputLine?.(signal) : undefined;
+        const target = line?.target as { set_input_line?: (line: number, state: number) => unknown } | undefined;
+        const number = line ? HOST_INPUT_LINES[line.line as keyof typeof HOST_INPUT_LINES] ?? device.constant(line.line) : undefined;
+        if (line && number !== undefined && typeof target?.set_input_line === 'function') {
+          device.on(signal, state => { target.set_input_line!(number, Number(state)); });
+        }
       }
     }
     // How a hosted or autonomous processor runs a number of cycles. One that
@@ -3653,12 +3818,24 @@ class IrBoard implements Board {
     for (const { member, handler: key } of machine.execution.initDelegates ?? []) {
       const handler = machine.handlers?.find(candidate => `${candidate.ownerClass}.${candidate.method}` === key)!;
       const names = handlerParameterNames(handler.parameters);
-      this.bindings.calls![member] = (...args: unknown[]) => executeGeneratedMachineHandler(
+      const call = (...args: unknown[]) => executeGeneratedMachineHandler(
         machine,
         handler,
         this.bindings,
         Object.fromEntries(names.map((name, index) => [name, args[index] ?? 0])),
       ) ?? 0;
+      this.bindings.calls![member] = call;
+      // And the member as a value, handed on whole: System 16B's
+      // memory_mapper passes `m_custom_io_r` to the 315-5195 mapper, which
+      // tests isnull() and installs it into the 68000's space by the handler
+      // it names. In machine state, restored by name like a delegate slot.
+      const value = namedStateFunction(member, Object.assign((...args: unknown[]) => call(...args), {
+        delegateHandler: key,
+        isnull: () => 0,
+        isunset: () => 0,
+      }));
+      this.stateFunctions.set(member, value);
+      this.state[member] = value;
     }
     // A device_delegate configured in machine_config: the driver names the
     // device's inline setter (m_sprgen->set_pri_callback(FUNC(state::pri_cb)))
@@ -4378,6 +4555,17 @@ class IrBoard implements Board {
         // mixer, so none rendered at its own time.
         eat: (cycles: number) => {
           this.cpuCycles.set(specification.tag, (this.cpuCycles.get(specification.tag) ?? 0) + cycles);
+          // A stall is machine time the processor sits out, and a held slice
+          // is that time passing: MAME's spin_until_time is a trigger timer
+          // that expires whether or not RESET holds the processor too. System
+          // 16B's i8751 spins the 68000 while it is still in reset; kept as
+          // cycles owed, the spin outlived the reset and the released 68000
+          // ate 1,770 cycles MAME runs, 103 us behind ever after.
+          const owed = this.cpuStalls.get(specification.tag) ?? 0;
+          if (owed > 0) this.cpuStalls.set(specification.tag, Math.max(0, owed - cycles));
+          // And the core's own total_cycles, which MAME's timeslice books the
+          // eaten slice to as well (vpa_sync reads its E-clock phase there).
+          (core ??= this.cpus.get(specification.tag))?.eatCycles?.(cycles);
           this.soundRuntime?.cpuTimeMoved?.(specification.tag);
         },
         abort: () => this.cpus.get(specification.tag)?.abortTimeslice?.(),
@@ -4402,6 +4590,8 @@ class IrBoard implements Board {
               advanceTimedHardware(stalled * timerSecondsPerCycle());
             }
             if (stalled > 0) tickCardDevices(specification.tag, stalled);
+            // Cycles taken from the slice are cycles it ran in MAME's books.
+            if (stalled > 0) (core ??= this.cpus.get(specification.tag))?.eatCycles?.(stalled);
             if (leadsTimers && cycles === 1 && stalled === 0 && this.frameRunner.lockstepping) {
               leadTimers(timerSecondsPerCycle());
             }
@@ -4714,11 +4904,15 @@ class IrBoard implements Board {
       if (!device) throw new Error(`device ${tag} is used before it exists`);
       return device;
     };
-    return new Proxy({}, {
+    const handle: object = new Proxy({}, {
       get: (_object, property) => {
         // A finder to a device that exists is a pointer that is not null:
         // the Hyper Sports sound board tests `m_vlm != nullptr`.
         if (property === Symbol.toPrimitive) return () => 1;
+        // Its classes, for DYNAMIC_CAST: the 315-5195 mapper asks whether its
+        // CPU is an FD1089 or FD1094 with `dynamic_cast<fd1089_base_device *>`,
+        // and a plain 68000 must answer null.
+        if (property === '$hierarchy') return this.devices.get(tag)?.classHierarchy?.();
         if (typeof property === 'symbol' || ['valueOf', 'toString', 'toJSON', 'then', 'stateKeys', 'stateRestored'].includes(property)) {
           return undefined;
         }
@@ -4728,6 +4922,8 @@ class IrBoard implements Board {
             this.deviceInputLine(tag, target(), Number(line), Number(state));
         }
         if (name === 'tag') return () => tag;
+        // device_finder::target(): the device the finder holds, this handle.
+        if (name === 'target') return () => handle;
         // A CPU compiled whole answers device_execute_interface's surface
         // through the board, as MAME's CPU does to whoever holds it: the Namco
         // 06xx asks its CPU `suspended(SUSPEND_REASON_HALT | ...)`.
@@ -4747,6 +4943,7 @@ class IrBoard implements Board {
         return device.get(name);
       },
     });
+    return handle;
   }
 
   /**
@@ -4856,7 +5053,8 @@ class IrBoard implements Board {
       activity.quietPc = undefined;
       const released = line === INPUT_LINE_RESET && state === 0 && this.cpuInReset(tag);
       applyGeneratedCpuInputLine(cpu, line, state,
-        held => this.holdCpu(tag, line === INPUT_LINE_RESET ? SUSPEND_REASON_RESET : SUSPEND_REASON_HALT, held), dataBus);
+        held => this.holdCpu(tag, line === INPUT_LINE_RESET ? SUSPEND_REASON_RESET : SUSPEND_REASON_HALT, held), dataBus,
+        released);
       if (released) this.cpuResetReleased(tag);
     };
     if (this.synchronizesLineFrom(tag)) this.synchronize(apply);
@@ -4922,6 +5120,14 @@ class IrBoard implements Board {
    * saw a PIA edge Venture's sound CPU raised later in MAME's order (#275).
    */
   private synchronizesLineFrom(_tag: string): boolean {
+    // Before the scheduler starts -- a device_reset, the driver's
+    // machine_reset -- set_state_synced still queues the change, and it lands
+    // at time zero once every device has reset. System 16B's 315-5195 mapper
+    // pulses the 68000's RESET from its device_reset; MAME applies the pulse
+    // after the i8751's own reset has spun the 68000, and the release resumes
+    // it from that spin too (interface_pre_reset). Applied in place, ours
+    // came first, and the spin kept the 68000 from its first 51 us.
+    if (!this.schedulerRunning) return true;
     // A device timer's callback is not the running processor, though ours
     // fire mid-slice: MAME runs them between slices, where a synchronized
     // line takes effect at once. Deferred to the round's end, the SN76489A's
@@ -5223,6 +5429,18 @@ class IrBoard implements Board {
    * 240 Hz interrupt counts from there, not from power-on.
    */
   private cpuResetReleased(tag: string): void {
+    // MAME resets the device as RESET is released, and its total_cycles with
+    // it: the 68000's VPA acknowledge waits on total_cycles() % 10 (vpa_sync),
+    // and counted on from power-on, Altered Beast's 68000 (held 181 ms by
+    // its i8751) took every autovectored IRQ on another E-clock phase.
+    this.cpus.get(tag)?.restartTotalCycles?.();
+    // interface_pre_reset also resumes the device from every suspend reason
+    // (resume(SUSPEND_ANY_REASON)), a spin's trigger among them. System 16B's
+    // i8751 spins the 68000 from its own power-on reset, and the mapper's
+    // reset pulse then resets the 68000, which in MAME runs 51 us before the
+    // i8751 holds it; kept suspended, ours stood at PC 0 until the release.
+    if (this.cpuHeld.has(tag)) this.cpuHeld.set(tag, 0);
+    if (this.cpuStalls.has(tag)) this.cpuStalls.set(tag, 0);
     const now = this.exactMachineTime();
     this.frameRunner?.rearmPeriodic(tag, now ? exactToAttos(now) : undefined);
   }
@@ -6127,6 +6345,7 @@ class IrBoard implements Board {
         cpu.mask = 2 ** program.byteAddressBits - 1;
       }
       if (cpu.io) cpu.io.space ??= plain(semantics(cpu.tag, 2, 'io')) ?? { ...plain(program)!, name: 'io' };
+      if (cpu.data) cpu.data.space ??= plain(semantics(cpu.tag, 1, 'data')) ?? { ...plain(program)!, name: 'data' };
     }
     for (const participant of machine.execution.participants ?? []) {
       participant.space ??= plain(semantics(participant.tag, 0, 'program'));
@@ -6161,7 +6380,7 @@ class IrBoard implements Board {
     // A bank device's space is as executable as a CPU's (usedHandlers):
     // Missile Command reaches its POKEY through one.
     const rangeSets = [
-      ...machine.execution.cpus.map(cpu => [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? [])]),
+      ...machine.execution.cpus.map(cpu => [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? []), ...(cpu.data?.ranges ?? [])]),
       ...(machine.execution.bankDevices ?? []).map(bank => bank.ranges),
     ];
     for (const ranges of rangeSets) {
@@ -6220,7 +6439,7 @@ class IrBoard implements Board {
           const programCpu = machine.execution.cpus.find(candidateCpu =>
             (candidateCpu.ranges ?? []).some(sameRange));
           const cpuTag = (programCpu ?? machine.execution.cpus.find(candidateCpu =>
-            (candidateCpu.io?.ranges ?? []).some(sameRange)))?.tag ??
+            [...(candidateCpu.io?.ranges ?? []), ...(candidateCpu.data?.ranges ?? [])].some(sameRange)))?.tag ??
             machine.execution.cpus[0]?.tag;
           // `space.unmap()`: address_space::m_unmap, zero unless the map says
           // `unmap_value_high()` (the program map's choice is in the IR; an
@@ -6462,7 +6681,9 @@ class IrBoard implements Board {
    * cannot absorb there carries to the next one.
    */
   private adjustGeneratedIcount(cpuTag: string, delta: number, spin = false): number {
-    if (!cpuTag || !delta) return 0;
+    // A spin that ends where the processor already stands still replaces
+    // the one before it.
+    if (!cpuTag || (!delta && !spin)) return 0;
     const stall = Math.max(0, -delta);
     const cpu = this.cpus.get(cpuTag) as { stallCycles?: number } | undefined;
     // Charged against the slice the processor is inside, so the cycles come off
@@ -6479,6 +6700,14 @@ class IrBoard implements Board {
     // the next slice, those two-per-read cycles put it 4 cycles behind MAME
     // (#284). spin_until_time is a real suspension and is kept.
     if (!spin && this.runningCpu !== cpuTag) return 0;
+    // A spin waits from now: MAME's spin_until_time arms a fresh trigger each
+    // call, so a second one before the first expires replaces it rather than
+    // adding to it. System 16B's i8751 spins the 68000 on every port 1 write;
+    // added up, three of them held it 6 ms where MAME's 2 ms.
+    if (spin) {
+      this.cpuStalls.set(cpuTag, stall);
+      return 0;
+    }
     this.cpuStalls.set(cpuTag, Math.max(0, (this.cpuStalls.get(cpuTag) ?? 0) + stall));
     return 0;
   }
@@ -6699,6 +6928,7 @@ class IrBoard implements Board {
     for (const cpu of machine.execution.cpus) {
       Object.assign(registry.read, portHandlers(cpu.ranges ?? [], inputs));
       Object.assign(registry.read, portHandlers(cpu.io?.ranges ?? [], inputs));
+      Object.assign(registry.read, portHandlers(cpu.data?.ranges ?? [], inputs));
     }
     for (const bank of machine.execution.bankDevices ?? []) {
       Object.assign(registry.read, portHandlers(bank.ranges, inputs));
@@ -7620,10 +7850,12 @@ class IrBoard implements Board {
       }
       if (line === 'reset') {
         return state => {
+          // Reset as the line is released, as MAME's device_input does
+          // (applyGeneratedCpuInputLine).
           const released = !state && this.cpuInReset(tag);
+          if (released) this.cpus.get(tag)?.reset();
           this.holdCpu(tag, SUSPEND_REASON_RESET, Boolean(state));
-          if (state) this.cpus.get(tag)?.reset();
-          else if (released) this.cpuResetReleased(tag);
+          if (released) this.cpuResetReleased(tag);
         };
       }
       if (line === 'halt') {
@@ -8349,7 +8581,7 @@ function usedHandlers(
     ...machine.execution.cpus.flatMap(cpu => [
       ...(cpu.ranges ?? []),
       ...(cpu.opcode?.ranges ?? []),
-      ...(cpu.io?.ranges ?? []),
+      ...(cpu.io?.ranges ?? []), ...(cpu.data?.ranges ?? []),
     ]),
     // A bank device's space is as executable as a CPU's.
     ...(machine.execution.bankDevices ?? []).flatMap(bank => bank.ranges),

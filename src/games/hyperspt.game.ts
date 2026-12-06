@@ -53,8 +53,8 @@ export const hyperspt = sourceTarget({
     audio: {
       writes: 2879999,
       nonzeroWrites: 2879997,
-      writeHash: 'f6bb3003',
-      pcmHash: '258189c8',
+      writeHash: '05f04690',
+      pcmHash: '297bd24c',
       rms: 0.374838,
     },
   },

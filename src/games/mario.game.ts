@@ -43,11 +43,11 @@ export const mario = {
       1840: { video: '22b59f23', state: 'eaebd557' },
     },
     audio: {
-      writes: 1492254,
-      nonzeroWrites: 1492238,
-      writeHash: '8a6ade36',
-      pcmHash: 'd456349b',
-      rms: 0.062297,
+      writes: 1492252,
+      nonzeroWrites: 1492236,
+      writeHash: 'f7bc4079',
+      pcmHash: '0a410a95',
+      rms: 0.062165,
     },
   },
 };

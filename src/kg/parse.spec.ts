@@ -11,6 +11,7 @@ import {
   resolveLiteralConditionals,
   parseAddressMaps,
   parseDefines,
+  parseDeviceDefaultClocks,
   parseGames,
   parseGfxDecodes,
   parseGfxLayouts,
@@ -1285,6 +1286,18 @@ void x_state::x(machine_config &config)
 	m_screen->set_raw(XTAL(10'738'635)/2, 342, 46, 312, 262, 27, 251);
 }`, { m_screen: 'screen' }, {});
   eq('set_raw replaces a rate set before it', reversed?.devices[0]?.screenRefreshHz, undefined);
+}
+
+{
+  // upd7759.h names its default through the header's own enum constant.
+  const clocks = parseDeviceDefaultClocks(`
+    enum : u32 { STANDARD_CLOCK = 640'000 };
+    upd7759_device(const machine_config &mconfig, const char *tag, device_t *owner, uint32_t clock = STANDARD_CLOCK);
+    timeplt_audio_device(const machine_config &mconfig, const char *tag, device_t *owner, uint32_t clock = 14'318'181);
+    unknown_device(const machine_config &mconfig, const char *tag, device_t *owner, uint32_t clock = NOT_DEFINED_HERE);`);
+  eq('named default clock resolves through the header constant', clocks.upd7759_device, 640000);
+  eq('numeric default clock', clocks.timeplt_audio_device, 14318181);
+  eq('unresolved named default stays unset', clocks.unknown_device, undefined);
 }
 
 console.log(`\nparse.spec: ${totalPass} passed, ${totalFail} failed`);

@@ -40,6 +40,9 @@ export interface CpuBus {
   out(port: number, data: number): void;
   out16be?(port: number, data: number): void;
   out16le?(port: number, data: number): void;
+  /** The driver's AS_DATA map, where the core has one apart from its program space (the i8751's MOVX). */
+  dataRead?(address: number): number;
+  dataWrite?(address: number, data: number): void;
   /** Optional source-derived interrupt-acknowledge address-space read. */
   acknowledge?(level: number): number;
   signal?(name: string, state: number): number | void;
@@ -72,6 +75,10 @@ export interface Cpu {
    * charges them per bus access. MAME's `total_cycles()` includes these.
    */
   elapsedCycles?(): number;
+  /** Cycles booked without running (suspended, or stalled): MAME's total_cycles counts them. */
+  eatCycles?(cycles: number): void;
+  /** MAME's interface_pre_reset as RESET is released: total_cycles from zero. */
+  restartTotalCycles?(): void;
   /** The core's numeric members by name, as MAME's save items name them (Device.namedMembers). */
   namedMembers?(tag: string): { tag: string; name: string; values: ArrayLike<number> }[];
   setIrqLine(active: boolean, dataBus?: number | (() => number), hold?: boolean): void;

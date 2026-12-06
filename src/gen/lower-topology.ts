@@ -176,7 +176,7 @@ export function lowerTopology(game: KGNode, g: Graph, machine: KGNode, opts: Gen
   // --- cpus + address maps ----------------------------------------------------
   // Every CPU carries its own program map (and io map when the driver has
   // one). Device type -> runtime core is a device-library mapping.
-  const CPU_TYPES: Record<string, string> = { Z80: 'z80', Z8002: 'z8002', KONAMI: 'konami', KONAMI1: 'konami1', I8035: 'i8035', I8039: 'i8039', MB8884: 'mb8884', M58715: 'm58715', UPD7751: 'upd7751', I8080: 'i8080', I8085A: 'i8085a', I8088: 'i8088', V30: 'v30', M6502: 'm6502', M6507: 'm6507', M6510: 'm6510', DECO_CPU7: 'deco_cpu7', DECO_C10707: 'deco_c10707', M6801U4: 'm6801u4', M6802: 'm6802', M6803: 'm6803', M6808: 'm6808', M68000: 'm68000', M68010: 'm68010', NSC8105: 'nsc8105', MC6809: 'mc6809', MC6809E: 'mc6809e', HD6309E: 'hd6309e', HD63701Y0: 'hd63701y0', RP2A03: 'rp2a03', RP2A03G: 'rp2a03', SEGA_315_5098: 'sega_315_5098', SEGA_315_5177: 'sega_315_5177', LR35902: 'lr35902', TMS320C10: 'tms320c10', TMS34010: 'tms34010', T11: 't11', _5A22: '5a22', S_SMP: 's_smp' };
+  const CPU_TYPES: Record<string, string> = { Z80: 'z80', Z8002: 'z8002', KONAMI: 'konami', KONAMI1: 'konami1', I8035: 'i8035', I8039: 'i8039', MB8884: 'mb8884', M58715: 'm58715', UPD7751: 'upd7751', I8080: 'i8080', I8085A: 'i8085a', I8088: 'i8088', V30: 'v30', M6502: 'm6502', M6507: 'm6507', M6510: 'm6510', DECO_CPU7: 'deco_cpu7', DECO_C10707: 'deco_c10707', M6801U4: 'm6801u4', M6802: 'm6802', M6803: 'm6803', M6808: 'm6808', M68000: 'm68000', M68010: 'm68010', NSC8105: 'nsc8105', MC6809: 'mc6809', MC6809E: 'mc6809e', HD6309E: 'hd6309e', HD63701Y0: 'hd63701y0', RP2A03: 'rp2a03', RP2A03G: 'rp2a03', SEGA_315_5098: 'sega_315_5098', SEGA_315_5177: 'sega_315_5177', LR35902: 'lr35902', TMS320C10: 'tms320c10', I8751: 'i8751', TMS34010: 'tms34010', T11: 't11', _5A22: '5a22', S_SMP: 's_smp' };
   const cpuDevs = devices.filter(d => String(d.props.type) in CPU_TYPES);
   if (cpuDevs.length === 0) throw new Error('no supported CPU devices found in machine config');
 
@@ -337,6 +337,19 @@ export function lowerTopology(game: KGNode, g: Graph, machine: KGNode, opts: Gen
       const ioMask = inheritedGlobalMask(ioMap.id);
       if (ioMask !== undefined) io.globalMask = ioMask;
     }
+    // The core's external data space, where its owner maps one: the i8751's
+    // MOVX space, the 315-5195 mapper's registers on System 16B.
+    const dataMap = forSpace('AS_DATA');
+    let data: Record<string, unknown> | undefined;
+    if (dataMap) {
+      data = {
+        ranges: collectRanges(dataMap.id)
+          .map(range => rangeSpec(range, String(dev.props.tag))),
+      };
+      const dataMask = inheritedGlobalMask(dataMap.id);
+      if (dataMask !== undefined) data.globalMask = dataMask;
+      if (mapUnmapsHigh(dataMap.id)) data.unmapHigh = true;
+    }
     // A word-addressed core (MAME addrshift -1) writes every map range in
     // words while the generated bus is byte addressed, so one address unit
     // covers `unit` bytes. Scaling here keeps the ranges in the same units
@@ -359,6 +372,7 @@ export function lowerTopology(game: KGNode, g: Graph, machine: KGNode, opts: Gen
       ...(programMap && mapUnmapsHigh(programMap.id) ? { unmapHigh: true } : {}),
       ...(opcode ? { opcode } : {}),
       ...(io ? { io: { ...io, ranges: (io.ranges as Record<string, unknown>[]).map(scaleRange) } } : { io }),
+      ...(data ? { data } : {}),
       ...(explicitRegions.length === 1 ? { region: explicitRegions[0] } : {}),
     };
   };

@@ -443,9 +443,10 @@ export class GeneratedFrameRunner {
       // on one whose rounds do not, a round spanning lines would measure each
       // re-arm from a beam the device clock has run past, so it runs by the
       // line. Forced by the line on a timer-rounds board, Paperboy's main CPU
-      // read its sound latch's reply a round early (#335).
+      // read its sound latch's reply a round early (#335). One armed only for
+      // now (System 16's i8751_sync) is measured from none.
       (!options.nextTimerSeconds &&
-        (options.machine.execution.genericTimers ?? []).some(timer => timer.driver));
+        (options.machine.execution.genericTimers ?? []).some(timer => timer.driver && !timer.beamFree));
 
     // A scanline TIMER fires on every increment, whether or not its callback
     // has work on that line, and MAME ends every timeslice there. The frame

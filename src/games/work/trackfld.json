@@ -9,7 +9,7 @@
       "rounds": 4,
       "timers": 1,
       "handlerCalls": 1506,
-      "interpreted": 23,
+      "interpreted": 21,
       "streams": {
         "dac": {
           "updates": 1,
@@ -39,8 +39,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "trackfld_state.coin_counter_1_w": 1,
-        "trackfld_state.coin_counter_2_w": 1,
         "trackfld_state.machine_reset": 1,
         "trackfld_state.machine_start": 1,
         "trackfld_state.video_start": 1
@@ -54,7 +52,7 @@
       "rounds": 582,
       "timers": 127,
       "handlerCalls": 99397,
-      "interpreted": 23,
+      "interpreted": 21,
       "streams": {
         "dac": {
           "updates": 96,
@@ -88,8 +86,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "trackfld_state.coin_counter_1_w": 1,
-        "trackfld_state.coin_counter_2_w": 1,
         "trackfld_state.machine_reset": 1,
         "trackfld_state.machine_start": 1,
         "trackfld_state.video_start": 1
@@ -103,7 +99,7 @@
       "rounds": 1822,
       "timers": 367,
       "handlerCalls": 293511,
-      "interpreted": 23,
+      "interpreted": 21,
       "streams": {
         "dac": {
           "updates": 282,
@@ -137,8 +133,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "trackfld_state.coin_counter_1_w": 1,
-        "trackfld_state.coin_counter_2_w": 1,
         "trackfld_state.machine_reset": 1,
         "trackfld_state.machine_start": 1,
         "trackfld_state.video_start": 1
@@ -152,7 +146,7 @@
       "rounds": 3060,
       "timers": 607,
       "handlerCalls": 487612,
-      "interpreted": 23,
+      "interpreted": 21,
       "streams": {
         "dac": {
           "updates": 468,
@@ -186,8 +180,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "trackfld_state.coin_counter_1_w": 1,
-        "trackfld_state.coin_counter_2_w": 1,
         "trackfld_state.machine_reset": 1,
         "trackfld_state.machine_start": 1,
         "trackfld_state.video_start": 1
@@ -201,7 +193,7 @@
       "rounds": 7748,
       "timers": 1831,
       "handlerCalls": 565520,
-      "interpreted": 32,
+      "interpreted": 21,
       "streams": {
         "dac": {
           "updates": 27160,
@@ -220,7 +212,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 7,
         "KONAMI1.device_reset": 1,
         "KONAMI1.device_start": 1,
         "KONAMI1.m6809_base_device::device_start": 1,
@@ -236,8 +227,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "trackfld_state.coin_counter_1_w": 3,
-        "trackfld_state.coin_counter_2_w": 1,
         "trackfld_state.machine_reset": 1,
         "trackfld_state.machine_start": 1,
         "trackfld_state.video_start": 1
@@ -251,7 +240,7 @@
       "rounds": 12423,
       "timers": 3230,
       "handlerCalls": 928445,
-      "interpreted": 36,
+      "interpreted": 21,
       "streams": {
         "dac": {
           "updates": 33774,
@@ -270,7 +259,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 11,
         "KONAMI1.device_reset": 1,
         "KONAMI1.device_start": 1,
         "KONAMI1.m6809_base_device::device_start": 1,
@@ -286,8 +274,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "trackfld_state.coin_counter_1_w": 3,
-        "trackfld_state.coin_counter_2_w": 1,
         "trackfld_state.machine_reset": 1,
         "trackfld_state.machine_start": 1,
         "trackfld_state.video_start": 1
@@ -301,7 +287,7 @@
       "rounds": 16881,
       "timers": 4583,
       "handlerCalls": 1350644,
-      "interpreted": 38,
+      "interpreted": 23,
       "streams": {
         "dac": {
           "updates": 34358,
@@ -320,7 +306,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 11,
         "KONAMI1.device_pre_save": 1,
         "KONAMI1.device_reset": 1,
         "KONAMI1.device_start": 1,
@@ -338,8 +323,6 @@
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
         "Z80.set_service_attention_5_0": 1,
-        "trackfld_state.coin_counter_1_w": 3,
-        "trackfld_state.coin_counter_2_w": 1,
         "trackfld_state.machine_reset": 1,
         "trackfld_state.machine_start": 1,
         "trackfld_state.video_start": 1

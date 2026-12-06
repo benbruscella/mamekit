@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {
+  armedOnlyNow,
   generatedBoardSource,
   generatedCpuClock,
   generatedScanlineTriggers,
@@ -470,4 +471,14 @@ console.log('emit-machine.spec: callbacks, provenance, IR and filter rank passed
     { chip: 0, channel: 0, gain: 0.5, target: 'speaker', targetInput: 1 },
     { chip: 1, channel: 0, gain: 1, target: 'addon' },
   ], 'a centred channel is heard whole, however many channels the board has');
+}
+
+{
+  // System 16's i8751_sync timer is only ever armed for now: work for the next
+  // timeslice, measured from no beam position, so it cuts no per-line rounds.
+  const handler = (body: string) => ({ body }) as never;
+  assert.equal(armedOnlyNow('m_sync', [handler('m_sync->adjust(attotime::zero);'), handler('m_other->adjust(m_screen->time_until_pos(8));')]), true);
+  assert.equal(armedOnlyNow('m_sync', [handler('m_sync->adjust(attotime::zero);'), handler('m_sync->adjust(m_screen->time_until_pos(8));')]), false,
+    'one beam-measured arming keeps it on the line schedule');
+  assert.equal(armedOnlyNow('m_sync', [handler('m_other->adjust(attotime::zero);')]), false);
 }

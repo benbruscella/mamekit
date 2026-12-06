@@ -150,11 +150,14 @@ const lineCpu = {
   hasMethod() { return false; },
 };
 applyGeneratedCpuInputLine(lineCpu, -2, 1, state => { held = state; });
-assert.equal(resets, 1, 'INPUT_LINE_RESET must reset, not trigger NMI');
-assert.equal(nmis, 0);
+assert.equal(resets, 0, 'asserting INPUT_LINE_RESET suspends; the core keeps its state while held');
+assert.equal(nmis, 0, 'INPUT_LINE_RESET is not an NMI');
 assert.equal(held, true);
-applyGeneratedCpuInputLine(lineCpu, -2, 0, state => { held = state; });
+applyGeneratedCpuInputLine(lineCpu, -2, 0, state => { held = state; }, 0xff, true);
+assert.equal(resets, 1, 'releasing a held RESET resets the device, as MAME does');
 assert.equal(held, false);
+applyGeneratedCpuInputLine(lineCpu, -2, 0, state => { held = state; }, 0xff, false);
+assert.equal(resets, 1, 'clearing a RESET that held nothing resets nothing');
 applyGeneratedCpuInputLine(lineCpu, -3, 1, state => { held = state; });
 assert.equal(held, true, 'INPUT_LINE_HALT must suspend the CPU');
 applyGeneratedCpuInputLine(lineCpu, -3, 0, state => { held = state; });
@@ -1355,5 +1358,143 @@ assert.equal(slotted.devices!.length, 5, 'the shared IR is not edited in place')
 const noTape = withEmptySlots(slotted, ['tape']);
 assert.equal(noTape.devices!.find(device => device.tag === 'tape')!.slotDefault, '');
 assert.equal(noTape.execution.cpus.length, slotted.execution.cpus.length);
+
+// AS_DATA is its own bus: the i8751's MOVX space (System 16B's mapper
+// registers) is reached through dataRead/dataWrite, never the program space.
+{
+  let dataRead = -1;
+  let programSeen = -1;
+  registerGeneratedCpu({
+    type: 'DATA_BUS_FIXTURE',
+    summary: { diagnostics: 0 },
+    create(bus) {
+      return {
+        reset() {}, step() { return 1; },
+        run(cycles) {
+          bus.dataWrite?.(0x12, 0x5a);
+          dataRead = bus.dataRead?.(0x12) ?? -1;
+          programSeen = bus.read(0x12);
+          return cycles;
+        },
+        setIrqLine() {}, setInputLine() {}, nmi() {}, get() { return 0; }, stateInt() { return 0; },
+        set() {}, invoke() { return 0; }, hasMethod() { return false; },
+      };
+    },
+  });
+  const dataMachine: BoardIr = {
+    ...opcodeMachine,
+    game: 'data-bus-fixture',
+    maps: [],
+    execution: {
+      ...opcodeMachine.execution,
+      cpus: [{
+        tag: 'maincpu', type: 'DATA_BUS_FIXTURE', clock: 60, region: 'maincpu',
+        ranges: [{ start: 0, end: 0xff, kind: 'rom' }],
+        data: { ranges: [{ start: 0, end: 0xff, kind: 'ram' }] },
+      }],
+    },
+  };
+  const dataBoard = createGeneratedBoard(dataMachine, {
+    game: dataMachine.game, family: 'fixture', cpus: [], ranges: [],
+    screen: { width: 1, height: 1, refresh: 60, vtotal: 1, vbstart: 1, rotate: 0 }, clocks: { namco06: 0, wsg: 0 },
+  }, { maincpu: new Uint8Array(0x100) }, { read: () => 0xff }, { soundWrite: () => {} });
+  dataBoard.frame(new Uint32Array(1));
+  assert.equal(dataRead, 0x5a, 'AS_DATA RAM keeps what was written to it');
+  assert.equal(programSeen, 0, 'the program space does not see the data space');
+
+  // A device holding the processor (`m_space = &m_cpu->space(AS_PROGRAM)`, the
+  // 315-5195 mapper) writes words through it as well as reading them: one
+  // big-endian word, and with a mem_mask only the bytes it selects.
+  const ramMachine: BoardIr = {
+    ...dataMachine,
+    game: 'program-word-fixture',
+    execution: {
+      ...dataMachine.execution,
+      cpus: [{ ...dataMachine.execution.cpus[0]!, ranges: [{ start: 0, end: 0xff, kind: 'ram' }] }],
+    },
+  };
+  const ramBoard = createGeneratedBoard(ramMachine, {
+    game: ramMachine.game, family: 'fixture', cpus: [], ranges: [],
+    screen: { width: 1, height: 1, refresh: 60, vtotal: 1, vbstart: 1, rotate: 0 }, clocks: { namco06: 0, wsg: 0 },
+  }, { maincpu: new Uint8Array(0x100) }, { read: () => 0xff }, { soundWrite: () => {} });
+  const program = (ramBoard as unknown as { programSpaces: Map<string, Record<string, (...args: number[]) => number>> })
+    .programSpaces.get('maincpu')!;
+  program.write_word!(0x40, 0xff00);
+  assert.equal(program.read_word!(0x40), 0xff00, 'a word written through the space reads back');
+  assert.equal(program.read_byte!(0x40), 0xff, 'big-endian: the high byte at the even address');
+  program.write_word!(0x40, 0x1234, 0x00ff);
+  assert.equal(program.read_word!(0x40), 0xff34, 'a mem_mask of 00ff writes the low byte alone');
+
+  // spin_until_time on a board whose rounds end at timers: MAME's
+  // suspend_until_trigger and a timer at the caller's time that resumes it.
+  // Suspended, the processor eats its slice up to the timer and runs the rest.
+  let ran = 0;
+  registerGeneratedCpu({
+    type: 'SPIN_FIXTURE',
+    summary: { diagnostics: 0 },
+    create() {
+      return {
+        reset() {}, step() { return 1; },
+        run(cycles) { ran += cycles; return cycles; },
+        setIrqLine() {}, setInputLine() {}, nmi() {}, get() { return 0; }, stateInt() { return 0; },
+        set() {}, invoke() { return 0; }, hasMethod() { return false; },
+      };
+    },
+  });
+  const spinMachine: BoardIr = {
+    ...ramMachine,
+    game: 'spin-fixture',
+    execution: { ...ramMachine.execution, cpus: [{ ...ramMachine.execution.cpus[0]!, type: 'SPIN_FIXTURE', clock: 6000 }] },
+  };
+  const spinBoard = createGeneratedBoard(spinMachine, {
+    game: spinMachine.game, family: 'fixture', cpus: [], ranges: [],
+    screen: { width: 1, height: 1, refresh: 60, vtotal: 1, vbstart: 1, rotate: 0 }, clocks: { namco06: 0, wsg: 0 },
+  }, { maincpu: new Uint8Array(0x100) }, { read: () => 0xff }, { soundWrite: () => {} });
+  spinBoard.frame(new Uint32Array(1));
+  const spinInternals = spinBoard as unknown as {
+    bindings: { calls: Record<string, (...args: number[]) => number> };
+    cpuHeld: Map<string, number>;
+    pendingTimers: Map<string, { at: number }>;
+  };
+  ran = 0;
+  spinInternals.bindings.calls['m_maincpu.spin_until_time']!(30 / 6000);
+  assert.equal(spinInternals.cpuHeld.get('maincpu')! & 8, 8, 'held for its trigger (SUSPEND_REASON_TRIGGER)');
+  assert.ok(Math.abs(spinInternals.pendingTimers.get('$spin_until_time:maincpu')!.at - 130 / 6000) < 1e-9,
+    'the timer is due 30 cycles after the caller\'s time');
+  spinBoard.frame(new Uint32Array(1));
+  assert.equal(spinInternals.cpuHeld.get('maincpu')! & 8, 0, 'the timer resumes it');
+  assert.equal(ran, 70, 'it runs only the cycles after the timer');
+
+  // RESET's release resets the device, which resumes it from every suspend
+  // reason (interface_pre_reset): a spin's hold goes with it.
+  const lineInternals = spinBoard as unknown as {
+    cpus: Map<string, unknown>;
+    cpuInputLine(tag: string, cpu: unknown, line: number, state: number): void;
+  };
+  spinInternals.bindings.calls['m_maincpu.spin_until_time']!(30 / 6000);
+  const spinCpu = lineInternals.cpus.get('maincpu');
+  lineInternals.cpuInputLine('maincpu', spinCpu, -2, 1);
+  assert.equal(spinInternals.cpuHeld.get('maincpu'), 8 | 2, 'held for the spin and for RESET');
+  lineInternals.cpuInputLine('maincpu', spinCpu, -2, 0);
+  assert.equal(spinInternals.cpuHeld.get('maincpu'), 0, 'the release resumes it from the spin as well');
+}
+
+// spin_until_time arms a fresh trigger each call: a second spin before the
+// first is served replaces it, where adjust_icount's charges add up.
+{
+  const internals = screenHostBoard as unknown as {
+    runningCpu?: string;
+    cpuStalls: Map<string, number>;
+    adjustGeneratedIcount(tag: string, delta: number, spin?: boolean): number;
+  };
+  internals.runningCpu = undefined;
+  internals.cpuStalls.delete('maincpu');
+  internals.adjustGeneratedIcount('maincpu', -20, true);
+  internals.adjustGeneratedIcount('maincpu', -20, true);
+  assert.equal(internals.cpuStalls.get('maincpu'), 20, 'a repeated spin is one spin');
+  internals.adjustGeneratedIcount('maincpu', -5);
+  assert.equal(internals.cpuStalls.get('maincpu'), 20, 'adjust_icount between slices is lost, as in MAME');
+  internals.cpuStalls.delete('maincpu');
+}
 
 console.log('generated-board.spec: shares, CPU lines, flip-screen state and CPU buses passed');

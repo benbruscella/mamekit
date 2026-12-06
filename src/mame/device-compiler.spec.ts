@@ -369,6 +369,25 @@ assert.deepEqual(
 const latchSpaces = compileMameDevice(mameSrc, hardware.get('LS259')!, 'LS259').spaces;
 assert.equal(latchSpaces, undefined, 'a device without a declared space must have none');
 
+// The MCS-51 builds its SFR space through a lambda that calls the virtual
+// `sfr_map`; read as no map, every SFR write (SP, IE, the ports) went nowhere.
+const i8751 = compileMameDevice(mameSrc, hardware.get('I8751')!, 'I8751');
+assert.equal(i8751.spaces?.find(space => space.name === 'sfr')?.map, 'sfr_map',
+  'a lambda address_map_constructor names the map it calls');
+// The 315-5195 mapper drives the 68000's reset through its m_cpu finder.
+const mapper = compileMameDevice(mameSrc, hardware.get('SEGA_315_5195_MEM_MAPPER')!, 'SEGA_315_5195_MEM_MAPPER');
+assert.deepEqual(mapper.callbacks.find(callback => callback.inputLine?.line === 'INPUT_LINE_RESET')?.inputLine,
+  { finder: 'm_cpu', line: 'INPUT_LINE_RESET' },
+  'a synthesised input-line callback names the finder and line it stands for');
+
+// segaic16 keeps its latch timer in a struct field, not a member.
+const segaic16 = compileMameDevice(mameSrc, hardware.get('SEGAIC16VID')!, 'SEGAIC16VID');
+assert.deepEqual(segaic16.timers.find(timer => timer.callback === 'tilemap_16b_latch_values'),
+  { member: '$timer:tilemap_16b_latch_values', callback: 'tilemap_16b_latch_values', allocated: true },
+  'a timer allocated into a struct field is listed by its callback');
+assert.deepEqual(segaic16.delegateDefaults, { m_pagelatch_cb: 'tilemap_16b_fill_latch' },
+  'a delegate the constructor points at its own method defaults to that method');
+
 const vicDefinition = compileMameDevice(mameSrc, hardware.get('MOS6567')!, 'MOS6567');
 assert.deepEqual(vicDefinition.members.filter(member => ['m_colors', 'm_spritemulti'].includes(member.name))
   .map(member => [member.name, member.arrayLength]), [['m_colors', 4], ['m_spritemulti', 4]],
