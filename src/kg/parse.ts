@@ -401,6 +401,11 @@ export function evalExpr(expr: string, consts: Record<string, number> = {}): num
     const m = /^(0[xX][0-9a-fA-F]+|[0-9]+(?:\.[0-9]*)?(?:[eE][+-]?[0-9]+)?)/.exec(s.slice(pos));
     if (!m) return null;
     pos += m[0].length;
+    // A C octal literal: a leading zero and octal digits only. DEC's T11 is
+    // an octal machine, and Atari System 2 writes its whole main map that way
+    // (`map(0100000, 0177777).rom()`); read as decimal, the ROM sat at
+    // 100000-177777 and the slapstic's range was not a mask.
+    if (/^0[0-7]+$/.test(m[0])) return parseInt(m[0], 8);
     return Number(m[0]);
   }
   function parseMulDiv(): number | null {

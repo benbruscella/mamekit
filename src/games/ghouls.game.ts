@@ -42,9 +42,9 @@ export const ghouls = {
     audio: {
       writes: 1851187,
       nonzeroWrites: 121231,
-      writeHash: '413f7a23',
-      pcmHash: 'dffe15ff',
-      rms: 0.017364,
+      writeHash: '548c2108',
+      pcmHash: '8836cc52',
+      rms: 0.01734,
     },
   },
 };

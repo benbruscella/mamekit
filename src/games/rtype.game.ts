@@ -57,10 +57,10 @@ export const rtype = sourceTarget({
     },
     audio: {
       writes: 1465712,
-      nonzeroWrites: 819984,
-      writeHash: '4be9a66a',
-      pcmHash: '0c902e6f',
-      rms: 0.044818,
+      nonzeroWrites: 819990,
+      writeHash: 'f6dbeb57',
+      pcmHash: '4505d77c',
+      rms: 0.044889,
     },
   },
 });

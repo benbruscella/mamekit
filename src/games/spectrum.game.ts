@@ -54,8 +54,8 @@ export const spectrum = {
       audio: {
         writes: 575078,
         nonzeroWrites: 428193,
-        writeHash: 'fb92fa86',
-        pcmHash: '4e6fc6be',
+        writeHash: '72678fed',
+        pcmHash: '77a12c52',
         rms: 0.029811,
       },
     },
@@ -85,7 +85,7 @@ export const spectrum = {
       audio: {
         writes: 11501568,
         nonzeroWrites: 11353719,
-        writeHash: 'ea6c1486',
+        writeHash: '540fc7b8',
         pcmHash: '9c2546c5',
         rms: 0.041638,
       },
@@ -123,7 +123,7 @@ export const spectrum = {
       audio: {
         writes: 862617,
         nonzeroWrites: 269309,
-        writeHash: '9b74285f',
+        writeHash: '02ac4a26',
         pcmHash: '0a44d458',
         rms: 0.007125,
       },

@@ -24,8 +24,9 @@ export const TYPE_WORDS = new Set([
   's8', 's16', 's32', 's64', 'u8', 'u16', 'u32', 'u64',
   'int8_t', 'int16_t', 'int32_t', 'int64_t',
   'uint8_t', 'uint16_t', 'uint32_t', 'uint64_t', 'unsigned',
-  // Plain C widths: the Spectrum's .z80 loader declares `unsigned short`.
-  'short', 'long',
+  // Plain C widths: the Spectrum's .z80 loader declares `unsigned short`,
+  // and the T11 core sign-extends its branch offsets with `(signed char)`.
+  'short', 'long', 'signed',
 ]);
 
 /** Type aliases MAME's framework headers declare, by the type each names. */

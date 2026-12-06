@@ -61,10 +61,10 @@ export const gauntlet = sourceTarget({
     },
     audio: {
       writes: 1441857,
-      nonzeroWrites: 420804,
-      writeHash: '870034a1',
-      pcmHash: 'f6bbed01',
-      rms: 0.046068,
+      nonzeroWrites: 420519,
+      writeHash: '213c5538',
+      pcmHash: 'f4796fc6',
+      rms: 0.046069,
     },
   },
   // Long enough to reach real play: the warrior is in the maze from about

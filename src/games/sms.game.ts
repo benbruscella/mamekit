@@ -84,7 +84,7 @@ export const sms = {
         audio: {
           writes: 1441856,
           nonzeroWrites: 798064,
-          writeHash: '07c28e1f',
+          writeHash: 'd0619bd4',
           pcmHash: '43ac63ac',
           rms: 0.091472,
         },

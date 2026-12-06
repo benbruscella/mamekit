@@ -827,8 +827,26 @@ async function promoteGameCommand(game: string): Promise<void> {
   if (!runtimePath || !existsSync(runtimePath)) {
     throw new Error(`${game}: generate a runtime report before promotion`);
   }
-  const runtime = JSON.parse(readFileSync(runtimePath, 'utf8')) as { playable?: boolean };
-  if (!runtime.playable) throw new Error(`${game}: runtime report is not playable`);
+  const runtime = JSON.parse(readFileSync(runtimePath, 'utf8')) as {
+    playable?: boolean;
+    generationGaps?: string[];
+    executionCompiler?: { screenUpdateCompiled?: boolean };
+    requirements?: { handlers?: { name: string; status: string }[] };
+  };
+  // A report is certified by an accepted contract's runtimeCoverage
+  // (runtime-certification.ts), which a candidate is not yet: one whose gaps
+  // are all bounded by the coverage it declares itself, proved by the golden
+  // promoteCandidate requires, is what that certification will find once it
+  // is accepted. Paperboy's two TILEMAP devices and alpha.write16, built by
+  // the video compiler as Gauntlet's are, could otherwise never be promoted.
+  const coverage = loaded[0]?.target.runtimeCoverage;
+  const bounded = coverage !== undefined &&
+    runtime.executionCompiler?.screenUpdateCompiled === true &&
+    (runtime.requirements?.handlers ?? [])
+      .filter(handler => handler.status === 'blocked' || handler.status === 'missing')
+      .every(handler => coverage.handlerGaps.includes(handler.name)) &&
+    (runtime.generationGaps ?? []).every(gap => coverage.generationGaps.includes(gap));
+  if (!runtime.playable && !bounded) throw new Error(`${game}: runtime report is not playable`);
   const audit = spawnSync(process.execPath, [join(projectRoot, 'tools/audit-game-package.ts'), game], {
     cwd: projectRoot,
     stdio: 'inherit',

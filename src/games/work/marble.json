@@ -9,7 +9,7 @@
       "rounds": 10,
       "timers": 4,
       "handlerCalls": 4642,
-      "interpreted": 335,
+      "interpreted": 331,
       "streams": {
         "pokey": {
           "updates": 3,
@@ -48,8 +48,7 @@
         "WATCHDOG_TIMER.device_start": 1,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "atarisy1_state.adc_w": 1,
-        "atarisy1_state.bankselect_w": 4,
+        "atarisy1_state.init_marble": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 4,
@@ -66,7 +65,7 @@
       "rounds": 737,
       "timers": 299,
       "handlerCalls": 72579,
-      "interpreted": 1403,
+      "interpreted": 1397,
       "streams": {
         "pokey": {
           "updates": 180,
@@ -106,8 +105,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 118,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "atarisy1_state.adc_w": 1,
-        "atarisy1_state.bankselect_w": 6,
+        "atarisy1_state.init_marble": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 240,
@@ -121,10 +119,10 @@
         "audiocpu": 8960397,
         "maincpu": 35841602
       },
-      "rounds": 17811,
+      "rounds": 17702,
       "timers": 1729,
       "handlerCalls": 107879,
-      "interpreted": 5789,
+      "interpreted": 5725,
       "streams": {
         "pokey": {
           "updates": 900,
@@ -164,8 +162,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 598,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "atarisy1_state.adc_w": 1,
-        "atarisy1_state.bankselect_w": 64,
+        "atarisy1_state.init_marble": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 1202,
@@ -179,10 +176,10 @@
         "audiocpu": 17920794,
         "maincpu": 71683214
       },
-      "rounds": 119847,
+      "rounds": 119148,
       "timers": 4479,
       "handlerCalls": 312829,
-      "interpreted": 14251,
+      "interpreted": 13887,
       "streams": {
         "pokey": {
           "updates": 1800,
@@ -223,8 +220,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1198,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "atarisy1_state.adc_w": 1,
-        "atarisy1_state.bankselect_w": 364,
+        "atarisy1_state.init_marble": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 2402,
@@ -239,10 +235,10 @@
         "audiocpu": 26881192,
         "maincpu": 107524802
       },
-      "rounds": 202650,
+      "rounds": 201351,
       "timers": 7229,
       "handlerCalls": 507091,
-      "interpreted": 22786,
+      "interpreted": 22122,
       "streams": {
         "pokey": {
           "updates": 2702,
@@ -283,8 +279,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1798,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "atarisy1_state.adc_w": 1,
-        "atarisy1_state.bankselect_w": 664,
+        "atarisy1_state.init_marble": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 3602,
@@ -299,10 +294,10 @@
         "audiocpu": 35841589,
         "maincpu": 143366400
       },
-      "rounds": 288563,
+      "rounds": 286662,
       "timers": 9979,
       "handlerCalls": 702506,
-      "interpreted": 33270,
+      "interpreted": 32306,
       "streams": {
         "pokey": {
           "updates": 3602,
@@ -343,8 +338,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 2398,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "atarisy1_state.adc_w": 1,
-        "atarisy1_state.bankselect_w": 964,
+        "atarisy1_state.init_marble": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 4802,
@@ -359,10 +353,10 @@
         "audiocpu": 44801987,
         "maincpu": 179208002
       },
-      "rounds": 382787,
+      "rounds": 380290,
       "timers": 12730,
       "handlerCalls": 913569,
-      "interpreted": 42243,
+      "interpreted": 40899,
       "streams": {
         "pokey": {
           "updates": 4503,
@@ -403,8 +397,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 2998,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "atarisy1_state.adc_w": 1,
-        "atarisy1_state.bankselect_w": 1344,
+        "atarisy1_state.init_marble": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 6004,
@@ -419,10 +412,10 @@
         "audiocpu": 53762384,
         "maincpu": 215049608
       },
-      "rounds": 467092,
+      "rounds": 463995,
       "timers": 15480,
       "handlerCalls": 1093446,
-      "interpreted": 51029,
+      "interpreted": 49385,
       "streams": {
         "pokey": {
           "updates": 5410,
@@ -463,8 +456,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 3598,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "atarisy1_state.adc_w": 1,
-        "atarisy1_state.bankselect_w": 1644,
+        "atarisy1_state.init_marble": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 7204,
@@ -479,10 +471,10 @@
         "audiocpu": 62722782,
         "maincpu": 250891208
       },
-      "rounds": 555024,
+      "rounds": 551328,
       "timers": 18230,
       "handlerCalls": 1277261,
-      "interpreted": 60405,
+      "interpreted": 58461,
       "streams": {
         "pokey": {
           "updates": 6310,
@@ -523,8 +515,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 4198,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "atarisy1_state.adc_w": 1,
-        "atarisy1_state.bankselect_w": 1944,
+        "atarisy1_state.init_marble": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 8404,
@@ -539,10 +530,10 @@
         "audiocpu": 71683179,
         "maincpu": 286732810
       },
-      "rounds": 648426,
+      "rounds": 644129,
       "timers": 20980,
       "handlerCalls": 1461881,
-      "interpreted": 69115,
+      "interpreted": 66871,
       "streams": {
         "pokey": {
           "updates": 7217,
@@ -585,8 +576,7 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 4798,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "atarisy1_state.adc_w": 1,
-        "atarisy1_state.bankselect_w": 2244,
+        "atarisy1_state.init_marble": 1,
         "atarisy1_state.machine_reset": 1,
         "atarisy1_state.machine_start": 1,
         "sparse_dirty_bitmap.clean": 9604,

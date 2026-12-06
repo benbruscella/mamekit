@@ -60,10 +60,10 @@ export const mk = sourceTarget({
     },
     audio: {
       writes: 2105769,
-      nonzeroWrites: 2104838,
-      writeHash: 'e0c65e90',
-      pcmHash: '1e2b77f6',
-      rms: 0.087282,
+      nonzeroWrites: 2104808,
+      writeHash: '4ebcd41c',
+      pcmHash: 'c9430a72',
+      rms: 0.087265,
     },
   },
 });

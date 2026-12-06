@@ -7,17 +7,17 @@
         "soundcpu": 66667,
         "upd7751": 6667
       },
-      "rounds": 16136,
+      "rounds": 12181,
       "timers": 0,
       "handlerCalls": 3382,
-      "interpreted": 507,
+      "interpreted": 278,
       "streams": {
         "dac": {
-          "updates": 10,
+          "updates": 7,
           "samples": 25568
         },
         "ymsnd": {
-          "updates": 329,
+          "updates": 327,
           "samples": 1042
         }
       },
@@ -48,7 +48,6 @@
         "UPD7751.program_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_r": 226,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -56,7 +55,6 @@
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
-        "segas16a_state.misc_control_w": 3,
         "segas16a_state.ppi_sync": 3,
         "segas16a_state.video_start": 1,
         "ymfm_saved_state.save": 232
@@ -68,17 +66,17 @@
         "soundcpu": 4000000,
         "upd7751": 399999
       },
-      "rounds": 47788,
+      "rounds": 12917,
       "timers": 176,
       "handlerCalls": 193494,
-      "interpreted": 4122,
+      "interpreted": 3782,
       "streams": {
         "dac": {
-          "updates": 246,
+          "updates": 154,
           "samples": 1535968
         },
         "ymsnd": {
-          "updates": 56653,
+          "updates": 56637,
           "samples": 62500
         }
       },
@@ -110,7 +108,6 @@
         "UPD7751.program_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_r": 283,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -118,7 +115,6 @@
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
-        "segas16a_state.misc_control_w": 57,
         "segas16a_state.paletteram_w": 2894,
         "segas16a_state.ppi_sync": 57,
         "segas16a_state.video_start": 1,
@@ -134,17 +130,17 @@
         "soundcpu": 11999999,
         "upd7751": 1199999
       },
-      "rounds": 112164,
+      "rounds": 14431,
       "timers": 535,
       "handlerCalls": 435223,
-      "interpreted": 9954,
+      "interpreted": 9374,
       "streams": {
         "dac": {
-          "updates": 726,
+          "updates": 443,
           "samples": 4607968
         },
         "ymsnd": {
-          "updates": 171157,
+          "updates": 171113,
           "samples": 187500
         }
       },
@@ -176,7 +172,6 @@
         "UPD7751.program_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_r": 403,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -184,7 +179,6 @@
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
-        "segas16a_state.misc_control_w": 177,
         "segas16a_state.paletteram_w": 6734,
         "segas16a_state.ppi_sync": 177,
         "segas16a_state.video_start": 1,
@@ -200,17 +194,17 @@
         "soundcpu": 20000001,
         "upd7751": 1999999
       },
-      "rounds": 176543,
+      "rounds": 15940,
       "timers": 893,
       "handlerCalls": 677046,
-      "interpreted": 15954,
+      "interpreted": 15134,
       "streams": {
         "dac": {
-          "updates": 1206,
+          "updates": 730,
           "samples": 7679968
         },
         "ymsnd": {
-          "updates": 285716,
+          "updates": 285640,
           "samples": 312500
         }
       },
@@ -242,7 +236,6 @@
         "UPD7751.program_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_r": 523,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -250,7 +243,6 @@
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
-        "segas16a_state.misc_control_w": 297,
         "segas16a_state.paletteram_w": 10574,
         "segas16a_state.ppi_sync": 297,
         "segas16a_state.video_start": 1,
@@ -266,17 +258,17 @@
         "soundcpu": 39999999,
         "upd7751": 3999999
       },
-      "rounds": 431958,
+      "rounds": 91007,
       "timers": 1790,
       "handlerCalls": 1382404,
-      "interpreted": 28701,
+      "interpreted": 27224,
       "streams": {
         "dac": {
-          "updates": 12254,
+          "updates": 11306,
           "samples": 15359968
         },
         "ymsnd": {
-          "updates": 565501,
+          "updates": 565339,
           "samples": 625000
         }
       },
@@ -284,7 +276,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 16,
         "I8243.device_start": 1,
         "I8255.device_reset": 1,
         "I8255.device_start": 1,
@@ -309,7 +300,6 @@
         "UPD7751.program_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_r": 935,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -317,7 +307,6 @@
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
-        "segas16a_state.misc_control_w": 526,
         "segas16a_state.paletteram_w": 20441,
         "segas16a_state.ppi_sync": 542,
         "segas16a_state.video_start": 1,
@@ -333,17 +322,17 @@
         "soundcpu": 59999999,
         "upd7751": 5999999
       },
-      "rounds": 593196,
+      "rounds": 95046,
       "timers": 2686,
       "handlerCalls": 1957802,
-      "interpreted": 41543,
+      "interpreted": 39493,
       "streams": {
         "dac": {
-          "updates": 13454,
+          "updates": 12012,
           "samples": 23039968
         },
         "ymsnd": {
-          "updates": 823576,
+          "updates": 823280,
           "samples": 937500
         }
       },
@@ -351,7 +340,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 20,
         "I8243.device_start": 1,
         "I8255.device_reset": 1,
         "I8255.device_start": 1,
@@ -376,7 +364,6 @@
         "UPD7751.program_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_r": 1235,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
         "Z80.interface_post_reset": 1,
@@ -384,7 +371,6 @@
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
-        "segas16a_state.misc_control_w": 795,
         "segas16a_state.paletteram_w": 30161,
         "segas16a_state.ppi_sync": 815,
         "segas16a_state.video_start": 1,
@@ -400,17 +386,17 @@
         "soundcpu": 79999999,
         "upd7751": 7999999
       },
-      "rounds": 754524,
+      "rounds": 99189,
       "timers": 3582,
       "handlerCalls": 2359604,
-      "interpreted": 54676,
+      "interpreted": 52026,
       "streams": {
         "dac": {
-          "updates": 14654,
+          "updates": 12739,
           "samples": 30719968
         },
         "ymsnd": {
-          "updates": 1028759,
+          "updates": 1028184,
           "samples": 1250000
         }
       },
@@ -418,7 +404,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 20,
         "I8243.device_start": 1,
         "I8255.device_reset": 1,
         "I8255.device_start": 1,
@@ -443,7 +428,6 @@
         "UPD7751.program_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
         "WATCHDOG_TIMER.device_start": 1,
-        "WATCHDOG_TIMER.reset16_r": 1535,
         "Z80.device_pre_save": 1,
         "Z80.device_reset": 1,
         "Z80.device_start": 1,
@@ -452,7 +436,6 @@
         "segas16a_state.i8751_sync": 1,
         "segas16a_state.machine_reset": 1,
         "segas16a_state.machine_start": 1,
-        "segas16a_state.misc_control_w": 1095,
         "segas16a_state.paletteram_w": 39761,
         "segas16a_state.ppi_sync": 1115,
         "segas16a_state.video_start": 1,

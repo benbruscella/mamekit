@@ -5,13 +5,13 @@
       "cycles": {
         "maincpu": 69888
       },
-      "rounds": 313,
+      "rounds": 3,
       "timers": 0,
       "handlerCalls": 28404,
       "interpreted": 9,
       "streams": {
         "speaker": {
-          "updates": 4,
+          "updates": 2,
           "samples": 958
         }
       },
@@ -31,7 +31,7 @@
       "cycles": {
         "maincpu": 10483201
       },
-      "rounds": 47448,
+      "rounds": 1091,
       "timers": 149,
       "handlerCalls": 4031832,
       "interpreted": 9,
@@ -41,7 +41,7 @@
           "samples": 143041
         },
         "speaker": {
-          "updates": 600,
+          "updates": 285,
           "samples": 143769
         }
       },
@@ -61,7 +61,7 @@
       "cycles": {
         "maincpu": 20966402
       },
-      "rounds": 94903,
+      "rounds": 2093,
       "timers": 299,
       "handlerCalls": 8384889,
       "interpreted": 9,
@@ -71,7 +71,7 @@
           "samples": 287041
         },
         "speaker": {
-          "updates": 1222,
+          "updates": 691,
           "samples": 287539
         }
       },
@@ -91,7 +91,7 @@
       "cycles": {
         "maincpu": 27955200
       },
-      "rounds": 126538,
+      "rounds": 2768,
       "timers": 399,
       "handlerCalls": 11168819,
       "interpreted": 9,
@@ -101,7 +101,7 @@
           "samples": 383041
         },
         "speaker": {
-          "updates": 2153,
+          "updates": 1488,
           "samples": 383385
         }
       },
@@ -121,7 +121,7 @@
       "cycles": {
         "maincpu": 41932801
       },
-      "rounds": 189797,
+      "rounds": 4133,
       "timers": 599,
       "handlerCalls": 16976239,
       "interpreted": 10,
@@ -131,7 +131,7 @@
           "samples": 575041
         },
         "speaker": {
-          "updates": 2953,
+          "updates": 1927,
           "samples": 575078
         }
       },

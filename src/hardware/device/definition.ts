@@ -15,6 +15,9 @@ export const DEVICE_ID = 'device';
  */
 export const DEVICE_MAME_TYPES = [
   'ADC0804',
+  // adc0808.cpp's ADC0809: Atari System 2's handlebar and pots, its
+  // conversion a timer started on each address latch.
+  'ADC0809',
   // Sound boards that are plain devices holding a DISCRETE (and an SN76477)
   // their latches write: the chips render as streams beside them. Moon
   // Cresta's is Galaxian's class with its own discrete network.
@@ -60,6 +63,9 @@ export const DEVICE_MAME_TYPES = [
   // its PIXBLT/FILL variants read after the preprocessor, the scanline timer
   // and the screen it drives its own (Midway T-Unit).
   'TMS34010',
+  // t11.cpp's DEC T11, its opcodes t11ops.hxx's macro bodies and its dispatch
+  // t11table.hxx's table of member-function pointers; Atari System 2.
+  'T11',
   // m68000.cpp's microcoded 68000, its instruction states m68000gen.py's
   // m68000-sdf.cpp and siblings (the build units scripts/src/cpu.lua lists
   // with it), every bus cycle a state the core can stop in.

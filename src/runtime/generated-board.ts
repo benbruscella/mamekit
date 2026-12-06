@@ -429,6 +429,12 @@ const PRESENT_MARGIN_SECONDS = 1e-9;
  */
 const EXACT_ANCHOR_LIMIT_SECONDS = 1e-9;
 /**
+ * How far a driver timer's exact expiry, worked out from seconds, may stand
+ * from an instant on the screen's raster and still be put on it: the
+ * rounding of a double some milliseconds long, far under any pixel.
+ */
+const RASTER_GRID_TOLERANCE_ATTOS = 4096n;
+/**
  * How far past a round's end a driver timer may stand and still fire there.
  * Its expiry is kept in floating-point seconds on the processors' clock, so
  * the round that ended on it can come out a rounding short of it.
@@ -651,7 +657,7 @@ class IrBoard implements Board {
   private readonly preciseTimerMembers = new Set<string>();
   private firingPreciseTimers = false;
   /** Driver-armed one-shots awaiting their expiry; see genericTimers. */
-  private readonly pendingTimers = new VersionedMap<string, { at: number; param: number }>();
+  private readonly pendingTimers = new VersionedMap<string, { at: number; param: number; exactAt?: bigint }>();
   /** The soonest round-ending timer's expiry, and the pendingTimers version it was found at. */
   private soonestEndingAt = Infinity;
   private soonestEndingVersion = -1;
@@ -667,12 +673,23 @@ class IrBoard implements Board {
     if (this.soonestEndingVersion !== this.pendingTimers.version) {
       let soonest = Infinity;
       for (const [member, pending] of this.pendingTimers) {
-        if (pending.at < soonest && this.timerEndsRound(member)) soonest = pending.at;
+        if (pending.at < soonest && this.timerEndsRound(member)) {
+          soonest = pending.at;
+          this.soonestEndingExactAt = pending.exactAt;
+        }
       }
+      if (soonest === Infinity) this.soonestEndingExactAt = undefined;
       this.soonestEndingAt = soonest;
       this.soonestEndingVersion = this.pendingTimers.version;
     }
     return this.soonestEndingAt;
+  }
+
+  private soonestEndingExactAt?: bigint;
+  /** The exact expiry of the soonest timer that ends a round, where it has one. */
+  private soonestRoundEndingExact(): bigint | undefined {
+    this.soonestRoundEnding();
+    return this.soonestEndingExactAt;
   }
 
   /** A load writes timers back in place (machine-state.ts), so what was cached of them goes. */
@@ -978,6 +995,16 @@ class IrBoard implements Board {
       if (initializer.bytes) share.set(initializer.bytes.slice(0, share.length));
     }
     const deviceConstants: Record<string, number> = {};
+    // The memory views the processors' maps decode through, by the tag a
+    // configuration names them with (`m_vmmu` or `vmmu`).
+    const machineViewTags = new Map<string, string>();
+    for (const cpu of machine.execution.cpus) {
+      for (const range of cpu.ranges ?? []) {
+        if (!range.viewTag || range.viewTag.startsWith('cartridge:')) continue;
+        machineViewTags.set(range.viewTag, range.viewTag);
+        machineViewTags.set(range.viewTag.replace(/^m_/, ''), range.viewTag);
+      }
+    }
     for (const specification of machine.devices ?? []) {
       if (hasGeneratedDevice(generatedDeviceKey(specification)) && generatedDeviceRole(generatedDeviceKey(specification)) !== 'passive-storage') {
         const screenHost = {
@@ -1570,9 +1597,14 @@ class IrBoard implements Board {
                 continue;
               }
               // A rectangle travels as its edges; the device gets MAME's value.
+              // A tag naming one of the machine's memory views is that view:
+              // the slapstic's `set_view(m_vmmu)` keeps it and selects the
+              // bank through it (`m_view->select(m_current_bank)`).
               configured.invoke(configuration.method, ...configuration.args.map(argument => isEncodedRectangle(argument)
                 ? new GeneratedRectangle(...argument.rectangle) as unknown as number
-                : argument as number));
+                : typeof argument === 'string' && machineViewTags.has(argument)
+                  ? this.machineViewHandle(machineViewTags.get(argument)!) as unknown as number
+                  : argument as number));
             }
           },
           banks: this.generatedBanks,
@@ -2190,7 +2222,7 @@ class IrBoard implements Board {
         // The timeslice MAME ended at this timer has run its standalone
         // devices up to it (catchUpStandalone).
         if (timer.driver) this.frameRunner?.catchUpStandalone();
-        if (timer.driver || this.roundTimers) this.atTimerExpiry(pending.at, run);
+        if (timer.driver || this.roundTimers) this.atTimerExpiry(pending.at, run, pending.exactAt);
         else run();
       };
       this.genericTimerFires.set(timer.member, fire);
@@ -2202,7 +2234,10 @@ class IrBoard implements Board {
           return 0;
         }
         const at = this.machineSeconds() + seconds;
-        this.pendingTimers.set(timer.member, { at, param: Number(param) || 0 });
+        // Re-armed, it goes after the timers already due with it, as MAME's
+        // emu_timer::adjust removes it from the list and inserts it again.
+        this.pendingTimers.delete(timer.member);
+        this.pendingTimers.set(timer.member, { at, param: Number(param) || 0, ...this.exactExpiry(seconds) });
         if (this.timerEndsRound(timer.member)) this.roundTimerArmed?.(at - this.roundBaseSeconds);
         // `adjust(attotime::zero, param)` is MAME's synchronize(): due at the
         // current time, once the processors behind this one catch up -- not at
@@ -2245,7 +2280,7 @@ class IrBoard implements Board {
           `${candidate.ownerClass}.${candidate.method}` === callback);
         if (!handler?.program || handler.program.diagnostics.length) return;
         this.atTimerExpiry(pending.at, () =>
-          executeGeneratedMachineHandler(machine, handler, this.bindings, { param: pending.param }));
+          executeGeneratedMachineHandler(machine, handler, this.bindings, { param: pending.param }), pending.exactAt);
       });
       return {
         stateKeys: () => [],
@@ -2254,7 +2289,8 @@ class IrBoard implements Board {
           if (!Number.isFinite(seconds) || seconds < 0) this.pendingTimers.delete(key);
           else {
             const at = this.machineSeconds() + seconds;
-            this.pendingTimers.set(key, { at, param: Number(param) || 0 });
+            this.pendingTimers.delete(key);
+            this.pendingTimers.set(key, { at, param: Number(param) || 0, ...this.exactExpiry(seconds) });
             this.roundTimerArmed?.(at - this.roundBaseSeconds);
           }
           return 0;
@@ -2510,7 +2546,7 @@ class IrBoard implements Board {
     this.cartridgeTaps = this.installCartridgeMemoryHandlers(machine, registry);
     this.soundRuntime = this.installGeneratedSoundHandlers(machine, regions, sinks, registry);
     this.installMemoryBanks(machine, regions, registry, sinks);
-    this.installDeclarativeHandlers(machine, config, inputs, registry);
+    this.installDeclarativeHandlers(machine, config, inputs, registry, regions);
     this.installSourceHandlerWidthAdapters(machine, registry);
     for (const specification of machine.devices ?? []) {
       for (const map of specification.addressMaps ?? []) {
@@ -3892,12 +3928,27 @@ class IrBoard implements Board {
       for (let fired = 0; fired < 64; fired++) {
         let due: string | undefined;
         let earliest = now + ROUND_TIMER_SLOP_SECONDS;
+        let earliestExact: bigint | undefined;
         for (const [member, pending] of this.pendingTimers) {
           if (exactNow !== undefined && member === 'sound_manager.update' && streamsPeriod !== undefined &&
             BigInt(pending.param) * streamsPeriod > exactNow) continue;
-          if (pending.at <= earliest && this.timerEndsRound(member)) {
+          // Nor one held to the attosecond that the base has not reached.
+          if (exactNow !== undefined && pending.exactAt !== undefined && pending.exactAt > exactNow) continue;
+          // The earliest, and among timers due at the same instant the one
+          // armed first, as MAME's timer list keeps them: the map holds
+          // them in the order they were armed (adjust re-inserts). Missile
+          // Command's CPU-speed timer and its 32V timer, both due at line 0,
+          // fire in that order there.
+          if (!this.timerEndsRound(member)) continue;
+          const earlier = due === undefined
+            ? pending.at <= earliest
+            : pending.exactAt !== undefined && earliestExact !== undefined
+              ? pending.exactAt < earliestExact
+              : pending.at < earliest;
+          if (earlier) {
             due = member;
             earliest = pending.at;
+            earliestExact = pending.exactAt;
           }
         }
         if (due === undefined) return;
@@ -3959,6 +4010,14 @@ class IrBoard implements Board {
     const executesOnDeviceTime = machine.execution.perfectQuantum === true && !roundQuantum;
     if (timerRounds || executesOnDeviceTime) this.deviceClockFollowsProcessors = true;
     this.roundTimers = timerRounds;
+    // Where rounds end at the soonest timer, a driver's own emu_timer is one
+    // of them: MAME's timeslice ends at its expiry (the frame runner keeps the
+    // per-line schedule only where rounds do not).
+    if (timerRounds) {
+      for (const timer of machine.execution.genericTimers ?? []) {
+        if (timer.driver) this.roundTimerMembers.add(timer.member);
+      }
+    }
     // sound_manager's update timer (sound.cpp): armed at power-on for
     // STREAMS_UPDATE_ATTOTIME and every period after, on every machine. It is
     // a scheduler timer, so MAME's rounds end on it. Its callback mixes,
@@ -4227,6 +4286,16 @@ class IrBoard implements Board {
           if (!this.pendingTimers.size) return Math.min(untilDevice, untilWork);
           fireRoundTimers(this.roundBaseSeconds, this.exactTimeKnown ? this.frameRunner!.baseExact() : undefined);
           let untilDriver = soonestRoundTimer(this.roundBaseSeconds);
+          // Bounded on its exact expiry where the driver armed it at a known
+          // time (exactExpiry), as a device timer's is (boundExactly).
+          const exactDriver = this.soonestRoundEndingExact();
+          if (exactDriver !== undefined && this.exactTimeKnown) {
+            const seconds = Number(exactDriver - this.frameRunner!.baseExact()) * 1e-18;
+            if (Math.abs(seconds - untilDriver) <= EXACT_ANCHOR_LIMIT_SECONDS) {
+              untilDriver = seconds;
+              this.nextTimerExact = untilDriver <= Math.min(untilDevice, untilWork);
+            }
+          }
           // The sound manager's timer stands on an exact 50 Hz grid, and in
           // seconds its expiry comes back hundreds of attoseconds off, past
           // the runner's slop: Q*bert's 8088, a whole cycle short of it in the
@@ -4610,6 +4679,23 @@ class IrBoard implements Board {
   }[] = [];
   /** The round device whose slice is executing, if any. */
   private runningRoundDevice?: string;
+
+  /**
+   * A machine's `memory_view` as a device holds it (`memory_view *m_view`):
+   * `select()` and `disable()` reach the bus that decodes it, which is built
+   * after the devices are configured, so they resolve on use.
+   */
+  private machineViewHandle(viewTag: string): object {
+    const call = (name: string, ...args: number[]) => {
+      const bound = this.bindings.calls?.[`${viewTag}.${name}`];
+      if (!bound) throw new Error(`${this.machine.game}: memory view ${viewTag} is used before its bus exists`);
+      return bound(...args);
+    };
+    return {
+      select: (entry: number) => { call('select', Number(entry)); return 0; },
+      disable: () => { call('disable'); return 0; },
+    };
+  }
 
   private hostModel<T extends object>(name: string, initial: T): T {
     if (this.hostState[name]) throw new Error(`${this.machine.game}: host model "${name}" registered twice`);
@@ -5229,7 +5315,16 @@ class IrBoard implements Board {
    * screen_device::vpos() derives it from emulated time.
    */
   private deviceBeamLine(): number {
-    return Math.floor(this.rasterLabel(this.deviceBeamPosition()) + this.halfPixelLines()) % this.rasterHeight();
+    // Within the raster whichever side of the frame's start the beam is
+    // counted from: a timer's expiry beam is measured from the frame in
+    // progress, and once a round spanning lines has carried the frame past
+    // its presentation, a device still standing in the last frame's VBLANK
+    // came out at line -23. Metal Slug's sprite generator, asking for line
+    // 240 there, reopened the frame's partial updates and drew every line in
+    // VBLANK from the sprites parsed for it: none.
+    const height = this.rasterHeight();
+    const line = Math.floor(this.rasterLabel(this.deviceBeamPosition()) + this.halfPixelLines()) % height;
+    return line < 0 ? line + height : line;
   }
 
   private deviceBeamPosition(): number {
@@ -5237,8 +5332,14 @@ class IrBoard implements Board {
   }
 
   private beamPosition(): number {
+    // The cycles the processor has paid, as totalCycles counts them: a
+    // device-compiled core (device-cpu.ts) reports its slice only at the ends
+    // and its progress through elapsedCycles. Without them the beam stood at
+    // the slice's start, and Paperboy's T11 armed its y-scroll reset with
+    // time_until_pos(0) three lines late (#335).
     const running = this.runningCpu
-      ? this.frameRunner?.runningBeam(this.deliveredSliceCycles ?? this.runningSliceCycles)
+      ? this.frameRunner?.runningBeam(this.deliveredSliceCycles ??
+        this.runningSliceCycles + (this.cpus.get(this.runningCpu)?.elapsedCycles?.() ?? 0))
       : undefined;
     // Inside a slice the beam is the processor's, which the devices' clock
     // trails by whatever is held for the frame's presentation.
@@ -5257,7 +5358,24 @@ class IrBoard implements Board {
    * was armed for, so no VBLANK and no NMI that frame, and every timer a
    * callback re-armed with time_until_pos came early by the lateness.
    */
-  private atTimerExpiry<T>(at: number, run: () => T): T {
+  /**
+   * A driver timer's expiry to the attosecond, where the machine's time is
+   * known exactly (exactMachineTime): MAME's emu_timer holds an attotime,
+   * and in seconds a round bounded by Missile Command's clock_irq, due on
+   * the 6502's cycle grid, ended attoseconds short of it, so the 6502 lost
+   * the cycle that reached it and took the IRQ a cycle off MAME's.
+   */
+  private exactExpiry(seconds: number): { exactAt?: bigint } {
+    const now = this.exactMachineTime();
+    if (!now) return {};
+    const exactAt = exactToAttos(now) + BigInt(Math.round(seconds * 1e18));
+    // On the raster where it falls within the seconds' rounding: Missile
+    // Command's two timers, both armed for line 0 with time_until_pos,
+    // came back 17 attoseconds short and 33 past it.
+    return { exactAt: this.frameRunner ? this.frameRunner.onRasterGrid(exactAt, RASTER_GRID_TOLERANCE_ATTOS) : exactAt };
+  }
+
+  private atTimerExpiry<T>(at: number, run: () => T, exactAt?: bigint): T {
     const outer = this.expiryBeam;
     // Where the expiry falls in the frame, on the frame's own clock (the
     // processor's can stand a round ahead of the beam).
@@ -5266,7 +5384,7 @@ class IrBoard implements Board {
       : (this.frameRunner?.originLine ?? 0) + (at - start) / this.lineSeconds();
     this.expiryBeam = position !== undefined && Number.isFinite(position) ? position : undefined;
     try {
-      return withGeneratedTimerExpiry(at, run);
+      return withGeneratedTimerExpiry(at, run, exactAt !== undefined ? exactFromAttos(exactAt) : undefined);
     } finally {
       this.expiryBeam = outer;
     }
@@ -6563,7 +6681,21 @@ class IrBoard implements Board {
     config: BoardConfig,
     inputs: InputPorts,
     registry: HandlerRegistry,
+    regions: Regions,
   ): void {
+    // A parallel EEPROM's cells. MAME's eeprom_base_device::nvram_default
+    // fills them from the region named by the device's own tag when the set
+    // has one (Paperboy's `paperboy-eeprom.bin` in region "eeprom"), and
+    // erased (0xff) otherwise.
+    const eepromBytes = (deviceTag: string): Uint8Array => {
+      const held = this.generatedResources[`eeprom:${deviceTag}`] as Uint8Array | undefined;
+      if (held) return held;
+      const bytes = new Uint8Array(0x800).fill(0xff);
+      const region = regions[deviceTag];
+      if (region) bytes.set(region.subarray(0, bytes.length));
+      this.generatedResources[`eeprom:${deviceTag}`] = bytes;
+      return bytes;
+    };
     for (const cpu of machine.execution.cpus) {
       Object.assign(registry.read, portHandlers(cpu.ranges ?? [], inputs));
       Object.assign(registry.read, portHandlers(cpu.io?.ranges ?? [], inputs));
@@ -6702,9 +6834,7 @@ class IrBoard implements Board {
         continue;
       }
       if (deviceType.startsWith('EEPROM_')) {
-        const bytes = this.generatedResources[`eeprom:${deviceTag}`] as Uint8Array |
-          undefined ?? new Uint8Array(0x800).fill(0xff);
-        this.generatedResources[`eeprom:${deviceTag}`] = bytes;
+        const bytes = eepromBytes(deviceTag);
         registry.write[key] = (_address, offset, data, memMask = 0xffff) => {
           if (key.includes('unlock')) return;
           if (!(memMask & 0x00ff)) return;
@@ -6737,9 +6867,7 @@ class IrBoard implements Board {
         continue;
       }
       if (deviceType.startsWith('EEPROM_')) {
-        const bytes = this.generatedResources[`eeprom:${deviceTag}`] as Uint8Array |
-          undefined ?? new Uint8Array(0x800).fill(0xff);
-        this.generatedResources[`eeprom:${deviceTag}`] = bytes;
+        const bytes = eepromBytes(deviceTag);
         registry.read[key] = (_address, offset) => bytes[offset % bytes.length]!;
         continue;
       }

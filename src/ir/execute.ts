@@ -1313,9 +1313,19 @@ function preparedMachineCalls(
   const prepared = {
     referenceCalls,
     callParameters,
-    concreteDeviceMembers: new Set(
-      (machine.devices ?? []).flatMap(device => device.member ? [device.member] : []),
-    ),
+    concreteDeviceMembers: new Set([
+      ...(machine.devices ?? []).flatMap(device => device.member ? [device.member] : []),
+      // A finder array is a member too: `m_rombank[offset]->set_entry(n)`
+      // (Atari System 2's required_memory_bank_array) indexes the array
+      // before calling, and emitted code reads the array through member(),
+      // which answered 0 for a name with no device of its own; every bank
+      // switch then reached nothing. Its elements are bound by their indexed
+      // names (`m_rombank[1].set_entry`).
+      ...[
+        ...(machine.devices ?? []).map(device => device.member),
+        ...(machine.execution?.banks ?? []).map(bank => bank.member),
+      ].flatMap(member => /^(\w+)\[\d+\]$/.exec(member ?? '')?.slice(1, 2) ?? []),
+    ]),
     childFinders: deviceChildFinders(machine),
     seededFrom: bindings.referenceCalls,
     seededConstants: bindings.constants,
@@ -2249,7 +2259,7 @@ function narrow64(value: unknown, signed: boolean): unknown {
 /** Narrowing for an already const-stripped declared type. */
 function compileValueNarrowing(declared: string | undefined): (value: unknown) => unknown {
   if (declared === 'uint8_t' || declared === 'u8') return value => toNumber(value) & 0xff;
-  if (declared === 'int8_t' || declared === 's8' || declared === 'char') {
+  if (declared === 'int8_t' || declared === 's8' || declared === 'char' || declared === 'signed char') {
     return value => toNumber(value) << 24 >> 24;
   }
   if (declared === 'bool') return value => toNumber(value) ? 1 : 0;

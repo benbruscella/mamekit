@@ -43,7 +43,7 @@ export interface GeneratedInitProgram {
  */
 const INIT_ENVIRONMENT = new Set([
   'memregion', 'membank', 'base', 'bytes', 'configure_entries', 'configure_entry',
-  'set_entry', 'machine',
+  'set_entry', 'machine', 'memcpy', 'memmove', 'memset',
 ]);
 
 export function compileDriverInitProgram(
@@ -88,10 +88,14 @@ export function compileDriverInitProgram(
 
   // A call statement into a class method that writes no ROM is machine set-up
   // (Galaxian's `common_init` picks the video extensions), lowered by its own
-  // compiler; it is not part of region assembly, so it is left out here.
+  // compiler; it is not part of region assembly, so it is left out here. So
+  // is a statement naming a driver member: Paperboy's init_paperboy mirrors
+  // its 16K program ROMs, then zeroes m_pedal_count and ties the TMS5220's
+  // /RS, which are machine work, not region assembly's to run.
   const romOnly = (lowered: GeneratedHandlerProgram): GeneratedHandlerProgram => ({
     ...lowered,
     operations: lowered.operations.filter(operation => {
+      if (namesDriverMember(operation)) return false;
       if (operation.op !== 'call' || operation.expression.kind !== 'call') return true;
       const callee = operation.expression.callee;
       if (callee.kind !== 'identifier' || INIT_ENVIRONMENT.has(callee.name)) return true;
@@ -145,6 +149,11 @@ export function compileDriverInitProgram(
   };
 }
 
+/** A driver member anywhere in the statement, a call's object included. */
+function namesDriverMember(operation: GeneratedHandlerProgram['operations'][number]): boolean {
+  return /"name":"m_\w+"/.test(JSON.stringify(operation));
+}
+
 /**
  * `ROM[i] = ...` through a local bound to a ROM region's base pointer, or
  * through a byte or word pointer parameter the caller hands a region to.
@@ -157,8 +166,10 @@ function writesRegionBytes(body: string, parameters = ''): boolean {
   for (const match of parameters.matchAll(
     /\b(?:uint8_t|u8|uint16_t|u16)\s*\*\s*(\w+)\s*(?:,|$)/g,
   )) aliases.add(match[1]!);
+  // `memcpy(&ROM[i + 0x8000], &ROM[i], 0x8000)` writes as surely as `ROM[i] =`.
   return [...aliases].some(alias =>
-    new RegExp(`\\b${alias}\\s*\\[[^\\]]*\\]\\s*=[^=]`).test(body));
+    new RegExp(`\\b${alias}\\s*\\[[^\\]]*\\]\\s*=[^=]`).test(body) ||
+    new RegExp(`\\bmem(?:cpy|move|set)\\s*\\(\\s*(?:&\\s*)?${alias}\\b`).test(body));
 }
 
 function calledNames(program: GeneratedHandlerProgram): string[] {

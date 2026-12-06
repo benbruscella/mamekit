@@ -45,8 +45,8 @@ export const spec128 = {
       audio: {
         writes: 383837,
         nonzeroWrites: 383835,
-        writeHash: '3ce4c419',
-        pcmHash: '8c6c2989',
+        writeHash: '172c8b79',
+        pcmHash: '30badf20',
         rms: 0.094202,
       },
     },
@@ -79,8 +79,8 @@ export const spec128 = {
       audio: {
         writes: 8636346,
         nonzeroWrites: 8636344,
-        writeHash: '7aaf6c56',
-        pcmHash: '9fdff66c',
+        writeHash: 'fa4bfd7b',
+        pcmHash: '8f570427',
         rms: 0.101998,
       },
     },

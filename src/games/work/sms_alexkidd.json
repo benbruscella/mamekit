@@ -5,7 +5,7 @@
       "cycles": {
         "maincpu": 59738
       },
-      "rounds": 2272,
+      "rounds": 2112,
       "timers": 1257,
       "handlerCalls": 11509,
       "interpreted": 28,
@@ -48,7 +48,7 @@
       "cycles": {
         "maincpu": 3584160
       },
-      "rounds": 135825,
+      "rounds": 120951,
       "timers": 75302,
       "handlerCalls": 694098,
       "interpreted": 28,
@@ -91,7 +91,7 @@
       "cycles": {
         "maincpu": 10752481
       },
-      "rounds": 406253,
+      "rounds": 362162,
       "timers": 225902,
       "handlerCalls": 2099698,
       "interpreted": 28,
@@ -134,7 +134,7 @@
       "cycles": {
         "maincpu": 17920800
       },
-      "rounds": 678709,
+      "rounds": 604549,
       "timers": 376502,
       "handlerCalls": 3478294,
       "interpreted": 28,
@@ -177,7 +177,7 @@
       "cycles": {
         "maincpu": 35841600
       },
-      "rounds": 1337816,
+      "rounds": 1192719,
       "timers": 754026,
       "handlerCalls": 7321071,
       "interpreted": 140,
@@ -221,7 +221,7 @@
       "cycles": {
         "maincpu": 59736000
       },
-      "rounds": 2211845,
+      "rounds": 1968217,
       "timers": 1258657,
       "handlerCalls": 12631001,
       "interpreted": 501,
@@ -265,7 +265,7 @@
       "cycles": {
         "maincpu": 83630401
       },
-      "rounds": 3087437,
+      "rounds": 2745325,
       "timers": 1764047,
       "handlerCalls": 17977588,
       "interpreted": 901,
@@ -309,7 +309,7 @@
       "cycles": {
         "maincpu": 107524800
       },
-      "rounds": 3962436,
+      "rounds": 3521848,
       "timers": 2269743,
       "handlerCalls": 23346283,
       "interpreted": 1302,
