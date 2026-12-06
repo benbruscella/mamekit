@@ -30,11 +30,13 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
-### Generated IR written as compact JSON, so the site deploys again
+### The site deploys again: compact generated IR, and only what pages load ships
 
-**For players:** The site can be published again. GitHub had refused the last deploy because one generated file was over its 100 MB limit. Pages also load less device data.
+**For players:** The site can be published again. GitHub had refused the last deploy because one generated file was over its 100 MB limit. Pages also load less device data. Everything a visitor can reach is still there: every machine, its dossier, the knowledge-graph viewer and the browse pages.
 
 **Under the hood:** Every capability package's `*.device.ir.json` and the per-type `*.ir.json` from `src/mame/hardware.ts` were written with two-space indentation. The generic device package already wrote compact JSON. The cartridge slots nest every card's devices several levels deep, so the indentation alone made `c64_expansion_slot.device.ir.json` 144 MB (26 MB compact) and `sns_cart_slot.device.ir.json` 56 MB. Shipped JSON drops from about 657 MB to 288 MB, which also brings `dist` back under GitHub Pages' 1 GB site limit. `npm run deploy` now names any file over 100 MB before pushing, rather than after uploading the whole pack. Read a file with `jq .` to see it indented.
+
+The deploy also leaves out what only the compiler, the audits or the dev server read. That covers every `.ts` twin (the 390 NES board twins had slipped past the old pattern), the per-type `*.ir.json` entries, `generated/dsl/`, and each game's knowledge-graph exports (`graph.full.json`, `graph.json`, `graph.cypher`). It also covers the unlinked `viewer.full.html`, the duplicate `DOSSIER.md`, and `dossier.json`, `meta.json`, `provenance.json`, `runtime-report.*`, `build-manifest.json` and `.driver-cache.json`. The published tree, before artwork, goes from 878 MB to 373 MB, and every relative import and link in what ships resolves. Local `dist` is untouched.
 
 ### Sega Master System and Mark III, generated from MAME's `sms.cpp` ([#172](https://github.com/benbruscella/mamekit/issues/172))
 
