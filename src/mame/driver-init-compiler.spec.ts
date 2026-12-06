@@ -64,4 +64,19 @@ assert.equal(
   undefined,
 );
 
-console.log('driver-init-compiler.spec: Ms. Pac-Man and Moon Cresta init programs passed');
+// init_paperboy mirrors its 16K program ROMs with memcpy, then does machine
+// work beside it (`m_pedal_count = 0`, `m_tms5220->rsq_w(1)`). Region
+// assembly keeps the region statements and leaves the machine work to the
+// init's start handler (kg/build.ts initMachineStatements).
+const paperboy = compileDriverInitProgram(
+  mameSrc,
+  'src/mame/atari/atarisy2.cpp',
+  'atarisy2_state',
+  'init_paperboy',
+);
+assert.ok(paperboy, 'init_paperboy must lower to an init program');
+const paperboyText = JSON.stringify(paperboy.program.operations);
+assert.match(paperboyText, /"name":"memcpy"/);
+assert.doesNotMatch(paperboyText, /"name":"m_\w+"/, 'machine work is not region assembly');
+
+console.log('driver-init-compiler.spec: Ms. Pac-Man, Moon Cresta and Paperboy init programs passed');

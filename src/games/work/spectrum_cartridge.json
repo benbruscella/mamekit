@@ -5,13 +5,13 @@
       "cycles": {
         "maincpu": 69888
       },
-      "rounds": 313,
+      "rounds": 3,
       "timers": 0,
       "handlerCalls": 18385,
       "interpreted": 11,
       "streams": {
         "speaker": {
-          "updates": 4,
+          "updates": 2,
           "samples": 958
         }
       },
@@ -33,7 +33,7 @@
       "cycles": {
         "maincpu": 10483200
       },
-      "rounds": 47439,
+      "rounds": 1083,
       "timers": 149,
       "handlerCalls": 4342911,
       "interpreted": 11,
@@ -43,7 +43,7 @@
           "samples": 143041
         },
         "speaker": {
-          "updates": 600,
+          "updates": 284,
           "samples": 143769
         }
       },
@@ -65,7 +65,7 @@
       "cycles": {
         "maincpu": 20966400
       },
-      "rounds": 94914,
+      "rounds": 2133,
       "timers": 299,
       "handlerCalls": 8714661,
       "interpreted": 11,
@@ -75,7 +75,7 @@
           "samples": 287041
         },
         "speaker": {
-          "updates": 1200,
+          "updates": 665,
           "samples": 287539
         }
       },
@@ -97,7 +97,7 @@
       "cycles": {
         "maincpu": 31449601
       },
-      "rounds": 142346,
+      "rounds": 3097,
       "timers": 449,
       "handlerCalls": 10871044,
       "interpreted": 11,
@@ -107,7 +107,7 @@
           "samples": 431041
         },
         "speaker": {
-          "updates": 1800,
+          "updates": 1064,
           "samples": 431308
         }
       },
@@ -129,7 +129,7 @@
       "cycles": {
         "maincpu": 41932800
       },
-      "rounds": 189787,
+      "rounds": 4126,
       "timers": 599,
       "handlerCalls": 12806149,
       "interpreted": 11,
@@ -139,7 +139,7 @@
           "samples": 575041
         },
         "speaker": {
-          "updates": 2400,
+          "updates": 1371,
           "samples": 575078
         }
       },
@@ -161,7 +161,7 @@
       "cycles": {
         "maincpu": 62899202
       },
-      "rounds": 284668,
+      "rounds": 6272,
       "timers": 899,
       "handlerCalls": 16708952,
       "interpreted": 12,
@@ -171,7 +171,7 @@
           "samples": 862081
         },
         "speaker": {
-          "updates": 4096,
+          "updates": 2519,
           "samples": 862617
         }
       },

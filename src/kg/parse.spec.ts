@@ -411,6 +411,10 @@ eq('expression bitwise precedence', evalExpr('(3 << 4) | (7 & 3) ^ 1'), 48 | (3 
 eq('expression logical and/not', evalExpr('(!(feature & 8)) && (type == 0)', { feature: 2, type: 1 }), 0);
 eq('expression logical or', evalExpr('a || b && 0', { a: 0, b: 1 }), 0);
 eq('expression complement', evalExpr('~0 & 0xff'), 255);
+// C octal: Atari System 2's T11 map is written `map(0100000, 0177777)`.
+eq('expression octal literal', evalExpr('0100000'), 0x8000);
+eq('expression octal mask', evalExpr('0177777 & 077'), 63);
+eq('expression zero is not octal-special', evalExpr('0'), 0);
 // A float literal's suffix is dropped (flt_vol's `m_gain(1.0f)`), but never
 // inside a hex literal: popeye maps `0x8c00, 0x8e7f`.
 eq('expression float suffix', evalExpr('1.0f + 0.5f'), 1.5);

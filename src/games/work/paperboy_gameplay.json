@@ -1,0 +1,612 @@
+{
+  "contract": "paperboy:gameplay",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "audiocpu": 29781,
+        "maincpu": 166416
+      },
+      "rounds": 26,
+      "timers": 17,
+      "handlerCalls": 578,
+      "interpreted": 593,
+      "streams": {
+        "pokey1": {
+          "updates": 3,
+          "samples": 29754
+        },
+        "pokey2": {
+          "updates": 3,
+          "samples": 29754
+        },
+        "tms": {
+          "updates": 2,
+          "samples": 66
+        },
+        "ymsnd": {
+          "updates": 3,
+          "samples": 929
+        }
+      },
+      "interpretedByName": {
+        "ADC0809.device_start": 1,
+        "ATARI_MOTION_OBJECTS.device_reset": 1,
+        "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 6,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "M6502.device_reset": 2,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 2,
+        "SLAPSTIC.atari_slapstic_device": 1,
+        "SLAPSTIC.change_bank": 2,
+        "SLAPSTIC.device_reset": 1,
+        "SLAPSTIC.set_range": 1,
+        "SLAPSTIC.set_view": 1,
+        "T11.device_reset": 1,
+        "T11.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "atari_motion_objects_device::sprite_parameter.set": 24,
+        "atarisy2_state.RRRRGGGGBBBBIIII": 256,
+        "atarisy2_state.delayed_int_enable_w": 2,
+        "atarisy2_state.init_paperboy": 1,
+        "atarisy2_state.machine_reset": 1,
+        "atarisy2_state.machine_start": 1,
+        "atarisy2_state.video_start": 1,
+        "sparse_dirty_bitmap.clean": 6,
+        "sparse_dirty_bitmap.iterate_dirty_rects": 12,
+        "test.__construct_2": 27,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "60": {
+      "cycles": {
+        "audiocpu": 1786908,
+        "maincpu": 9984012
+      },
+      "rounds": 1435,
+      "timers": 1140,
+      "handlerCalls": 182885,
+      "interpreted": 2017,
+      "streams": {
+        "pokey1": {
+          "updates": 181,
+          "samples": 1786900
+        },
+        "pokey2": {
+          "updates": 181,
+          "samples": 1786900
+        },
+        "tms": {
+          "updates": 180,
+          "samples": 7736
+        },
+        "ymsnd": {
+          "updates": 182,
+          "samples": 55840
+        }
+      },
+      "interpretedByName": {
+        "ADC0809.device_start": 1,
+        "ATARI_MOTION_OBJECTS.device_reset": 1,
+        "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 361,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 2,
+        "SLAPSTIC.atari_slapstic_device": 1,
+        "SLAPSTIC.change_bank": 5,
+        "SLAPSTIC.device_reset": 1,
+        "SLAPSTIC.set_range": 1,
+        "SLAPSTIC.set_view": 1,
+        "T11.device_reset": 1,
+        "T11.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "atari_motion_objects_device::sprite_parameter.set": 24,
+        "atarisy2_state.RRRRGGGGBBBBIIII": 256,
+        "atarisy2_state.delayed_int_enable_w": 2,
+        "atarisy2_state.init_paperboy": 1,
+        "atarisy2_state.machine_reset": 1,
+        "atarisy2_state.machine_start": 1,
+        "atarisy2_state.video_start": 1,
+        "sparse_dirty_bitmap.clean": 361,
+        "sparse_dirty_bitmap.iterate_dirty_rects": 722,
+        "test.__construct_2": 27,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "300": {
+      "cycles": {
+        "audiocpu": 8934541,
+        "maincpu": 49920006
+      },
+      "rounds": 42743,
+      "timers": 10290,
+      "handlerCalls": 519139,
+      "interpreted": 8922,
+      "streams": {
+        "pokey1": {
+          "updates": 903,
+          "samples": 8934504
+        },
+        "pokey2": {
+          "updates": 903,
+          "samples": 8934504
+        },
+        "tms": {
+          "updates": 28160,
+          "samples": 38934
+        },
+        "ymsnd": {
+          "updates": 926,
+          "samples": 279201
+        }
+      },
+      "interpretedByName": {
+        "ADC0809.device_start": 1,
+        "ATARI_MOTION_OBJECTS.device_reset": 1,
+        "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 1803,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 2,
+        "SLAPSTIC.atari_slapstic_device": 1,
+        "SLAPSTIC.change_bank": 384,
+        "SLAPSTIC.device_reset": 1,
+        "SLAPSTIC.set_range": 1,
+        "SLAPSTIC.set_view": 1,
+        "T11.device_reset": 1,
+        "T11.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "atari_motion_objects_device::sprite_parameter.set": 24,
+        "atarisy2_state.RRRRGGGGBBBBIIII": 994,
+        "atarisy2_state.delayed_int_enable_w": 22,
+        "atarisy2_state.init_paperboy": 1,
+        "atarisy2_state.machine_reset": 1,
+        "atarisy2_state.machine_start": 1,
+        "atarisy2_state.video_start": 1,
+        "sparse_dirty_bitmap.clean": 1803,
+        "sparse_dirty_bitmap.iterate_dirty_rects": 3606,
+        "test.__construct_2": 27,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "600": {
+      "cycles": {
+        "audiocpu": 17869083,
+        "maincpu": 99840015
+      },
+      "rounds": 90132,
+      "timers": 20566,
+      "handlerCalls": 754917,
+      "interpreted": 16617,
+      "streams": {
+        "pokey1": {
+          "updates": 1803,
+          "samples": 17869046
+        },
+        "pokey2": {
+          "updates": 1803,
+          "samples": 17869046
+        },
+        "tms": {
+          "updates": 64417,
+          "samples": 77931
+        },
+        "ymsnd": {
+          "updates": 1826,
+          "samples": 558403
+        }
+      },
+      "interpretedByName": {
+        "ADC0809.device_start": 1,
+        "ATARI_MOTION_OBJECTS.device_reset": 1,
+        "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 3603,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 2,
+        "SLAPSTIC.atari_slapstic_device": 1,
+        "SLAPSTIC.change_bank": 711,
+        "SLAPSTIC.device_reset": 1,
+        "SLAPSTIC.set_range": 1,
+        "SLAPSTIC.set_view": 1,
+        "T11.device_reset": 1,
+        "T11.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "atari_motion_objects_device::sprite_parameter.set": 24,
+        "atarisy2_state.RRRRGGGGBBBBIIII": 1144,
+        "atarisy2_state.delayed_int_enable_w": 40,
+        "atarisy2_state.init_paperboy": 1,
+        "atarisy2_state.machine_reset": 1,
+        "atarisy2_state.machine_start": 1,
+        "atarisy2_state.video_start": 1,
+        "sparse_dirty_bitmap.clean": 3603,
+        "sparse_dirty_bitmap.iterate_dirty_rects": 7206,
+        "test.__construct_2": 27,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "900": {
+      "cycles": {
+        "audiocpu": 26803625,
+        "maincpu": 149760006
+      },
+      "rounds": 139882,
+      "timers": 30649,
+      "handlerCalls": 1127434,
+      "interpreted": 30827,
+      "streams": {
+        "pokey1": {
+          "updates": 2704,
+          "samples": 26803588
+        },
+        "pokey2": {
+          "updates": 2704,
+          "samples": 26803588
+        },
+        "tms": {
+          "updates": 97911,
+          "samples": 116929
+        },
+        "ymsnd": {
+          "updates": 11920,
+          "samples": 837606
+        }
+      },
+      "interpretedByName": {
+        "ADC0809.device_start": 1,
+        "ATARI_MOTION_OBJECTS.device_reset": 1,
+        "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 5406,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 2,
+        "SLAPSTIC.atari_slapstic_device": 1,
+        "SLAPSTIC.change_bank": 1237,
+        "SLAPSTIC.device_reset": 1,
+        "SLAPSTIC.set_range": 1,
+        "SLAPSTIC.set_view": 1,
+        "T11.device_reset": 1,
+        "T11.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "atari_motion_objects_device::sprite_parameter.set": 24,
+        "atarisy2_state.RRRRGGGGBBBBIIII": 2174,
+        "atarisy2_state.delayed_int_enable_w": 64,
+        "atarisy2_state.init_paperboy": 1,
+        "atarisy2_state.machine_reset": 1,
+        "atarisy2_state.machine_start": 1,
+        "atarisy2_state.video_start": 1,
+        "sparse_dirty_bitmap.clean": 5406,
+        "sparse_dirty_bitmap.dirty": 5418,
+        "sparse_dirty_bitmap.iterate_dirty_rects": 10812,
+        "test.__construct_2": 27,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "1200": {
+      "cycles": {
+        "audiocpu": 35738167,
+        "maincpu": 199680009
+      },
+      "rounds": 185105,
+      "timers": 40902,
+      "handlerCalls": 1395166,
+      "interpreted": 40737,
+      "streams": {
+        "pokey1": {
+          "updates": 3604,
+          "samples": 35738130
+        },
+        "pokey2": {
+          "updates": 3604,
+          "samples": 35738130
+        },
+        "tms": {
+          "updates": 126467,
+          "samples": 155926
+        },
+        "ymsnd": {
+          "updates": 37327,
+          "samples": 1116809
+        }
+      },
+      "interpretedByName": {
+        "ADC0809.device_start": 1,
+        "ATARI_MOTION_OBJECTS.device_reset": 1,
+        "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 7207,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 2,
+        "SLAPSTIC.atari_slapstic_device": 1,
+        "SLAPSTIC.change_bank": 1613,
+        "SLAPSTIC.device_reset": 1,
+        "SLAPSTIC.set_range": 1,
+        "SLAPSTIC.set_view": 1,
+        "T11.device_reset": 1,
+        "T11.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "atari_motion_objects_device::sprite_parameter.set": 24,
+        "atarisy2_state.RRRRGGGGBBBBIIII": 2352,
+        "atarisy2_state.delayed_int_enable_w": 68,
+        "atarisy2_state.init_paperboy": 1,
+        "atarisy2_state.machine_reset": 1,
+        "atarisy2_state.machine_start": 1,
+        "atarisy2_state.video_start": 1,
+        "sparse_dirty_bitmap.clean": 7207,
+        "sparse_dirty_bitmap.dirty": 7566,
+        "sparse_dirty_bitmap.iterate_dirty_rects": 14414,
+        "test.__construct_2": 27,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "1500": {
+      "cycles": {
+        "audiocpu": 44672709,
+        "maincpu": 249600027
+      },
+      "rounds": 232365,
+      "timers": 51162,
+      "handlerCalls": 1668216,
+      "interpreted": 49050,
+      "streams": {
+        "pokey1": {
+          "updates": 4504,
+          "samples": 44672671
+        },
+        "pokey2": {
+          "updates": 4504,
+          "samples": 44672671
+        },
+        "tms": {
+          "updates": 154581,
+          "samples": 194924
+        },
+        "ymsnd": {
+          "updates": 62394,
+          "samples": 1396011
+        }
+      },
+      "interpretedByName": {
+        "ADC0809.device_start": 1,
+        "ATARI_MOTION_OBJECTS.device_reset": 1,
+        "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 9038,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 2,
+        "SLAPSTIC.atari_slapstic_device": 1,
+        "SLAPSTIC.change_bank": 2132,
+        "SLAPSTIC.device_reset": 1,
+        "SLAPSTIC.set_range": 1,
+        "SLAPSTIC.set_view": 1,
+        "T11.device_reset": 1,
+        "T11.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "atari_motion_objects_device::sprite_parameter.set": 24,
+        "atarisy2_state.RRRRGGGGBBBBIIII": 2770,
+        "atarisy2_state.delayed_int_enable_w": 74,
+        "atarisy2_state.init_paperboy": 1,
+        "atarisy2_state.machine_reset": 1,
+        "atarisy2_state.machine_start": 1,
+        "atarisy2_state.video_start": 1,
+        "sparse_dirty_bitmap.clean": 9038,
+        "sparse_dirty_bitmap.dirty": 7612,
+        "sparse_dirty_bitmap.iterate_dirty_rects": 18076,
+        "test.__construct_2": 27,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "1800": {
+      "cycles": {
+        "audiocpu": 53607250,
+        "maincpu": 299520009
+      },
+      "rounds": 291662,
+      "timers": 61422,
+      "handlerCalls": 1943252,
+      "interpreted": 66611,
+      "streams": {
+        "pokey1": {
+          "updates": 8692,
+          "samples": 53607213
+        },
+        "pokey2": {
+          "updates": 9958,
+          "samples": 53607213
+        },
+        "tms": {
+          "updates": 179845,
+          "samples": 233921
+        },
+        "ymsnd": {
+          "updates": 86248,
+          "samples": 1675214
+        }
+      },
+      "interpretedByName": {
+        "ADC0809.device_start": 1,
+        "ATARI_MOTION_OBJECTS.device_reset": 1,
+        "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 11438,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 2,
+        "SLAPSTIC.atari_slapstic_device": 1,
+        "SLAPSTIC.change_bank": 4972,
+        "SLAPSTIC.device_reset": 1,
+        "SLAPSTIC.set_range": 1,
+        "SLAPSTIC.set_view": 1,
+        "T11.device_reset": 1,
+        "T11.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "atari_motion_objects_device::sprite_parameter.set": 24,
+        "atarisy2_state.RRRRGGGGBBBBIIII": 3446,
+        "atarisy2_state.delayed_int_enable_w": 92,
+        "atarisy2_state.init_paperboy": 1,
+        "atarisy2_state.machine_reset": 1,
+        "atarisy2_state.machine_start": 1,
+        "atarisy2_state.video_start": 1,
+        "sparse_dirty_bitmap.clean": 11438,
+        "sparse_dirty_bitmap.dirty": 12039,
+        "sparse_dirty_bitmap.iterate_dirty_rects": 22876,
+        "test.__construct_2": 27,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "2100": {
+      "cycles": {
+        "audiocpu": 62541792,
+        "maincpu": 349440009
+      },
+      "rounds": 416540,
+      "timers": 107631,
+      "handlerCalls": 2236513,
+      "interpreted": 86609,
+      "streams": {
+        "pokey1": {
+          "updates": 10091,
+          "samples": 62541755
+        },
+        "pokey2": {
+          "updates": 21224,
+          "samples": 62541755
+        },
+        "tms": {
+          "updates": 210194,
+          "samples": 272919
+        },
+        "ymsnd": {
+          "updates": 102896,
+          "samples": 1954416
+        }
+      },
+      "interpretedByName": {
+        "ADC0809.device_start": 1,
+        "ATARI_MOTION_OBJECTS.device_reset": 1,
+        "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 13627,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 2,
+        "SLAPSTIC.atari_slapstic_device": 1,
+        "SLAPSTIC.change_bank": 6980,
+        "SLAPSTIC.device_reset": 1,
+        "SLAPSTIC.set_range": 1,
+        "SLAPSTIC.set_view": 1,
+        "T11.device_reset": 1,
+        "T11.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "atari_motion_objects_device::sprite_parameter.set": 24,
+        "atarisy2_state.RRRRGGGGBBBBIIII": 3938,
+        "atarisy2_state.delayed_int_enable_w": 106,
+        "atarisy2_state.init_paperboy": 1,
+        "atarisy2_state.machine_reset": 1,
+        "atarisy2_state.machine_start": 1,
+        "atarisy2_state.video_start": 1,
+        "sparse_dirty_bitmap.clean": 13627,
+        "sparse_dirty_bitmap.dirty": 20767,
+        "sparse_dirty_bitmap.iterate_dirty_rects": 27254,
+        "test.__construct_2": 27,
+        "ymfm_saved_state.save": 232
+      }
+    },
+    "2400": {
+      "cycles": {
+        "audiocpu": 71476334,
+        "maincpu": 399360024
+      },
+      "rounds": 469792,
+      "timers": 117900,
+      "handlerCalls": 2538930,
+      "interpreted": 103168,
+      "streams": {
+        "pokey1": {
+          "updates": 10991,
+          "samples": 71476297
+        },
+        "pokey2": {
+          "updates": 30479,
+          "samples": 71476297
+        },
+        "tms": {
+          "updates": 239276,
+          "samples": 311916
+        },
+        "ymsnd": {
+          "updates": 121561,
+          "samples": 2233619
+        }
+      },
+      "interpretedByName": {
+        "ADC0809.device_start": 1,
+        "ATARI_MOTION_OBJECTS.device_reset": 1,
+        "ATARI_MOTION_OBJECTS.iterate_dirty_rects": 15951,
+        "GENERIC_LATCH_8.device_reset": 2,
+        "GENERIC_LATCH_8.device_start": 2,
+        "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
+        "M6502.device_reset": 3,
+        "M6502.device_start": 1,
+        "M6502.init": 1,
+        "POKEY.device_start": 2,
+        "SLAPSTIC.atari_slapstic_device": 1,
+        "SLAPSTIC.change_bank": 9493,
+        "SLAPSTIC.device_pre_save": 1,
+        "SLAPSTIC.device_reset": 1,
+        "SLAPSTIC.set_range": 1,
+        "SLAPSTIC.set_view": 1,
+        "T11.device_reset": 1,
+        "T11.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "atari_motion_objects_device::sprite_parameter.set": 24,
+        "atarisy2_state.RRRRGGGGBBBBIIII": 4538,
+        "atarisy2_state.delayed_int_enable_w": 116,
+        "atarisy2_state.init_paperboy": 1,
+        "atarisy2_state.machine_reset": 1,
+        "atarisy2_state.machine_start": 1,
+        "atarisy2_state.video_start": 1,
+        "sparse_dirty_bitmap.clean": 15951,
+        "sparse_dirty_bitmap.dirty": 24674,
+        "sparse_dirty_bitmap.iterate_dirty_rects": 31902,
+        "test.__construct_2": 27,
+        "ymfm_saved_state.save": 464
+      }
+    }
+  }
+}

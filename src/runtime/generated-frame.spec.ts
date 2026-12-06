@@ -986,3 +986,22 @@ for (const beside of [true, false]) {
   assert.ok(Math.abs(runner.secondsAhead('main')) < 2e-6 && Math.abs(runner.secondsAhead('drive')) < 2e-6,
     'both stand within a cycle of the frame\'s end');
 }
+
+// A driver timer's exact expiry, worked out from seconds, is put back on
+// the raster instant MAME's time_until_pos gives (`vpos * m_scantime +
+// hpos * m_pixeltime` from the frame's start), and only within a hair of one.
+{
+  const gridRunner = new GeneratedFrameRunner({
+    machine: {
+      ...machine,
+      execution: { ...machine.execution, screen: { ...machine.execution.screen, width: 4, htotal: 4 } },
+    },
+    processors: [{ tag: 'maincpu', run: budget => budget }],
+  });
+  const frame = 16_666_666_666_666_666n;
+  const line = frame / 3n;
+  const pixel = frame / 12n;
+  assert.equal(gridRunner.onRasterGrid(line - 17n, 4096n), line, 'a line start, 17 attoseconds short of it');
+  assert.equal(gridRunner.onRasterGrid(2n * line + pixel + 33n, 4096n), 2n * line + pixel, 'a pixel into a line, 33 past it');
+  assert.equal(gridRunner.onRasterGrid(line + 100_000n, 4096n), line + 100_000n, 'further off than the tolerance stays where it is');
+}

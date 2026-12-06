@@ -32,8 +32,8 @@ export const shinobi = sourceTarget({
     audio: {
       writes: 959999,
       nonzeroWrites: 637914,
-      writeHash: '1523c371',
-      pcmHash: '5d1b3ed8',
+      writeHash: '6b2efc31',
+      pcmHash: '433ff751',
       rms: 0.320786,
     },
   },

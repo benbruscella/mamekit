@@ -79,9 +79,9 @@ export const marble = sourceTarget({
     audio: {
       writes: 1922475,
       nonzeroWrites: 950480,
-      writeHash: '83bfd523',
-      pcmHash: '2f33d68f',
-      rms: 0.027162,
+      writeHash: 'e64e6dfd',
+      pcmHash: 'f0069181',
+      rms: 0.027104,
     },
   },
 });

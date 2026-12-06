@@ -9,7 +9,7 @@
       "rounds": 22,
       "timers": 14,
       "handlerCalls": 4550,
-      "interpreted": 333,
+      "interpreted": 331,
       "streams": {
         "pokey": {
           "updates": 3,
@@ -52,8 +52,6 @@
         "WATCHDOG_TIMER.device_start": 1,
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "gauntlet_state.coin_counter_w_0": 1,
-        "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
         "sparse_dirty_bitmap.clean": 4,
         "sparse_dirty_bitmap.iterate_dirty_rects": 8,
@@ -69,7 +67,7 @@
       "rounds": 1334,
       "timers": 840,
       "handlerCalls": 97620,
-      "interpreted": 1403,
+      "interpreted": 1401,
       "streams": {
         "pokey": {
           "updates": 180,
@@ -113,8 +111,6 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 118,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "gauntlet_state.coin_counter_w_0": 1,
-        "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
         "sparse_dirty_bitmap.clean": 240,
         "sparse_dirty_bitmap.iterate_dirty_rects": 480,
@@ -130,7 +126,7 @@
       "rounds": 6622,
       "timers": 4200,
       "handlerCalls": 98720,
-      "interpreted": 5723,
+      "interpreted": 5721,
       "streams": {
         "pokey": {
           "updates": 900,
@@ -174,8 +170,6 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 598,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "gauntlet_state.coin_counter_w_0": 1,
-        "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
         "sparse_dirty_bitmap.clean": 1200,
         "sparse_dirty_bitmap.iterate_dirty_rects": 2400,
@@ -191,7 +185,7 @@
       "rounds": 53593,
       "timers": 8985,
       "handlerCalls": 226195,
-      "interpreted": 14380,
+      "interpreted": 14121,
       "streams": {
         "pokey": {
           "updates": 1503,
@@ -212,7 +206,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 255,
         "LS259.device_reset": 2,
         "LS259.device_start": 2,
         "M6502.device_reset": 2,
@@ -236,8 +229,6 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 998,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "gauntlet_state.coin_counter_w_0": 3,
-        "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
         "sparse_dirty_bitmap.clean": 2000,
         "sparse_dirty_bitmap.dirty": 4790,
@@ -254,7 +245,7 @@
       "rounds": 165969,
       "timers": 35443,
       "handlerCalls": 389654,
-      "interpreted": 25352,
+      "interpreted": 24691,
       "streams": {
         "pokey": {
           "updates": 2131,
@@ -275,7 +266,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 657,
         "LS259.device_reset": 2,
         "LS259.device_start": 2,
         "M6502.device_reset": 2,
@@ -299,8 +289,6 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1398,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "gauntlet_state.coin_counter_w_0": 3,
-        "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
         "sparse_dirty_bitmap.clean": 2800,
         "sparse_dirty_bitmap.dirty": 11760,
@@ -317,7 +305,7 @@
       "rounds": 364573,
       "timers": 89949,
       "handlerCalls": 629296,
-      "interpreted": 48840,
+      "interpreted": 47571,
       "streams": {
         "pokey": {
           "updates": 3305,
@@ -338,7 +326,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 1265,
         "LS259.device_reset": 2,
         "LS259.device_start": 2,
         "M6502.device_reset": 2,
@@ -362,8 +349,6 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 1998,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "gauntlet_state.coin_counter_w_0": 3,
-        "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
         "sparse_dirty_bitmap.clean": 4000,
         "sparse_dirty_bitmap.dirty": 29240,
@@ -380,7 +365,7 @@
       "rounds": 510459,
       "timers": 109522,
       "handlerCalls": 954990,
-      "interpreted": 132725,
+      "interpreted": 130650,
       "streams": {
         "pokey": {
           "updates": 4520,
@@ -401,7 +386,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 2071,
         "LS259.device_reset": 2,
         "LS259.device_start": 2,
         "M6502.device_reset": 2,
@@ -425,8 +409,6 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 2798,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "gauntlet_state.coin_counter_w_0": 3,
-        "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
         "sparse_dirty_bitmap.clean": 5600,
         "sparse_dirty_bitmap.dirty": 105119,
@@ -443,7 +425,7 @@
       "rounds": 637539,
       "timers": 119922,
       "handlerCalls": 1284400,
-      "interpreted": 250672,
+      "interpreted": 247792,
       "streams": {
         "pokey": {
           "updates": 5720,
@@ -464,7 +446,6 @@
         "GENERIC_LATCH_8.device_reset": 2,
         "GENERIC_LATCH_8.device_start": 2,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 2,
-        "GENERIC_LATCH_8.read": 2876,
         "LS259.device_reset": 2,
         "LS259.device_start": 2,
         "M6502.device_reset": 2,
@@ -490,8 +471,6 @@
         "WATCHDOG_TIMER.set_vblank_count": 1,
         "WATCHDOG_TIMER.watchdog_vblank": 3598,
         "atari_motion_objects_device::sprite_parameter.set": 24,
-        "gauntlet_state.coin_counter_w_0": 3,
-        "gauntlet_state.coin_counter_w_1": 1,
         "gauntlet_state.video_start": 1,
         "sparse_dirty_bitmap.clean": 7200,
         "sparse_dirty_bitmap.dirty": 214827,

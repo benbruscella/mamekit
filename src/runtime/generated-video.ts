@@ -1971,13 +1971,15 @@ class GeneratedTilemap {
   }
 
   /**
-   * A 16-bit big-endian bus keeps RAM as native words (bus.ts), so the share's
-   * bytes are in host order, not the CPU's. Assembled big-endian here, every
-   * Atari System 1 playfield word came back byte-swapped.
+   * A 16-bit bus keeps RAM as native words holding the CPU's word, whichever
+   * its endianness (bus.ts), so the share's bytes are in host order, not the
+   * CPU's. Assembled big-endian here, every Atari System 1 playfield word came
+   * back byte-swapped, and on the little-endian T11 every Atari System 2
+   * alpha and playfield word.
    */
   private wordShare(): boolean {
     const space = this.machine.execution.participants?.[0]?.space;
-    return space?.dataWidth === 16 && space.endianness === 'big' && this.baseMemory?.byteLength !== undefined &&
+    return space?.dataWidth === 16 && this.baseMemory?.byteLength !== undefined &&
       this.baseMemory.byteOffset % 2 === 0;
   }
 

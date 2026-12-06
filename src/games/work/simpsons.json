@@ -6,7 +6,7 @@
         "audiocpu": 69643,
         "maincpu": 58367
       },
-      "rounds": 8755,
+      "rounds": 8176,
       "timers": 4353,
       "handlerCalls": 34,
       "interpreted": 6404,
@@ -57,7 +57,7 @@
         "audiocpu": 3637963,
         "maincpu": 3048959
       },
-      "rounds": 474805,
+      "rounds": 440745,
       "timers": 227432,
       "handlerCalls": 261806,
       "interpreted": 34924,
@@ -109,7 +109,7 @@
         "audiocpu": 10895562,
         "maincpu": 9131519
       },
-      "rounds": 1425283,
+      "rounds": 1327941,
       "timers": 681604,
       "handlerCalls": 576311,
       "interpreted": 61522,
@@ -161,7 +161,7 @@
         "audiocpu": 18153161,
         "maincpu": 15214079
       },
-      "rounds": 2370000,
+      "rounds": 2208787,
       "timers": 1136337,
       "handlerCalls": 740304,
       "interpreted": 61896,
@@ -213,7 +213,7 @@
         "audiocpu": 36297160,
         "maincpu": 30420479
       },
-      "rounds": 4756573,
+      "rounds": 4434607,
       "timers": 2273168,
       "handlerCalls": 1177908,
       "interpreted": 74852,
@@ -265,7 +265,7 @@
         "audiocpu": 54441156,
         "maincpu": 45626879
       },
-      "rounds": 7135487,
+      "rounds": 6653869,
       "timers": 3409997,
       "handlerCalls": 1612270,
       "interpreted": 101797,
@@ -318,7 +318,7 @@
         "audiocpu": 72585155,
         "maincpu": 60833279
       },
-      "rounds": 9521426,
+      "rounds": 8879746,
       "timers": 4546794,
       "handlerCalls": 1898682,
       "interpreted": 147964,

@@ -6,8 +6,8 @@
         "adpcm:cpu": 36558,
         "maincpu": 114245
       },
-      "rounds": 969,
-      "timers": 290,
+      "rounds": 2971,
+      "timers": 276,
       "handlerCalls": 75587,
       "interpreted": 253,
       "streams": {
@@ -50,8 +50,8 @@
         "adpcm:cpu": 4387020,
         "maincpu": 13709439
       },
-      "rounds": 161603,
-      "timers": 64122,
+      "rounds": 163656,
+      "timers": 64108,
       "handlerCalls": 1799162,
       "interpreted": 3717,
       "streams": {
@@ -95,8 +95,8 @@
         "adpcm:cpu": 10967550,
         "maincpu": 34273595
       },
-      "rounds": 393755,
-      "timers": 162303,
+      "rounds": 395808,
+      "timers": 162289,
       "handlerCalls": 3578448,
       "interpreted": 3719,
       "streams": {
@@ -140,8 +140,8 @@
         "adpcm:cpu": 21935100,
         "maincpu": 68547190
       },
-      "rounds": 811720,
-      "timers": 332123,
+      "rounds": 813773,
+      "timers": 332109,
       "handlerCalls": 4210755,
       "interpreted": 3719,
       "streams": {
@@ -185,8 +185,8 @@
         "adpcm:cpu": 32902650,
         "maincpu": 102820781
       },
-      "rounds": 1404796,
-      "timers": 544053,
+      "rounds": 1406849,
+      "timers": 544039,
       "handlerCalls": 5729743,
       "interpreted": 3719,
       "streams": {
@@ -230,8 +230,8 @@
         "adpcm:cpu": 43870200,
         "maincpu": 137094376
       },
-      "rounds": 2015185,
-      "timers": 762000,
+      "rounds": 2017238,
+      "timers": 761986,
       "handlerCalls": 7019257,
       "interpreted": 3719,
       "streams": {
@@ -275,8 +275,8 @@
         "adpcm:cpu": 65805301,
         "maincpu": 205641562
       },
-      "rounds": 3076454,
-      "timers": 1169279,
+      "rounds": 3078681,
+      "timers": 1169265,
       "handlerCalls": 9483730,
       "interpreted": 4849,
       "streams": {
@@ -321,8 +321,8 @@
         "adpcm:cpu": 87740400,
         "maincpu": 274188752
       },
-      "rounds": 4010336,
-      "timers": 1562629,
+      "rounds": 4012563,
+      "timers": 1562615,
       "handlerCalls": 11089234,
       "interpreted": 5082,
       "streams": {

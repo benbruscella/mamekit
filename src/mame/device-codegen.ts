@@ -4313,9 +4313,9 @@ function wrapType(value: string, valueType?: string): string {
   }
   const normalized = valueType?.replace(/\bconst\b/g, '').replace(/[&*]/g, '').trim();
   if (normalized === 'bool') return `((${value}) ? 1 : 0)`;
-  if (normalized && /^(?:u8|uint8_t|s8|int8_t|char|u16|uint16_t|unsigned short|s16|int16_t|short|u32|uint32_t|int|s32|int32_t)$/.test(normalized)) value = lowWord(value);
+  if (normalized && /^(?:u8|uint8_t|s8|int8_t|char|signed char|u16|uint16_t|unsigned short|s16|int16_t|short|u32|uint32_t|int|s32|int32_t)$/.test(normalized)) value = lowWord(value);
   if (normalized === 'u8' || normalized === 'uint8_t') return `((${value}) & 0xff)`;
-  if (normalized === 's8' || normalized === 'int8_t' || normalized === 'char') {
+  if (normalized === 's8' || normalized === 'int8_t' || normalized === 'char' || normalized === 'signed char') {
     return `((${value}) << 24 >> 24)`;
   }
   if (normalized === 'u16' || normalized === 'uint16_t' || normalized === 'unsigned short') return `((${value}) & 0xffff)`;

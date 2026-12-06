@@ -10,6 +10,7 @@ assert.deepEqual(Object.keys(RUNTIME_CERTIFICATIONS).sort(), [
   'mk',
   'mslug',
   'nbajam',
+  'paperboy',
   'polepos',
   'qbert',
   'shinobi',

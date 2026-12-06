@@ -1926,7 +1926,7 @@ class IrDevice implements Device {
         // A multi-dimensional array needs its inner rows to exist before the
         // second subscript can store into one: `m_wave_ram[bank][offset] = x`
         // indexes a number otherwise, and the write goes nowhere.
-        : member.arrayShape ? nestedArrayMember(member.arrayShape)
+        : member.arrayShape ? nestedArrayMember(member.arrayShape, member.bits, member.signed)
         // A fixed-width integer array stores the way its C++ element does:
         // `int16_t m_reg[16]` wraps a 0x8000 to -32768. A plain array kept the
         // unwrapped value, and the Battlezone mathbox's signed products came
@@ -6488,12 +6488,18 @@ function unionMember(fields: readonly StructField[]): Record<string, unknown> {
 }
 
 /** A C array member's storage, one level of nesting per declarator bound. */
-function nestedArrayMember(shape: readonly number[]): unknown[] {
+/**
+ * Rows within rows, the innermost of the element's own width: ymfm's
+ * `int16_t m_lfo_waveform[4][256]` packs a signed PM byte above the AM byte,
+ * and `ampm >> 8` is that PM sign-extended. Kept in a plain row, the stored
+ * 0xff80 read back as +255 for -1, and every negative swing of the YM2151's
+ * phase modulation went the other way (Paperboy's music, #335).
+ */
+function nestedArrayMember(shape: readonly number[], bits?: number, signed?: boolean): unknown {
   const [extent, ...inner] = shape;
-  return Array.from(
-    { length: Math.max(0, extent ?? 0) },
-    () => inner.length ? nestedArrayMember(inner) : 0,
-  );
+  const length = Math.max(0, extent ?? 0);
+  if (!inner.length) return integerArray(length, bits, signed);
+  return Array.from({ length }, () => nestedArrayMember(inner, bits, signed));
 }
 
 /**

@@ -459,6 +459,24 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
       g.edge(id, emitSourceHandlerClosure(g, ast, helper.className, helper.name, consts, helper.span), 'CALLS_HANDLER');
       return [`${helper.className}.${helper.name}`];
     });
+    // The init's own machine work: a member it fixes (`m_pedal_count = 0`)
+    // and a device it sets (`m_tms5220->rsq_w(1)`, Paperboy's /RS tied high),
+    // both with constant values. MAME runs the init in driver_device's
+    // device_start, after every device has started and before machine_start,
+    // so it runs as the first start handler. Its ROM work is region assembly
+    // (driver-init-compiler.ts); its delegates, installs and helpers are
+    // lowered above, so only these statements make up the handler.
+    if (initFunction?.className) {
+      const statements = initMachineStatements(effectiveInitBody(ast, gm.cls, initFunction, consts), consts);
+      if (statements.length) {
+        const handlerId = `handler:${initFunction.className}.${initFunction.name}`;
+        g.node('Handler', handlerId, handlerProps(
+          ast, initFunction.className, initFunction.name, consts, initFunction.span,
+          { inlineParameters: '', inlineBody: `{\n${statements.map(statement => `  ${statement}`).join('\n')}\n}` }));
+        g.edge(id, handlerId, 'CALLS_HANDLER');
+        initHandlers.unshift(`${initFunction.className}.${initFunction.name}`);
+      }
+    }
     if (initHandlers.length) g.node('Game', id, { initHandlers });
     // `machine().add_notifier(MACHINE_NOTIFY_RESET, machine_notify_delegate(&cls::fn, this))`
     // in the init, or in a helper it calls: MAME calls it on every reset,
@@ -4937,6 +4955,51 @@ function expandSubmap(
  * picks between two protection layouts; reading the helper whole installed
  * both.
  */
+/**
+ * The statements of a driver init that set machine state to constants: a
+ * driver member assigned a value (`m_pedal_count = 0;`) and a device method
+ * called with values (`m_tms5220->rsq_w(1);`). Only statements outside any
+ * loop or condition count; a delegate setter (`FUNC(...)`) is configuration,
+ * lowered with the callbacks.
+ */
+export function initMachineStatements(body: string, consts: Record<string, number>): string[] {
+  const statements: string[] = [];
+  // Control blocks (`for (...) {`, `if (...) {`, `else {`) are skipped whole;
+  // a bare block (an inlined helper) is walked into.
+  const flat = (text: string): string => {
+    let out = '';
+    for (let index = 0; index < text.length; index++) {
+      const char = text[index]!;
+      if (char !== '{') { out += char; continue; }
+      const before = text.slice(0, index).trimEnd();
+      let depth = 1, end = index + 1;
+      for (; end < text.length && depth; end++) {
+        if (text[end] === '{') depth++;
+        else if (text[end] === '}') depth--;
+      }
+      const inner = text.slice(index + 1, end - 1);
+      out += /(?:\)|\belse|\bdo)$/.test(before) ? ';' : `;${flat(inner)};`;
+      index = end - 1;
+    }
+    return out;
+  };
+  for (const raw of flat(body).split(';')) {
+    const statement = raw.trim();
+    // A control statement without braces governs the next statement only.
+    if (!statement || /^(?:if|for|while|switch|else|do|return)\b/.test(statement)) continue;
+    const assignment = /^(m_\w+)\s*=\s*([^=][\s\S]*)$/.exec(statement);
+    if (assignment) {
+      if (evalExpr(assignment[2]!.trim(), consts) !== null) statements.push(`${statement};`);
+      continue;
+    }
+    const call = /^(m_\w+)\s*->\s*(\w+)\s*\(([\s\S]*)\)$/.exec(statement);
+    if (!call || /FUNC\s*\(/.test(call[3]!)) continue;
+    const args = call[3]!.trim() ? splitMameArgs(call[3]!) : [];
+    if (args.every(argument => evalExpr(argument.trim(), consts) !== null)) statements.push(`${statement};`);
+  }
+  return statements;
+}
+
 export function effectiveInitBody(
   ast: MameAstIndex,
   className: string,

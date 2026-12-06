@@ -49,9 +49,9 @@ export const sf2 = sourceTarget({
     audio: {
       writes: 2897510,
       nonzeroWrites: 2026112,
-      writeHash: '916a2f8e',
-      pcmHash: '3ebba4ed',
-      rms: 0.104185,
+      writeHash: '4214e3b4',
+      pcmHash: 'a77ef679',
+      rms: 0.1042,
     },
   },
 });

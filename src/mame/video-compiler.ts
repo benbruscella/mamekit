@@ -103,6 +103,17 @@ export function compileMameVideo(
     INPUT_LINE_RESET: -2,
     INPUT_LINE_IRQ0: 0,
     ...sourceNumericConstants(readFileSync(join(mameSrc, TILEMAP_FRAMEWORK_HEADER), 'utf8')),
+    // The headers those files include in turn, for their constants only: a
+    // class-scoped constant's header is often reached through the driver's
+    // own (atarisy2.h includes atarimo.h, whose DATA_MASK Paperboy's screen
+    // update masks every sprite pixel with). Unresolved, the mask read as 0
+    // and every motion object drew in pen 0 (#335).
+    // Only their class- and file-scoped declarations: a local `const` of an
+    // inline function in some header is no constant of the driver's.
+    ...sourceNumericConstants(nestedHeaders(mameSrc, files)
+      .flatMap(file => readFileSync(join(mameSrc, file), 'utf8').split('\n'))
+      .filter(line => /^\s*#\s*define\b|\bstatic\b/.test(line))
+      .join('\n')),
     ...sourceNumericConstants(source),
   };
   const memberDefaults = sourceMemberDefaults(source, constants);
@@ -1898,6 +1909,27 @@ function effectiveGfxDecodeBindings(
     }
   }
   return result;
+}
+
+/**
+ * Headers `files` include, directly or through one another, that are not among
+ * them: spelled from the including file's directory, as `#include "x.h"` is.
+ */
+function nestedHeaders(mameSrc: string, files: readonly string[]): string[] {
+  const found: string[] = [];
+  const pending = [...files];
+  const seen = new Set(files);
+  while (pending.length) {
+    const file = pending.shift()!;
+    for (const include of parseIncludes(readFileSync(join(mameSrc, file), 'utf8'))) {
+      const header = join(dirname(file), include);
+      if (seen.has(header) || !/\.h$/.test(header) || !existsSync(join(mameSrc, header))) continue;
+      seen.add(header);
+      found.push(header);
+      pending.push(header);
+    }
+  }
+  return found;
 }
 
 function sourceNumericConstants(source: string): Record<string, number> {

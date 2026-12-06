@@ -12,6 +12,7 @@ import {
   driverResetNotifiers,
   resolveMachineLifecycle,
   constructorConfigCalls,
+  initMachineStatements,
 } from './build.ts';
 import type { KnowledgeGraph, KGNode } from './types.ts';
 import { MameAstIndex, parseMameAst } from '../mame/ast.ts';
@@ -420,3 +421,22 @@ public:
 }
 
 console.log('build.spec: derived callback shadowing and device patch composition passed');
+
+// A driver init's constant machine work runs as its start handler: Paperboy's
+// ties the TMS5220's /RS high and zeroes a member. ROM work, loops, conditions
+// and delegate setters are not part of it.
+assert.deepEqual(initMachineStatements(`
+  uint8_t *cpu1 = memregion("maincpu")->base();
+  for (int i = 0x10000; i < 0x90000; i += 0x20000)
+  {
+    memcpy(&cpu1[i + 0x08000], &cpu1[i], 0x8000);
+    m_ignored = 1;
+  }
+  if (m_flag) m_alsoignored = 2;
+  m_pedal_count = 0;
+  m_tms5220->rsq_w(1);
+  m_ssio->set_custom_input(1, 0x60, *this, FUNC(state::ip1_r));
+  m_dynamic = m_other;
+  { m_inlined = NMI; }
+`, { NMI: -1 }), ['m_pedal_count = 0;', 'm_tms5220->rsq_w(1);', 'm_inlined = NMI;']);
+console.log('build.spec: init machine statements passed');

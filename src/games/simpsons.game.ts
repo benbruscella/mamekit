@@ -27,9 +27,9 @@ export const simpsons = sourceTarget({
     audio: {
       writes: 973332,
       nonzeroWrites: 468119,
-      writeHash: 'd0b6c12c',
-      pcmHash: '6d8ef289',
-      rms: 0.028133,
+      writeHash: 'c4e288a3',
+      pcmHash: 'a77c0eb6',
+      rms: 0.028114,
     },
   },
   actions: [

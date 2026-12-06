@@ -438,9 +438,14 @@ export class GeneratedFrameRunner {
     this.perLineSchedule = options.machine.execution.perfectQuantum === true ||
       options.machine.execution.screen.updateMode === 'scanline' ||
       // A driver's own emu_timers end MAME timeslices wherever they expire,
-      // and they are armed against raster positions; a round spanning lines
-      // would measure each re-arm from a beam the device clock has run past.
-      (options.machine.execution.genericTimers ?? []).some(timer => timer.driver);
+      // and they are armed against raster positions. A board whose rounds end
+      // at the soonest timer (nextTimerSeconds) ends them there, as MAME does;
+      // on one whose rounds do not, a round spanning lines would measure each
+      // re-arm from a beam the device clock has run past, so it runs by the
+      // line. Forced by the line on a timer-rounds board, Paperboy's main CPU
+      // read its sound latch's reply a round early (#335).
+      (!options.nextTimerSeconds &&
+        (options.machine.execution.genericTimers ?? []).some(timer => timer.driver));
 
     // A scanline TIMER fires on every increment, whether or not its callback
     // has work on that line, and MAME ends every timeslice there. The frame
@@ -1406,6 +1411,30 @@ export class GeneratedFrameRunner {
     for (let index = 0; index < processors.length; index++) if (held[index]) order[next++] = index;
     this.reordered = any;
     return order;
+  }
+
+  /**
+   * The instant on the screen's raster nearest `exact`, where it stands
+   * within `tolerance` attoseconds of one: MAME's `time_until_pos` measures
+   * `vpos * m_scantime + hpos * m_pixeltime` from the frame's start to the
+   * attosecond, and a driver timer armed with it from seconds comes back a
+   * few attoseconds either side of that instant. Otherwise `exact` itself.
+   */
+  onRasterGrid(exact: bigint, tolerance: bigint): bigint {
+    const screen = this.machine.execution.screen;
+    const vtotal = Math.max(1, screen.vtotal);
+    const htotal = Math.max(1, screen.htotal ?? screen.width);
+    const line = BigInt(this.linePeriod.total);
+    const pixel = this.framePeriod.exact / BigInt(vtotal * htotal);
+    const since = exact - this.frameBase.exact;
+    let lines = since / line;
+    if (since < lines * line) lines -= 1n;
+    const into = since - lines * line;
+    const pixels = pixel > 0n ? (into + pixel / 2n) / pixel : 0n;
+    // Past the line's last pixel the nearest instant is the next line's start.
+    const nearest = this.frameBase.exact + (pixels < BigInt(htotal) ? lines * line + pixels * pixel : (lines + 1n) * line);
+    const off = nearest - exact;
+    return (off < 0n ? -off : off) <= tolerance ? nearest : exact;
   }
 
   /** The scheduler's base, MAME's `m_basetime`, in total attoseconds. */

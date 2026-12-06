@@ -62,7 +62,7 @@ export const mslug = sourceTarget({
     audio: {
       writes: 2433023,
       nonzeroWrites: 1921222,
-      writeHash: 'cb713134',
+      writeHash: '99a3e574',
       pcmHash: '4c4261d0',
       rms: 0.071877,
     },

@@ -29,10 +29,10 @@ export const ddragon = sourceTarget({
     },
     audio: {
       writes: 1002700,
-      nonzeroWrites: 712298,
-      writeHash: '12d1d280',
-      pcmHash: '079ad846',
-      rms: 0.045886,
+      nonzeroWrites: 712218,
+      writeHash: '0c560cd9',
+      pcmHash: 'f254453a',
+      rms: 0.045882,
     },
   },
 });
