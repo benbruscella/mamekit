@@ -1,11 +1,12 @@
 /**
  * Which software titles run, as recorded evidence (#330).
  *
- * A title is on a machine's shelf only when it was checked: run on the
- * generated machine beside MAME, by `mamekit against <target> --shelf`, and
- * the outcome kept here in `src/games/shelf/<target>.json`. Nothing in these
- * files is written by hand, and no list of supported titles exists anywhere
- * else: the generator reads this (src/gen/shelf-index.ts).
+ * Every title of a software list is on its machine's shelf; what the shelf
+ * says runs was checked: run on the generated machine beside MAME, by
+ * `mamekit against <target> --shelf`, and the outcome kept here in
+ * `src/games/shelf/<target>.json`. Nothing in these files is written by hand,
+ * and no list of supported titles exists anywhere else: the generator reads
+ * this (src/gen/shelf-index.ts).
  *
  * A check passes when the title drew a picture that kept changing and that
  * picture is the title's own. The second half is the Master System's lesson
@@ -15,7 +16,7 @@
  * end on is the machine's, not either title's (`machinePictures`).
  *
  * Whether the picture is MAME's to the pixel (`exact`) or runs and differs
- * (`runs`) is recorded and shown, and both are listed.
+ * (`runs`) is recorded and shown, and both pass.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -113,7 +114,7 @@ export function machinePictures(evidence: ShelfEvidence, familyOf: (key: string)
   return new Set([...families].filter(([, seen]) => seen.size > 1).map(([scene]) => scene));
 }
 
-/** Why a checked title is not on the shelf, or undefined when it is. */
+/** Why a title's check did not pass, or undefined when it did. */
 export function shelfRefusal(
   check: ShelfTitleCheck | undefined,
   machine: ReadonlySet<string>,

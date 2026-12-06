@@ -1,6 +1,6 @@
 // The room behind a console or computer tile on the boot menu (#330): one
 // room for every machine that takes software. It shows the machine, the
-// visitor's own files, and the machine's shelves -- the supported titles of
+// visitor's own files, and the machine's shelves -- the titles of
 // each software list (shelf.ts), searched, filtered and sorted the same way
 // whether the list holds nine cartridges or nine thousand tapes.
 //
@@ -94,8 +94,6 @@ export interface RoomMedia {
   /** false when this build cannot run the machine at all */
   canPlay: boolean;
   banners: { text: string; tone: Tone; attr: string }[];
-  /** one line under the masthead */
-  notes: string;
   /** file extensions the picker offers, with their dots */
   accepts: string[];
   dropHint: string;
@@ -294,7 +292,12 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   if (media.about) {
     const about = button('About this machine', false, true);
     about.setAttribute('data-about', '');
-    about.addEventListener('click', () => openModal((body, footer, close) => media.about!(body, footer, close, api)));
+    about.addEventListener('click', () => openModal((body, footer, close) => {
+      media.about!(body, footer, close, api);
+      const note = el('div', 'color:#7f8ac9;font-size:12px;line-height:1.6;margin-top:16px');
+      note.textContent = 'Software is never distributed with mamekit: a title you play is found by a web search and saved only in this browser.';
+      body.appendChild(note);
+    }));
     actions.appendChild(about);
   }
   masthead.appendChild(actions);
@@ -311,9 +314,6 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   }
   const controls = el('div', '');
   board.appendChild(controls);
-  const notes = el('div', 'color:#7f8ac9;font-size:12.5px;line-height:1.6;margin-top:12px');
-  notes.textContent = media.notes;
-  board.appendChild(notes);
 
   const rowHead = (text: string): HTMLElement => {
     const h = el('div', `display:flex;align-items:center;gap:14px;color:#7f8ac9;font-size:11px;
@@ -326,11 +326,41 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   };
 
   // --- the visitor's own files, above the shelf, hidden until the first arrives -------
-  const ownHead = rowHead('KEPT IN THIS BROWSER');
+  const ownHead = rowHead('SAVED');
   ownHead.style.display = 'none';
-  const ownRow = el('div', 'display:flex;flex-wrap:wrap;gap:26px 22px;justify-content:center;padding:8px 0 0');
+  // One row that scrolls sideways: however much is saved, the shelf and what a
+  // search finds on it stay on the first screen.
+  const ownRow = el('div', 'display:flex;gap:22px;justify-content:safe center;overflow-x:auto;padding:10px 8px 8px;scrollbar-width:thin');
   ownRow.setAttribute('data-own-shelf', '');
-  board.append(ownHead, ownRow);
+  // A mouse with no sideways scroll, a keyboard or a finger all need a way
+  // along it: an arrow at each end that has more, over a fade of what is cut.
+  const ownStrip = el('div', 'position:relative');
+  const ownArrow = (side: 'left' | 'right'): HTMLButtonElement => {
+    const arrow = document.createElement('button');
+    arrow.setAttribute('data-saved-scroll', side);
+    arrow.setAttribute('aria-label', side === 'left' ? 'Earlier saved titles' : 'More saved titles');
+    arrow.textContent = side === 'left' ? '‹' : '›';
+    arrow.style.cssText = `position:absolute;${side}:0;top:0;bottom:12px;width:64px;z-index:3;display:none;border:0;cursor:pointer;
+      align-items:center;justify-content:${side === 'left' ? 'flex-start' : 'flex-end'};padding:0;
+      background:linear-gradient(to ${side === 'left' ? 'right' : 'left'},#06070f 35%,transparent)`;
+    const knob = el('span', `display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:20px;
+      background:${GOLD};color:#1b1b1b;font:800 26px/1 ui-sans-serif,system-ui;box-shadow:0 6px 16px rgba(0,0,0,.6);padding-bottom:4px`);
+    knob.textContent = arrow.textContent;
+    arrow.textContent = '';
+    arrow.appendChild(knob);
+    arrow.addEventListener('click', () => ownRow.scrollBy({ left: (side === 'left' ? -1 : 1) * ownRow.clientWidth * 0.8, behavior: 'smooth' }));
+    return arrow;
+  };
+  const earlier = ownArrow('left');
+  const later = ownArrow('right');
+  const paintArrows = (): void => {
+    earlier.style.display = ownRow.scrollLeft > 4 ? 'flex' : 'none';
+    later.style.display = ownRow.scrollLeft + ownRow.clientWidth < ownRow.scrollWidth - 4 ? 'flex' : 'none';
+  };
+  ownRow.addEventListener('scroll', paintArrows, { passive: true });
+  new ResizeObserver(paintArrows).observe(ownRow);
+  ownStrip.append(ownRow, earlier, later);
+  board.append(ownHead, ownStrip);
 
   // --- the shelf -----------------------------------------------------------------------
   const shelfHead = rowHead('THE SHELF');
@@ -363,8 +393,8 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   }
   const keptToggle = document.createElement('button');
   keptToggle.setAttribute('data-filter-kept', '');
-  keptToggle.textContent = '✓ Kept';
-  keptToggle.title = 'Only titles this browser already keeps';
+  keptToggle.textContent = 'Saved';
+  keptToggle.title = 'Only titles saved in this browser';
   const clear = button('Clear', false, true);
   clear.setAttribute('data-filter-clear', '');
   clear.style.cssText += ';padding:6px 12px;font-size:12px';
@@ -387,7 +417,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   board.appendChild(sentinel);
 
   const hint = el('div', 'text-align:center;color:#4b5384;padding:30px 28px 8px;font-size:12px');
-  hint.textContent = '↑↓←→ browse · Enter: play · i: versions and details · /: search · E: remove a kept file · Esc: back · in the machine: Esc returns here';
+  hint.textContent = '↑↓←→ browse · Enter: play · i: versions and details · /: search · E: remove a saved file · Esc: back · in the machine: Esc returns here';
   root.appendChild(hint);
 
   // --- state ---------------------------------------------------------------------------
@@ -444,7 +474,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
       tab.setAttribute('role', 'tab');
       tab.setAttribute('data-media-tab', listing.list);
       tab.textContent = tabText(listing);
-      tab.title = `${listing.description} (MAME hash/${listing.list}.xml): ${listing.titles.toLocaleString()} supported titles, ${listing.versions.toLocaleString()} versions`;
+      tab.title = `${listing.description} (MAME hash/${listing.list}.xml): ${listing.titles.toLocaleString()} titles, ${listing.versions.toLocaleString()} versions`;
       tab.addEventListener('click', () => { void showShelf(listing, true); });
       tabs.appendChild(tab);
       tabButtons.set(listing.list, tab);
@@ -477,8 +507,9 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   };
   const paintFilters = (): void => {
     const facets = index ? shelfFacets(index) : { checks: [], publishers: [], decades: [], regions: [] };
+    const CHECK_LABEL = { exact: "Picture is MAME's", runs: 'Runs, differs from MAME', failed: 'Did not pass', unchecked: 'Not checked' };
     query.check = fill(checkFilter, 'Checked: all', facets.checks.map(([check, total]) =>
-      [check, `${check === 'exact' ? "Picture is MAME's" : 'Runs, differs from MAME'} (${total.toLocaleString()})`]), query.check) as ShelfQuery['check'];
+      [check, `${CHECK_LABEL[check]} (${total.toLocaleString()})`]), query.check) as ShelfQuery['check'];
     query.publisher = fill(publisherFilter, 'Publisher: all', facets.publishers.map(([name, total]) =>
       [name, `${name} (${total.toLocaleString()})`]), query.publisher);
     query.decade = fill(decadeFilter, 'Years: all', facets.decades.map(([decade, total]) =>
@@ -534,7 +565,19 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   };
   const checkChip = (version: Pick<ShelfVersion, 'check'>): HTMLElement => version.check === 'exact'
     ? chip('= MAME', TONE.ok, "Checked against MAME: its picture is MAME's, pixel for pixel")
-    : chip('RUNS', TONE.warn, 'Checked against MAME: it runs, and its picture differs from MAME\'s');
+    : version.check === 'runs' ? chip('RUNS', TONE.warn, 'Checked against MAME: it runs, and its picture differs from MAME\'s')
+      : version.check === 'failed' ? chip('FAILED CHECK', TONE.bad, 'Checked against MAME: it did not pass')
+        : chip('NOT CHECKED', TONE.muted, 'Not yet checked against MAME');
+  /** Why Play cannot start a version this browser does not keep, if it cannot. */
+  const unavailable = (version: ShelfVersion): string | undefined => version.unmountable
+    ? 'this build cannot mount it yet'
+    : !version.file ? 'no verified dump to fetch: drop your own copy anywhere on this page' : undefined;
+  /** What stands in a version's way, as chips beside its check. */
+  const limitChips = (host: HTMLElement, version: ShelfVersion): void => {
+    if (version.supported === 'no') host.appendChild(chip('MAME: NOT WORKING', TONE.bad, "MAME's own list calls this set not working"));
+    if (version.unmountable) host.appendChild(chip('NO MOUNT YET', TONE.muted, 'This build cannot mount it yet'));
+    else if (!version.file) host.appendChild(chip('YOUR COPY', TONE.muted, 'No verified dump to fetch: drop your own copy anywhere on this page'));
+  };
 
   function appendMarks(host: HTMLElement, list: string, version: ShelfVersion): void {
     for (const mark of media.marks?.(list, version) ?? []) {
@@ -547,7 +590,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     const list = index!;
     const { title } = match.row;
     const head = title.versions[0]!;
-    const item = el('div', 'display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;border-radius:10px');
+    const item = el('div', 'scroll-margin:100px 0 20px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;border-radius:10px');
     item.setAttribute('data-shelf-title', title.name);
     item.dataset.list = list.list;
     item.tabIndex = -1;
@@ -555,18 +598,30 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     if (kept) item.dataset.kept = '';
     const cover = coverEl(media.draw(list, title, head, kept));
     media.decorate(cover, list.list, title.art);
+    // Under the medium, only what stands in a title's way: how its check came
+    // out otherwise is in its details and the filter. How many versions it has
+    // and whether one is saved here ride on the medium itself.
     const badges = el('div', 'display:flex;gap:5px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:15px');
-    badges.appendChild(checkChip(head));
+    if (head.check === 'failed') badges.appendChild(checkChip(head));
+    if (!kept) limitChips(badges, head);
     appendMarks(badges, list.list, head);
+    const corner = (css: string): string => `position:absolute;z-index:2;padding:2px 8px;border-radius:999px;
+      background:rgba(8,10,24,.9);font:800 9px ui-monospace,monospace;letter-spacing:.6px;white-space:nowrap;${css}`;
     if (title.versions.length > 1) {
-      const more = chip(`+${title.versions.length - 1} VERSION${title.versions.length > 2 ? 'S' : ''}`, '#aeb8ff',
-        'Other regions, revisions and releases of this title');
+      const more = el('span', corner('top:7px;right:7px;border:1px solid #aeb8ff;color:#d5daff;cursor:pointer'));
+      more.textContent = `+${title.versions.length - 1} VERSION${title.versions.length > 2 ? 'S' : ''}`;
+      more.title = 'Other regions, revisions and releases of this title';
       more.setAttribute('data-versions', '');
-      more.style.cursor = 'pointer';
       more.addEventListener('click', ev => { ev.stopPropagation(); tile.info(); });
-      badges.appendChild(more);
+      cover.appendChild(more);
     }
-    if (kept) badges.appendChild(chip('✓ KEPT', '#7fa9ff', 'A version of this title is kept in this browser'));
+    if (kept) {
+      const saved = el('span', corner('bottom:7px;left:7px;border:1px solid #7fa9ff;color:#a9c4ff'));
+      saved.textContent = 'SAVED';
+      saved.title = 'Saved in this browser: it plays without fetching it again';
+      saved.setAttribute('data-saved', '');
+      cover.appendChild(saved);
+    }
     item.append(cover, titleLine(title.title), badges);
     // A search that found the title through its versions says which.
     if (match.versions) {
@@ -587,7 +642,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
       info: () => openTitlePanel(list, title),
       eject: () => {},
     };
-    const playBtn = smallButton('▶ Play', 'data-play', true, media.canPlay);
+    const playBtn = smallButton('▶ Play', 'data-play', true, media.canPlay && (kept || !unavailable(head)));
     playBtn.style.cssText += `;position:absolute;left:50%;transform:translateX(-50%);bottom:11px;opacity:0;
       transition:opacity .15s ease;box-shadow:0 6px 14px rgba(0,0,0,.55)`;
     playBtn.addEventListener('click', ev => { ev.stopPropagation(); tile.play(); });
@@ -622,6 +677,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     shelfTiles.splice(0);
     painted = 0;
     matches = queryShelf(rows, query, keptTitle);
+    paintOwned();
     paintMore();
     const total = index?.titles.length ?? 0;
     count.textContent = matches.length === total
@@ -631,7 +687,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
       const empty = el('div', 'grid-column:1/-1;padding:38px;color:#7982b8;text-align:center;line-height:1.7');
       empty.setAttribute('data-shelf-empty', '');
       empty.textContent = !index || !total
-        ? `No title on this list has been checked against MAME yet, so none is listed. Your own ${active ? mediumNoun(active.kind) : 'files'} still play: drop one anywhere on this page.`
+        ? `This list has no titles. Your own ${active ? mediumNoun(active.kind) : 'files'} still play: drop one anywhere on this page.`
         : 'Nothing on this shelf matches.';
       grid.appendChild(empty);
     }
@@ -665,7 +721,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
 
   // --- the visitor's own files ---------------------------------------------------------------
   function buildOwned(item: OwnedItem): typeof owned[number] {
-    const wrap = el('div', `display:flex;flex-direction:column;align-items:center;gap:6px;width:${TILE_W + 20}px;border-radius:10px`);
+    const wrap = el('div', `scroll-margin:100px 70px 20px;display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:6px;width:${TILE_W + 20}px;border-radius:10px`);
     wrap.setAttribute('data-owned', item.id);
     if (item.set) wrap.setAttribute('data-owned-set', item.set);
     wrap.dataset.tone = item.status.tone;
@@ -676,6 +732,8 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     status.setAttribute('data-status', '');
     status.textContent = item.status.text;
     status.title = item.whyNot ?? item.status.text;
+    // Said under the medium only when something stands in the way.
+    if (item.status.tone === 'ok' || item.status.tone === 'warn') status.style.display = 'none';
     const needs = el('div', `font:700 10px ui-monospace,monospace;letter-spacing:.5px;color:#f0a35e;text-align:center`);
     needs.setAttribute('data-needs', '');
     const buttons = el('div', 'display:flex;gap:8px;align-items:center;justify-content:center;min-height:30px');
@@ -736,7 +794,25 @@ export async function runRoom(media: RoomMedia): Promise<void> {
       entry.needs.textContent = missing.length ? `NEEDS ${missing.join(' + ')}` : '';
       entry.needs.title = missing.length ? 'Play asks for it first; add it above to boot straight in' : '';
     }
-    ownHead.style.display = owned.length ? '' : 'none';
+    // The saved row answers the same search and filters as the shelf under it:
+    // by its own words, or for a filter by the title it is a version of.
+    const words = query.text.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const filtering = Boolean(query.check || query.publisher || query.decade || query.region);
+    const sets = new Set(filtering ? matches.flatMap(match => match.row.title.versions.map(version => version.name)) : []);
+    let shown = 0;
+    for (const entry of owned) {
+      const { item } = entry;
+      const text = `${item.title} ${item.sub} ${item.file} ${item.set ?? ''}`.toLocaleLowerCase();
+      const visible = filtering
+        ? item.list === index?.list && item.set !== undefined && sets.has(item.set)
+        : words.every(word => text.includes(word));
+      entry.tile.item.style.display = visible ? 'flex' : 'none';
+      if (visible) shown++;
+    }
+    ownHead.style.display = shown ? '' : 'none';
+    ownRow.style.display = shown ? 'flex' : 'none';
+    ownHead.firstElementChild!.textContent = `SAVED · ${shown}`;
+    paintArrows();
   }
   function addOwned(item: OwnedItem): typeof owned[number] {
     const existing = owned.find(entry => entry.item.id === item.id);
@@ -786,6 +862,8 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     const kept = keptItem(list.list, version.name);
     if (kept) { bootItem(kept); return; }
     if (!media.canPlay) { toast('This build cannot run the machine yet'); return; }
+    const why = unavailable(version);
+    if (why || !version.file) { toast(`${title.title}: ${why}`); return; }
     if (fetching.has(version.file)) return;
     fetching.add(version.file);
     const restoreShadow = feedback?.cover?.style.boxShadow;
@@ -807,7 +885,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
       if (item.canPlay && inRoom) bootItem(item);
       else { render(); flash(addOwned(item).tile.item); if (item.whyNot) toast(`${item.title}: ${item.whyNot}`); }
     } finally {
-      fetching.delete(version.file);
+      fetching.delete(version.file!);
       if (feedback) {
         feedback.status.style.display = 'none';
         if (feedback.cover) feedback.cover.style.boxShadow = restoreShadow ?? '';
@@ -844,7 +922,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
       facts(about, [
         ['Software list', `${list.list} (MAME hash/${list.list}.xml)`],
         ['Title', title.name],
-        ['Versions here', `${title.versions.length} supported: each has a verified dump and a recorded check against MAME`],
+        ['Versions', `${title.versions.length} in MAME's list`],
       ]);
       top.append(cover, about);
       body.appendChild(top);
@@ -864,15 +942,17 @@ export async function runRoom(media: RoomMedia): Promise<void> {
         name.textContent = version.description;
         const meta = el('div', 'color:#8f99d2;font-size:12px');
         meta.textContent = [version.publisher, version.year, `${version.name}.zip`,
-          version.parts ? `${version.parts} parts` : '', version.supported ? 'MAME: partially working' : '']
+          version.parts ? `${version.parts} parts` : '', version.supported === 'partial' ? 'MAME: partially working' : '']
           .filter(Boolean).join(' · ');
         text.append(name, meta);
         const marks = el('div', 'display:flex;gap:5px;align-items:center;flex-wrap:wrap');
         if (at === 0 && title.versions.length > 1) marks.appendChild(chip('PLAYS FIRST', GOLD, 'The version the title\'s tile plays'));
         marks.appendChild(checkChip(version));
+        const kept = Boolean(keptItem(list.list, version.name));
+        if (!kept) limitChips(marks, version);
         appendMarks(marks, list.list, version);
-        if (keptItem(list.list, version.name)) marks.appendChild(chip('✓ KEPT', '#7fa9ff', 'Kept in this browser'));
-        const play = smallButton('▶ Play', 'data-play-version', at === 0, media.canPlay);
+        if (kept) marks.appendChild(chip('SAVED', '#7fa9ff', 'Saved in this browser'));
+        const play = smallButton('▶ Play', 'data-play-version', at === 0, media.canPlay && (kept || !unavailable(version)));
         if (at === 0) play.setAttribute('data-primary', '');
         play.addEventListener('click', () => {
           void playVersion(list, title, version, { status }).then(() => { if (!inRoom) close(); });
@@ -968,7 +1048,8 @@ export async function runRoom(media: RoomMedia): Promise<void> {
 
   // --- keyboard and pad ------------------------------------------------------------------
   // Selection order mirrors the page: the visitor's own files, then the shelf.
-  const tiles = (): Tile[] => [...owned.map(entry => entry.tile), ...shelfTiles];
+  const savedTiles = (): Tile[] => owned.map(entry => entry.tile).filter(tile => tile.item.style.display !== 'none');
+  const tiles = (): Tile[] => [...savedTiles(), ...shelfTiles];
   function select(at: number, scroll = true): void {
     const list = tiles();
     for (const tile of list) tile.item.style.outline = 'none';
@@ -1017,7 +1098,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
         ev.preventDefault();
       } else if (ev.key === 'ArrowDown' || ev.key === 'Enter') {
         search.blur();
-        select(owned.length < tiles().length ? owned.length : 0);
+        select(shelfTiles.length ? savedTiles().length : 0);
         ev.preventDefault();
       }
       return;

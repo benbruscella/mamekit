@@ -27,7 +27,7 @@ import {
 } from './cover-crop.ts';
 import { createBoard, loadGeneratedBoard } from './generated-board.ts';
 import { openCartStore } from './cartstore.ts';
-import { buildTopBar, machineUrl, sectionFromPath, sectionUrl, typingTarget, type TopSection } from './topbar.ts';
+import { buildTopBar, machineUrl, pinAppBase, sectionFromPath, sectionUrl, typingTarget, type TopSection } from './topbar.ts';
 
 interface GameEntry {
   game: string;
@@ -299,6 +299,7 @@ export async function runMenu(): Promise<void> {
   if (remembered && remembered.tab !== requestedTab) remembered = undefined;
   let activeTab: MenuTab =
     populatedTabs.includes(requestedTab) ? requestedTab : populatedTabs[0] ?? 'arcade';
+  pinAppBase();
   history.replaceState(history.state, '', sectionUrl(sectionOf(activeTab)));
   const search = document.createElement('input');
   search.placeholder = 'Search titles, makers, years…';

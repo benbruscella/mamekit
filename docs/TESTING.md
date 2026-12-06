@@ -480,8 +480,8 @@ issues #85 and #330 asked for:
   bar is derived from what the manifest holds (`menuTabs`), so its presence is
   the honest signal that the target is in the build — issue #53 dropped it and
   nothing went red;
-- the shelf lists titles, not dumps: every title in the generated shelf index
-  (`shelf/<list>.json`) has a cartridge scan, a family is one tile with its
+- the shelf lists titles, not dumps: every set of the software list is in the
+  generated shelf index (`shelf/<list>.json`), a family is one tile with its
   other versions under it, a clone's short name finds its title, and a title's
   address opens it;
 - typing in the search box only searches (no shortcut acts on a letter), and
@@ -496,12 +496,13 @@ The shelf, the cartridge scans and the fetchable dumps are one contract with
 one source, the generated shelf index: `node tools/cart-art.ts --check` (or
 `make cart-art-check` in `.data/`) reports any title on it without art, and
 `--scope library` does the same for every verified dump so art is ready
-before a batch of checks widens the shelf.
+before it is wanted.
 
-### WHICH TITLES ARE ON A SHELF
+### WHAT A SHELF SAYS OF A TITLE
 
-A title is listed only when it was checked: run on the generated machine
-beside MAME for 1500 frames, by
+Every set of a machine's software lists is on its shelf. A set is marked
+checked only when it was run on the generated machine beside MAME for 1500
+frames, by
 
 ```sh
 npm run mamekit -- against <target> --shelf boards      # one title per cartridge board, plus the contract titles
@@ -515,12 +516,11 @@ Each result is one line in `src/games/shelf/<target>.json`, keyed
 boots and animates but the picture differs; or why it failed: `static`
 (a picture that never moved and is not MAME's; a still screen that is MAME's
 own is `exact`), `blank`, `error`, `timeout`), the frame and input, the MAME release, the
-mamekit commit, and a hash of our last picture. `exact` and `runs` put a
-version on the shelf, unless its picture is one a different title also ends
-on, which is the machine's own picture and vouches for neither. A set
+mamekit commit, and a hash of our last picture. `exact` and `runs` pass,
+unless the picture is one a different title also ends on, which is the machine's own picture and vouches for neither. A set
 already checked at this MAME release is skipped; `--retry` re-runs the ones
 that did not pass (after a fix), `--fresh` all of them. The record is
-committed, so the shelf a build ships is reviewable as a diff. A run of many
+committed, so what a build's shelf says is reviewable as a diff. A run of many
 MAME processes needs the usual OK, and the tool imports the working tree, so
 do not edit `src` or rebuild `dist` under a long run (give it `--dist` with a
 snapshot).

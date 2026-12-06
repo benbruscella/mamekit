@@ -692,12 +692,12 @@ hear a contract's play rather than its power-on, use `mamekit against --audio`.
 The numbers it prints are also written to `compare.json`. Use it before
 deciding that a write hash or merely audible output is correct.
 
-A console or computer also needs its shelf. Nothing is listed until it is
-checked, so a new machine's shelf starts empty: run
+A console or computer's shelf lists every set of MAME's software list from
+the start, each marked unchecked until it has been run beside MAME: run
 `npm run mamekit -- against <target> --shelf boards` (one title per cartridge
 board, plus the contract titles), commit `src/games/shelf/<target>.json`, and
 regenerate. There is no list of supported titles to write by hand; TESTING
-"Which titles are on a shelf" has the rule.
+"What a shelf says of a title" has the rule.
 
 ### STEP 6: ADD THE PRESENTATION PACKAGE
 

@@ -30,7 +30,7 @@ import { artworkSources } from './artwork-source.ts';
 import { emptyMediaSlots, softwarePart, withoutSlotFirmware } from './title-start.ts';
 import { chooseVersion, versionFilters, versionLabel, type MachineVersion } from './machine-versions.ts';
 import { runRoom, type OwnedItem, type RoomApi } from './room.ts';
-import { mediumNoun, type ShelfIndex, type ShelfListing, type ShelfTitle } from './shelf.ts';
+import { mediumNoun, passedCheck, playableFirst, type ShelfIndex, type ShelfListing, type ShelfTitle } from './shelf.ts';
 import { machineUrl, sectionsOf } from './topbar.ts';
 
 export { mediumNoun };
@@ -232,10 +232,6 @@ export function mediaSvg(kind: SoftwareShelf['kind'], o: MediaArt): string {
     : kind === 'floppy' ? floppySvg(o, hue, dim)
       : kind === 'quickload' ? listingSvg(o, hue, dim)
         : cartridgeSvg(o, hue, dim);
-  const seal = o.state === 'available' || o.state === 'owned'
-    ? `<circle cx="178" cy="34" r="12" fill="${o.state === 'owned' ? '#2f6bd8' : '#37a24b'}" stroke="#fff" stroke-width="2"/>
-       <text x="178" y="39" text-anchor="middle" font-family="ui-sans-serif,sans-serif" font-size="14" font-weight="900" fill="#fff">✓</text>`
-    : '';
   const verdict = o.supported
     ? `<rect x="14" y="222" width="${o.supported === 'no' ? 96 : 84}" height="16" rx="3" fill="${o.supported === 'no' ? '#7a2a2a' : '#6b5520'}"/>
        <text x="${o.supported === 'no' ? 62 : 56}" y="234" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" font-weight="800" fill="#f4e6e6" letter-spacing=".6">${o.supported === 'no' ? 'MAME: NOT WORKING' : 'MAME: PARTIAL'}</text>`
@@ -244,7 +240,7 @@ export function mediaSvg(kind: SoftwareShelf['kind'], o: MediaArt): string {
     ? `<text x="186" y="240" text-anchor="end" font-family="ui-monospace,monospace" font-size="8.5" font-weight="700" fill="#8a8fb0">${esc(o.code.length > 26 ? `…${o.code.slice(-25)}` : o.code)}</text>`
     : '';
   return `<svg viewBox="0 0 ${TILE_W} ${TILE_H}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" data-medium="${kind}">
-    ${inner}${seal}${verdict}${code}
+    ${inner}${verdict}${code}
   </svg>`;
 }
 
@@ -417,7 +413,7 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
   const sources: SoftCatalog[] = [];
   /** For each list, the versions whose catalogues hold each set. */
   const listedBy = new Map<string, Map<string, string[]>>();
-  /** For each list, the versions whose shelf holds each set: where it was checked to run. */
+  /** For each list, the versions each set's check passed on. */
   const checkedOn = new Map<string, Map<string, string[]>>();
   const loading = new Map<string, Promise<void>>();
 
@@ -457,7 +453,7 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
     return pending;
   }
 
-  /** A list's shelf: each version's index, merged, a title on it when any version's has it. */
+  /** A list's shelf: each version's index, merged, a set as the version it passed on has it. */
   const indexes = new Map<string, Promise<ShelfIndex | null>>();
   function shelf(listing: ShelfListing): Promise<ShelfIndex | null> {
     let pending = indexes.get(listing.list);
@@ -479,11 +475,14 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
           let shown = titles.get(title.name);
           if (!shown) titles.set(title.name, shown = { ...title, versions: [] });
           for (const set of title.versions) {
-            checked.set(set.name, [...checked.get(set.name) ?? [], game]);
-            if (!shown.versions.some(other => other.name === set.name)) shown.versions.push(set);
+            if (passedCheck(set)) checked.set(set.name, [...checked.get(set.name) ?? [], game]);
+            const at = shown.versions.findIndex(other => other.name === set.name);
+            if (at < 0) shown.versions.push(set);
+            else if (passedCheck(set) && !passedCheck(shown.versions[at]!)) shown.versions[at] = set;
           }
         }
       }
+      for (const title of titles.values()) title.versions = playableFirst(title.versions);
       checkedOn.set(listing.list, checked);
       if (merged) merged.titles = [...titles.values()].sort((a, b) => a.title.localeCompare(b.title) || a.name.localeCompare(b.name));
       return merged;
@@ -729,7 +728,7 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
       title,
       sub,
       status: onShelf(rec.list, rec.set) ? { text: '✓ CHECKED AGAINST MAME', tone: 'ok' }
-        : soft ? { text: 'YOUR OWN FILE — NOT CHECKED', tone: 'warn' }
+        : soft ? { text: 'NOT CHECKED AGAINST MAME', tone: 'warn' }
           : { text: 'UNIDENTIFIED — PLAYABLE AS IS', tone: 'warn' },
       canPlay,
       ...(canPlay ? {} : {
@@ -927,7 +926,6 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
     cover.appendChild(img);
   }
 
-  const kindsShown = [...new Set(shelves.map(own => mediumNoun(own.kind)))];
   await runRoom({
     game: cfg.game,
     section: 'computers',
@@ -953,9 +951,6 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
       }];
     },
     banners: store.persistent ? [] : [{ text: 'Private browsing — what you keep lasts only this session', tone: 'warn', attr: 'data-banner-private' }],
-    notes: 'Software is never distributed with mamekit. A title you play is found by a web search and kept only in this browser. '
-      + `The shelf lists what has been checked against MAME; your own ${kindsShown.join(', ') || 'files'} still play.`
-      + (firmware ? ` Playing boots the machine, which first asks for its own ${firmwareNames} firmware.` : ''),
     accepts: [...new Set(shelves.flatMap(own => own.extensions.map(extension => `.${extension}`)))],
     dropHint: `Drop a set zip or a bare image (${shelves.flatMap(own => own.extensions).map(extension => `.${extension}`).join(' ')}) anywhere on this page, or click to choose`,
     maxBytes: MAX_SET,
@@ -990,7 +985,7 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
       for (const own of shelves) {
         const listing = listings.find(other => other.list === own.list);
         fact(own.list, `${own.description}: ${own.entries.toLocaleString()} sets in MAME's list, ` +
-          `${(listing?.titles ?? 0).toLocaleString()} titles checked against MAME${own.mountable ? '' : ' (the medium does not mount yet)'}`);
+          `${(listing?.titles ?? 0).toLocaleString()} titles${own.mountable ? '' : ' (the medium does not mount yet)'}`);
       }
       if (head.entry?.driverFile) fact('Driver source', head.entry.driverFile);
       if (firmware) fact('Firmware', firmwareNames);

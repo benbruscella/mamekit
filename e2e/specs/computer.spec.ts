@@ -32,12 +32,12 @@ interface Shelf {
   /** a title's cover, by short name, where .data/artwork/carts/<list>/ has one */
   art?: Record<string, string>;
 }
-interface ShelfVersion { name: string; description: string; check: string }
+interface ShelfVersion { name: string; description: string; check?: string; file?: string }
 interface ShelfTitle { name: string; title: string; versions: ShelfVersion[]; art?: { cart?: string; sticker?: string } }
 interface Listing { list: string; kind: string; url: string; titles: number }
 interface MachineConfig {
   software?: { dumpsKey: string; shelves: Shelf[] };
-  /** the shelf indexes (#330): the titles a check against MAME put on each list's shelf */
+  /** the shelf indexes (#330): every title of each list */
   shelves?: Listing[];
   dipDefaults?: { config?: boolean }[];
 }
@@ -105,13 +105,14 @@ function versionsOf(manifest: ManifestEntry[]): { family: string; versions: Mani
 function regionOnlyTitle(versions: ManifestEntry[]): { list: string; title: ShelfTitle; set: string; version: string } | undefined {
   for (const listing of config.shelves ?? []) {
     const held = versions.map(version => ({ version: version.game, titles: shelfIndex(listing.list, version.game) }));
+    const passed = (set: ShelfVersion): boolean => set.check === 'exact' || set.check === 'runs';
     for (const { version, titles } of held) {
       const others = new Set(held.filter(other => other.version !== version)
-        .flatMap(other => other.titles.flatMap(title => title.versions.map(set => set.name))));
+        .flatMap(other => other.titles.flatMap(title => title.versions.filter(passed).map(set => set.name))));
       for (const title of titles) {
         // the version the tile plays, so the tile itself carries the mark
         const set = title.versions[0]!;
-        if (!others.has(set.name)) return { list: listing.list, title, set: set.name, version };
+        if (passed(set) && !others.has(set.name)) return { list: listing.list, title, set: set.name, version };
       }
     }
   }
@@ -197,7 +198,7 @@ test.describe('software room', () => {
     expect(faults.errors).toEqual([]);
   });
 
-  test('offers one shelf per software list, of the titles checked against MAME', async ({ page }) => {
+  test('offers one shelf per software list, of every title in it', async ({ page }) => {
     const listings = config.shelves ?? [];
     test.skip(!listings.length, 'the machine declares no software list this tree holds');
     const faults = watchFaults(page);
@@ -209,7 +210,7 @@ test.describe('software room', () => {
       for (const listing of listings) await expect(page.locator(`[data-media-tab="${listing.list}"]`)).toBeVisible();
     }
     const listed = listings.find(listing => listing.titles > 0);
-    test.skip(!listed, 'no title has a passing check yet (src/games/shelf/)');
+    test.skip(!listed, 'every list is empty');
     await page.locator(`[data-media-tab="${listed!.list}"]`).click();
     await expect(page.locator(`[data-media-tab="${listed!.list}"]`)).toHaveAttribute('aria-selected', 'true');
     const title = shelfIndex(listed!.list)[0]!;
@@ -217,7 +218,7 @@ test.describe('software room', () => {
     const tile = page.locator(`[data-shelf-title="${title.name}"]`);
     await expect(tile).toBeVisible();
     await expect(tile.locator('[data-tile-cover]')).toBeVisible();
-    // A list nothing was checked on says so instead of listing what may not run.
+    // A list with no titles says so.
     const empty = listings.find(listing => listing.titles === 0);
     if (empty) {
       await page.locator('[data-shelf-search]').fill('');

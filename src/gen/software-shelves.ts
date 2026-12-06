@@ -406,9 +406,8 @@ export function writeSoftwareShelves(options: SoftwareShelvesOptions): (Software
       ...(boot ? { boot } : {}),
       ...(Object.keys(titled).length ? { art: titled } : {}),
     });
-    // The shelf itself: the titles of this list that are supported. A list
-    // whose medium does not mount, or a set in a format its transport does
-    // not read, has no title to offer.
+    // The shelf itself: every title of this list. A set whose medium does not
+    // mount, or in a format its transport does not read, says so.
     const cartridgeChips = (entry: { prg: { roms: { area?: string }[] } }) => entry.prg.roms.some(rom => rom.area);
     const readableImage = (entry: { prg: { roms: { file?: string }[] } }) => entry.prg.roms.some(rom => {
       const extension = rom.file?.includes('.') ? rom.file.split('.').pop()!.toLowerCase() : '';
@@ -430,7 +429,7 @@ export function writeSoftwareShelves(options: SoftwareShelvesOptions): (Software
     });
     listings.push(listing);
     log(`software "${list.name}": ${catalog.entries.length} ${kind} sets catalogued, ` +
-      `${listing.titles} supported titles (${listing.versions} versions)` +
+      `${listing.titles} titles (${listing.versions} versions)` +
       (mountable ? '' : readable && listed.length
         ? ` (display only: the transport reads ${readable.map(extension => `.${extension}`).join(' ')}, the list holds ${listed.map(extension => `.${extension}`).join(' ')})`
         : ' (display only: no generated transport)'));

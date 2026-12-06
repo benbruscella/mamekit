@@ -1,14 +1,15 @@
-// A machine's shelf index: the supported titles of one software list, the
-// same artifact for a console's cartridges and a computer's tapes and disks
-// (#330). shelf/<list>.json beside the machine.
+// A machine's shelf index: the titles of one software list, the same artifact
+// for a console's cartridges and a computer's tapes and disks (#330).
+// shelf/<list>.json beside the machine.
 //
-// Three sources, none of them a list written for a machine:
+// Every set MAME's list holds is on it. Three sources, none of them a list
+// written for a machine:
 //   - MAME's software list (the catalogue, and `cloneof` for the families);
 //   - the local dump audit (which sets the library holds a verified dump of,
 //     and so which a web search can fetch);
 //   - the recorded checks against MAME (src/games/shelf-evidence.ts).
-// A version is on the shelf when all three have it. A title is the family of
-// versions that are; one with none is not listed.
+// The last two hide nothing: a version says whether it can be fetched and how
+// its check came out. A title is a family of versions.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,7 +17,7 @@ import {
   machinePictures, shelfRefusal, type ShelfEvidence,
 } from '../games/shelf-evidence.ts';
 import {
-  orderVersions, setNoteTags, stripSetNote,
+  orderVersions, playableFirst, setNoteTags, stripSetNote,
   type ShelfIndex, type ShelfListing, type ShelfTitle, type ShelfVersion,
 } from '../runtime/shelf.ts';
 import type { MediumKind } from '../runtime/shell.ts';
@@ -65,29 +66,28 @@ export function buildShelfIndex(input: ShelfIndexInput): ShelfIndex {
   const families = new Map<string, { entry: ShelfCatalogEntry; version: ShelfVersion }[]>();
   for (const entry of input.entries) {
     const file = input.dumps.get(entry.name);
-    if (!file) continue;
-    // MAME's own "not working" is not a title to offer, whatever a check drew.
-    if (entry.supported === 'no') continue;
-    if (input.mounts && !input.mounts(entry)) continue;
     const check = input.evidence.titles[`${input.list}:${entry.name}`];
-    if (shelfRefusal(check, machine) !== undefined) continue;
     const version: ShelfVersion = {
       name: entry.name,
       description: entry.description,
       year: entry.year,
       publisher: entry.publisher,
-      file,
-      check: check!.verdict === 'exact' ? 'exact' : 'runs',
+      ...(file ? { file } : {}),
+      ...(check ? {
+        check: shelfRefusal(check, machine) !== undefined ? 'failed' as const
+          : check.verdict === 'exact' ? 'exact' as const : 'runs' as const,
+      } : {}),
+      ...(input.mounts && !input.mounts(entry) ? { unmountable: true as const } : {}),
       tags: setNoteTags(entry.description),
       ...(entry.parts && entry.parts > 1 ? { parts: entry.parts } : {}),
-      ...(entry.supported === 'partial' ? { supported: 'partial' as const } : {}),
+      ...(entry.supported ? { supported: entry.supported } : {}),
     };
     const family = familyOf(entry);
     families.set(family, [...families.get(family) ?? [], { entry, version }]);
   }
   const titles: ShelfTitle[] = [];
   for (const [family, members] of families) {
-    const versions = orderVersions(members.map(member => member.version), family, input.refresh);
+    const versions = playableFirst(orderVersions(members.map(member => member.version), family, input.refresh));
     const head = versions[0]!;
     // The art of the version played first, else the parent's, else any version's.
     const art = [head.name, family, ...versions.map(version => version.name)]

@@ -1,6 +1,6 @@
 // The one top bar (#330): the boot menu, a console's room and a computer's
 // room all wear it, so going from one to another never rearranges the page.
-// Left to right: the name (home), the sections that have machines, the
+// Left to right: the name (the site's home page), the sections that have machines, the
 // search box of whatever shelf is under it, and the way into the archive.
 //
 // A page gives it what differs: which section is lit, what a section tab
@@ -23,6 +23,18 @@ export const SECTION_LABEL: Record<TopSection, string> = {
  */
 export function sectionUrl(section: TopSection): string {
   return `./${section}/`;
+}
+
+/**
+ * Hold every relative address to the app's base as it is now, before the page's
+ * own address changes. A relative `<base>`, and a page with none, resolve
+ * against the current address: after `/app/` took `/app/arcade/`, the next tab
+ * became `/app/arcade/consoles/` and the art was looked for under it.
+ */
+export function pinAppBase(): void {
+  const root = new URL('./', document.baseURI).href;
+  const base = document.querySelector('base') ?? document.head.appendChild(document.createElement('base'));
+  base.href = root;
 }
 
 /** A machine's page, under its section: `/app/arcade/qbert/`, `/app/consoles/nes/`. */
@@ -63,13 +75,17 @@ const GOLD = '#f2c200';
 export function buildTopBar(options: TopBarOptions): TopBar {
   const bar = document.createElement('header');
   bar.setAttribute('data-top-bar', '');
-  bar.style.cssText = `position:relative;display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;
+  // It stays at the top of the window: the sections and the search are one
+  // reach away however far down a shelf the visitor is.
+  bar.style.cssText = `position:sticky;top:0;z-index:45;display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;
     padding:14px 150px 14px 28px;border-bottom:4px solid ${GOLD};overflow:hidden;
     background:linear-gradient(#141838,#0c0f24);box-shadow:0 6px 30px rgba(242,194,0,.15);
     font:14px ui-sans-serif,system-ui`;
 
+  // The name leads out of the app to the site's home page, one level above it:
+  // relative, so it holds under any site root.
   const home = document.createElement('a');
-  home.href = './';
+  home.href = '../';
   home.setAttribute('data-home', '');
   home.style.cssText = 'display:flex;flex-direction:column;gap:1px;text-decoration:none;flex:0 0 auto';
   const name = document.createElement('span');

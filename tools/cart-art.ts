@@ -12,12 +12,9 @@
 // room reads its shelf (#330). Two scopes derive it:
 //
 //   shelf      the generated shelf index, dist/.../shelf/<list>.json: every
-//              title a check against MAME put on the shelf, by the version
-//              the shelf plays first, which is the name its art is keyed off.
-//              Check a title (`mamekit against <target> --shelf`), regenerate,
-//              and the next run fetches its scan.
-//   library    every verified dump in the local audit, checked or not, so the
-//              art is already there when a batch of checks widens the shelf.
+//              title of the software list, by the version the shelf plays
+//              first, which is the name its art is keyed off.
+//   library    every verified dump in the local audit, one scan each.
 //
 //   node tools/cart-art.ts                    fetch what the shelf is missing
 //   node tools/cart-art.ts --check            report gaps, download nothing
@@ -128,12 +125,12 @@ interface Catalog { entries: SoftEntry[] }
 
 const catalog = readJson<Catalog>(join(machineDir, 'softlist.json'),
   'generate the console first: `npm run gen -- <target>`');
-// The shelf the room shows, as the generator wrote it: titles a check put there.
+// The shelf the room shows, as the generator wrote it.
 const shelf = scope === 'shelf'
   ? readJson<ShelfIndex>(join(machineDir, 'shelf', `${list}.json`),
-    'no shelf index: generate the console, with its checks in src/games/shelf/')
+    'no shelf index: generate the console')
   : undefined;
-if (shelf && !shelf.titles.length) fail(`${list}: nothing is on the shelf yet (no title has a passing check)`);
+if (shelf && !shelf.titles.length) fail(`${list}: the shelf holds no title`);
 
 /** softlist short name -> the bucket file the shelf would fetch, from the local audit. */
 const availableDumps = verifiedCartDumps(join(romsDir(root), 'consoles', list));

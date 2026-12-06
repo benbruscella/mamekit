@@ -24,7 +24,7 @@ import { watchFaults } from '../support/game.ts';
 const MACHINE = 'nes';
 const machineDir = join(repoRoot, 'dist/games/consoles', MACHINE);
 
-interface ShelfVersion { name: string; description: string; check: string }
+interface ShelfVersion { name: string; description: string; check?: string; file?: string }
 interface ShelfTitle { name: string; title: string; versions: ShelfVersion[]; art?: { cart?: string; sticker?: string } }
 interface MachineConfig { shelves?: { list: string; url: string; titles: number }[] }
 
@@ -32,7 +32,7 @@ const generated = existsSync(join(machineDir, 'config.json'));
 const config: MachineConfig = generated
   ? JSON.parse(readFileSync(join(machineDir, 'config.json'), 'utf8'))
   : {};
-/** The shelf as the generator wrote it: the titles a check against MAME put there. */
+/** The shelf as the generator wrote it: every title of MAME's list. */
 const listing = config.shelves?.[0];
 const shelf: { titles: ShelfTitle[] } = listing && existsSync(join(machineDir, listing.url))
   ? JSON.parse(readFileSync(join(machineDir, listing.url), 'utf8'))
@@ -58,13 +58,13 @@ test.describe('console room', () => {
     expect(faults.errors).toEqual([]);
   });
 
-  test('lists supported titles with art, their versions beneath them', async ({ page }) => {
+  test('lists the software list\'s titles with art, their versions beneath them', async ({ page }) => {
     const faults = watchFaults(page);
     await page.goto(`/app/consoles/${MACHINE}/`);
     await page.locator('[data-room]').waitFor({ state: 'visible' });
     const search = page.locator('[data-shelf-search]');
 
-    expect(shelf.titles.length, 'no title is on the shelf: src/games/shelf/ holds no passing check').toBeGreaterThan(0);
+    expect(shelf.titles.length, 'no title is on the shelf').toBeGreaterThan(0);
     expect(listing!.titles).toBe(shelf.titles.length);
     // Art is a title's own or absent, never a gate: a multicart nobody boxed
     // is drawn with its label. `node tools/cart-art.ts --check` lists the gaps.
@@ -78,8 +78,13 @@ test.describe('console room', () => {
     }
     await expect(page.locator('[data-shelf-count]')).toContainText(`${shelf.titles.length}`);
 
+    // Every set of MAME's list is on the shelf, checked or not.
+    const catalog: { entries: unknown[] } = JSON.parse(readFileSync(join(machineDir, 'softlist.json'), 'utf8'));
+    expect(shelf.titles.reduce((sum, title) => sum + title.versions.length, 0)).toBe(catalog.entries.length);
+
     // Titles, not dumps: a family is one tile however many versions it has.
-    const family = shelf.titles.find(title => title.versions.length > 1 && title.art);
+    const family = shelf.titles.find(title => title.versions.length > 1 && title.art && title.versions[0]!.file)
+      ?? shelf.titles.find(title => title.versions.length > 1 && title.art);
     expect(family, 'no title on the shelf has a second version').toBeTruthy();
     await search.fill(family!.title);
     const tile = page.locator(`[data-shelf-title="${family!.name}"]`);
@@ -94,7 +99,7 @@ test.describe('console room', () => {
     const panel = page.locator(`[data-title-panel="${family!.name}"]`);
     await expect(panel.locator('[data-version]')).toHaveCount(family!.versions.length);
     await expect(panel.locator('[data-version]').first()).toHaveAttribute('data-version', family!.versions[0]!.name);
-    await expect(panel.locator('[data-version] [data-play-version]').first()).toBeEnabled();
+    if (family!.versions[0]!.file) await expect(panel.locator('[data-version] [data-play-version]').first()).toBeEnabled();
     // A title has a stable address, and it opens the title.
     await expect.poll(() => page.url()).toContain(`title=${family!.name}`);
     const address = page.url();

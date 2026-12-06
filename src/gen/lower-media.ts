@@ -158,7 +158,7 @@ export function lowerMedia(game: KGNode, kind: "console" | "computer" | undefine
         ...boards,
         ...slotFacts(slot, boards),
       };
-      console.log(`shelf "${listName}": ${listing.titles} supported titles, ${listing.versions} versions`);
+      console.log(`shelf "${listName}": ${listing.titles} titles, ${listing.versions} versions`);
       if (artCount) console.log(`cart artwork: ${artCount} cartridge(s) with local photography`);
       cartEntries = catalog.entries.length;
       console.log(`softlist "${listName}": ${catalog.entries.length} cartridges catalogued`);

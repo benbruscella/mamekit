@@ -155,12 +155,11 @@ try {
   assert.equal(disks!.mountable, true, "the composed 1541's floppy connector is the disk transport");
   const catalog = JSON.parse(readFileSync(join(outDir, 'software', 'c64_cass.json'), 'utf8'));
   assert.equal(catalog.entries[0].prg.roms[0].file, 'Nebulus.tap');
-  // The shelf index (#330): a title is listed when the audit holds a verified
-  // dump of it AND a check against MAME is on record.
+  // The shelf index (#330): every title of each list; the verified dump and the
+  // check against MAME are said of the sets that have them.
   assert.deepEqual(shelves.listings!.map(listing => [listing.list, listing.titles, listing.versions]),
-    [['c64_cass', 1, 1], ['c64_flop_orig', 0, 0], ['c64_cart', 0, 0]]);
+    [['c64_cass', 1, 1], ['c64_flop_orig', 2, 2], ['c64_cart', 1, 1]]);
   const index = JSON.parse(readFileSync(join(outDir, 'shelf', 'c64_cass.json'), 'utf8'));
-  assert.equal(index.dumpsKey, 'computers/c64');
   assert.deepEqual(index.titles.map((title: { name: string; versions: { file: string; check: string }[] }) =>
     [title.name, title.versions[0]!.file, title.versions[0]!.check]), [['nebulus', 'c64_cass/nebulus.zip', 'exact']]);
   assert.ok(!existsSync(join(outDir, 'software', 'c64_cass.available.json')), 'the old audit copy is gone');

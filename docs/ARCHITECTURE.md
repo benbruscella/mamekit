@@ -1751,22 +1751,25 @@ executors.
    deck reaches it as a `RoomMedia` (`console.ts`, `software.ts`): how a file
    is identified and kept, how a title is drawn, how the machine boots with
    it. The room names no machine, list or medium.
-   A shelf lists titles, not dumps. The generator writes `shelf/<list>.json`
-   (`src/gen/shelf-index.ts`) from three sources and no list written for a
-   machine: MAME's software list (the catalogue, and `cloneof` for the
-   families), the local dump audit (which sets have a verified dump a web
-   search can fetch), and the recorded checks against MAME
-   (`src/games/shelf/<target>.json`, written by `mamekit against <target>
-   --shelf`). A version is listed when all three have it; a title is the
-   family of versions that are, and one with none is not listed. A check
-   passes when the title boots, animates and ends on a picture that is its
-   own -- a picture two different titles both end on is the machine's
-   (`machinePictures`: a BIOS's built-in game, a no-cartridge screen) --
-   and whether that picture is MAME's pixel for pixel is recorded and shown
-   (`= MAME`), not required. The version a title plays first is the finished
+   A shelf lists titles, not dumps, and every set of MAME's software list is
+   on it. The generator writes `shelf/<list>.json` (`src/gen/shelf-index.ts`)
+   from three sources and no list written for a machine: the software list
+   (the catalogue, and `cloneof` for the families), the local dump audit
+   (which sets have a verified dump a web search can fetch), and the recorded
+   checks against MAME (`src/games/shelf/<target>.json`, written by `mamekit
+   against <target> --shelf`). The last two hide nothing: a version says
+   whether it can be fetched, whether this build mounts it, what MAME says of
+   it, and how its check came out. A check passes when the title boots,
+   animates and ends on a picture that is its own -- a picture two different
+   titles both end on is the machine's (`machinePictures`: a BIOS's built-in
+   game, a no-cartridge screen) -- and whether that picture is MAME's pixel
+   for pixel is recorded, not required. A tile marks only what stands in a
+   title's way (a failed check, MAME's "not working", no dump, no mount);
+   its details and the check filter carry the rest.
+   The version a title plays first is the finished
    release from the region the machine's picture rate belongs to
-   (`orderVersions`), MAME's parent only breaking a tie; the others sit under
-   it. Search matches a version's own words and says which versions held
+   (`orderVersions`), MAME's parent only breaking a tie, and what can be
+   played ahead of what cannot (`playableFirst`); the others sit under it. Search matches a version's own words and says which versions held
    them. The room's place is its address (`?list=&title=&q=` and the
    filters, `placeToSearch`), so a title has a stable URL, and closing a game
    comes back to the same shelf, search, scroll and tile; the menu keeps its
@@ -1903,8 +1906,8 @@ Generated game directories contain configuration, graphs, metadata, reports,
 `DOSSIER.md`, and a `generated/` directory with `board.ts`, `board.js`,
 `board.json` and `provenance.json`. A console adds `softlist.json`, its
 cartridge catalogue; a computer adds `software/<list>.json` per software
-list. Both add `shelf/<list>.json`, the titles the room lists: the versions
-with a verified dump in the local audit and a passing check against MAME
+list. Both add `shelf/<list>.json`, the titles the room lists: every set of the
+list, with its verified dump and its check against MAME where it has them
 (section 9, "The shelf"). A machine that has been
 compared with MAME carries `oracle.json` (`src/gen/oracle-result.ts`), the
 summary of its latest comparison; one never compared has none.

@@ -54,37 +54,46 @@ const input: ShelfIndexInput = {
 assert.equal(familyOf({ name: 'zeldau', cloneof: 'zelda' }), 'zelda');
 assert.equal(familyOf({ name: 'zelda' }), 'zelda');
 
-// A version is listed when the list has it, the audit holds a verified dump,
-// this build can mount it, MAME does not call it broken, and a check against
-// MAME passed with a picture that is the title's own.
+// Every set the list holds is on the shelf (#330). A version says whether a
+// verified dump can be fetched, whether this build mounts it, what MAME says of
+// it and how its check came out; none of that hides it.
 const index = buildShelfIndex(input);
-assert.deepEqual(index.titles.map(title => title.name), ['contra', 'partial', 'zelda'],
-  'no dump, no check, a failed check, MAME\'s "no", an unmountable format and the machine\'s own picture are all left off');
+assert.deepEqual(index.titles.map(title => title.name),
+  ['biosa', 'biosb', 'broken', 'contra', 'mameno', 'nodump', 'odd', 'partial', 'zelda', 'unchecked']);
+assert.equal(index.titles.reduce((sum, title) => sum + title.versions.length, 0), entries.length);
+const only = (name: string) => index.titles.find(title => title.name === name)!.versions[0]!;
+assert.equal(only('unchecked').check, undefined, "another list's check is not this set's");
+assert.equal(only('broken').check, 'failed');
+assert.equal(only('biosa').check, 'failed', "the machine's own picture is not the title's");
+assert.equal(only('nodump').file, undefined);
+assert.equal(only('nodump').check, 'exact');
+assert.equal(only('odd').unmountable, true);
+assert.equal(only('mameno').supported, 'no');
 const zelda = index.titles.find(title => title.name === 'zelda')!;
 assert.deepEqual(zelda.versions.map(version => [version.name, version.check]),
-  [['zeldau', 'runs'], ['zelda', 'exact'], ['zeldap', 'exact']],
-  'the 60 Hz machine plays the USA set first; the failed Japanese set is not a version; the prototype is last');
+  [['zeldau', 'runs'], ['zelda', 'exact'], ['zeldap', 'exact'], ['zeldaj', 'failed']],
+  'the 60 Hz machine plays the USA set first; the prototype is after the releases and the failed set last');
 assert.equal(zelda.title, 'The Legend of Zelda', 'titled by the version played first, without its set note');
 assert.deepEqual(zelda.art, { sticker: 'art/zelda.webp' }, "the parent's art stands in for the default version's");
 assert.deepEqual(zelda.versions[0]!.tags, ['USA']);
 assert.equal(zelda.versions[0]!.file, 'zeldau.zip');
-const partial = index.titles.find(title => title.name === 'partial')!;
-assert.equal(partial.versions[0]!.supported, 'partial');
-assert.equal(partial.versions[0]!.parts, 2);
-assert.equal(partial.art, undefined);
+assert.equal(only('partial').supported, 'partial');
+assert.equal(only('partial').parts, 2);
+assert.equal(index.titles.find(title => title.name === 'partial')!.art, undefined);
 // The same list on a 50 Hz machine defaults to the European parent.
 assert.equal(buildShelfIndex({ ...input, refresh: 50 }).titles.find(title => title.name === 'zelda')!.versions[0]!.name, 'zelda');
-// A parent with no supported version of its own still gives the family its name.
-const orphan = buildShelfIndex({ ...input, dumps: new Map([['zeldau', 'zeldau.zip']]) });
-assert.deepEqual(orphan.titles.map(title => [title.name, title.versions.length]), [['zelda', 1]]);
-// Nothing checked, nothing listed.
-assert.deepEqual(buildShelfIndex({ ...input, evidence: { target: 'nes', titles: {} } }).titles, []);
+// A set with a dump to fetch is played ahead of those without one.
+const lone = buildShelfIndex({ ...input, dumps: new Map([['zelda', 'zelda.zip']]) });
+assert.equal(lone.titles.find(title => title.name === 'zelda')!.versions[0]!.name, 'zelda');
+// Nothing checked and nothing dumped, still listed.
+const bare = buildShelfIndex({ ...input, dumps: new Map(), evidence: { target: 'nes', titles: {} } });
+assert.equal(bare.titles.length, index.titles.length);
 
 const outDir = mkdtempSync(join(tmpdir(), 'shelf-index-'));
 const listing = writeShelfIndex(outDir, input);
 assert.deepEqual(listing, {
   list: 'nes', description: 'Nintendo Entertainment System cartridges', kind: 'cartridge',
-  url: 'shelf/nes.json', titles: 3, versions: 5,
+  url: 'shelf/nes.json', titles: 10, versions: 13,
 });
 assert.deepEqual(JSON.parse(readFileSync(join(outDir, 'shelf', 'nes.json'), 'utf8')), index);
 

@@ -3,19 +3,27 @@
 //
 // A shelf holds titles, not dumps. A title is a MAME software-list family:
 // the parent set and the clones under it (`cloneof`), each a version of the
-// same game -- a region, a revision, a prototype, a multi-disk set. The
-// generator (src/gen/shelf-index.ts) writes one index per list and puts a
-// version on it only when it is supported: the local dump audit holds a
-// verified dump of it, and a check against MAME recorded that it runs
-// (src/games/shelf-evidence.ts). Nothing here is written per machine.
+// same game -- a region, a revision, a prototype, a multi-disk set. Every set
+// of the list is on the shelf (#330): the generator (src/gen/shelf-index.ts)
+// writes one index per list, and each version says what is known of it --
+// whether a verified dump can be fetched, and how its check against MAME came
+// out (src/games/shelf-evidence.ts). Nothing here is written per machine.
 //
 // This module is the pure half: the index's shape, and how a room searches,
 // filters and sorts it. The DOM is shelf-browser.ts.
 
 import type { MediumKind } from './shell.ts';
 
-/** How a version's check against MAME came out: its picture is MAME's to the pixel, or it runs and differs. */
-export type ShelfCheck = 'exact' | 'runs';
+/**
+ * How a version's check against MAME came out: its picture is MAME's to the
+ * pixel, it runs and differs, or it did not pass.
+ */
+export type ShelfCheck = 'exact' | 'runs' | 'failed';
+
+/** Whether a version's check against MAME passed. */
+export function passedCheck(version: Pick<ShelfVersion, 'check'>): boolean {
+  return version.check === 'exact' || version.check === 'runs';
+}
 
 /** One set of a title: the parent, or a clone of it. */
 export interface ShelfVersion {
@@ -25,15 +33,31 @@ export interface ShelfVersion {
   description: string;
   year: string;
   publisher: string;
-  /** the verified dump's archive, below the shelf's `dumpsKey` */
-  file: string;
-  check: ShelfCheck;
+  /** the verified dump's archive, below the shelf's `dumpsKey`; absent, there is none to fetch */
+  file?: string;
+  /** absent when the set has not been checked against MAME */
+  check?: ShelfCheck;
+  /** this build mounts neither its medium nor its format yet */
+  unmountable?: true;
   /** what the set note says of this version: ["USA", "Rev. A"] */
   tags: string[];
   /** sides or disks, when more than one */
   parts?: number;
   /** MAME's own verdict on the set, when it is not plain working */
-  supported?: 'partial';
+  supported?: 'partial' | 'no';
+}
+
+/**
+ * The order of `orderVersions`, with what can be played ahead of what cannot:
+ * a set with no dump to fetch or no way to mount it last, and ahead of those a
+ * set that failed its check or that MAME calls not working.
+ */
+export function playableFirst<V extends Pick<ShelfVersion, 'file' | 'check' | 'unmountable' | 'supported'>>(
+  versions: readonly V[],
+): V[] {
+  const rank = (version: V): number => !version.file || version.unmountable ? 2
+    : version.check === 'failed' || version.supported === 'no' ? 1 : 0;
+  return [...versions].sort((a, b) => rank(a) - rank(b));
 }
 
 /** One game on the shelf: its versions, the one Play starts first. */
@@ -146,7 +170,7 @@ export interface ShelfQuery {
   /** free text: every word must be found in the title or one of its versions */
   text: string;
   /** '' for any */
-  check: '' | ShelfCheck;
+  check: '' | ShelfCheck | 'unchecked';
   publisher: string;
   /** a decade's first year as text ("1980"), or '' */
   decade: string;
@@ -211,7 +235,7 @@ export function queryShelf(
   const matches: ShelfMatch[] = [];
   for (const row of rows) {
     const { title } = row;
-    if (query.check && !title.versions.some(version => version.check === query.check)) continue;
+    if (query.check && !title.versions.some(version => (version.check ?? 'unchecked') === query.check)) continue;
     if (query.publisher && !title.versions.some(version => version.publisher === query.publisher)) continue;
     if (query.decade && !title.versions.some(version => decadeOf(version.year) === query.decade)) continue;
     if (query.region && !title.versions.some(version => versionRegions(version).includes(query.region))) continue;
@@ -238,7 +262,7 @@ export function queryShelf(
 
 /** What a shelf's filters can be set to, each with how many titles it leaves. */
 export interface ShelfFacets {
-  checks: [ShelfCheck, number][];
+  checks: [ShelfCheck | 'unchecked', number][];
   publishers: [string, number][];
   decades: [string, number][];
   regions: [string, number][];
@@ -257,7 +281,7 @@ export function shelfFacets(index: Pick<ShelfIndex, 'titles'>): ShelfFacets {
   const byName = <K extends string>(counts: Map<K, number>): [K, number][] =>
     [...counts].sort((a, b) => a[0].localeCompare(b[0]));
   return {
-    checks: byCount(count(title => title.versions.map(version => version.check))),
+    checks: byCount(count(title => title.versions.map(version => version.check ?? 'unchecked'))),
     publishers: byName(count(title => title.versions.map(version => version.publisher).filter(Boolean))),
     decades: byName(count(title => title.versions.map(version => decadeOf(version.year)).filter(Boolean))),
     regions: byCount(count(title => title.versions.flatMap(versionRegions))),
@@ -307,7 +331,7 @@ export function placeFromSearch(search: string): ShelfPlace {
     ...(params.get('version') ? { version: params.get('version')! } : {}),
     query: {
       text: params.get('q') ?? '',
-      check: check === 'exact' || check === 'runs' ? check : '',
+      check: check === 'exact' || check === 'runs' || check === 'failed' || check === 'unchecked' ? check : '',
       publisher: params.get('publisher') ?? '',
       decade: params.get('decade') ?? '',
       region: params.get('region') ?? '',

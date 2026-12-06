@@ -27,8 +27,8 @@ assert.ok(mediaSvg('cassette', art).includes('data-medium="cassette"'));
 assert.ok(mediaSvg('cassette', { ...art, parts: 2 }).includes('×2'), 'a two-sided tape says so');
 assert.ok(mediaSvg('cassette', { ...art, supported: 'no' }).includes('MAME: NOT WORKING'));
 assert.ok(mediaSvg('cassette', { ...art, supported: 'partial' }).includes('MAME: PARTIAL'));
-assert.ok(!mediaSvg('cassette', { ...art, state: 'catalog' }).includes('✓'), 'no seal without a dump');
-assert.ok(mediaSvg('cassette', art).includes('✓'), 'an available dump carries the seal');
+// The medium carries no tick: what is saved or checked is the room's to say.
+for (const state of ['catalog', 'available', 'owned'] as const) assert.ok(!mediaSvg('cassette', { ...art, state }).includes('✓'));
 
 assert.equal(mediumNoun('cassette'), 'cassettes');
 assert.equal(mediumNoun('floppy', 1), 'disk');

@@ -276,9 +276,9 @@ list's video note names, else PAL; a set checked on one
 machine alone is marked `PAL ONLY` or `NTSC ONLY`. The room is the one
 consoles use too (`src/runtime/room.ts`): one shelf per software list the
 driver declares (cassettes, cartridges, two disk lists, quickloads), each read
-from `dist/games/computers/c64p/shelf/<list>.json`, the titles with a verified
-dump and a passing check against MAME (`mamekit against c64p --shelf`, TESTING
-"Which titles are on a shelf"). Tapes, disks, quickloads
+from `dist/games/computers/c64p/shelf/<list>.json`, every title of the list,
+marked with its check against MAME (`mamekit against c64p --shelf`, TESTING
+"What a shelf says of a title"). Tapes, disks, quickloads
 and cartridges all mount, and the first shelf with a title opens. Playing a
 title fetches its default version into the browser and boots it; its other
 versions are under it (`i`, or the `+N VERSIONS` chip),
@@ -920,7 +920,7 @@ options.
 
 | Command | Does |
 |---|---|
-| `mamekit against <target> [<title>]` | one machine against MAME: pictures, `--ram`, `--io`, `--audio`, `--input none\|start\|contract`, `--survey`, `--shelf` (which titles a shelf lists) |
+| `mamekit against <target> [<title>]` | one machine against MAME: pictures, `--ram`, `--io`, `--audio`, `--input none\|start\|contract`, `--survey`, `--shelf` (what a shelf says of each title) |
 | `mamekit record [<target> ...]` | record a baseline of every contract scenario (runs MAME: ask before a full one) |
 | `mamekit compare [<target> ...]` | better / same / moved / worse per measure against the newest baseline, or `--against <commit>` |
 | `mamekit show [<target> ...]` | print a baseline; `--markdown` for an issue |
@@ -1161,12 +1161,12 @@ fails is run once more and recorded as `retried`, because one or two titles in
 a sweep fail once and pass the next run.
 
 **Shelf evidence.** `--shelf boards|all|checked|<names>` is the same run kept as
-evidence: which software titles a console's or computer's shelf may list
+evidence: what a console's or computer's shelf says of each software title
 (#330). Each set's verdict goes to `src/games/shelf/<target>.json`, which the
 generator reads when it writes `shelf/<list>.json`; regenerate the target
 afterwards. `boards` is one title per cartridge board plus the contract
 titles, names take `--versions` for every clone of each, and `all` takes
-`--limit`. TESTING "Which titles are on a shelf" has the record's shape and
+`--limit`. TESTING "What a shelf says of a title" has the record's shape and
 the pass rule.
 
 **The MAME cache.** MAME is deterministic for a given release, machine and

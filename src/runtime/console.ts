@@ -31,7 +31,7 @@ import { oracleFacet, oracleLines, type OracleCheck } from './oracle-check.ts';
 import { artworkSources } from './artwork-source.ts';
 import { consoleDeckSvg } from './console-art.ts';
 import { runRoom, type OwnedItem, type RoomApi, type RoomMedia } from './room.ts';
-import type { ShelfIndex, ShelfListing } from './shelf.ts';
+import { passedCheck, type ShelfIndex, type ShelfListing } from './shelf.ts';
 import { machineUrl, sectionsOf } from './topbar.ts';
 
 const GOLD = '#f2c200';
@@ -277,16 +277,12 @@ const STRIPE_TESTED = '#2f6bd8';       // blue label stripe — verified
 const STRIPE_EXPERIMENTAL = '#e6a02a'; // amber label stripe — experimental
 const STRIPE_UNSUPPORTED = '#8f8f8f';  // grey label stripe — can't run
 const STRIPE_PLACEHOLDER = '#5b6079';  // muted stripe — empty slot
-const SEAL_GREEN = '#37a24b';
 // friendly PCB names for the compatibility strip (slot family -> mapper board)
 const SLOT_PCB: Record<string, string> = {
   nrom: 'NROM', uxrom: 'UxROM', cnrom: 'CNROM', sxrom: 'MMC1', txrom: 'MMC3',
   pxrom: 'MMC2', fxrom: 'MMC4', gxrom: 'GxROM', axrom: 'AxROM', bnrom: 'BNROM',
 };
 type CartState = 'placeholder' | 'lit' | 'experimental' | 'unsupported';
-
-/** Past this many boards the room counts them rather than naming each one. */
-const MAX_NAMED_BOARDS = 12;
 
 /** games.json manifest entry (the fields the room shows in About) */
 interface MenuEntry {
@@ -477,6 +473,17 @@ function clampCode(code: string, max = 26): string {
   return code.length <= max ? code : `…${code.slice(-(max - 1))}`;
 }
 
+/**
+ * Each drawing's own gradient and clip ids. Shared ones resolve to the first
+ * drawing on the page, and when a search hides that one every other cartridge
+ * loses its plastic.
+ */
+let cartDrawings = 0;
+function ownIds(svg: string): string {
+  const own = ++cartDrawings;
+  return svg.replace(/(id="|url\(#)(cb|clabel)(?=["\)])/g, `$1$2-${own}`);
+}
+
 export function cartSvg(o: {
   title: string; sub: string; state: CartState; artKey?: string;
   /** the zip this cartridge is, or would be: "mario1.zip" */
@@ -489,8 +496,6 @@ export function cartSvg(o: {
   sticker?: boolean;
   /** mapper board, moulded into the shell's base: "MMC3" */
   board?: string;
-  /** dump verified against the software list — the seal beside the board */
-  verified?: boolean;
 }): string {
   const hash = artHash(o.artKey ?? o.title);
   const hue = hash % 360;
@@ -520,17 +525,7 @@ export function cartSvg(o: {
   const labelMidX = LABEL_X + LABEL_W / 2;
   const labelBottom = LABEL_Y + labelH;
   let mark = '';
-  if (o.state === 'lit') {
-    const cx = labelRight - 19;
-    const cy = LABEL_Y + 26;
-    mark = `<circle cx="${cx}" cy="${cy}" r="14" fill="${SEAL_GREEN}" stroke="#fff" stroke-width="2"/>`
-      + `<text x="${cx}" y="${cy + 5.5}" text-anchor="middle" font-family="ui-sans-serif,sans-serif" font-size="16" font-weight="900" fill="#fff">✓</text>`;
-  } else if (o.state === 'experimental') {
-    const x = labelRight - 44;
-    const y = LABEL_Y + 15;
-    mark = `<rect x="${x}" y="${y}" width="42" height="17" rx="3" fill="${STRIPE_EXPERIMENTAL}"/>`
-      + `<text x="${x + 21}" y="${y + 12.5}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="10" font-weight="800" fill="#221a05" letter-spacing="1">EXP</text>`;
-  } else if (o.state === 'unsupported') {
+  if (o.state === 'unsupported') {
     mark = `<text x="${labelMidX}" y="${LABEL_Y + 54}" text-anchor="middle" font-family="ui-sans-serif,sans-serif" font-size="30" font-weight="900" fill="#e0504d" opacity=".9">✕</text>`;
   }
   const chip = o.state === 'placeholder' && !o.artKey
@@ -542,7 +537,7 @@ export function cartSvg(o: {
   // scans: color, sun position and horizon bars are stable for the softlist id.
   const labelArt = o.artKey ? labelArtFor(hash, hue) : '';
 
-  return `<svg viewBox="0 0 ${CART_W} ${CART_H}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img">
+  return ownIds(`<svg viewBox="0 0 ${CART_W} ${CART_H}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img">
     <defs>
       <linearGradient id="cb" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="${shell.bodyTop}"/><stop offset="1" stop-color="${shell.bodyBottom}"/>
@@ -567,18 +562,13 @@ export function cartSvg(o: {
     <path d="M92 208 H108 L100 222 Z" fill="rgba(0,0,0,.26)"/>
     <rect x="68" y="228" width="64" height="9" rx="3" fill="rgba(0,0,0,.13)"/>
     ${dim ? `<rect x="6" y="4" width="188" height="242" rx="9" fill="rgba(6,7,15,.5)"/>` : ''}
-    <!-- base moulding: the board on the left, its verification seal on the
-         right, both on the bottom lip so the insertion arrow keeps its own band.
-         They live on the shell rather than in the caption because a cartridge
-         with a box scan has no drawn label left to print them on, and they are
-         struck the same way — engraved, one shadowed and one green — so the
-         pair reads as moulding rather than as a badge stuck to the plastic. -->
+    <!-- base moulding: the board, engraved on the bottom lip so the insertion
+         arrow keeps its own band. It lives on the shell rather than in the
+         caption because a cartridge with a box scan has no drawn label left. -->
     ${o.board ? `<text x="18" y="240" font-family="ui-monospace,monospace" font-size="10" font-weight="800"
       letter-spacing=".6" fill="${shell.moulding}">${esc(o.board)}</text>` : ''}
-    ${o.verified ? `<text x="182" y="240.5" text-anchor="end" font-family="ui-sans-serif,system-ui,sans-serif"
-      font-size="13" font-weight="900" fill="${SEAL_GREEN}" opacity=".85">✓</text>` : ''}
     ${chip}${mark}
-  </svg>`;
+  </svg>`);
 }
 
 
@@ -630,10 +620,10 @@ export async function runConsole(cfg: ShellConfig): Promise<void> {
     }
     return pending;
   };
-  // A kept file is "checked" when it is a version the shelf lists: the same
-  // recorded evidence, never a list of its own.
+  // A kept file is "checked" when its version on the shelf passed its check:
+  // the same recorded evidence, never a list of its own.
   const supportReady = Promise.all(listings.map(shelf)).then(loaded => {
-    support.games = loaded.flatMap(index => index?.titles.flatMap(title => title.versions.map(version => version.name)) ?? []);
+    support.games = loaded.flatMap(index => index?.titles.flatMap(title => title.versions.filter(passedCheck).map(version => version.name)) ?? []);
   });
 
   const boardOf = (slot: string | undefined): string => slot || support.defaultSlot || '';
@@ -663,7 +653,7 @@ export async function runConsole(cfg: ShellConfig): Promise<void> {
     const status: OwnedItem['status'] = !resolved ? { text: 'CANNOT READ — REMOVE', tone: 'bad' }
       : resolved.tier === 'tested' ? { text: '✓ CHECKED AGAINST MAME', tone: 'ok' }
         : resolved.tier === 'experimental'
-          ? { text: meta ? 'YOUR OWN FILE — NOT CHECKED' : 'UNIDENTIFIED — NOT CHECKED', tone: 'warn' }
+          ? { text: meta ? 'NOT CHECKED AGAINST MAME' : 'UNIDENTIFIED — NOT CHECKED', tone: 'warn' }
           : { text: (resolved.reason ?? 'BOARD NOT SUPPORTED').toUpperCase(), tone: 'muted' };
     const facts: [string, string][] = [];
     if (meta) {
@@ -883,7 +873,7 @@ export async function runConsole(cfg: ShellConfig): Promise<void> {
     if (cfg.cart) {
       row(hw, 'Cartridge slot', `${cfg.cart.interface} · ${support.slots.length.toLocaleString('en-US')} boards`);
       const shelved = listings.reduce((sum, listing) => sum + listing.titles, 0);
-      row(hw, 'On the shelf', `${shelved.toLocaleString('en-US')} titles checked against MAME`);
+      row(hw, 'On the shelf', `${shelved.toLocaleString('en-US')} titles from MAME's list`);
     }
     if (entry?.oracle) {
       const [first, ...rest] = oracleLines(entry.oracle);
@@ -958,11 +948,6 @@ export async function runConsole(cfg: ShellConfig): Promise<void> {
     const chips = (entry.silentGaps ?? []).map(gap => gap.split(':')[1] ?? gap).join(', ');
     banners.push({ text: `Cartridges play, but silently — ${chips || 'the sound hardware'} is not generated yet`, tone: 'warn', attr: 'data-banner-silent' });
   }
-  const declaredBoards = cfg.cart?.boards ?? support.slots.length;
-  const boards = support.slots.length > MAX_NAMED_BOARDS
-    ? `${support.slots.length === declaredBoards ? 'every one' : support.slots.length.toLocaleString('en-US')} of the ${declaredBoards.toLocaleString('en-US')} boards MAME's cartridge slot declares`
-    : `${support.slots.map(slot => SLOT_PCB[slot] ?? slot.toUpperCase()).join(', ') || 'no'} boards`;
-
   await runRoom({
     game: cfg.game,
     section: 'consoles',
@@ -975,8 +960,6 @@ export async function runConsole(cfg: ShellConfig): Promise<void> {
     drawnHero: consoleDeckSvg(200, 112, { idPrefix: 'hero' }),
     canPlay: coreSupported,
     banners,
-    notes: 'Software is never distributed with mamekit. A title you play is found by a web search and kept only in this browser. '
-      + `The shelf lists what has been checked against MAME; your own cartridge still plays on ${boards}.`,
     accepts: cartExtensions,
     dropHint: `Drop ${cartExtensions.join(' / ')} or .zip files anywhere on this page, or click to choose`,
     maxBytes: MAX_CART,
@@ -1002,7 +985,6 @@ export async function runConsole(cfg: ShellConfig): Promise<void> {
       artKey: title.name,
       code: `${version.name}.zip`,
       sticker: Boolean(title.art?.sticker),
-      verified: true,
     }),
     decorate,
   });
