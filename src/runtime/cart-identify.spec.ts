@@ -64,6 +64,23 @@ assert.equal(exact?.entry.name, 'carnival');
 assert.equal(exact?.verified, true);
 assert.deepEqual([exact?.matched, exact?.total], [2, 2]);
 
+// Two sets of one list can be the same chips (a USA and a Japanese release):
+// the bytes name the first, and the name the file was filed under names the
+// one that was meant (#330). A name that matches nothing changes nothing.
+{
+  const twins: SoftCatalog = { ...catalog, entries: [entry('carnival', first, second), entry('carnivalu', first, second), entry('zaxxon', other)] };
+  assert.equal(identifyCartImage(image(first, second), twins)?.entry.name, 'carnival');
+  assert.equal(identifyCartImage(image(first, second), twins, 'carnivalu')?.entry.name, 'carnivalu');
+  assert.equal(identifyCartImage(image(first, second), twins, 'zaxxon')?.entry.name, 'carnival', 'a name cannot claim other chips');
+  assert.equal(identifyCartImage(image(first, second), twins, 'nothing')?.verified, true);
+  const files = new Map([['a.bin', first], ['b.bin', second]]);
+  assert.equal(cartImageFromSoftlistSet(files, twins)?.entry.name, 'carnival');
+  assert.equal(cartImageFromSoftlistSet(files, twins, 'carnivalu')?.entry.name, 'carnivalu');
+  const support = { slots: ['standard'], games: ['carnivalu'], defaultSlot: 'standard' };
+  assert.equal(resolveFlatCart(image(first, second), twins, support).tier, 'experimental', 'the unchecked twin');
+  assert.equal(resolveFlatCart(image(first, second), twins, support, 'carnivalu').tier, 'tested', 'the checked one, by name');
+}
+
 // A dump whose leading chips match but whose last does not is still this
 // title -- ColecoVision collections and MAME disagree on final chips often --
 // but it is a different dump of it, so it must not claim to be catalogued.

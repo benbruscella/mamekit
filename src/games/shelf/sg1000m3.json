@@ -1,0 +1,15 @@
+{
+  "target": "sg1000m3",
+  "titles": {
+    "sms:20em1": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-ade227c5","pixels":0},
+    "sms:4pak": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-19a82965","pixels":0},
+    "sms:bublboky": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-35b42bab","pixels":0},
+    "sms:cosmic": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-7eb29ecb","pixels":0},
+    "sms:cyborgz": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-76cc9965","pixels":0},
+    "sms:dallye": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-4e7c3f8b","pixels":0},
+    "sms:hicom3a": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-325d950b","pixels":0},
+    "sms:janggun": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-ccc2a145","pixels":0},
+    "sms:nemesis": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-08be138b","pixels":0},
+    "sms:smssgame": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-8b505a2b","pixels":0}
+  }
+}

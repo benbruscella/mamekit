@@ -692,6 +692,13 @@ hear a contract's play rather than its power-on, use `mamekit against --audio`.
 The numbers it prints are also written to `compare.json`. Use it before
 deciding that a write hash or merely audible output is correct.
 
+A console or computer also needs its shelf. Nothing is listed until it is
+checked, so a new machine's shelf starts empty: run
+`npm run mamekit -- against <target> --shelf boards` (one title per cartridge
+board, plus the contract titles), commit `src/games/shelf/<target>.json`, and
+regenerate. There is no list of supported titles to write by hand; TESTING
+"Which titles are on a shelf" has the rule.
+
 ### STEP 6: ADD THE PRESENTATION PACKAGE
 
 The ROM is only the executable machine payload. A supported arcade game also
@@ -708,7 +715,7 @@ has a local, gitignored presentation package under `.data/`:
 
 ### CONSOLE CARTRIDGE PHOTOGRAPHY
 
-A console room draws every catalogued cartridge itself, and uses real
+A console room draws every cartridge on its shelf itself, and uses real
 photography wherever the machine's owner has it. Files live under the software
 list name and are keyed by **softlist short name** — the same name the verified
 dump zip carries, so `mame nes mario1` and `mario1.jpg` agree:

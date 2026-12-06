@@ -90,23 +90,34 @@ export function programSize(entry: Pick<SoftEntry, 'prg'>): number {
 export function identifyCartImage(
   image: Uint8Array,
   catalog: SoftCatalog | null,
+  /**
+   * The set the image was filed as. Two sets of one list can be the same
+   * chips (Super Metroid's USA and Japanese sets), and the bytes cannot say
+   * which was meant: the name does, and the first is taken without one.
+   */
+  prefer?: string,
 ): CartImageMatch | null {
   if (!catalog || !image.length) return null;
   const memo: ChipCrcs = new Map();
   let best: CartImageMatch | null = null;
+  let whole: CartImageMatch | null = null;
   for (const entry of catalog.entries) {
     if (!entry.prg.roms.length) continue;
     const total = entry.prg.roms.length + (entry.extra?.length ?? 0);
     const matched = matchedChips(image, entry, memo);
     if (!matched) continue;
-    if (matched === total) return { entry, matched, total, verified: true };
+    if (matched === total) {
+      if (prefer === undefined || entry.name === prefer) return { entry, matched, total, verified: true };
+      whole ??= { entry, matched, total, verified: true };
+      continue;
+    }
     // Prefer more matching chips; between equals prefer the entry that claims
     // fewer, so a two-chip match is not reported as a third of a six-chip one.
     if (!best || matched > best.matched || (matched === best.matched && total < best.total)) {
       best = { entry, matched, total, verified: false };
     }
   }
-  return best;
+  return whole ?? best;
 }
 
 /**
@@ -122,8 +133,9 @@ export function resolveFlatCart(
   image: Uint8Array,
   catalog: SoftCatalog | null,
   support: { slots: string[]; games: string[]; defaultSlot?: string; unsupported?: Record<string, string> },
+  prefer?: string,
 ): ResolvedCart {
-  const match = identifyCartImage(image, catalog);
+  const match = identifyCartImage(image, catalog, prefer);
   const meta = match?.entry;
   // A software list need not name a PCB at all: coleco.xml declares no `slot`
   // feature anywhere, and MAME falls back to the cartridge slot's own default
@@ -131,9 +143,8 @@ export function resolveFlatCart(
   // ColecoVision cartridge ever made.
   const slot = (meta?.slot || support.defaultSlot) ?? null;
   const slotOk = slot !== null && support.slots.includes(slot);
-  const gameOk = meta !== undefined &&
-    (support.games.includes(meta.name) ||
-      (meta.cloneof !== undefined && support.games.includes(meta.cloneof)));
+  // Each version is checked on its own: a clone is not vouched for by its parent.
+  const gameOk = meta !== undefined && support.games.includes(meta.name);
 
   // The verified tier means THIS dump was played end to end, so a dump that
   // reproduces only some of the entry's chips cannot claim it however well
@@ -186,6 +197,8 @@ export function resolveFlatCart(
 export function cartImageFromSoftlistSet(
   files: Map<string, Uint8Array>,
   catalog: SoftCatalog | null,
+  /** the set the archive was filed as, taken of two sets with the same chips */
+  prefer?: string,
 ): { bytes: Uint8Array; entry: SoftEntry } | null {
   if (!catalog) return null;
   // A merged set holds the parent's chips at its root and each clone's in a
@@ -200,17 +213,18 @@ export function cartImageFromSoftlistSet(
   }
   if (folders.size > 1) {
     for (const folder of [...folders.keys()].sort((a, b) => (a === '' ? -1 : b === '' ? 1 : a.localeCompare(b)))) {
-      const found = cartImageFromSoftlistFiles(folders.get(folder)!, catalog);
+      const found = cartImageFromSoftlistFiles(folders.get(folder)!, catalog, prefer);
       if (found) return found;
     }
     return null;
   }
-  return cartImageFromSoftlistFiles(files, catalog);
+  return cartImageFromSoftlistFiles(files, catalog, prefer);
 }
 
 function cartImageFromSoftlistFiles(
   files: Map<string, Uint8Array>,
   catalog: SoftCatalog,
+  prefer?: string,
 ): { bytes: Uint8Array; entry: SoftEntry } | null {
   const byCrc = new Map<string, Uint8Array>();
   for (const bytes of files.values()) {
@@ -218,7 +232,8 @@ function cartImageFromSoftlistFiles(
   }
   if (!byCrc.size) return null;
 
-  for (const entry of catalog.entries) {
+  const named = prefer === undefined ? undefined : catalog.entries.find(entry => entry.name === prefer);
+  for (const entry of named ? [named, ...catalog.entries] : catalog.entries) {
     const roms = entry.prg.roms;
     const extra = entry.extra ?? [];
     if (!roms.length || roms.length + extra.length !== byCrc.size) continue;

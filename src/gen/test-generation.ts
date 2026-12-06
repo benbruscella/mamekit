@@ -34,9 +34,13 @@ const registry = readFileSync(
   join(outRoot, 'app/registry.js'),
   'utf8',
 );
-assert.ok(registry.includes('registerGeneratedCpu'));
-assert.ok(registry.includes('registerGeneratedDevice'));
+assert.ok(registry.includes('loadGeneratedMachine'));
 assert.ok(!registry.includes('/src/'));
+for (const target of REQUIRED_TARGETS) {
+  const machine = readFileSync(join(outRoot, 'app/machine', `${target}.js`), 'utf8');
+  assert.ok(machine.includes('registerGeneratedBoard'), `${target}: machine module registers its board`);
+  assert.ok(!machine.includes('/src/'));
+}
 assert.ok(!existsSync(join(outRoot, 'app/modules')));
 assert.ok(existsSync(join(outRoot, 'runtime/core/generated-board.js')));
 

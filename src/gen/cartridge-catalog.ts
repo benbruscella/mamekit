@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { artworkDir } from '../paths.ts';
 import { cartArtIndex, type CartArt } from './cart-art.ts';
@@ -32,82 +32,6 @@ export const CART_SLOT_SUPPORT: Record<string, string[]> = {
     'a26_3f', 'a26_ua', 'a26_fv', 'a26_8in1', 'a26_dpc'],
 };
 
-// Explicitly supported cartridge titles (softlist parent short-names; clones
-// of a listed parent count too). Playability is gated on THIS list, not just
-// the mapper — titles are added one at a time as they're verified end-to-end
-// (user directive 2026-07-07: "support explicit games, not all, so I can
-// test"). The full catalog still identifies every cart on the shelf.
-//
-// Every name here was booted on the generated board for issue #85 and its
-// framebuffer read back: each reaches its title or attract screen and keeps
-// drawing. Two that did not are deliberately absent — Ninja Gaiden III and
-// Tecmo Super Bowl stay black past 1,800 frames.
-//
-// Each also has to be a title the console room can actually get hold of: a
-// verified dump the "⌕ Search" button can fetch, and a cartridge scan.
-// `node tools/cart-art.ts --check` is that audit, and it derives its work
-// list from this one — so adding a title here is the only edit a new game
-// needs.
-export const CART_GAME_SUPPORT: Record<string, string[]> = {
-  nes: [
-    // NROM
-    'smb', 'dkong', 'dkongjr', 'dkong3', 'mario', 'iceclimb', 'balonfgt',
-    'excitbik', 'kungfu', 'galaga', 'pacman', 'mspacman', 'duckhunt', 'digdug2',
-    // CNROM
-    'gradius', 'paperboy', 'dkongcl', 'advislnd',
-    // UxROM
-    'cvania', 'megaman', 'ducktale', 'rygar', 'salamand', 'rbislant', 'paperbo2',
-    // MMC1 (SxROM)
-    'zelda', 'zelda2', 'metroid', 'megaman2', 'tetris', 'ffant', 'dwarr',
-    'bmaster', 'bionicc', 'ddragon', 'kidicars', 'radracer', 'cvania2', 'bublbobl',
-    // MMC3 (TxROM)
-    'smb2', 'smb3', 'megaman3', 'megaman4', 'megaman5', 'megaman6', 'kirby',
-    'batman', 'ddragon2', 'advisln3', 'bublbob2',
-    // With the controller their list asks for (#167): Duck Hunt's Zapper is
-    // above with NROM; Arkanoid's Vaus is checked by its own contract.
-    'arkanoid',
-    // Pixel-exact against MAME 0.289 at frames 120, 300, 600 and 1500 (#171):
-    // MMC5, MMC2, and Gimmick!'s Sunsoft 5B, whose sound matches MAME's band
-    // for band on the Japanese cartridge.
-    'cvania3', 'punchout', 'gimmick',
-  ],
-  // Booted on the generated board and their framebuffers read back: each
-  // reaches its playfield and keeps drawing, at or above the machine's own
-  // 59.92 Hz. `adventure` is the plain 4K case, `asteroid` the F8 bank-switch
-  // one, and the rest span the 2K/4K majority of the software list.
-  a2600: [
-    'adventure', 'pacman', 'pitfall', 'combat', 'spaceinv',
-    'breakout', 'frogger', 'defender', 'asteroid',
-  ],
-  // Each checked against MAME 0.289 with `mamekit against snes <title>` and
-  // pixel-exact at the frames compared (#174): Super Mario World's work RAM is
-  // identical for 1,800 frames and Final Fantasy III's for 3,600; Donkey Kong
-  // Country's picture matches though one RAM byte ($7E0000) drifts from frame
-  // 20; the two DSP-1 titles run the cartridge's own uPD7725 and match in a
-  // race and in flight; the rest at frames 600 and 1800 with Start pressed.
-  snes: [
-    // LoROM
-    'smw', 'zelda3', 'smetroid', 'fzero', 'megamnx', 'scvania4',
-    // HiROM
-    'ffant3', 'dkongc', 'ctrigger',
-    // DSP-1 (LoROM and HiROM)
-    'pilotwin', 'smkart',
-  ],
-};
-
-/**
- * Slim cartridge availability index for the console room.
- *
- * The local dump audit writes _manifest.json beside the set's zips, recording
- * which cartridges are bit-exact matches for their nes.xml entry (verified) and
- * which are not (experimental). That file carries every per-cart hash and runs
- * close to a megabyte; the shelf needs only the bucket key, the softlist short
- * name to join on, and the tier. Emitting the reduction beside the generated
- * machine keeps the room's first paint same-origin and instant instead of
- * pulling the whole manifest from the mirror on every visit.
- *
- * Returns the entry count, or 0 when there is no local audit to reduce.
- */
 /**
  * Real cartridge photography for the console room, kept local and gitignored
  * (same copyright treatment as arcade flyers). The naming convention and the
@@ -122,31 +46,32 @@ export function localCartArt(list: string): Record<string, CartArt> {
   return cartArtIndex(join(artworkDir(projectRoot), 'carts', list));
 }
 
-export function writeCartShelfIndex(setDir: string, outDir: string, set: string): number {
+/**
+ * The verified dumps the local audit filed for a console's list: software-list
+ * short name -> the archive beside the manifest. The dump audit writes
+ * _manifest.json beside the set's zips, recording which cartridges are
+ * bit-exact matches for their list entry; only those are dumps the shelf can
+ * offer (src/gen/shelf-index.ts), and a dump that matches nothing is the
+ * visitor's own file to bring.
+ */
+export function verifiedCartDumps(setDir: string): Map<string, string> {
+  const dumps = new Map<string, string>();
   const manifestPath = join(setDir, '_manifest.json');
-  if (!existsSync(manifestPath)) return 0;
+  if (!existsSync(manifestPath)) return dumps;
   let manifest: { carts?: unknown[] };
   try {
     manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { carts?: unknown[] };
   } catch {
-    console.warn(`  ! ${manifestPath} is not readable JSON — cart shelf index skipped`);
-    return 0;
+    console.warn(`  ! ${manifestPath} is not readable JSON — no cartridge dumps on the shelf`);
+    return dumps;
   }
-  const carts: { file: string; name?: string; tier: 'verified' | 'experimental' }[] = [];
   for (const raw of manifest.carts ?? []) {
     const cart = raw as { file?: string; target?: string; status?: string; match?: { name?: string } };
     const file = cart.target ?? cart.file;
     if (typeof file !== 'string' || !file.toLowerCase().endsWith('.zip')) continue;
-    if (cart.status === 'verified' && cart.match?.name) {
-      carts.push({ file, name: cart.match.name, tier: 'verified' });
-    } else {
-      carts.push({ file, tier: 'experimental' });
-    }
+    if (cart.status === 'verified' && cart.match?.name && !dumps.has(cart.match.name)) dumps.set(cart.match.name, file);
   }
-  if (!carts.length) return 0;
-  // compact on purpose: one line per thousand carts is still ~60 KB
-  writeFileSync(join(outDir, 'carts.json'), JSON.stringify({ set, carts }));
-  return carts.length;
+  return dumps;
 }
 
 /**

@@ -66,6 +66,13 @@ assert.equal(found?.list, 'c64_cass', 'the tape list claims the tape set');
 assert.equal(found?.entry.name, '180');
 assert.equal(found?.matched, 2, 'both sides counted');
 assert.equal(identifySet(new Map([['x.g64', other]]), [tapes, disks])?.entry.name, 'aztecchl');
+// Two sets holding the same image: the name the archive was filed under says which (#330).
+{
+  const twins: SoftCatalog = { ...disks, entries: [disks.entries[0]!, { ...disks.entries[0]!, name: 'aztecchla' }], crcIndex: { [hex8(crc32(other))]: [0, 1] } };
+  assert.equal(identifySet(new Map([['x.g64', other]]), [twins])?.entry.name, 'aztecchl');
+  assert.equal(identifySet(new Map([['x.g64', other]]), [twins], 'aztecchla')?.entry.name, 'aztecchla');
+  assert.equal(identifySet(new Map([['x.g64', other]]), [twins], 'unknown')?.entry.name, 'aztecchl');
+}
 assert.equal(identifySet(new Map([['x.tap', new Uint8Array([7, 7])]]), [tapes, disks]), null);
 
 // The images the shell mounts, in the list's own order, never the zip's.

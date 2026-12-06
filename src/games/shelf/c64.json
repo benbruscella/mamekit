@@ -1,0 +1,8 @@
+{
+  "target": "c64",
+  "titles": {
+    "c64_cart:pacman": {"verdict":"blank","frame":1500,"input":"none","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"17fb6-cc42a939","pixels":0},
+    "c64_cass:crazycom": {"verdict":"exact","frame":1500,"input":"none","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"17fb6-8d5f2abf","pixels":0},
+    "c64_flop_orig:bbsb": {"verdict":"exact","frame":1500,"input":"none","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"17fb6-59781ba9","pixels":0}
+  }
+}

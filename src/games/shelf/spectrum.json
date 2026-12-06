@@ -1,0 +1,7 @@
+{
+  "target": "spectrum",
+  "titles": {
+    "spectrum_cart:jetpac": {"verdict":"exact","frame":1500,"input":"none","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"19700-74c6c806","pixels":0},
+    "spectrum_cass:mminer": {"verdict":"exact","frame":1500,"input":"none","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"19700-9c29dc05","pixels":0}
+  }
+}

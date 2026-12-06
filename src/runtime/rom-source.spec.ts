@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
 import {
   ROM_BUCKET_BASE,
-  cartAvailability,
   encodeRomKey,
   fetchRomBytes,
-  fetchRomJson,
   romSourceUrls,
 } from './rom-source.ts';
 
@@ -48,48 +46,6 @@ seen = stubFetch(() => new Response(null, { status: 404 }));
 assert.equal(await fetchRomBytes('consoles/nes/nope.zip'), null);
 assert.equal(seen.length, 2);
 
-// json helper tolerates a malformed body the same way
-stubFetch(() => new Response('not json', { status: 200 }));
-assert.equal(await fetchRomJson('consoles/nes/_manifest.json'), null);
-
-stubFetch(() => new Response(JSON.stringify({ carts: [] }), { status: 200 }));
-assert.deepEqual(await fetchRomJson('consoles/nes/_manifest.json'), { carts: [] });
 globalThis.fetch = original;
 
-// --- manifest -> availability ------------------------------------------------------
-const availability = cartAvailability({
-  carts: [
-    {
-      file: '10-Yard Fight (U) [!].zip',
-      status: 'verified',
-      target: '10yard.zip',
-      match: { name: '10yard', description: '10-Yard Fight (Europe, USA)', year: '1985', publisher: 'Irem' },
-    },
-    { file: 'Argos no Senshi (J) [T+Eng].zip', status: 'unverified', target: 'new/Argos no Senshi (J) [T+Eng].zip' },
-    { file: 'City Connection (U) [!].zip', status: 'duplicate', target: 'new/City Connection (U) [!].zip' },
-    // a verified row with no softlist name cannot be placed on a slot
-    { file: 'weird.zip', status: 'verified', target: 'weird.zip' },
-    // non-zip rows (a stray manifest entry) are not cartridges
-    { file: 'notes.txt', status: 'verified', target: 'notes.txt' },
-  ],
-});
-assert.deepEqual(availability, [
-  {
-    file: '10yard.zip',
-    name: '10yard',
-    description: '10-Yard Fight (Europe, USA)',
-    year: '1985',
-    publisher: 'Irem',
-    tier: 'verified',
-  },
-  { file: 'new/Argos no Senshi (J) [T+Eng].zip', tier: 'experimental' },
-  { file: 'new/City Connection (U) [!].zip', tier: 'experimental' },
-  { file: 'weird.zip', tier: 'experimental' },
-]);
-
-// a missing or malformed manifest is simply "no carts available"
-assert.deepEqual(cartAvailability(null), []);
-assert.deepEqual(cartAvailability({}), []);
-assert.deepEqual(cartAvailability({ carts: 'nope' }), []);
-
-console.log('rom-source.spec: key encoding, source order, fallback and availability passed');
+console.log('rom-source.spec: key encoding, source order and fallback passed');

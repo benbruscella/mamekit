@@ -25,10 +25,13 @@ import { SELF_MOUNTING_SLOTS } from './self-mounting-slots.ts';
 /** MAME's NES cartridge interface: its slot mounts and selects its own boards. */
 const NES_CART_INTERFACE = 'nes_cart';
 
-import { CART_SLOT_SUPPORT, CART_GAME_SUPPORT, localCartArt, writeCartShelfIndex } from './cartridge-catalog.ts';
+import { CART_SLOT_SUPPORT, localCartArt, verifiedCartDumps } from './cartridge-catalog.ts';
+import { writeShelfIndex } from './shelf-index.ts';
+import { readShelfEvidence } from '../games/shelf-evidence.ts';
+import type { ShelfListing } from '../runtime/shelf.ts';
 import { machineCartSlot, slotInterfaces, type CartSlotFacts } from '../mame/cart-slot.ts';
 
-export function lowerMedia(game: KGNode, kind: "console" | "computer" | undefined, opts: GenerateOptions, devices: KGNode[], softlistNodes: KGNode[], category: "arcade" | "consoles" | "computers", family: string, g?: Graph, switches: readonly ShelfSwitch[] = []) {
+export function lowerMedia(game: KGNode, kind: "console" | "computer" | undefined, opts: GenerateOptions, devices: KGNode[], softlistNodes: KGNode[], category: "arcade" | "consoles" | "computers", family: string, g?: Graph, switches: readonly ShelfSwitch[] = [], refresh = 60) {
   // --- emit ---------------------------------------------------------------------------
   const title = `${game.props.fullname} (${game.props.company}, ${game.props.year})`;
 
@@ -38,6 +41,10 @@ export function lowerMedia(game: KGNode, kind: "console" | "computer" | undefine
   // the 4,500+ cart entries stay out of graph.json (they'd swamp the viewer).
   let cart: Record<string, unknown> | undefined;
   let cartEntries = 0;
+  // The machine's shelves: the supported titles of each list, one index per
+  // list whatever the medium (src/gen/shelf-index.ts).
+  let shelves: ShelfListing[] | undefined;
+  const evidence = readShelfEvidence(projectRoot, opts.game);
   // The cartridge slot's own facts, read from its device in MAME's source: the
   // interface and files it accepts, the board an entry naming none gets, and
   // the region its ROM loads into. The slot is whichever board device accepts
@@ -128,21 +135,30 @@ export function lowerMedia(game: KGNode, kind: "console" | "computer" | undefine
       const set = cartridgeShelfDir(category, opts.game, listName);
       const cartArt = localCartArt(listName);
       const artCount = Object.keys(cartArt).length;
-      const shelved = writeCartShelfIndex(
-        join(romsDir(projectRoot), set), opts.outDir, set);
       const slot = slotFor(catalog.interface);
       const boards = cartBoards(catalog.interface);
+      const listing = writeShelfIndex(opts.outDir, {
+        list: listName,
+        description: catalog.description,
+        interface: catalog.interface,
+        kind: 'cartridge',
+        dumpsKey: set,
+        entries: catalog.entries,
+        dumps: verifiedCartDumps(join(romsDir(projectRoot), set)),
+        evidence,
+        art: cartArt,
+        refresh,
+      });
+      shelves = [listing];
       cart = {
         interface: catalog.interface,
         list: listName,
         catalogUrl: 'softlist.json',
-        ...(shelved ? { cartsUrl: 'carts.json' } : {}),
         ...(artCount ? { cartArt } : {}),
         ...boards,
-        games: CART_GAME_SUPPORT[family] ?? [],
         ...slotFacts(slot, boards),
       };
-      if (shelved) console.log(`cart shelf index: ${shelved} dumps available for ${set}`);
+      console.log(`shelf "${listName}": ${listing.titles} supported titles, ${listing.versions} versions`);
       if (artCount) console.log(`cart artwork: ${artCount} cartridge(s) with local photography`);
       cartEntries = catalog.entries.length;
       console.log(`softlist "${listName}": ${catalog.entries.length} cartridges catalogued`);
@@ -159,7 +175,6 @@ export function lowerMedia(game: KGNode, kind: "console" | "computer" | undefine
           list: String(listNode.props.name),
           catalogUrl: 'softlist.json',
           ...boards,
-          games: CART_GAME_SUPPORT[family] ?? [],
           ...slotFacts(slot, boards),
         };
       }
@@ -213,7 +228,7 @@ export function lowerMedia(game: KGNode, kind: "console" | "computer" | undefine
       .flatMap(device => (Array.isArray(device.props.configCalls) ? device.props.configCalls : [])
         .flatMap(call => /^set_formats\("(\w+)"\)$/.exec(String(call))?.[1] ?? []))
       .flatMap(list => cassetteFormatListExtensions(opts.mameSrc, list)))];
-    software = writeSoftwareShelves({
+    const written = writeSoftwareShelves({
       mameSrc: opts.mameSrc,
       outDir: opts.outDir,
       transportExtensions: {
@@ -247,12 +262,19 @@ export function lowerMedia(game: KGNode, kind: "console" | "computer" | undefine
       })),
       ...(dumpsDir ? { dumpsDir } : {}),
       dumpsKey: `${category}/${dumpsDir ? basename(dumpsDir) : listFamily}`,
+      evidence,
+      refresh,
       log: line => console.log(line),
     });
+    if (written) {
+      const { listings, ...rest } = written;
+      software = rest;
+      shelves = listings;
+    }
     if (!software) console.warn('  ! computer declares no software list this build can read — the room will accept dropped media only');
   }
 
-  return { title, cart, software, cartEntries };
+  return { title, cart, software, cartEntries, shelves };
 }
 
 /**

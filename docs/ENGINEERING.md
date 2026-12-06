@@ -272,13 +272,16 @@ In the app, open the Commodore 64 under **Computers**: the NTSC and PAL
 machines are one box and one room, and the room's **REGION** control (Auto,
 NTSC, PAL) picks which plays. Auto boots each title on the machine its
 software list lets it through to (MAME's `set_filter`), and of two the one the
-list's video note names, else PAL; a title only one
-machine lists is marked `PAL ONLY` or `NTSC ONLY`. The room is the
-software room: one shelf per software list the driver declares (cassettes,
-cartridges, two disk lists, quickloads), each read from
-`dist/games/computers/c64p/software/<list>.json`. Tapes, disks, quickloads
-and cartridges all mount, and the cassette shelf opens first. A title the local dump
-audit has filed carries a **⌕ Search** that fetches the set into the browser,
+list's video note names, else PAL; a set checked on one
+machine alone is marked `PAL ONLY` or `NTSC ONLY`. The room is the one
+consoles use too (`src/runtime/room.ts`): one shelf per software list the
+driver declares (cassettes, cartridges, two disk lists, quickloads), each read
+from `dist/games/computers/c64p/shelf/<list>.json`, the titles with a verified
+dump and a passing check against MAME (`mamekit against c64p --shelf`, TESTING
+"Which titles are on a shelf"). Tapes, disks, quickloads
+and cartridges all mount, and the first shelf with a title opens. Playing a
+title fetches its default version into the browser and boots it; its other
+versions are under it (`i`, or the `+N VERSIONS` chip),
 and **◍ Insert your own…** (or a drop anywhere on the page) takes a TAP, a
 disk image, a `.prg`, `.p00` or `.t64`, or a software-list ZIP. **Play** boots the machine with the set's images mounted
 on the tape transport or in the disk drive, after the machine asks for its
@@ -917,7 +920,7 @@ options.
 
 | Command | Does |
 |---|---|
-| `mamekit against <target> [<title>]` | one machine against MAME: pictures, `--ram`, `--io`, `--audio`, `--input none\|start\|contract`, `--survey` |
+| `mamekit against <target> [<title>]` | one machine against MAME: pictures, `--ram`, `--io`, `--audio`, `--input none\|start\|contract`, `--survey`, `--shelf` (which titles a shelf lists) |
 | `mamekit record [<target> ...]` | record a baseline of every contract scenario (runs MAME: ask before a full one) |
 | `mamekit compare [<target> ...]` | better / same / moved / worse per measure against the newest baseline, or `--against <commit>` |
 | `mamekit show [<target> ...]` | print a baseline; `--markdown` for an issue |
@@ -1156,6 +1159,15 @@ and the next survey resumes, skipping titles already graded on the same commit
 (`--fresh` re-runs them). Our side runs in a child process, and a title that
 fails is run once more and recorded as `retried`, because one or two titles in
 a sweep fail once and pass the next run.
+
+**Shelf evidence.** `--shelf boards|all|checked|<names>` is the same run kept as
+evidence: which software titles a console's or computer's shelf may list
+(#330). Each set's verdict goes to `src/games/shelf/<target>.json`, which the
+generator reads when it writes `shelf/<list>.json`; regenerate the target
+afterwards. `boards` is one title per cartridge board plus the contract
+titles, names take `--versions` for every clone of each, and `all` takes
+`--limit`. TESTING "Which titles are on a shelf" has the record's shape and
+the pass rule.
 
 **The MAME cache.** MAME is deterministic for a given release, machine and
 input, so its side of a run (pictures, RAM dumps, bus taps, input read-back

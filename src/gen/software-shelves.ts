@@ -4,15 +4,18 @@
 // A console has one software list and one medium, so its room reads one
 // softlist.json. A computer's software arrives on several media -- the C64's
 // driver declares cartridge, tape, two disk and a quickload list -- and each
-// list is its own shelf: software/<list>.json beside the machine, with a
-// software/<list>.available.json when the ROM library (tools/rom-library.ts)
-// has filed verified dumps for it. The graph carries the LIST facts (name, filter); the
+// list is its own shelf: software/<list>.json beside the machine (the whole
+// catalogue, for identifying what a visitor drops) and shelf/<list>.json (the
+// titles the room lists: src/gen/shelf-index.ts). The graph carries the LIST facts (name, filter); the
 // hash/*.xml is read here, the same way the console catalogue is built.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildCatalog, parseSoftwareList, type SoftCatalog } from '../kg/softlist.ts';
 import type { MediumKind, SoftwareShelf, SoftwareShelves } from '../runtime/shell.ts';
+import type { ShelfListing } from '../runtime/shelf.ts';
+import type { ShelfEvidence } from '../games/shelf-evidence.ts';
+import { writeShelfIndex } from './shelf-index.ts';
 
 /** A SOFTWARE_LIST declaration as the knowledge graph records it. */
 export interface SoftlistDeclaration {
@@ -305,6 +308,10 @@ export interface SoftwareShelvesOptions {
   dumpsDir?: string;
   /** the bucket / .data key those dumps live under: "computers/c64" */
   dumpsKey: string;
+  /** the recorded checks against MAME (src/games/shelf-evidence.ts) */
+  evidence?: ShelfEvidence;
+  /** the machine's picture rate, for which region's version a title plays first */
+  refresh?: number;
   log?: (line: string) => void;
 }
 
@@ -313,11 +320,12 @@ export interface SoftwareShelvesOptions {
  * when the driver declares no list this build can read, so a machine without
  * software simply has no room.
  */
-export function writeSoftwareShelves(options: SoftwareShelvesOptions): SoftwareShelves | undefined {
+export function writeSoftwareShelves(options: SoftwareShelvesOptions): (SoftwareShelves & { listings?: ShelfListing[] }) | undefined {
   const log = options.log ?? (() => {});
   const softwareDir = join(options.outDir, 'software');
   const manifests = readAuditManifests(options.dumpsDir);
   const shelves: SoftwareShelf[] = [];
+  const listings: ShelfListing[] = [];
   for (const list of options.lists) {
     if (list.status !== 'original') continue;
     const xmlPath = join(options.mameSrc, 'hash', `${list.name}.xml`);
@@ -380,10 +388,6 @@ export function writeSoftwareShelves(options: SoftwareShelvesOptions): SoftwareS
     // compact on purpose: the C64's tape list alone is 1,100 entries
     writeFileSync(join(softwareDir, `${list.name}.json`), JSON.stringify(catalog));
     const available = manifests.flatMap(manifest => availabilityFromAudit(manifest, list.name));
-    if (available.length) {
-      writeFileSync(join(softwareDir, `${list.name}.available.json`),
-        JSON.stringify({ set: options.dumpsKey, carts: available }));
-    }
     const art = options.artFor?.(list.name) ?? {};
     const titled = Object.fromEntries(catalog.entries.flatMap(entry => art[entry.name]?.cart ? [[entry.name, art[entry.name]!.cart!]] : []));
     shelves.push({
@@ -392,7 +396,6 @@ export function writeSoftwareShelves(options: SoftwareShelvesOptions): SoftwareS
       interface: catalog.interface,
       kind,
       catalogUrl: `software/${list.name}.json`,
-      ...(available.length ? { availableUrl: `software/${list.name}.available.json` } : {}),
       extensions,
       entries: catalog.entries.length,
       mountable,
@@ -403,11 +406,34 @@ export function writeSoftwareShelves(options: SoftwareShelvesOptions): SoftwareS
       ...(boot ? { boot } : {}),
       ...(Object.keys(titled).length ? { art: titled } : {}),
     });
-    log(`software "${list.name}": ${catalog.entries.length} ${kind} sets catalogued` +
-      (available.length ? `, ${available.length} dumps available` : '') +
+    // The shelf itself: the titles of this list that are supported. A list
+    // whose medium does not mount, or a set in a format its transport does
+    // not read, has no title to offer.
+    const cartridgeChips = (entry: { prg: { roms: { area?: string }[] } }) => entry.prg.roms.some(rom => rom.area);
+    const readableImage = (entry: { prg: { roms: { file?: string }[] } }) => entry.prg.roms.some(rom => {
+      const extension = rom.file?.includes('.') ? rom.file.split('.').pop()!.toLowerCase() : '';
+      return Boolean(extension) && extensions.includes(extension);
+    });
+    const byName = new Map(catalog.entries.map(entry => [entry.name, entry]));
+    const listing = writeShelfIndex(options.outDir, {
+      list: list.name,
+      description: catalog.description,
+      interface: catalog.interface,
+      kind,
+      dumpsKey: options.dumpsKey,
+      entries: catalog.entries,
+      dumps: new Map(available.map(set => [set.name, set.file])),
+      evidence: options.evidence ?? { target: '', titles: {} },
+      art: Object.fromEntries(Object.entries(art).flatMap(([name, files]) => files.cart ? [[name, { cart: files.cart }]] : [])),
+      refresh: options.refresh ?? 60,
+      mounts: entry => mountable && (imageDevice ? cartridgeChips(byName.get(entry.name)!) : readableImage(byName.get(entry.name)!)),
+    });
+    listings.push(listing);
+    log(`software "${list.name}": ${catalog.entries.length} ${kind} sets catalogued, ` +
+      `${listing.titles} supported titles (${listing.versions} versions)` +
       (mountable ? '' : readable && listed.length
         ? ` (display only: the transport reads ${readable.map(extension => `.${extension}`).join(' ')}, the list holds ${listed.map(extension => `.${extension}`).join(' ')})`
         : ' (display only: no generated transport)'));
   }
-  return shelves.length ? { dumpsKey: options.dumpsKey, shelves } : undefined;
+  return shelves.length ? { dumpsKey: options.dumpsKey, shelves, listings } : undefined;
 }

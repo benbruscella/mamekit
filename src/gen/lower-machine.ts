@@ -63,7 +63,7 @@ export async function lowerMachine(graph: KnowledgeGraph, opts: GenerateOptions)
   // types another way is MAME's charinfo table, kept to what these keys reach.
   const alternates = naturalKeyboardAlternates(opts.mameSrc, bindings);
 
-  const { title, cart, software, cartEntries } = lowerMedia(game, kind, opts, devices, softlistNodes, category, family, g, dipDefaults as ShelfSwitch[]);
+  const { title, cart, software, cartEntries, shelves } = lowerMedia(game, kind, opts, devices, softlistNodes, category, family, g, dipDefaults as ShelfSwitch[], screen.refresh);
   // A slot that mounts its own cards also needs the firmware their chips
   // carry (the VRC7's DS1001), loaded only when one of those cards is in it.
   // Each slot's own boards: the NES's VRC7, never the NES's boards in a SNES.
@@ -171,6 +171,7 @@ export async function lowerMachine(graph: KnowledgeGraph, opts: GenerateOptions)
     ...(samples.length ? { samples } : {}),
     ...(cart ? { cart } : {}),
     ...(software ? { software } : {}),
+    ...(shelves ? { shelves } : {}),
     bindings,
     ...(alternates ? { naturalKeyboard: { alternates } } : {}),
     dipDefaults,

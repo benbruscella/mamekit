@@ -1,0 +1,10 @@
+{
+  "target": "c64p",
+  "titles": {
+    "c64_cart:kungfum": {"verdict":"exact","frame":1500,"input":"none","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"1bf14-dfaad499","pixels":0},
+    "c64_cass:crazycom": {"verdict":"exact","frame":1500,"input":"none","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"1bf14-76d84709","pixels":0},
+    "c64_flop_orig:bbsb": {"verdict":"exact","frame":1500,"input":"none","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"1bf14-c941a50e","pixels":0},
+    "c64_quik:brklmts": {"verdict":"exact","frame":1500,"input":"none","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"1bf14-29f89405","pixels":0},
+    "vic10:jlander": {"verdict":"exact","frame":1500,"input":"none","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"1bf14-60ce16cb","pixels":0}
+  }
+}

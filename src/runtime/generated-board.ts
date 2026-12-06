@@ -119,6 +119,22 @@ export function registerGeneratedBoard(game: string, factory: BoardFactory): voi
   GENERATED_BOARDS.set(game, factory);
 }
 
+let boardLoader: ((game: string) => Promise<void>) | undefined;
+
+/**
+ * How a machine not yet registered is fetched. The app registers its own
+ * (one module a machine); a host that registers every machine up front needs
+ * none.
+ */
+export function registerGeneratedBoardLoader(loader: (game: string) => Promise<void>): void {
+  boardLoader = loader;
+}
+
+/** Have a machine's board and devices registered before it is built. */
+export async function loadGeneratedBoard(game: string): Promise<void> {
+  if (!GENERATED_BOARDS.has(game)) await boardLoader?.(game);
+}
+
 /**
  * Load the cards a machine's slots will hold, before it is built.
  *

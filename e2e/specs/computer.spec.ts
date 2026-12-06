@@ -15,7 +15,7 @@
 //      with the tape mounted (network-gated, like the console spec).
 
 import { expect, test } from '@playwright/test';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -26,13 +26,21 @@ const MACHINE = process.env.MAMEKIT_E2E_COMPUTER ?? 'c64p';
 const machineDir = join(repoRoot, 'dist/games/computers', MACHINE);
 
 interface Shelf {
-  list: string; kind: string; catalogUrl: string; availableUrl?: string; mountable: boolean; entries: number; slots?: string[];
+  list: string; kind: string; catalogUrl: string; mountable: boolean; entries: number; slots?: string[];
   extensions: string[]; imageDevice?: string;
   boot?: { delay: number; command: string; play?: boolean };
   /** a title's cover, by short name, where .data/artwork/carts/<list>/ has one */
   art?: Record<string, string>;
 }
-interface MachineConfig { software?: { dumpsKey: string; shelves: Shelf[] }; dipDefaults?: { config?: boolean }[] }
+interface ShelfVersion { name: string; description: string; check: string }
+interface ShelfTitle { name: string; title: string; versions: ShelfVersion[]; art?: { cart?: string; sticker?: string } }
+interface Listing { list: string; kind: string; url: string; titles: number }
+interface MachineConfig {
+  software?: { dumpsKey: string; shelves: Shelf[] };
+  /** the shelf indexes (#330): the titles a check against MAME put on each list's shelf */
+  shelves?: Listing[];
+  dipDefaults?: { config?: boolean }[];
+}
 
 const generated = existsSync(join(machineDir, 'config.json'));
 const config: MachineConfig = generated
@@ -41,26 +49,45 @@ const config: MachineConfig = generated
 const shelves = config.software?.shelves ?? [];
 const mountable = shelves.find(shelf => shelf.mountable);
 
-/** The first verified title on the mountable shelf, from the generated index. */
-function firstVerified(): { name: string; description: string } | undefined {
-  if (!mountable?.availableUrl) return undefined;
-  const available: { carts: { name?: string }[] } =
-    JSON.parse(readFileSync(join(machineDir, mountable.availableUrl), 'utf8'));
-  const catalog: { entries: { name: string; description: string; supported?: string }[] } =
-    JSON.parse(readFileSync(join(machineDir, mountable.catalogUrl), 'utf8'));
-  const names = new Set(available.carts.map(cart => cart.name).filter(Boolean));
-  return catalog.entries.find(entry => names.has(entry.name) && !entry.supported);
+/** A list's shelf, as the generator wrote it for a machine version. */
+function shelfIndex(list: string, game = MACHINE): ShelfTitle[] {
+  const dir = join(repoRoot, 'dist/games/computers', game);
+  if (!existsSync(join(dir, 'config.json'))) return [];
+  const own: MachineConfig = JSON.parse(readFileSync(join(dir, 'config.json'), 'utf8'));
+  const listing = own.shelves?.find(candidate => candidate.list === list);
+  if (!listing || !existsSync(join(dir, listing.url))) return [];
+  return (JSON.parse(readFileSync(join(dir, listing.url), 'utf8')) as { titles: ShelfTitle[] }).titles;
+}
+
+/** The first title on the mountable shelf, from the generated index. */
+function firstListed(): ShelfTitle | undefined {
+  return mountable ? shelfIndex(mountable.list)[0] : undefined;
+}
+
+/** The sets the local audit filed complete for a list, in its order (tools/rom-library.ts). */
+function auditedSets(list: string): string[] {
+  const family = join(repoRoot, '.data/roms', config.software!.dumpsKey);
+  if (!existsSync(family)) return [];
+  const names: string[] = [];
+  for (const folder of readdirSync(family, { withFileTypes: true })) {
+    const path = join(family, folder.name, '_manifest.json');
+    if (!folder.isDirectory() || !existsSync(path)) continue;
+    const manifest: { entries?: { list?: string; name?: string; parts?: { available?: boolean }[] }[] } =
+      JSON.parse(readFileSync(path, 'utf8'));
+    for (const entry of manifest.entries ?? []) {
+      if (entry.list === list && entry.name && entry.parts?.length && entry.parts.every(part => part.available)) names.push(entry.name);
+    }
+  }
+  return names;
 }
 
 /** A title of the medium the local dump tree holds, with the firmware it needs. */
 function localTitle(kind: string): { shelf: Shelf; set: string; firmware: string[] } | undefined {
   const shelf = shelves.find(candidate => candidate.kind === kind && candidate.mountable && candidate.boot);
-  if (!shelf?.availableUrl) return undefined;
-  const available: { carts: { name?: string }[] } =
-    JSON.parse(readFileSync(join(machineDir, shelf.availableUrl), 'utf8'));
+  if (!shelf) return undefined;
   const family = join(repoRoot, '.data/roms', config.software!.dumpsKey);
-  const set = available.carts.map(cart => cart.name && join(family, shelf.list, `${cart.name}.zip`))
-    .find((path): path is string => Boolean(path && existsSync(path)));
+  const set = auditedSets(shelf.list).map(name => join(family, shelf.list, `${name}.zip`))
+    .find(path => existsSync(path));
   const firmware = ['c64', ...(kind === 'floppy' ? ['c1541'] : [])]
     .map(name => join(family, 'bios', `${name}.zip`));
   return set && firmware.every(path => existsSync(path)) ? { shelf, set, firmware } : undefined;
@@ -74,19 +101,18 @@ function versionsOf(manifest: ManifestEntry[]): { family: string; versions: Mani
   return { family, versions: manifest.filter(item => item.kind === 'computer' && (item.cloneof ?? item.game) === family) };
 }
 
-/** A title one version's filtered catalogue holds and another's does not, from the generated lists. */
-function regionOnlyTitle(versions: ManifestEntry[]): { list: string; name: string; description: string; version: string } | undefined {
-  const catalog = (game: string, list: string): { entries: { name: string; description: string }[] } | undefined => {
-    const path = join(repoRoot, 'dist/games/computers', game, 'software', `${list}.json`);
-    return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined;
-  };
-  for (const shelf of shelves) {
-    const lists = versions.map(version => ({ version: version.game, catalog: catalog(version.game, shelf.list) }));
-    for (const { version, catalog: own } of lists) {
-      const others = lists.filter(other => other.version !== version)
-        .map(other => new Set(other.catalog?.entries.map(item => item.name)));
-      const title = own?.entries.find(item => others.every(names => !names.has(item.name)));
-      if (title) return { list: shelf.list, name: title.name, description: title.description, version };
+/** A set one version's shelf holds and no other's: checked to run on that version alone. */
+function regionOnlyTitle(versions: ManifestEntry[]): { list: string; title: ShelfTitle; set: string; version: string } | undefined {
+  for (const listing of config.shelves ?? []) {
+    const held = versions.map(version => ({ version: version.game, titles: shelfIndex(listing.list, version.game) }));
+    for (const { version, titles } of held) {
+      const others = new Set(held.filter(other => other.version !== version)
+        .flatMap(other => other.titles.flatMap(title => title.versions.map(set => set.name))));
+      for (const title of titles) {
+        // the version the tile plays, so the tile itself carries the mark
+        const set = title.versions[0]!;
+        if (!others.has(set.name)) return { list: listing.list, title, set: set.name, version };
+      }
     }
   }
   return undefined;
@@ -109,12 +135,13 @@ async function playLocalSet(
   page: import('@playwright/test').Page, set: string, firmware: string[], region?: string, machine = MACHINE,
 ): Promise<void> {
   await page.goto(`/app/g/${machine}/`);
-  await page.locator('[data-software-room]').waitFor({ state: 'visible' });
+  await page.locator('[data-room]').waitFor({ state: 'visible' });
   if (region) await page.locator(`[data-region-control] [data-region="${region}"]`).click();
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: /insert your own/i }).first().click();
   await (await chooser).setFiles(set);
-  const shelved = page.locator('[data-owned-set]').first();
+  // A kept file is `data-owned`; one a list identifies also says which set (`data-owned-set`).
+  const shelved = page.locator('[data-owned]').first();
   await expect(shelved).toBeVisible({ timeout: 30_000 });
   await shelved.locator('[data-play]').click();
   await page.locator('[data-dropzone]').waitFor({ state: 'visible' });
@@ -149,17 +176,19 @@ test.describe('software room', () => {
     const { family, versions } = versionsOf(await (await page.request.get('/games.json')).json());
     test.skip(versions.length < 2, 'the machine has no other regional version');
     await page.goto(`/app/g/${family}/`);
-    await page.locator('[data-software-room]').waitFor({ state: 'visible' });
+    await page.locator('[data-room]').waitFor({ state: 'visible' });
     const control = page.locator('[data-region-control]');
     await expect(control.locator('[data-region="auto"]')).toHaveAttribute('aria-pressed', 'true');
     for (const version of versions) await expect(control.locator(`[data-region="${version.game}"]`)).toBeVisible();
 
+    // A set checked on one version alone says so where its versions are listed.
     const only = regionOnlyTitle(versions);
-    expect(only, 'no title is limited to one version').toBeTruthy();
-    await page.locator(`[data-media-tab="${only!.list}"]`).click();
-    await page.getByRole('combobox').first().selectOption('all');
-    await page.getByPlaceholder(/search titles/i).fill(only!.description.replace(/\s*\(.*\)$/, ''));
-    await expect(page.locator(`[data-catalog-set="${only!.name}"] [data-region-only="${only!.version}"]`)).toBeVisible();
+    if (only) {
+      await page.locator(`[data-media-tab="${only.list}"]`).click();
+      await page.locator('[data-shelf-search]').fill(only.set);
+      await expect(page.locator(`[data-shelf-title="${only.title.name}"] [data-region-only="${only.version}"]`)).toBeVisible();
+      await page.locator('[data-shelf-search]').fill('');
+    }
 
     // The choice is remembered for the machine.
     await control.locator(`[data-region="${MACHINE}"]`).click();
@@ -168,40 +197,33 @@ test.describe('software room', () => {
     expect(faults.errors).toEqual([]);
   });
 
-  test('offers one shelf per software list and a web search on a verified title', async ({ page }) => {
+  test('offers one shelf per software list, of the titles checked against MAME', async ({ page }) => {
+    const listings = config.shelves ?? [];
+    test.skip(!listings.length, 'the machine declares no software list this tree holds');
     const faults = watchFaults(page);
-    expect(shelves.length, 'the machine declares no software list').toBeGreaterThan(0);
     await page.goto(`/app/g/${MACHINE}/`);
-    await page.locator('[data-software-room]').waitFor({ state: 'visible' });
-
-    for (const shelf of shelves) {
-      await expect(page.locator(`[data-media-tab="${shelf.list}"]`)).toBeVisible();
+    await page.locator('[data-room]').waitFor({ state: 'visible' });
+    // The same top bar as the menu and a console's room, COMPUTERS lit.
+    await expect(page.locator('[data-top-bar] [data-tab="computers"]')).toHaveAttribute('aria-current', 'page');
+    if (listings.length > 1) {
+      for (const listing of listings) await expect(page.locator(`[data-media-tab="${listing.list}"]`)).toBeVisible();
     }
-    expect(mountable, 'no shelf can mount its medium').toBeTruthy();
-    // A machine the build exposes before acceptance wears a BETA badge.
-    const manifest: { game: string; preview?: boolean; supported?: boolean }[] =
-      await (await page.request.get('/games.json')).json();
-    const entry = manifest.find(item => item.game === MACHINE);
-    if (entry?.preview || entry?.supported === false) {
-      await expect(page.locator('[data-beta]').first()).toBeVisible();
-    }
-    await expect(page.locator(`[data-media-tab="${mountable!.list}"]`)).toHaveAttribute('aria-selected', 'true');
-
-    const verified = firstVerified();
-    test.skip(!verified, 'no verified dump audited for the mountable shelf');
-    await page.getByPlaceholder(/search titles/i).fill(verified!.description.replace(/\s*\(.*\)$/, ''));
-    const tile = page.locator(`[data-catalog-set="${verified!.name}"]`);
+    const listed = listings.find(listing => listing.titles > 0);
+    test.skip(!listed, 'no title has a passing check yet (src/games/shelf/)');
+    await page.locator(`[data-media-tab="${listed!.list}"]`).click();
+    await expect(page.locator(`[data-media-tab="${listed!.list}"]`)).toHaveAttribute('aria-selected', 'true');
+    const title = shelfIndex(listed!.list)[0]!;
+    await page.locator('[data-shelf-search]').fill(title.title);
+    const tile = page.locator(`[data-shelf-title="${title.name}"]`);
     await expect(tile).toBeVisible();
-    await expect(tile.locator('[data-fetch]')).toBeEnabled();
-
-    // A shelf whose medium has no transport is browsable but says so.
-    const display = shelves.find(shelf => !shelf.mountable);
-    if (display) {
-      // the search term follows the visitor across shelves, so clear it first
-      await page.getByPlaceholder(/search titles/i).fill('');
-      await page.locator(`[data-media-tab="${display.list}"]`).click();
-      await expect(page.locator('[data-catalog-set]').first()).toBeVisible();
-      await expect(page.locator('[data-catalog-set] [data-fetch]').first()).toBeDisabled();
+    await expect(tile.locator('[data-tile-cover]')).toBeVisible();
+    // A list nothing was checked on says so instead of listing what may not run.
+    const empty = listings.find(listing => listing.titles === 0);
+    if (empty) {
+      await page.locator('[data-shelf-search]').fill('');
+      await page.locator(`[data-media-tab="${empty.list}"]`).click();
+      await expect(page.locator('[data-shelf-empty]')).toBeVisible();
+      await expect(page.locator('[data-shelf-title]')).toHaveCount(0);
     }
     expect(faults.errors).toEqual([]);
   });
@@ -209,20 +231,18 @@ test.describe('software room', () => {
   // A title whose shelf has a cover (artwork/carts/<list>/<name>.webp, from a
   // cover archive filed by `make import`) shows it over its drawn medium.
   test('a title with a cover shows the cover in place of its medium', async ({ page }) => {
-    const shelf = shelves.find(candidate => Object.keys(candidate.art ?? {}).length);
-    test.skip(!shelf, 'no shelf has covers (.data is not in this checkout)');
-    const catalog: { entries: { name: string; description: string }[] } =
-      JSON.parse(readFileSync(join(machineDir, shelf!.catalogUrl), 'utf8'));
-    const entry = catalog.entries.find(candidate => shelf!.art![candidate.name])!;
+    const covered = (config.shelves ?? []).flatMap(listing =>
+      shelfIndex(listing.list).filter(title => title.art?.cart).map(title => ({ list: listing.list, title })))[0];
+    test.skip(!covered, 'no title on a shelf has a cover (.data is not in this checkout, or nothing is checked)');
     const faults = watchFaults(page);
     await page.goto(`/app/g/${MACHINE}/`);
-    await page.locator('[data-software-room]').waitFor({ state: 'visible' });
-    await page.locator(`[data-media-tab="${shelf!.list}"]`).click();
-    await page.getByPlaceholder(/search titles/i).fill(entry.description.replace(/\s*\(.*\)$/, ''));
-    const cover = page.locator(`[data-catalog-set="${entry.name}"] img[data-cover]`).first();
+    await page.locator('[data-room]').waitFor({ state: 'visible' });
+    if ((config.shelves ?? []).length > 1) await page.locator(`[data-media-tab="${covered!.list}"]`).click();
+    await page.locator('[data-shelf-search]').fill(covered!.title.title);
+    const cover = page.locator(`[data-shelf-title="${covered!.title.name}"] img[data-cover]`).first();
     await expect(cover).toBeVisible();
     await expect.poll(() => cover.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    expect(await cover.getAttribute('src')).toContain(`carts/${shelf!.list}/${entry.name}.webp`);
+    expect(await cover.getAttribute('src')).toContain(`carts/${covered!.list}/${covered!.title.art!.cart}`);
     expect(faults.errors).toEqual([]);
   });
 
@@ -273,7 +293,7 @@ test.describe('software room', () => {
     }, game);
     // By hand: the shelf now holds the tape too, and playLocalSet plays its first set.
     await page.goto(`/app/g/${MACHINE}/`);
-    await page.locator('[data-software-room]').waitFor({ state: 'visible' });
+    await page.locator('[data-room]').waitFor({ state: 'visible' });
     const owned = page.locator('[data-owned-set]');
     await expect(owned).toHaveCount(1, { timeout: 30_000 });
     const tapeId = await owned.getAttribute('data-owned-set');
@@ -648,18 +668,15 @@ test.describe('software room', () => {
   // machine's own firmware, which the web search also has to find.
   test('fetches a set from the web and boots the machine with it mounted', async ({ page }) => {
     test.skip(!process.env.MAMEKIT_E2E_ROMSEARCH, 'set MAMEKIT_E2E_ROMSEARCH=1 to fetch a real set');
-    const verified = firstVerified();
-    test.skip(!verified, 'no verified dump audited for the mountable shelf');
+    const listed = firstListed();
+    test.skip(!listed, 'no title is on the mountable shelf');
     const faults = watchFaults(page);
     await page.goto(`/app/g/${MACHINE}/`);
-    await page.locator('[data-software-room]').waitFor({ state: 'visible' });
-    await page.getByPlaceholder(/search titles/i).fill(verified!.description.replace(/\s*\(.*\)$/, ''));
-    const tile = page.locator(`[data-catalog-set="${verified!.name}"]`);
-    await tile.locator('[data-fetch]').click();
-
-    const shelved = page.locator('[data-owned-set]').first();
-    await expect(shelved).toBeVisible({ timeout: 120_000 });
-    await shelved.locator('[data-play]').click();
+    await page.locator('[data-room]').waitFor({ state: 'visible' });
+    if ((config.shelves ?? []).length > 1) await page.locator(`[data-media-tab="${mountable!.list}"]`).click();
+    await page.locator('[data-shelf-search]').fill(listed!.title);
+    // One gesture: the tile fetches the title's default version and plays it.
+    await page.locator(`[data-shelf-title="${listed!.name}"] [data-tile-cover]`).click();
 
     // The machine asks for its firmware: the web search finds it under the
     // machine's own dump directory.

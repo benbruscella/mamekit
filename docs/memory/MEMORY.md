@@ -77,6 +77,7 @@
 ## Consoles and computers
 - [Atari 2600 milestone](a2600-milestone.md) · [a2600 verified behaviour](a2600-verified-behaviour.md) · [ColecoVision milestone](coleco-milestone.md) · [Game Boy milestone](gameboy-milestone.md) · [Game Boy blank screen](gameboy-blank-screen.md) · [Console blank regressions](console-blank-regressions.md)
 - [Game Boy #294](gameboy-294.md) — slot self-mounts; namespace functions/constants; card-installed views; qualified-name compile error
+- [Shelves #330](shelf-330.md) — one room, shelf index from recorded checks, per-machine app modules, evidence-run pitfalls
 - [NES console shelf](nes-console-shelf.md) · [NES #171 part 2](nes-171-part2.md) · [NES #184 part 3](nes-184-part3.md) · [Cart shelf naming](cart-shelf-naming.md) · [Computer software room](computer-software-room.md) · [TOSEC shelf provenance](tosec-shelf-provenance.md)
 - [SNES long-term goal](snes-long-term-goal.md) · [SNES #174 decisions](snes-174-decisions.md) · [S-DSP silence gaps](sdsp-silence-gaps.md) · [SNES NMI scheduler](snes-nmi-scheduler.md) · [SNES DSP-1 #174](snes-dsp1-174.md)
 - C64 #157/#161: [1541 disk bring-up](c64-1541-disk-bringup.md) · [Media slots on demand](media-slots-on-demand.md) · [Disk path performance](disk-path-performance.md) · [Speed](c64-speed-161.md) · [One-click play](c64-autoboot-161.md) · [Acceptance](c64-acceptance-161.md) · [Quickload](c64-quickload-161.md) · [Cartridges](c64-cartridges-161.md) · [Disk writes](c64-disk-writes-161.md) · [.wav tapes](c64-wav-tapes-161.md) · [Slot card reset](slot-card-reset-and-reload.md)

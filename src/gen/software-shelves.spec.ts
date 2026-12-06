@@ -113,6 +113,10 @@ try {
       { type: 'CBM_IEC_SLOT', tag: 'iec8', slotDefault: 'c1541', slotAddress: 8 },
       { type: 'FLOPPY_CONNECTOR', tag: 'iec8:c1541:uc4:0' },
     ],
+    // one check on record: the tape drew MAME's picture
+    evidence: { target: 'c64', titles: { 'c64_cass:nebulus': {
+      verdict: 'exact', frame: 1500, input: 'none', mame: '0.289', mamekit: 'test', checked: '2026-12-06', picture: '4-00000001',
+    } } },
     log: line => lines.push(line),
   });
   assert.ok(shelves);
@@ -147,15 +151,19 @@ try {
   assert.equal(tapes!.entries, 1, 'the NTSC filter drops the PAL-only tape');
   assert.deepEqual(tapes!.extensions, ['tap']);
   assert.equal(tapes!.catalogUrl, 'software/c64_cass.json');
-  assert.equal(tapes!.availableUrl, 'software/c64_cass.available.json');
   assert.equal(disks!.kind, 'floppy');
   assert.equal(disks!.mountable, true, "the composed 1541's floppy connector is the disk transport");
-  assert.equal(disks!.availableUrl, undefined, 'no audit filed a disk');
   const catalog = JSON.parse(readFileSync(join(outDir, 'software', 'c64_cass.json'), 'utf8'));
   assert.equal(catalog.entries[0].prg.roms[0].file, 'Nebulus.tap');
-  const available = JSON.parse(readFileSync(join(outDir, 'software', 'c64_cass.available.json'), 'utf8'));
-  assert.deepEqual(available, { set: 'computers/c64', carts: [{ file: 'c64_cass/nebulus.zip', name: 'nebulus', tier: 'verified' }] });
-  assert.ok(!existsSync(join(outDir, 'software', 'c64_flop_orig.available.json')));
+  // The shelf index (#330): a title is listed when the audit holds a verified
+  // dump of it AND a check against MAME is on record.
+  assert.deepEqual(shelves.listings!.map(listing => [listing.list, listing.titles, listing.versions]),
+    [['c64_cass', 1, 1], ['c64_flop_orig', 0, 0], ['c64_cart', 0, 0]]);
+  const index = JSON.parse(readFileSync(join(outDir, 'shelf', 'c64_cass.json'), 'utf8'));
+  assert.equal(index.dumpsKey, 'computers/c64');
+  assert.deepEqual(index.titles.map((title: { name: string; versions: { file: string; check: string }[] }) =>
+    [title.name, title.versions[0]!.file, title.versions[0]!.check]), [['nebulus', 'c64_cass/nebulus.zip', 'exact']]);
+  assert.ok(!existsSync(join(outDir, 'software', 'c64_cass.available.json')), 'the old audit copy is gone');
   assert.ok(lines.some(line => line.includes('display only')), 'the log says which shelf cannot mount');
   assert.ok(lines.some(line => line.includes('c64_quik') && line.includes('no shelf')), 'the emptied list is logged');
   assert.equal(writeSoftwareShelves({ mameSrc, outDir, dumpsKey: 'computers/x', lists: [], devices: [] }), undefined);

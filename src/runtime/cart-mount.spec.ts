@@ -27,8 +27,10 @@ const nesCatalog = catalog('nes', [entry({
   prg: { size: 0x4000, roms: [{ size: 0x4000, crc: hex(prg), offset: 0 }] },
   chr: { size: 0x2000, roms: [{ size: 0x2000, crc: hex(chr), offset: 0 }] },
 })]);
-const nesConfig = config({ interface: 'nes_cart', list: 'nes', slots: ['nrom'], games: ['fixture'] });
+const nesConfig = config({ interface: 'nes_cart', list: 'nes', slots: ['nrom'] });
 const nesSupport = cartSupport(nesConfig);
+assert.deepEqual(nesSupport.games, [], 'the checked titles come from the shelf index, not the config');
+nesSupport.games = ['fixture']; // as the room fills it from shelf/<list>.json
 assert.equal(nesSupport.ines, true, 'the NES reads iNES images');
 const nesImage = cartImageFromZip(new Map([['fixture.chr', chr], ['fixture.prg', prg]]), nesCatalog, nesSupport);
 assert.ok(nesImage, 'a complete chip set rebuilds into an image');
@@ -65,7 +67,7 @@ const flatCatalog = catalog('coleco', [entry({
   ] },
 })]);
 const flatConfig = config({
-  interface: 'coleco_cart', list: 'coleco', slots: ['standard'], games: [],
+  interface: 'coleco_cart', list: 'coleco', slots: ['standard'],
   defaultSlot: 'standard', romRegion: 'coleco_cart:rom',
 });
 const flatSupport = cartSupport(flatConfig);

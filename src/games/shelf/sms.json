@@ -1,0 +1,16 @@
+{
+  "target": "sms",
+  "titles": {
+    "sms:20em1": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-eeeea156","pixels":0},
+    "sms:4pak": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-9be2d5e0","pixels":0},
+    "sms:alexkidd": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-992c9cab","pixels":0},
+    "sms:bublboky": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-9be2d5e0","pixels":0},
+    "sms:cosmic": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-54580dc4","pixels":0},
+    "sms:cyborgz": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-9be2d5e0","pixels":0},
+    "sms:dallye": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-9be2d5e0","pixels":0},
+    "sms:hicom3a": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-9be2d5e0","pixels":0},
+    "sms:janggun": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-9be2d5e0","pixels":0},
+    "sms:nemesis": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ea80-9be2d5e0","pixels":0},
+    "sms:smssgame": {"verdict":"error","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","detail":"sms: smssgame: board seojin does not build: the cartridge slot's table (sms_cart) does not declare seojin"}
+  }
+}
