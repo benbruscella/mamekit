@@ -11,8 +11,10 @@ import {
   driverConstructorCalls,
   driverResetNotifiers,
   resolveMachineLifecycle,
+  classStaticConstants,
   constructorConfigCalls,
   initMachineStatements,
+  initMemberAssignments,
 } from './build.ts';
 import type { KnowledgeGraph, KGNode } from './types.ts';
 import { MameAstIndex, parseMameAst } from '../mame/ast.ts';
@@ -419,6 +421,48 @@ public:
   assert.deepEqual(constructed.calls, ['set_rc(10000,1.5e-10)'], 'a multi-parameter constructor setter is configuration');
   assert.equal(constructed.clockConsumed, true, 'the third argument is a setter value, not the clock');
 }
+
+{
+  // The 315-5195 mapper re-points two finders at the processor it is handed.
+  const mapper = `class sega_315_5195_mapper_device : public device_t
+{
+public:
+	template <typename T>
+	sega_315_5195_mapper_device(const machine_config &mconfig, const char *tag, device_t *owner, u32 clock, T &&cpu_tag)
+		: sega_315_5195_mapper_device(mconfig, tag, owner, clock)
+	{
+		m_cpu.set_tag(std::forward<T>(cpu_tag));
+		m_cpuregion.set_tag(std::forward<T>(cpu_tag));
+	}
+	sega_315_5195_mapper_device(const machine_config &mconfig, const char *tag, device_t *owner, u32 clock);
+};`;
+  const constructed = constructorConfigCalls('SEGA_315_5195_MEM_MAPPER(config, m_mapper, MASTER_CLOCK_10MHz, m_maincpu);',
+    'sega_315_5195_mapper_device', [mapper], {});
+  assert.deepEqual(constructed.finders, [
+    { member: 'm_cpu', argument: 'm_maincpu' },
+    { member: 'm_cpuregion', argument: 'm_maincpu' },
+  ], 'a constructor forwarding its argument to finders names each');
+}
+
+{
+  // System 16B's init_generic sets the ROM board unconditionally; a value
+  // under an if is not the member's value from the start.
+  assert.deepEqual(initMemberAssignments(`{
+    m_romboard = ROM_BOARD_171_5521;
+    if (flag) m_other = 3;
+    m_tilemap_type = 2;
+  }`, { ROM_BOARD_171_5521: 3 }), ['m_romboard=3', 'm_tilemap_type=2']);
+}
+
+assert.deepEqual(classStaticConstants([['segaic16_video_device', `
+  static constexpr unsigned TILEMAP_HANGON = 0;
+  static constexpr unsigned TILEMAP_16B = 2;
+  static constexpr int MASK = 0x10'00 - 1;
+  static constexpr char const *NAME = "x";`]]), {
+  'segaic16_video_device::TILEMAP_HANGON': 0,
+  'segaic16_video_device::TILEMAP_16B': 2,
+  'segaic16_video_device::MASK': 0xfff,
+}, 'a class\'s static constexpr integers by qualified name');
 
 console.log('build.spec: derived callback shadowing and device patch composition passed');
 

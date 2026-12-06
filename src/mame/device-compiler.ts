@@ -180,6 +180,12 @@ export interface GeneratedDeviceCallback {
   reads?: boolean;
   /** Accessors bound to one element of the array: `porta_r` is slot 0. */
   aliases?: { signal: string; slot: number }[];
+  /**
+   * The processor line the callback stands for, where the device drives one
+   * through a finder (`m_cpu->set_input_line(INPUT_LINE_RESET, ...)`): the
+   * board delivers it to that finder's processor when nothing else is wired.
+   */
+  inputLine?: { finder: string; line: string };
 }
 
 export interface GeneratedDeviceTimer {
@@ -191,6 +197,12 @@ export interface GeneratedDeviceTimer {
    * chips' `m_timer[tnum] = timer_alloc(FUNC(...), this)` over `m_timer[2]`.
    */
   count?: number;
+  /**
+   * Held by no member: allocated into a struct field the source names at run
+   * time (segaic16's `info->latch_timer = timer_alloc(FUNC(...), this)`), so
+   * `timer_alloc` hands this timer out by its callback.
+   */
+  allocated?: true;
 }
 
 export interface GeneratedDeviceMethod {
@@ -390,6 +402,12 @@ export interface GeneratedDeviceDefinition {
    * Composition needs both halves to connect the two.
    */
   delegates?: Record<string, string>;
+  /**
+   * A delegate member's default target, its constructor's own method:
+   * segaic16's `m_pagelatch_cb(*this, DEVICE_SELF, FUNC(segaic16_video_device::
+   * tilemap_16b_fill_latch))`. A driver's setter still replaces it.
+   */
+  delegateDefaults?: Record<string, string>;
   /** Ratio between the configured input clock and one execute_run cycle. */
   clockDivider?: number;
   /** Address width of the device's internal data space, when source-declared. */
@@ -2572,6 +2590,7 @@ function compileMameDeviceSource(
       member: `m_${callback.signal}`,
       slots: 1,
       initial: 0,
+      inputLine: { finder: callback.member, line: callback.line },
     });
   }
   const constructorStrings: Record<string, string> = {};
@@ -2665,7 +2684,7 @@ function compileMameDeviceSource(
   // An `m_` name is a member by MAME's convention even where the declaration
   // is a list the member parser does not split (`emu_timer *m_vg_run_timer,
   // *m_vg_halt_timer;`); anything else must be a declared member.
-  const timers = [...new Map(allMethodBodies.flatMap(body => [...body.matchAll(
+  const timers: GeneratedDeviceTimer[] = [...new Map(allMethodBodies.flatMap(body => [...body.matchAll(
     /(?<![\w.>])(\w+)(\s*\[[^\]]*\])?\s*=\s*(?:machine\(\)\s*\.\s*scheduler\(\)\s*\.\s*)?timer_alloc\s*\(\s*(?:FUNC\(\s*\w+::(\w+)\s*\))?/g,
   )].filter(match => match[1]!.startsWith('m_') || memberOwners.has(match[1]!)).map(match => {
     // An element of a timer array names the array, and the array its count.
@@ -2676,6 +2695,18 @@ function compileMameDeviceSource(
       ...(count ? { count } : {}),
     }] as const;
   }))).values()];
+  // A timer kept in a struct field rather than a member: segaic16's
+  // `info->latch_timer = timer_alloc(FUNC(segaic16_video_device::
+  // tilemap_16b_latch_values), this)`. Unlisted, timer_alloc answered 0, the
+  // System 16B tilemaps never latched their page selects and scrolls, and
+  // every background layer showed page 0.
+  for (const match of allMethodBodies.flatMap(body => [...body.matchAll(
+    /(?:->|\.)\s*\w+(?:\s*\[[^\]]*\])?\s*=\s*(?:machine\(\)\s*\.\s*scheduler\(\)\s*\.\s*)?timer_alloc\s*\(\s*FUNC\(\s*\w+::(\w+)\s*\)/g,
+  )])) {
+    const callback = match[1]!;
+    if (timers.some(timer => timer.callback === callback)) continue;
+    timers.push({ member: `$timer:${callback}`, callback, allocated: true });
+  }
   unresolvedNamespaceNames(mameSrc, sources, methods, name =>
     constants[name] !== undefined || sourceTables[name] !== undefined ||
     methods.some(method => method.name === name) || members.some(member => member.name === name) ||
@@ -2923,6 +2954,15 @@ function compileMameDeviceSource(
       delegates[setter[1]!] = resolvedMemberName(className, setter[2]!);
     }
   }
+  const delegateDefaults: Record<string, string> = {};
+  for (const [member, args] of Object.entries(constructorBindings)) {
+    const named = /^FUNC\(\s*(\w+)::(\w+)\s*\)$/.exec(args.at(-1) ?? '');
+    if (!named || !hierarchy.includes(named[1]!) || !methods.some(method => method.name === named[2])) continue;
+    // Only a device_delegate member: an emu_timer or devcb is bound otherwise.
+    const declared = members.find(candidate => candidate.name === member)?.valueType ?? '';
+    if (!/delegate/.test(declared)) continue;
+    delegateDefaults[member] = named[2]!;
+  }
   // C++ declares a default argument once, in the class; an out-of-class
   // definition repeats the parameters without it. The 64H156 calls
   // `live_run()` and `commit(tm)` against `live_run(const attotime &limit =
@@ -3111,6 +3151,7 @@ function compileMameDeviceSource(
       : {}),
     ...(Object.keys(structMethods).length ? { structMethods } : {}),
     ...(Object.keys(delegates).length ? { delegates } : {}),
+    ...(Object.keys(delegateDefaults).length ? { delegateDefaults } : {}),
     ...(Object.keys(regionResources).length
       ? { resources: { members: regionResources } }
       : {}),
@@ -7568,6 +7609,32 @@ function deviceAddressSpaces(
         ...spaceOrder(match[3]!, addressShift),
       });
     }
+  }
+  // The same map built through a lambda that calls it: the MCS-51's
+  // `m_sfr_config("sfr", ENDIANNESS_LITTLE, 8, 8, 0, address_map_constructor(
+  // [this] (address_map &map) { sfr_map(map); }, "sfr_map"))`, a non-virtual
+  // interface over a virtual map. Unread, the space had no map, every SFR
+  // write (SP, IE, the ports) went nowhere, and the i8751 never left its
+  // checksum loop.
+  for (const match of source.matchAll(new RegExp(
+    String.raw`(m_\w*config\w*)\s*\(\s*"([^"]*)"\s*,\s*ENDIANNESS_(\w+)\s*,` +
+    String.raw`\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*address_map_constructor\s*\(\s*\[[^\]]*\]\s*\(\s*address_map\s*&\s*(\w+)\s*\)\s*\{\s*(?:this\s*->\s*)?(\w+)\s*\(\s*\7\s*\)\s*;\s*\}`,
+    'g',
+  ))) {
+    if (configs.has(match[1]!)) continue;
+    const dataBits = evalExpr(match[4]!.trim(), constants);
+    const addressBits = evalExpr(match[5]!.trim(), constants);
+    const addressShift = evalExpr(match[6]!.trim(), constants);
+    if (!Number.isInteger(dataBits) || !Number.isInteger(addressBits)) continue;
+    configs.set(match[1]!, {
+      name: match[2]!,
+      dataBits: Number(dataBits),
+      addressBits: Number(addressBits),
+      map: match[8]!,
+      ...spaceOrder(match[3]!, addressShift),
+    });
+    // The constructor chain saw the config but not the lambda's map.
+    chained.delete(match[1]!);
   }
   // A space configured with no map of its own: what the device installs into
   // it itself at start (a YM2610's ADPCM ROM, `space(0).install_rom(...)`).

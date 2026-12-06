@@ -77,6 +77,42 @@ const close = (actual: number, expected: number, within: number, what: string): 
   close(solver.step([0, 0, 0, 4000]), 1, 1e-9, 'stream resistor, larger');
 }
 
+// A current source a stream sets (nld_CS's I) pushes its current through the
+// resistor to ground: I * R, following the stream.
+{
+  const solver = new GeneratedNetlistSolver({
+    ...base,
+    nodes: 2,
+    rails: [{ node: 0, volts: 0 }],
+    groups: [[1]],
+    elements: [{ kind: 'cs', a: 0, b: 1, i: 0, input: 0 }, { kind: 'r', a: 1, b: 0, g: 1e-3 }],
+    inputs: [{ channel: 0, kind: 'current', element: 0, mult: 1, offset: 0 }],
+    output: { node: 1, mult: 1, offset: 0 },
+  }, 48000);
+  solver.step([0.002]);
+  close(solver.step([0.002]), 2, 1e-6, 'stream current, 2 mA');
+  solver.step([0.001]);
+  close(solver.step([0.001]), 1, 1e-6, 'stream current, 1 mA');
+}
+
+// System 16B's speech reaches its filter as the current `SPEECH.I`.
+{
+  const s16b = compileNetlist(mameSrc, 'src/mame/sega/nl_segas16b.cpp', {
+    source: 'segas16b_audio',
+    streamInputs: [
+      { channel: 0, param: 'CH1.IN', mult: 0.5, offset: 2.5 },
+      { channel: 1, param: 'CH2.IN', mult: 0.5, offset: 2.5 },
+      { channel: 2, param: 'SPEECH.I', mult: 0.001020 / 2, offset: 0.001020 / 2 },
+    ],
+    output: { node: 'OUT', mult: 1 / 0.2, offset: 0 },
+    logicInputs: [],
+  });
+  assert.deepEqual(s16b.inputs.map(input => input.kind), ['volts', 'volts', 'current']);
+  const speech = s16b.elements[s16b.inputs[2]!.element!]!;
+  assert.equal(speech.kind, 'cs');
+  assert.equal(speech.kind === 'cs' ? speech.input : undefined, 2);
+}
+
 // Every netlist the shelf's boards use compiles from MAME's source, and the
 // rails cut them into small groups, which is what keeps them real time.
 const inputs = (names: readonly string[]) => names.map((param, channel) => ({ channel, param, mult: 1, offset: 0 }));

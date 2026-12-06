@@ -56,6 +56,10 @@ export const DEVICE_MAME_TYPES = [
   // tms320c1x.cpp's TMS320C10, the class template tms320c1x_device_base<12>
   // flattened to that specialisation; Wardner's DSP.
   'TMS320C10',
+  // i8051.cpp's mcs51_cpu_device as the Intel 8751: its internal ROM, SFRs
+  // and RAM its own program, sfr and idata maps, its external RAM the
+  // driver's AS_DATA map; Sega System 16B's protection MCU.
+  'I8751',
   // i86.cpp's 8088 (its inline bodies in i86inline.h) and nec.cpp's V30,
   // whose opcode handlers are OP() heads read after the preprocessor.
   'I8088', 'V30',

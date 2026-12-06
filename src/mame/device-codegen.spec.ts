@@ -1365,3 +1365,63 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
   });
   assert.deepEqual([...watchdog.methods], ['reset_r']);
 }
+
+// A delegate nothing assigned is null: emitted code answers isnull() 1, as the
+// interpreter does, with no host link for it (System 16B's
+// `if (!m_i8751_vblank_hook.isnull()) m_i8751_vblank_hook();`).
+{
+  const nullDelegate = generatedDeviceMethodsSource({
+    ...definition,
+    hotMethods: ['vblank'],
+    members: [...definition.members, { name: 'm_hook', valueType: 'device_delegate<void ()>', bits: 32, initial: 0 }],
+    methods: [{
+      name: 'vblank',
+      parameters: '',
+      source: { file: 'src/devices/test.cpp', line: 40 },
+      program: compileMameHandler(`
+        if (!m_hook.isnull()) m_total = m_total + 1;
+        m_budget = m_hook.isnull();
+      `),
+    }],
+  });
+  assert.deepEqual([...nullDelegate.methods], ['vblank']);
+  const methods = Function(`return ${nullDelegate.source}`)() as Record<string, (runtime: unknown) => unknown>;
+  for (const unset of [0, undefined, null]) {
+    const runtime = {
+      members: { m_total: 0, m_budget: 0, m_hook: unset } as Record<string, unknown>,
+      calls: {},
+      member: () => 0,
+      invoke: (name: string) => { throw new Error(`unexpected call ${name}`); },
+    };
+    methods.vblank!(runtime);
+    assert.equal(runtime.members.m_budget, 1, `an unset delegate (${String(unset)}) is null`);
+    assert.equal(runtime.members.m_total, 0, 'a null delegate is not called');
+  }
+}
+// A memory region's base() is a byte pointer: `m_region->base() + offset` is
+// address arithmetic, never a string concatenation of the region's bytes.
+{
+  const based = generatedDeviceMethodsSource({
+    ...definition,
+    hotMethods: ['install'],
+    members: [...definition.members, { name: 'm_region', valueType: 'required_memory_region', bits: 32, initial: 0 }],
+    methods: [{
+      name: 'install',
+      parameters: 'int offset',
+      source: { file: 'src/devices/test.cpp', line: 50 },
+      program: compileMameHandler('take(m_region->base() + offset);'),
+    }],
+  });
+  assert.ok(based.methods.includes('install'));
+  const methods = Function(`return ${based.source}`)() as Record<string, (runtime: unknown, offset: number) => unknown>;
+  const bytes = new Uint8Array([1, 2, 3, 4]);
+  let taken: unknown;
+  methods.install!({
+    members: { m_region: { base: () => bytes } },
+    calls: { take: (pointer: unknown) => { taken = pointer; } },
+    member: () => 0,
+  }, 2);
+  assert.deepEqual(taken, { generatedPointer: true, source: bytes, offset: 2 },
+    'base() + offset is a pointer into the region');
+}
+console.log('device-codegen.spec: an unset delegate answers isnull() in emitted code');

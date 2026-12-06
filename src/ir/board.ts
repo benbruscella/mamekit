@@ -337,6 +337,12 @@ export interface GeneratedDevice {
   /** Constructor-configured shared-pointer member -> board share bindings. */
   memoryShares?: Record<string, string>;
   /**
+   * Constructor-configured memory-region member -> board region: a finder the
+   * device's constructor re-points at one of its arguments
+   * (`m_cpuregion.set_tag(std::forward<T>(cpu_tag))`).
+   */
+  memoryRegions?: Record<string, string>;
+  /**
    * Host-owned storage lowered from source device allocation/configuration.
    * `runs` is what the driver's machine_start leaves in it at power-on, as
    * `[byte, count]` pairs covering every byte (see ram-compiler `ramPowerOn`).
@@ -656,6 +662,18 @@ export interface GeneratedExecutionCpu {
     globalMask?: number;
   };
   io?: { ranges: RangeSpec[]; globalMask?: number; space?: GeneratedAddressSpaceSemantics };
+  /**
+   * The driver's AS_DATA map, where the core keeps one apart from its program
+   * space: the i8751's external data (MOVX), which System 16B wires to the
+   * 315-5195 mapper's registers.
+   */
+  data?: {
+    ranges: RangeSpec[];
+    globalMask?: number;
+    space?: GeneratedAddressSpaceSemantics;
+    /** `map.unmap_value_high()`: what nothing answers reads 0xff. */
+    unmapHigh?: boolean;
+  };
   source?: BoardSourceRef;
 }
 
@@ -767,6 +785,12 @@ export interface GeneratedGenericTimer {
    * in clocks), so it fires between instructions rather than at a line.
    */
   precise?: true;
+  /**
+   * Armed only ever for now (`adjust(attotime::zero)`), never from a beam
+   * position: it ends the round it is due in like any timer, and gives the
+   * board no reason to schedule line by line.
+   */
+  beamFree?: true;
   source?: BoardSourceRef;
 }
 

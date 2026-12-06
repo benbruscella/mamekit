@@ -56,7 +56,7 @@ export interface GeneratedNetlistPlan {
   frequency: number;
   /** `Solver.DYNAMIC_TS`: the step follows the nets' local truncation error. */
   dynamic?: { lte: number; minStep: number };
-  inputs: { channel: number; param: string; kind: 'resistor' | 'volts'; element?: number; node?: number; mult: number; offset: number }[];
+  inputs: { channel: number; param: string; kind: 'resistor' | 'volts' | 'current'; element?: number; node?: number; mult: number; offset: number }[];
   /** The `.IN` parameters driver writes reach, in the order they name them. */
   logicInputs: string[];
   /** The `NETLIST_INT_INPUT` parameters (`DAC.VAL`), in the order they name them. */
@@ -718,6 +718,7 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
         break;
       }
       case 'CS':
+        elementByParam.set(`${name}.I`, elements.length);
         elements.push({ kind: 'cs', a: node(`${name}.P`), b: node(`${name}.N`), i: setup.param(`${name}.I`, '1') });
         break;
       case 'CCCS':
@@ -744,6 +745,13 @@ function elaborate(setup: Setup, file: string, config: NetlistConfig, library: L
     const element = elementByParam.get(input.param);
     if (element !== undefined) {
       const resistor = elements[element]!;
+      if (resistor.kind === 'cs' && input.param.endsWith('.I')) {
+        // A current source's I: segas16b's UPD7759 into `CS(SPEECH, 0)`,
+        // set at each sample through nld_CS::update_param (a change_state).
+        elements[element] = { ...resistor, input: inputs.length };
+        inputs.push({ channel: input.channel, param: input.param, kind: 'current', element, mult: input.mult, offset: input.offset });
+        continue;
+      }
       if (resistor.kind !== 'r') throw new Error('netlist: stream R on non-resistor');
       elements[element] = { kind: 'streamR', a: resistor.a, b: resistor.b, g: resistor.g, input: inputs.length };
       inputs.push({ channel: input.channel, param: input.param, kind: 'resistor', element, mult: input.mult, offset: input.offset });

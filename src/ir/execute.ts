@@ -3327,6 +3327,10 @@ function applyIdentifierCall(
   if (/^(?:read|write)\d*\w*_delegate$/.test(name) || /(?:^|::)rw_delegate$/.test(name)) {
     const handler = memoryDelegate(expression, args, context);
     if (handler) return handler;
+    // `read16_delegate(*this)`: bound to an object but to no method, the
+    // delegate MAME's isnull() answers true for. The 315-5195 mapper is
+    // handed one for every side a ROM board leaves unmapped and skips it.
+    if (expression.args.length <= 1) return NULL_MEMORY_DELEGATE;
   }
   // A delegate bound by member pointer to one of the device's own methods,
   // which a framework service keeps and calls back: the watchdog's
@@ -4854,6 +4858,11 @@ function truthy(value: unknown): boolean {
   // was zero, and the NES slot's call_load_pcb skipped every feature a
   // cartridge declares -- its mirroring among them. (The absent feature is 0.)
   if (typeof value === 'string') return true;
+  // A function pointer that holds a function is non-null, as emitted code's
+  // own `if` reads it: segaic16's `if (info->reset) (*info->reset)(screen,
+  // info)`. Read as Number(fn), it was false, the System 16B tilemap latch
+  // timer was never armed, and every background page showed page 0.
+  if (typeof value === 'function') return true;
   if (value && typeof value === 'object' && !isReference(value) && !isLValue(value)) {
     return true;
   }
@@ -5567,6 +5576,14 @@ export function generatedContainerAccessor(value: unknown, method: string): unkn
 const CONTAINER_METHODS = new Set(['size', 'empty', 'back', 'front', 'begin', 'end', 'data', 'clear', 'pop_back', 'resize', 'reserve', 'shrink_to_fit', 'insert', 'erase', 'get']);
 
 function memberObject(value: unknown, property: string): unknown {
+  // A member reached through a reference parameter belongs to what it refers
+  // to: System 16B's `memory_mapper(sega_315_5195_mapper_device &mapper, ...)`
+  // is handed the mapper's `*this` as an lvalue, and calls `mapper.map_as_rom`.
+  // A scalar referent keeps its lvalue, so a string can still be appended to.
+  if (isLValue(value)) {
+    const referent = value.get();
+    if (referent !== null && typeof referent === 'object') return memberObject(referent, property);
+  }
   if (isGeneratedPointer(value)) return pointerValue(value, 0);
   // Not a property the array has itself: a range-for reads `__range.length`,
   // and a vector of structs is asked for its own `back()` -- unless the
@@ -5735,6 +5752,13 @@ function isAttotimeExpression(
   return false;
 }
 
+/** A memory delegate bound to no method: not callable, and isnull(). */
+const NULL_MEMORY_DELEGATE = Object.freeze({
+  isnull: () => 1,
+  isunset: () => 1,
+  name: () => '',
+});
+
 /**
  * The callable behind `readNsm_delegate(target, FUNC(class::method))`.
  *
@@ -5779,7 +5803,13 @@ function memoryDelegate(
       Number(spaced
         ? callee(...([context.bindings.addressSpace?.() ?? 0, ...values] as number[]))
         : callee(...(dataOnly && values.length > 1 ? values.slice(1) : values))) || 0,
-    { delegateHandler: qualified.name.replace('::', '.') },
+    {
+      delegateHandler: qualified.name.replace('::', '.'),
+      // A bound delegate is not null (the 315-5195 mapper installs only the
+      // sides whose isnull() is false).
+      isnull: () => 0,
+      isunset: () => 0,
+    },
   );
   const bound = target && typeof target === 'object'
     ? (target as Record<string, unknown>)[method]

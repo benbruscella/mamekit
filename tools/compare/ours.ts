@@ -150,13 +150,31 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
     };
     const device = generated.devices?.get(tag);
     const definition = device?.definition?.spaces?.find(space => space.name === spaceName)
-      ?? (spaceName === 'program' ? device?.definition?.spaces?.find(space => space.index === 0) : undefined);
+      ?? (spaceName === 'program' ? device?.definition?.spaces?.find(space => space.index === 0) : undefined)
+      // AS_DATA under its device's own name: the MCS-51 calls it "xdata".
+      ?? (spaceName === 'data' ? device?.definition?.spaces?.find(space => space.index === 1) : undefined);
     const index = definition?.index;
     // MAME's tap sees an address after the space's mask: the 68705 reads its
     // IRQ vector at 0xfffa, which its 11-bit space decodes as 0x7fa.
     const bits = (definition as { addressBits?: number } | undefined)?.addressBits;
-    const mask = bits !== undefined && bits < 32 ? 2 ** bits - 1 : 0xffffffff;
-    const space = index === undefined ? undefined : device?.hostedCalls?.().space?.(index);
+    const deviceMask = bits !== undefined && bits < 32 ? 2 ** bits - 1 : 0xffffffff;
+    // A board-mapped space answers after its map's global_mask, as MAME's tap
+    // sees it: System 16B's i8751 MOVX space is masked to 0xff, so the
+    // MCU's 0xff07 is the mapper's register 7.
+    const boardMask = spaceName === 'data'
+      ? (config.board.cpus as { tag: string; data?: { globalMask?: number } }[] | undefined)?.find(cpu => cpu.tag === tag)?.data?.globalMask
+      : undefined;
+    // A board-mapped AS_DATA (an i8751's MOVX space on the driver's map) is
+    // the processor's bus dataRead/dataWrite, looked up at each access.
+    const boardBus = spaceName === 'data'
+      ? (board as unknown as { cpuBuses?: Map<string, { dataRead?: (address: number) => number; dataWrite?: (address: number, data: number) => void }> }).cpuBuses?.get(tag)
+      : undefined;
+    const boardRead = boardBus?.dataRead;
+    const boardWrite = boardBus?.dataWrite;
+    const mask = boardRead && boardWrite && boardMask !== undefined ? boardMask : deviceMask;
+    const space = boardRead && boardWrite
+      ? { read_byte: boardRead, write_byte: boardWrite } as Record<string, unknown>
+      : index === undefined ? undefined : device?.hostedCalls?.().space?.(index);
     if (!space || typeof space.read_byte !== 'function' || typeof space.write_byte !== 'function') {
       throw new Error(`the board has no ${spaceName} space on ${tag}`);
     }
@@ -183,6 +201,10 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
     const write = (space.write_byte as (address: number, data: number) => unknown).bind(space);
     space.read_byte = (address: number) => { const value = read(address); log('R', (address & mask) >>> 0, Number(value) & 0xff); return value; };
     space.write_byte = (address: number, data: number) => { log('W', (address & mask) >>> 0, data & 0xff); return write(address, data); };
+    if (boardBus && boardRead && boardWrite) {
+      boardBus.dataRead = space.read_byte as (address: number) => number;
+      boardBus.dataWrite = space.write_byte as (address: number, data: number) => void;
+    }
   };
   const tapBuses = (board: Board) => {
     const cpus = (board as unknown as { cpus?: Map<string, { bus?: object }> }).cpus;

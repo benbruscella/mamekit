@@ -102,6 +102,13 @@ export function validateBoardIr(board: BoardIr): BoardIrDiagnostic[] {
       cpu.source,
       fail,
     );
+    validateAddressSpace(
+      cpu.data?.ranges,
+      cpu.data?.globalMask,
+      `execution.cpus[${index}].data.ranges`,
+      cpu.source,
+      fail,
+    );
   }
 
   const participantTags = new Set<string>();
@@ -284,7 +291,7 @@ export function validateBoardIr(board: BoardIr): BoardIrDiagnostic[] {
     );
   }
   for (const [index, cpu] of board.execution.cpus.entries()) {
-    for (const [position, range] of [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? [])].entries()) {
+    for (const [position, range] of [...(cpu.ranges ?? []), ...(cpu.io?.ranges ?? []), ...(cpu.data?.ranges ?? [])].entries()) {
       for (const key of [range.read, range.write]) {
         if (!key?.startsWith('bank.')) continue;
         const tag = key.slice('bank.'.length);

@@ -2991,8 +2991,17 @@ export function parseDeviceTypeDecls(src: string): Record<string, string> {
  */
 export function parseDeviceDefaultClocks(src: string): Record<string, number> {
   const out: Record<string, number> = {};
-  const re = /(\w+_device)\s*\([^()]*device_t\s*\*\s*\w+\s*,\s*u?int32_t\s+clock\s*=\s*(?:XTAL\()?([\d']+)\)?/g;
-  for (const m of src.matchAll(re)) out[m[1]] = Number(m[2].replace(/'/g, ''));
+  const re = /(\w+_device)\s*\([^()]*device_t\s*\*\s*\w+\s*,\s*u?(?:int32_t|32)\s+clock\s*=\s*(?:XTAL\()?([\w']+)\)?/g;
+  // upd7759.h: `uint32_t clock = STANDARD_CLOCK` names the header's own
+  // `enum : u32 { STANDARD_CLOCK = 640'000 }`.
+  const named = (name: string): number | undefined => {
+    const m = new RegExp(`\\b${name}\\s*=\\s*([\\d']+)\\s*[,;}]`).exec(src);
+    return m ? Number(m[1]!.replace(/'/g, '')) : undefined;
+  };
+  for (const m of src.matchAll(re)) {
+    const value = /^[\d']+$/.test(m[2]!) ? Number(m[2]!.replace(/'/g, '')) : named(m[2]!);
+    if (value !== undefined) out[m[1]!] = value;
+  }
   return out;
 }
 

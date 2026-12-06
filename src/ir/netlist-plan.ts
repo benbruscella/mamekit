@@ -16,8 +16,8 @@ export type GeneratedNetlistElementData =
   | { kind: 'logic'; output: number; vcc: number; gnd: number; net: number; state: number; rLow: number; rHigh: number; vLow: number; vHigh: number }
   /** A resistor a logic net switches between RON and ROFF (nld_sys_dsw1). */
   | { kind: 'dsw'; a: number; b: number; net: number; ron: number; roff: number }
-  /** A constant current source from `a` to `b` (nld_CS). */
-  | { kind: 'cs'; a: number; b: number; i: number }
+  /** A current source from `a` to `b` (nld_CS); `input` when a stream sets its I. */
+  | { kind: 'cs'; a: number; b: number; i: number; input?: number }
   /** An R-2R DAC as its Thevenin source: VIN / 2^bits * value behind 1/g (nld_r2r_dac). */
   | { kind: 'dac'; a: number; b: number; g: number; vin: number; bits: number; value: number; param?: string };
 
@@ -64,7 +64,7 @@ export interface GeneratedNetlistPlanData {
   frequency?: number;
   /** `Solver.DYNAMIC_TS`: each group's next step from its nets' local truncation error. */
   dynamic?: { lte: number; minStep: number };
-  inputs: { channel: number; kind: 'resistor' | 'volts'; element?: number; node?: number; mult: number; offset: number }[];
+  inputs: { channel: number; kind: 'resistor' | 'volts' | 'current'; element?: number; node?: number; mult: number; offset: number }[];
   logicInputs: string[];
   /** `NETLIST_INT_INPUT` parameters, in the order the board names them. */
   paramInputs?: string[];

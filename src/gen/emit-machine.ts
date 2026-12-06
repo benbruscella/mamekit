@@ -371,6 +371,7 @@ export function lowerGeneratedMachine(
         ? { delegates: deviceDelegates(graph, node.props) }
         : {}),
       ...deviceConstructorShares(node.props),
+      ...deviceConstructorRegions(node.props),
       ...lowerRamAllocation(node.props, String(graph.meta.mameSrc ?? '')),
       ...(typeof node.props.slotOptions === 'string'
         ? { slotOptions: node.props.slotOptions }
@@ -744,7 +745,11 @@ export function lowerGeneratedMachine(
     // schedule.
     if (!handlers.some(candidate => candidate.body?.includes(`${member}->adjust`))) continue;
     const precise = ((selectedMachine?.props.preciseTimers as string[] | undefined) ?? []).includes(member);
-    genericTimers.push({ tag: member.replace(/^m_/, ''), member, handler, driver: true, ...(precise ? { precise: true as const } : {}) });
+    genericTimers.push({
+      tag: member.replace(/^m_/, ''), member, handler, driver: true,
+      ...(precise ? { precise: true as const } : {}),
+      ...(armedOnlyNow(member, handlers) ? { beamFree: true as const } : {}),
+    });
   }
   // Timers a composed device allocates in its device_start (build.ts). A
   // generated device runs its own timers.
@@ -848,6 +853,12 @@ export function lowerGeneratedMachine(
   // Members the selected game's init points at a static table (build.ts).
   for (const node of graph.nodes) {
     if (node.label !== 'Game' || node.props.name !== game) continue;
+    // And the constants it leaves in members: System 16B's `m_romboard`.
+    for (const raw of (node.props.initAssignments as string[] | undefined) ?? []) {
+      const separator = raw.indexOf('=');
+      const member = stateMembers.find(candidate => candidate.name === raw.slice(0, separator));
+      if (member && member.arrayLength === undefined && member.bits !== undefined) member.initial = Number(raw.slice(separator + 1));
+    }
     for (const raw of (node.props.initTables as string[] | undefined) ?? []) {
       const table = JSON.parse(raw) as GeneratedStateMember;
       const index = stateMembers.findIndex(member => member.name === table.name);
@@ -1899,6 +1910,31 @@ function deviceConstructorShares(
     .map(entry => String(entry).split('='))
     .filter((entry): entry is [string, string] => entry.length === 2 && Boolean(entry[0] && entry[1]));
   return entries.length ? { memoryShares: Object.fromEntries(entries) } : {};
+}
+
+/**
+ * Whether every arming of a driver timer is `adjust(attotime::zero)`: work
+ * queued for the next timeslice, measured from no beam position. System 16's
+ * `m_i8751_sync_timer->adjust(attotime::zero)` in machine_reset is one.
+ */
+export function armedOnlyNow(member: string, handlers: readonly GeneratedHandler[]): boolean {
+  const arms = handlers.flatMap(handler => [...(handler.body ?? '').matchAll(
+    new RegExp(`\\b${member}\\s*->\\s*adjust\\s*\\(([^;]*)\\)\\s*;`, 'g'))].map(match => match[1]!.trim()));
+  return arms.length > 0 && arms.every(argument => /^attotime::zero(?:\s*,\s*[^,]+)?$/.test(argument));
+}
+
+/**
+ * The memory regions a typed device-add constructor points the device's region
+ * finders at: the graph's `constructorRegions` (the 315-5195 mapper maps ROM
+ * from `m_cpuregion`, the region of the processor it is constructed with).
+ */
+function deviceConstructorRegions(
+  props: Record<string, unknown>,
+): Pick<GeneratedDevice, 'memoryRegions'> {
+  const entries = (Array.isArray(props.constructorRegions) ? props.constructorRegions : [])
+    .map(entry => String(entry).split('='))
+    .filter((entry): entry is [string, string] => entry.length === 2 && Boolean(entry[0] && entry[1]));
+  return entries.length ? { memoryRegions: Object.fromEntries(entries) } : {};
 }
 
 function lowerFrameEvents(

@@ -351,6 +351,8 @@ export class GeneratedNetlistSolver {
   private readonly dynamic?: { lte: number; minStep: number };
   /** `NETLIST_INT_INPUT`s, in the plan's `paramInputs` order. */
   private readonly params: (GeneratedNetlistDac | undefined)[] = [];
+  /** The current source each `current` stream input sets, by input. */
+  private readonly inputCurrents: (GeneratedNetlistCurrent | undefined)[] = [];
   /** The logic nets: each one's value, the value pushed to it, and its listeners. */
   private readonly logic: readonly GeneratedNetlistLogicData[];
   private readonly logicStates: GeneratedNetlistLogicState[];
@@ -492,7 +494,7 @@ export class GeneratedNetlistSolver {
     const homes = plan.elements.map(element =>
       netlistElementPins(element).map(pin => groupOf.get(pin)).find(group => group !== undefined));
     this.inputGroups = plan.inputs.map(input => {
-      if (input.kind === 'resistor') return homes[input.element!] === undefined ? [] : [homes[input.element!]!];
+      if (input.kind === 'resistor' || input.kind === 'current') return homes[input.element!] === undefined ? [] : [homes[input.element!]!];
       const touched = new Set<number>();
       plan.elements.forEach((element, index) => {
         if (homes[index] !== undefined && netlistElementPins(element).includes(input.node!)) touched.add(homes[index]!);
@@ -602,7 +604,12 @@ export class GeneratedNetlistSolver {
           this.listeners[element.net]!.push({ kind: 'dsw', dsw: made });
           break;
         }
-        case 'cs': state.currents.push({ ...place(state, element.a, element.b), i: element.i }); break;
+        case 'cs': {
+          const made = { ...place(state, element.a, element.b), i: element.i };
+          state.currents.push(made);
+          if (element.input !== undefined) this.inputCurrents[element.input] = made;
+          break;
+        }
         case 'dac': {
           const made = { ...place(state, element.a, element.b), g: element.g, vin: element.vin, bits: element.bits, value: element.value, group: home };
           state.dacs.push(made);
@@ -747,7 +754,11 @@ export class GeneratedNetlistSolver {
         for (const group of this.voltsGroups[index]!) if (this.nowAt[group]! > at1) this.nowAt[group] = at1;
         continue;
       }
-      const apply = () => { this.inputG[index] = 1 / Math.max(value, this.gmin); };
+      const current = this.inputCurrents[index];
+      // nld_CS::update_param is a change_state with the new I.
+      const apply = current
+        ? () => { current.i = value; }
+        : () => { this.inputG[index] = 1 / Math.max(value, this.gmin); };
       const groups = this.inputGroups[index]!;
       if (!groups.length) apply();
       for (let g = 0; g < groups.length; g++) this.changeState(groups[g]!, at, g === 0 ? apply : () => {});

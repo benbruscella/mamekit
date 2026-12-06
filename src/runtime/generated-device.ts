@@ -114,6 +114,8 @@ interface DeviceCallback {
   reads?: boolean;
   /** Accessors bound to one element of a devcb array: `porta_r` is slot 0. */
   aliases?: { signal: string; slot: number }[];
+  /** The processor line it stands for, driven through a finder (device-compiler). */
+  inputLine?: { finder: string; line: string };
 }
 
 interface DeviceTimer {
@@ -122,6 +124,8 @@ interface DeviceTimer {
   callback?: string;
   /** A member array of this many timers (`emu_timer *m_timer[2]`). */
   count?: number;
+  /** Held by no member: `timer_alloc(FUNC(...))` hands it out by callback (device-compiler). */
+  allocated?: true;
 }
 
 interface DeviceMethod {
@@ -416,6 +420,8 @@ export interface GeneratedDeviceDefinition {
   links?: GeneratedDeviceLink[];
   /** Machine-config setter -> device_delegate member it assigns. */
   delegates?: Record<string, string>;
+  /** A delegate member's default target, one of its own methods (device-compiler). */
+  delegateDefaults?: Record<string, string>;
   clockDivider?: number;
   dataAddressBits?: number;
   /**
@@ -532,6 +538,13 @@ export interface Device {
   suspended?(): 'eating' | 'waiting' | undefined;
   /** MAME abort_timeslice, from the scheduler: end the running slice after this instruction. */
   abortTimeslice?(): void;
+  /**
+   * Cycles booked to the device without running it (a suspended processor
+   * that eats its slice): MAME's timeslice adds them to m_totalcycles too.
+   */
+  eatCycles?(cycles: number): void;
+  /** device_execute_interface::interface_pre_reset: total_cycles starts again from zero. */
+  restartTotalCycles?(): void;
   call(name: string, ...args: number[]): number;
   /** Call a method preserving non-numeric results (memory pointers). */
   invoke(name: string, ...args: GeneratedCallArgument[]): unknown;
@@ -557,6 +570,8 @@ export interface Device {
   /** All numeric constants declared by this generated device family. */
   constants(): Readonly<Record<string, number>>;
   methodNames(): readonly string[];
+  /** Its MAME classes, most derived first, as `dynamic_cast` tests them. */
+  classHierarchy?(): readonly string[];
   /** Whether the core stops between an instruction's cycles (its m_inst_substate). */
   suspendsMidInstruction?(): boolean;
   /** device_state_interface::state_int over the core's own state_add table. */
@@ -579,6 +594,12 @@ export interface Device {
   arity(name: string): number;
   parameters(name: string): readonly string[];
   signalNames(): readonly string[];
+  /**
+   * The processor line a signal stands for, and what its finder holds: the
+   * 315-5195 mapper's `m_cpu->set_input_line(INPUT_LINE_RESET, ...)` is the
+   * `reset` signal, aimed at the 68000 its `m_cpu` finds.
+   */
+  signalInputLine?(signal: string): { target: unknown; line: string } | undefined;
   on(signal: string, listener: DeviceCallbackListener, slot?: number): Device;
   /** Whether the signal's devcb (its whole port, or bit `slot`) already has a listener. */
   listening?(signal: string, slot?: number): boolean;
@@ -1722,7 +1743,7 @@ class IrDevice implements Device {
     if (definition.floppyImage) {
       HELD_INSTANCE_DEFINITIONS.set(heldInstanceName(definition.floppyImage), definition.floppyImage);
     }
-    this.delegateNames = new Set(Object.values(definition.delegates ?? {}));
+    this.delegateNames = new Set([...Object.values(definition.delegates ?? {}), ...Object.keys(definition.delegateDefaults ?? {})]);
     // `device_t::m_clock` is a u32, so MAME's own `clock()` never has a
     // fraction: a device configured at m_xtal/114 is asked for 31399, not
     // 31399.78. Handing the fraction back made the TIA's sample counter land
@@ -1922,6 +1943,12 @@ class IrDevice implements Device {
                 : seedStruct(structMember(member.fields, definition.structs, structTypeName(member.valueType)), member.initialValue))
         : member.memory
         ? memoryMember(member, options, definition.structs, definition.spaces?.some(space => space.map) === true)
+        // With its starting values too: the 315-5195 mapper's `u8 m_regs[0x20]`
+        // keeps the low byte of `m_regs[0x01] = result`, a u16. Kept whole,
+        // the i8751 configured a region 0x838 and the 68000 jumped into it.
+        : member.values && member.bits && member.arrayLength === member.values.length &&
+            (member.values as unknown[]).every(value => typeof value === 'number')
+          ? typedValues(integerArray(member.arrayLength, member.bits, member.signed), member.values as number[])
         : member.values ? allocatedArray(member.valueType, member.values as number[])
         // A multi-dimensional array needs its inner rows to exist before the
         // second subscript can store into one: `m_wave_ram[bank][offset] = x`
@@ -2149,6 +2176,7 @@ class IrDevice implements Device {
         enumerable: true, configurable: true, get: () => this.members[callback.member],
       });
     }
+    const allocatedTimers: { callback?: string; timer: IrTimer }[] = [];
     for (const specification of definition.timers ?? []) {
       const build = (name: string): IrTimer => {
         const timer = new IrTimer(() => this.bindings.calls?.['machine().time']?.() ?? NaN);
@@ -2157,6 +2185,10 @@ class IrDevice implements Device {
         timerTopology++;
         return timer;
       };
+      if (specification.allocated) {
+        allocatedTimers.push({ callback: specification.callback, timer: build(specification.member) });
+        continue;
+      }
       this.members[specification.member] = specification.count
         ? Array.from({ length: specification.count }, (_, index) => build(`${specification.member}[${index}]`))
         : build(specification.member);
@@ -2805,8 +2837,22 @@ class IrDevice implements Device {
         if (!this.methods.has(name) && !options.calls?.[name]) this.bindings.calls![name] = call;
       }
     }
-    const pendingTimers = [...this.timers.values()];
-    this.bindings.calls!.timer_alloc = () => pendingTimers.shift()?.timer ?? 0;
+    const pendingTimers = [...this.timers.values()].filter(entry =>
+      !allocatedTimers.some(allocated => allocated.timer === entry.timer));
+    const handedOut = new Set<IrTimer>();
+    // A timer allocated into a struct field is the one its callback names
+    // (`info->latch_timer = timer_alloc(FUNC(cls::tilemap_16b_latch_values), this)`).
+    this.bindings.calls!.timer_alloc = (callback?: unknown) => {
+      const name = typeof callback === 'string' ? callback.replace(/^.*(?:::|\.)/, '') : undefined;
+      // Unnamed, they go out in source order, as the allocations run.
+      const allocated = allocatedTimers.find(entry => entry.callback === name) ??
+        allocatedTimers.find(entry => !handedOut.has(entry.timer));
+      if (allocated) {
+        handedOut.add(allocated.timer);
+        return allocated.timer;
+      }
+      return pendingTimers.shift()?.timer ?? 0;
+    };
     // A struct local with no initializer, built from its declaration
     // (device-compiler lowerStructLocals): `cbm_crt_header header;`. With
     // arguments it is built through the constructor of that arity instead:
@@ -2860,6 +2906,12 @@ class IrDevice implements Device {
       // As a C++ call converts them: an 8- or 16-bit value parameter (see
       // NARROW_PARAMETER in device-codegen.ts, which the emitted body applies).
       this.methodNarrowing.set(method, parameters.map(parameterNarrowing));
+      // A `screen_device &` parameter is the screen the board hosts for this
+      // device, whatever the caller held: System 16B's machine_reset hands
+      // `*m_screen` to segaic16's tilemap_reset, which arms its latch timer
+      // with `screen.time_until_pos(261)`.
+      const screens = parameters.flatMap((parameter, index) => /\bscreen_device\s*&/.test(parameter) ? [index] : []);
+      if (screens.length) this.methodScreenParameters.set(method, screens);
       referenceCalls[method.name] = (...args) => {
         const selected = this.selectMethod(method.name, args);
         return selected
@@ -3097,6 +3149,15 @@ class IrDevice implements Device {
           return this.executeMethod(selected, this.methodParams.get(selected)!, args as GeneratedCallArgument[]);
         };
       }
+    }
+    // A delegate its constructor points at one of the device's own methods
+    // calls that method until a driver's setter says otherwise: segaic16's
+    // m_pagelatch_cb is tilemap_16b_fill_latch unless fpointbl replaces it.
+    for (const [delegate, target] of Object.entries(this.definition.delegateDefaults ?? {})) {
+      this.bindings.calls![delegate] ??= (...args: unknown[]) => {
+        const selected = this.selectMethod(target, args as GeneratedCallArgument[]);
+        return selected ? this.executeMethod(selected, this.methodParams.get(selected)!, args as GeneratedCallArgument[]) : 0;
+      };
     }
     for (const delegate of this.delegateNames) {
       this.bindings.calls![`${delegate}.isnull`] ??= () => this.bindings.calls![delegate] ? 0 : 1;
@@ -3484,6 +3545,27 @@ class IrDevice implements Device {
    * swallows what is left of its slice, so the slice ends where it stopped.
    * Any other device's is not running, and is left alone.
    */
+  /**
+   * A slice booked without running: device_execute_interface's total_cycles
+   * moves on with it, as MAME's timeslice adds a suspended device's eaten
+   * cycles to m_totalcycles. The 68000's VPA acknowledge waits for the E
+   * clock by total_cycles() % 10 (vpa_sync); left behind by each spin the
+   * i8751 held it for, Altered Beast's 68000 took its IRQ4 a cycle off MAME.
+   */
+  eatCycles(cycles: number): void {
+    this.executedCycles += cycles;
+  }
+
+  /**
+   * device_execute_interface::interface_pre_reset: m_totalcycles = 0, which
+   * MAME does as RESET is released (device_input's device().reset()). The
+   * board resets a processor's core as RESET is asserted, and nothing runs
+   * while it is held, so the count is all that the release still changes.
+   */
+  restartTotalCycles(): void {
+    this.executedCycles = 0;
+  }
+
   abortTimeslice(): void {
     if (this.runningCycles === undefined) return;
     const left = Number(this.members[this.icountMember]);
@@ -3528,6 +3610,7 @@ class IrDevice implements Device {
 
   private readonly preparedCalls = new Map<string, (...args: GeneratedCallArgument[]) => unknown>();
   private readonly methodNarrowing = new WeakMap<DeviceMethod, (((value: number) => number) | undefined)[]>();
+  private readonly methodScreenParameters = new WeakMap<DeviceMethod, number[]>();
 
   /**
    * `prepareCall`, made once per method. A call that arrives by name -- a
@@ -3600,6 +3683,11 @@ class IrDevice implements Device {
     return Number(this.members[name]) || 0;
   }
 
+  signalInputLine(signal: string): { target: unknown; line: string } | undefined {
+    const line = this.definition.callbacks.find(callback => callback.signal === signal)?.inputLine;
+    return line ? { target: this.members[line.finder], line: line.line } : undefined;
+  }
+
   set(name: string, value: number): void {
     this.members[name] = wrap(
       value,
@@ -3623,6 +3711,10 @@ class IrDevice implements Device {
 
   constants(): Readonly<Record<string, number>> {
     return this.definition.constants;
+  }
+
+  classHierarchy(): readonly string[] {
+    return this.definition.hierarchy ?? [this.definition.type];
   }
 
   methodNames(): readonly string[] {
@@ -4453,6 +4545,14 @@ class IrDevice implements Device {
     args: GeneratedCallArgument[],
   ): unknown {
     try {
+      const screens = this.methodScreenParameters.get(method);
+      if (screens) {
+        const screen = (this.bindings.calls?.screen as (() => unknown) | undefined)?.();
+        if (screen) {
+          args = [...args];
+          for (const index of screens) args[index] = screen;
+        }
+      }
       const defaults = this.methodDefaults.get(method);
       // Compiled methods are keyed by name, so an overloaded name has one body
       // for all its overloads: the one selected runs from its own program.
@@ -4671,6 +4771,13 @@ function allocatedArray(valueType: string | undefined, values: readonly number[]
   if (!width) return [...values];
   const array = integerArray(values.length, width[0], width[1]) as Uint8Array;
   array.set(values);
+  return array;
+}
+
+/** An integer array holding these values, each stored as its element type stores it. */
+function typedValues(array: number[] | ArrayLike<number>, values: readonly number[]): number[] | ArrayLike<number> {
+  if (Array.isArray(array)) return [...values];
+  (array as Uint8Array).set(values);
   return array;
 }
 

@@ -26,6 +26,7 @@ import { HOST_INPUT_LINES } from '../ir/board.ts';
 
 /** MAME's address-space indices (emu/emumem.h). */
 const AS_PROGRAM = 0;
+const AS_DATA = 1;
 const AS_IO = 2;
 const AS_OPCODES = 3;
 
@@ -75,7 +76,11 @@ export class DeviceCpu implements Cpu {
     };
     for (const space of device.spaceIndices?.() ?? []) {
       if (space === AS_PROGRAM) device.bindAddressSpace?.(space, read, write, wide(space));
-      else if (space === AS_IO) {
+      // The data map the driver gives the core: System 16B's i8751 reaches
+      // the 315-5195 mapper's registers through MOVX.
+      else if (space === AS_DATA && bus.dataRead) {
+        device.bindAddressSpace?.(space, address => bus.dataRead!(address), (address, data) => bus.dataWrite?.(address, data));
+      } else if (space === AS_IO) {
         const inByte = (port: number) => bus.in?.(port) ?? 0xff;
         const outByte = (port: number, data: number) => bus.out?.(port, data);
         // A 16-bit port space reaches the bus's own word ports (the TMS320C1x's,
@@ -164,6 +169,15 @@ export class DeviceCpu implements Cpu {
     const settled = Math.min(ran, cycles);
     this.bus.timing?.(settled, settled);
     return ran;
+  }
+
+  /** Cycles booked without running: the device's total_cycles moves on (Device.eatCycles). */
+  eatCycles(cycles: number): void {
+    this.device.eatCycles?.(cycles);
+  }
+
+  restartTotalCycles(): void {
+    this.device.restartTotalCycles?.();
   }
 
   /** MAME abort_timeslice: execute_run returns after the instruction in progress. */
