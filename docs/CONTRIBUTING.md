@@ -723,6 +723,7 @@ dump zip carries, so `mame nes mario1` and `mario1.jpg` agree:
 ```text
 .data/artwork/carts/<list>/<name>.<ext>           the whole cartridge, front on
 .data/artwork/carts/<list>/<name>.sticker.<ext>   the label sticker only
+.data/artwork/carts/<list>/<name>.snap.<ext>      a screen of the game
 ```
 
 `<list>` is the software list (`nes`), `<ext>` is `png`, `jpg`, `jpeg` or
@@ -732,6 +733,18 @@ dump zip carries, so `mame nes mario1` and `mario1.jpg` agree:
 |---|---|
 | `mario1.jpg` | replaces the drawn shell entirely — a real cart on the shelf |
 | `mario1.sticker.jpg` | sits inside the drawn shell's label, keeping the moulded plastic |
+
+A computer's room has no shell to composite into: there either file is the
+title's cover, shown whole (a tape inlay, a disk sleeve, a box scan), and the
+whole-medium file wins. A `.snap` is never a tile: the room's side nav lays
+the list's covers and game screens out as a montage under the machine's own
+views (see ARCHITECTURE.md section 9).
+
+`node tools/cart-art.ts --list <list>` fetches box scans as stickers from the
+libretro-thumbnails collection its `REPOS` table names for the list (for a
+computer's list, add `--machine computers/<target>`); `--snaps <n>` fetches a
+game screen for the list's `n` most released titles that have a box. Run
+`--check` first: it reports what would be matched and downloads nothing.
 
 When both exist the **sticker** wins: it composites into the drawn shell, so a shelf of mixed art still reads as one set of cartridges. Crop the sticker tight to the
 label edges; it is placed into the label rect and will stretch to fill it.

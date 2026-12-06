@@ -1758,7 +1758,11 @@ executors.
    screen), and one shelf per software list. The room hangs three views in
    the nav: the library, the visitor's own collection (what was played,
    bookmarked or inserted) and what was played lately; `view=` in the
-   address holds the choice. What differs between a cartridge slot and a tape
+   address holds the choice. They sit under the machine's name, over a
+   montage of its own library: the covers and game screens
+   (`art.snap`) of the shelf's most released titles (`mostReleased`: the
+   titles MAME's list holds the most versions of), so what is shown as
+   famous is the list's own measure and no list written for a machine. What differs between a cartridge slot and a tape
    deck reaches it as a `RoomMedia` (`console.ts`, `software.ts`): how a file
    is identified and kept, how a title is drawn, how the machine boots with
    it. The room names no machine, list or medium.

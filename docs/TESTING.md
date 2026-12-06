@@ -496,7 +496,8 @@ The shelf, the cartridge scans and the fetchable dumps are one contract with
 one source, the generated shelf index: `node tools/cart-art.ts --check` (or
 `make cart-art-check` in `.data/`) reports any title on it without art, and
 `--scope library` does the same for every verified dump so art is ready
-before it is wanted.
+before it is wanted. A computer's list is checked the same way with
+`--list <list> --machine computers/<target>`.
 
 ### WHAT A SHELF SAYS OF A TITLE
 
