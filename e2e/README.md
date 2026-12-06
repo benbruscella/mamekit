@@ -31,7 +31,7 @@ e2e/
 
 `arcade.spec.ts` runs two passes per machine.
 
-The **contract pass** loads `/app/g/<game>/?qa=1`, feeds the app's own ROM
+The **contract pass** loads `/app/<section>/<game>/?qa=1`, feeds the app's own ROM
 picker from `.data/roms`, with the machine's sample sets from `.data/samples`
 (`MAMEKIT_SAMPLES`) after its ROMs as the Node contract runs with them, and
 replays that machine's accepted input schedule —

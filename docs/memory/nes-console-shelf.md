@@ -5,6 +5,8 @@ metadata:
   type: project
 ---
 
+**Superseded 2026-12 by [[shelf-330]]:** `CART_GAME_SUPPORT` and `carts.json` are gone; the shelf comes from recorded checks (`src/games/shelf/nes.json`). What follows is history.
+
 Re-enabled 2026-08-25 (issue #85). A console has **no romset**, so it can hold
 no Node acceptance contract; `e2e/specs/console.spec.ts` is its only end-to-end
 gate. Issue #53 dropped the target precisely because nothing went red.

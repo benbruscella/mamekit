@@ -68,7 +68,8 @@ export function cartSupport(
   const slot = device ? devices.generatedDeviceDefinition(device.type)?.slot : undefined;
   return {
     slots: cfg.cart?.slots ?? Object.keys(slot?.cards ?? slot?.options ?? {}),
-    games: cfg.cart?.games ?? [],
+    // Filled by the room from the shelf index: the versions checked against MAME.
+    games: [],
     ines: (cfg.cart?.interface ?? 'nes_cart') === 'nes_cart',
     // A list entry naming no board takes the slot's own fallback, as
     // software_get_default_slot answers it: the Game Boy's plain ROM board.
@@ -85,10 +86,12 @@ export function resolveCartImage(
   bytes: Uint8Array,
   catalog: SoftCatalog | null,
   support: CartSupport,
+  /** the set the image was filed as, taken of two sets with the same chips */
+  prefer?: string,
 ): ResolvedCart | null {
-  if (!support.ines) return resolveFlatCart(bytes, catalog, support);
+  if (!support.ines) return resolveFlatCart(bytes, catalog, support, prefer);
   const ines = parseINes(bytes);
-  return ines ? identify(ines, catalog, support) : null;
+  return ines ? identify(ines, catalog, support, prefer) : null;
 }
 
 /**
@@ -100,12 +103,13 @@ export function cartImageFromZip(
   files: Map<string, Uint8Array>,
   catalog: SoftCatalog | null,
   support: CartSupport,
+  prefer?: string,
 ): Uint8Array | null {
   if (support.ines) {
     for (const bytes of files.values()) if (parseINes(bytes)) return bytes;
-    return inesFromSoftlistSet(files, catalog)?.bytes ?? null;
+    return inesFromSoftlistSet(files, catalog, prefer)?.bytes ?? null;
   }
-  const set = cartImageFromSoftlistSet(files, catalog);
+  const set = cartImageFromSoftlistSet(files, catalog, prefer);
   if (set) return set.bytes;
   const parts = [...files.values()].filter(bytes => bytes.length > 0);
   return parts.length === 1 ? parts[0]! : null;

@@ -269,10 +269,13 @@ export async function runGameAcceptance(
   const files = systemSet
     ? await readZip(new Uint8Array(readFileSync(romPath)))
     : new Map<string, Uint8Array>();
+  // The machine's own module, the one the browser loads for it: its board
+  // and the devices it is built from. A device missing from that closure
+  // fails here as it would on the page.
   const registry = await import(moduleUrl(join(outRoot, 'app/registry.js'))) as {
-    registerGeneratedMachines(): void;
+    loadGeneratedMachine(game: string): Promise<void>;
   };
-  registry.registerGeneratedMachines();
+  await registry.loadGeneratedMachine(contract.game);
   // A console's cartridge is identified against the slot device the registry
   // just registered, in dist's own runtime -- not a second copy of it.
   const cartridge = contract.cartridge
@@ -1221,9 +1224,9 @@ async function mountContractCartridge(
     'utf8',
   )) as SoftCatalog;
   const support = cartSupport(config, devices);
-  const image = cartImageFromZip(await readZip(new Uint8Array(readFileSync(path))), catalog, support);
+  const image = cartImageFromZip(await readZip(new Uint8Array(readFileSync(path))), catalog, support, contract.cartridge);
   assert.ok(image, `${contract.game}: ${contract.cartridge}.zip holds no cartridge this console reads`);
-  const resolved = resolveCartImage(image, catalog, support);
+  const resolved = resolveCartImage(image, catalog, support, contract.cartridge);
   assert.ok(resolved, `${contract.game}: ${contract.cartridge}.zip is not a cartridge this console reads`);
   // Every chip MAME lists must match, as for an arcade set: a different dump
   // of the same title is a different machine to record goldens against.
@@ -1264,7 +1267,7 @@ async function loadContractSoftware(
   assert.ok(existsSync(path), `${contract.game}: acceptance title is missing: ${path}`);
   const catalog = JSON.parse(readFileSync(join(gameDir, shelf.catalogUrl), 'utf8')) as SoftwareCatalog;
   const members = await readZip(new Uint8Array(readFileSync(path)));
-  const identified = identifySet(members, [catalog]);
+  const identified = identifySet(members, [catalog], name);
   assert.equal(identified?.entry.name, name,
     `${contract.game}: ${name}.zip identifies as ${identified?.entry.name ?? `nothing in ${list}`}`);
   assert.equal(identified.matched, identified.entry.prg.roms.length,

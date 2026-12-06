@@ -422,7 +422,7 @@ their own specs (`console.spec.ts`, `computer.spec.ts`).
 The Node contracts above import generated modules directly, so the app is
 absent from them: no DOM, no canvas, no AudioWorklet, no keyboard. A broken
 audio route or a stalled blit passes `test:games` and still ships. The browser
-suite drives `/app/g/<game>/`, feeds the app's own ROM picker from
+suite drives `/app/<section>/<game>/`, feeds the app's own ROM picker from
 `.data/roms`, and replays the same token schedule through window key events,
 then compares:
 
@@ -474,24 +474,57 @@ a cartridge: `node src/games/acceptance.ts --list` names `nes:smb3u`,
 `gameboy:tetris` (a plain ROM board) and `gameboy:sml2` (an MBC1 with
 battery-backed RAM, which the title checks before its first screen). The
 console room is app path those contracts never touch, and `e2e/specs/console.spec.ts` covers it for the NES shelf. It asserts what
-issue #85 asked for:
+issues #85 and #330 asked for:
 
 - the boot menu offers a CONSOLES tab and the machine is on that shelf. The tab
   bar is derived from what the manifest holds (`menuTabs`), so its presence is
   the honest signal that the target is in the build — issue #53 dropped it and
   nothing went red;
-- every title in the machine's `cart.games` support list is on the shelf with a
-  cartridge scan and an enabled "⌕ Search" button, which is what "playable
-  without owning a dump" means;
-- with `MAMEKIT_E2E_ROMSEARCH=1`, that button really does fetch a cartridge,
-  shelve it and boot it to a drawn frame. The assertion is on pixels, because a
+- the shelf lists titles, not dumps: every set of the software list is in the
+  generated shelf index (`shelf/<list>.json`), a family is one tile with its
+  other versions under it, a clone's short name finds its title, and a title's
+  address opens it;
+- typing in the search box only searches (no shortcut acts on a letter), and
+  the search survives a reload because it is part of the address;
+- the room wears the menu's top bar;
+- with `MAMEKIT_E2E_ROMSEARCH=1`, playing a title really does fetch a
+  cartridge and boot it to a drawn frame. The assertion is on pixels, because a
   cartridge that boots to a blank screen is exactly the state the console was
   found in.
 
-The support list, the cartridge scans and the fetchable dumps are one contract:
-`node tools/cart-art.ts --check` (or `make cart-art-check` in `.data/`)
-reports any title missing either, and derives its work list from the generated
-machine so the three cannot drift apart.
+The shelf, the cartridge scans and the fetchable dumps are one contract with
+one source, the generated shelf index: `node tools/cart-art.ts --check` (or
+`make cart-art-check` in `.data/`) reports any title on it without art, and
+`--scope library` does the same for every verified dump so art is ready
+before it is wanted. A computer's list is checked the same way with
+`--list <list> --machine computers/<target>`.
+
+### WHAT A SHELF SAYS OF A TITLE
+
+Every set of a machine's software lists is on its shelf. A set is marked
+checked only when it was run on the generated machine beside MAME for 1500
+frames, by
+
+```sh
+npm run mamekit -- against <target> --shelf boards      # one title per cartridge board, plus the contract titles
+npm run mamekit -- against <target> --shelf smb,zelda --versions   # named titles with every version
+npm run mamekit -- against <target> --shelf all --limit 200        # the next 200 unchecked sets with a verified dump
+npm run mamekit -- against <target> --shelf checked --retry         # after a fix: the recorded sets that did not pass
+```
+
+Each result is one line in `src/games/shelf/<target>.json`, keyed
+`<list>:<set>`: the verdict (`exact`: MAME's picture pixel for pixel; `runs`:
+boots and animates but the picture differs; or why it failed: `static`
+(a picture that never moved and is not MAME's; a still screen that is MAME's
+own is `exact`), `blank`, `error`, `timeout`), the frame and input, the MAME release, the
+mamekit commit, and a hash of our last picture. `exact` and `runs` pass,
+unless the picture is one a different title also ends on, which is the machine's own picture and vouches for neither. A set
+already checked at this MAME release is skipped; `--retry` re-runs the ones
+that did not pass (after a fix), `--fresh` all of them. The record is
+committed, so what a build's shelf says is reviewable as a diff. A run of many
+MAME processes needs the usual OK, and the tool imports the working tree, so
+do not edit `src` or rebuild `dist` under a long run (give it `--dist` with a
+snapshot).
 
 ## 3. GAME TOKENS
 

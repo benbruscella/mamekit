@@ -100,7 +100,8 @@ const short=n=>String(n.props.name??n.props.tag??n.props.file??n.props.method??n
 const game=GRAPH.nodes.find(n=>n.label==='Game');
 document.getElementById('machine-name').textContent=game?.props.fullname||game?.props.name||'Machine story';
 const gameName=game?.props.name||String(game?.id||'').split(':').pop();
-document.getElementById('back').href='../../../app/g/'+encodeURIComponent(gameName||'')+'/';
+// The viewer sits in games/<category>/<game>/; the machine's page is app/<category>/<game>/.
+document.getElementById('back').href='../../../app/'+location.pathname.split('/').slice(-3)[0]+'/'+encodeURIComponent(gameName||'')+'/';
 
 const groups={
  cpu:{title:'Processors',lede:'The clocks that execute the game',icon:'◆',nodes:[]},

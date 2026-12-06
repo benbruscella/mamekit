@@ -17,7 +17,7 @@ try {
   const zip = new Uint8Array(22);
   new DataView(zip.buffer).setUint32(0, 0x06054b50, true);
   write(join(root, '.data/roms/arcade/fixture.zip'), zip);
-  write(join(outRoot, 'app/registry.js'), 'export function registerGeneratedMachines() {}');
+  write(join(outRoot, 'app/registry.js'), 'export async function loadGeneratedMachine() {}');
   write(join(outRoot, 'runtime/core/generated-board.js'), `
     const boards = new Map();
     export function registerGeneratedBoard(game, factory) { boards.set(game, factory); }
@@ -68,7 +68,7 @@ try {
   write(join(published, 'app/registry.js'), `
     import { registerGeneratedBoard } from '../runtime/core/generated-board.js';
     import board from '../games/arcade/fixture/generated/board.js';
-    export function registerGeneratedMachines() { registerGeneratedBoard('fixture', board.createBoard); }
+    export async function loadGeneratedMachine() { registerGeneratedBoard('fixture', board.createBoard); }
   `);
   await assert.rejects(runGameAcceptance(contract, root, { outRoot: published, checksOnly: true }), /the screen never drew/);
 } finally {

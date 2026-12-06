@@ -1,0 +1,7 @@
+{
+  "target": "coleco",
+  "titles": {
+    "coleco:castelo": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ec40-87bbef85","pixels":0},
+    "coleco:dkong": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"ec40-3b5c2a2e","pixels":0}
+  }
+}

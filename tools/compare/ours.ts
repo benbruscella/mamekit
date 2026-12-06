@@ -57,7 +57,7 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
   /** Per chip, per window of `plan.levels` frames: the sum of its stream's squared samples and their count. */
   const levelSums: Record<string, { squares: number; count: number }[]> = {};
   let dumping = false;
-  const grade = { samples: 0, drawn: 0, changes: 0, colours: 0 };
+  const grade: { samples: number; drawn: number; changes: number; colours: number; picture?: string } = { samples: 0, drawn: 0, changes: 0, colours: 0 };
   let lastHash = -1;
   const config = JSON.parse(readFileSync(join(gameOutputDir(plan.dist, base.category, base.game), 'config.json'), 'utf8')) as ShellConfig;
   const actions: GameInputAction[] = plan.input === 'start' ? startSchedule(config.bindings, plan.last)
@@ -490,6 +490,14 @@ export async function runOurs(plan: OraclePlan): Promise<void> {
           if (named) writeFileSync(join(plan.dir, `ours-state-${number}.txt`), formatOurState(named));
         }
         if (dumpFrames.has(number)) appendFileSync(ramFile, presentation?.take() ?? readRam());
+        // The last compared picture whole, hashed: what tells a title's own
+        // picture from the machine's (src/games/shelf-evidence.ts).
+        if (plan.grade && number === plan.frames.at(-1)) {
+          const pixels = frame.framebuffer;
+          let hash = 2166136261;
+          for (let index = 0; index < pixels.length; index++) hash = Math.imul(hash ^ pixels[index]!, 16777619);
+          grade.picture = `${pixels.length.toString(16)}-${(hash >>> 0).toString(16).padStart(8, '0')}`;
+        }
         if (plan.grade && number % 30 === 0) {
           const pixels = frame.framebuffer;
           let hash = 2166136261;

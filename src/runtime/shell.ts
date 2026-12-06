@@ -2,7 +2,7 @@
 // keyboard and gamepad input, audio bring-up, and the fixed-timestep run loop.
 // Pure DOM — no libraries.
 
-import { createBoard, loadBoardSlotCards } from './generated-board.ts';
+import { createBoard, loadBoardSlotCards, loadGeneratedBoard } from './generated-board.ts';
 import { loadArtwork, type ArtTint, type ArtWindow } from './artwork.ts';
 import { fitScreenBox, planPresentation } from './screen-presentation.ts';
 import { bindingsForCards, KeyboardInput, type FieldBinding, type DipDefault, type PortSpec } from './input.ts';
@@ -31,6 +31,7 @@ import { CONTRACT_BASE_TIME } from '../ir/host-config.ts';
 import { samplePathMembers, type SamplePath } from './sample-path.ts';
 import { openMemoryStore } from './memorystore.ts';
 import { batteryKey, createMachineMemory, type MachineMemory } from './machine-memory.ts';
+import type { ShelfListing } from './shelf.ts';
 
 export interface RomLoad {
   file: string; offset: number; size: number; crc: string;
@@ -320,7 +321,7 @@ export interface ShellConfig {
   ports: PortSpec[];
   /** console cart facts from the generator (catalog url, capability lists) */
   cart?: {
-    interface: string; list: string; catalogUrl: string; slots?: string[]; games: string[];
+    interface: string; list: string; catalogUrl: string; slots?: string[];
     /**
      * The slot option a cartridge takes when its software-list entry names
      * none, as MAME's own slot device declares it. coleco.xml names a slot on
@@ -346,8 +347,6 @@ export interface ShellConfig {
      * ".rom"/".col"/".bin" for the ColecoVision, ".nes"/".unf"/".unif" here.
      */
     extensions?: string[];
-    /** generated cartridge availability index, when a local dump audit existed */
-    cartsUrl?: string;
     /**
      * Local cartridge photography under /artwork/carts/<list>, keyed by softlist
      * short name: `cart` is the whole shell, `sticker` is the label only.
@@ -361,6 +360,12 @@ export interface ShellConfig {
    * the room hands it.
    */
   software?: SoftwareShelves;
+  /**
+   * The machine's shelves: for each software list, the index of its supported
+   * titles (shelf.ts). The same for a console and a computer; a title is on
+   * one only when a check against MAME recorded that it runs.
+   */
+  shelves?: ShelfListing[];
   /** base url of the compiled runtime dir (for worklet modules) */
   runtimeUrl: string;
   /** where Esc returns to (the boot menu) */
@@ -428,8 +433,6 @@ export interface SoftwareShelf {
   kind: MediumKind;
   /** generated catalogue, relative to the machine's data directory */
   catalogUrl: string;
-  /** generated availability index, when a local dump audit existed */
-  availableUrl?: string;
   /** image file extensions the list's sets actually hold: ["tap", "wav"] */
   extensions: string[];
   entries: number;
@@ -1001,6 +1004,9 @@ export async function runShell(
   const soundWrites = { total: 0, nonzero: 0 };
   // A slot whose cards ship as modules of their own (the NES's 390 boards)
   // fetches the one this machine holds before it is built.
+  // The machine itself first: a room that boots another regional version, or
+  // a page that came here without one, has not loaded this one's module.
+  await loadGeneratedBoard(cfg.game);
   await loadBoardSlotCards({ ...cfg.board, game: cfg.game });
   // An invite in the address bar: this page is joining somebody's game, so it
   // must not put this browser's own high scores or saves into the machine.

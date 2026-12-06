@@ -231,8 +231,8 @@ function loadArea(area: SoftArea, chips: readonly Uint8Array[]): Uint8Array {
 
 /**
  * Identify a parsed cart against the catalog + the machine's capability lists
- * (config.cart.slots = implemented mappers, config.cart.games = explicitly
- * verified titles; an entry counts when its name OR its parent is listed).
+ * (config.cart.slots = implemented mappers; `games` = the versions the shelf
+ * lists as checked against MAME, each on its own).
  */
 export function identify(
   ines: INesInfo,
@@ -243,6 +243,8 @@ export function identify(
     unsupported?: Record<string, string>;
     slotForImage?: (name: string, bytes: Uint8Array) => string | undefined;
   },
+  /** the set the image was filed as, taken of two sets with the same chips */
+  prefer?: string,
 ): ResolvedCart {
   const prgCrc = hex8(crc32(ines.prg));
   const chrCrc = ines.chr ? hex8(crc32(ines.chr)) : null;
@@ -268,7 +270,11 @@ export function identify(
       const chrOk = entry.chr && entry.chr.roms.length
         ? ines.chr !== null && areaMatches(entry.chr, ines.chr, 0x2000)
         : ines.chr === null || !entry.chr;
-      if (chrOk) { best = { entry, exact: true }; break; }
+      if (chrOk) {
+        if (prefer === undefined || entry.name === prefer) { best = { entry, exact: true }; break; }
+        if (!best?.exact) best = { entry, exact: true };
+        continue;
+      }
       best ??= { entry, exact: false }; // prg matches, chr differs — approx
     }
     if (best) { meta = best.entry; approx = !best.exact; }
@@ -282,8 +288,8 @@ export function identify(
     ?? meta?.slot
     ?? null;
   const slotOk = slot !== null && support.slots.includes(slot);
-  const gameOk = meta !== undefined &&
-    (support.games.includes(meta.name) || (meta.cloneof !== undefined && support.games.includes(meta.cloneof)));
+  // Each version is checked on its own: a clone is not vouched for by its parent.
+  const gameOk = meta !== undefined && support.games.includes(meta.name);
 
   const tier: CartTier = !slotOk ? 'unsupported' : gameOk ? 'tested' : 'experimental';
   const playable = tier !== 'unsupported';
@@ -385,6 +391,8 @@ function assembleArea(area: SoftArea | undefined, byCrc: Map<string, Uint8Array>
 export function inesFromSoftlistSet(
   files: Map<string, Uint8Array>,
   catalog: SoftCatalog | null,
+  /** the set the archive was filed as, taken of two sets with the same chips */
+  prefer?: string,
 ): { bytes: Uint8Array; entry: SoftEntry } | null {
   if (!catalog) return null;
   const byCrc = new Map<string, Uint8Array>();
@@ -398,7 +406,9 @@ export function inesFromSoftlistSet(
     for (const idx of catalog.crcIndex[crc] ?? []) candidates.add(idx);
   }
 
-  for (const idx of candidates) {
+  const ordered = [...candidates].sort((a, b) =>
+    Number(catalog.entries[b]!.name === prefer) - Number(catalog.entries[a]!.name === prefer));
+  for (const idx of ordered) {
     const entry = catalog.entries[idx];
     const prg = assembleArea(entry.prg, byCrc, 0x4000);
     if (!prg) continue;

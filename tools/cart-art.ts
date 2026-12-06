@@ -8,22 +8,20 @@
 //
 //   https://github.com/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System
 //
-// The wanted set is DERIVED, never listed here. Two scopes derive it:
+// The wanted set is DERIVED, never listed here, and from the same place the
+// room reads its shelf (#330). Two scopes derive it:
 //
-//   supported  the machine's own `cart.games` support list, resolved through
-//              the softlist catalog to the exact dump the shelf offers for each
-//              title, which is the name the shelf keys art off. Add a title to
-//              CART_SLOT/CART_GAME support in src/gen/generate.ts, regenerate,
-//              and the next run fetches its scan.
-//   shelf      every verified dump in the set, supported or not. The library
-//              lists all 945 of them and draws a cartridge for each, so a shelf
-//              where only the playable 50 have a box reads as broken art rather
-//              than as a support boundary.
+//   shelf      the generated shelf index, dist/.../shelf/<list>.json: every
+//              title of the software list, by the version the shelf plays
+//              first, which is the name its art is keyed off.
+//   library    every verified dump in the local audit, one scan each.
 //
-//   node tools/cart-art.ts                    fetch what the support list is missing
+//   node tools/cart-art.ts                    fetch what the shelf is missing
 //   node tools/cart-art.ts --check            report gaps, download nothing
-//   node tools/cart-art.ts --scope shelf      ... for every cart on the shelf
+//   node tools/cart-art.ts --scope library    ... for every verified dump
 //   node tools/cart-art.ts --list nes --force
+//   node tools/cart-art.ts --list nes --snaps 30   a game screen (Named_Snaps) for the
+//                                             list's 30 most released titles that have a box
 //
 // What lands is the reduced `<name>.sticker.webp` and nothing else: the label
 // is drawn about 113 CSS px wide, so 200px is already generous, and these ship
@@ -54,7 +52,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { DATA_DIR } from '../src/paths.ts';
+import { verifiedCartDumps } from '../src/gen/cartridge-catalog.ts';
+import { DATA_DIR, romsDir } from '../src/paths.ts';
+import { mostReleased, type ShelfIndex } from '../src/runtime/shelf.ts';
 
 /**
  * The libretro-thumbnails collection for each software list. Its names follow
@@ -66,6 +66,12 @@ const REPOS: Record<string, string> = {
   snes: 'libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System',
   // No-Intro files the Master System and the Mark III as one system.
   sms: 'libretro-thumbnails/Sega_-_Master_System_-_Mark_III',
+  coleco: 'libretro-thumbnails/Coleco_-_ColecoVision',
+  a2600: 'libretro-thumbnails/Atari_-_2600',
+  gameboy: 'libretro-thumbnails/Nintendo_-_Game_Boy',
+  // A computer's lists share its one collection.
+  spectrum_cass: 'libretro-thumbnails/Sinclair_-_ZX_Spectrum',
+  spectrum_cart: 'libretro-thumbnails/Sinclair_-_ZX_Spectrum',
 };
 const BOXART_DIR = 'Named_Boxarts';
 /**
@@ -102,16 +108,19 @@ const CDN = `https://thumbnails.libretro.com/${REPO.split('/')[1]!.replace(/_/g,
 const RAW = `https://raw.githubusercontent.com/${REPO}/master`;
 const checkOnly = argv.includes('--check');
 const force = argv.includes('--force');
-const scope = flagValue('--scope') ?? 'supported';
+const scope = flagValue('--scope') ?? 'shelf';
 const limit = Number(flagValue('--limit') ?? 0) || Infinity;
 const width = Number(flagValue('--width') ?? 200);
 const quality = Number(flagValue('--quality') ?? 75);
 const jobs = Number(flagValue('--jobs') ?? 8);
 
 if (!/^[a-z0-9_-]+$/i.test(list)) fail(`implausible list "${list}"`);
-if (scope !== 'supported' && scope !== 'shelf') fail(`--scope must be supported or shelf, got "${scope}"`);
+if (scope !== 'shelf' && scope !== 'library') fail(`--scope must be shelf or library, got "${scope}"`);
 
-const machineDir = join(root, 'dist/games/consoles', list);
+// A console's list is named as its target; a computer's lists are named apart from it: --machine computers/spectrum.
+const machine = flagValue('--machine') ?? `consoles/${list}`;
+if (!/^[a-z0-9_-]+\/[a-z0-9_-]+$/i.test(machine)) fail(`implausible machine "${machine}"`);
+const machineDir = join(root, 'dist/games', machine);
 const artDir = join(root, DATA_DIR, `artwork/carts/${list}`);
 const cacheFile = join(root, '.cache/libretro-thumbnails', `${list}-boxarts.json`);
 const mappingFile = join(artDir, '_art-sources.json');
@@ -124,25 +133,28 @@ interface SoftEntry {
   slot: string;
 }
 interface Catalog { entries: SoftEntry[] }
-interface Availability { carts: { file: string; name?: string; tier: string }[] }
-interface MachineConfig { cart?: { list?: string; games?: string[] } }
 
-const config = readJson<MachineConfig>(join(machineDir, 'config.json'),
-  'generate the console first: `node bin/mamekit.js nes`');
-const catalog = readJson<Catalog>(join(machineDir, 'softlist.json'),
-  'the machine has no extracted software list');
-const availability = readJson<Availability>(join(machineDir, 'carts.json'),
-  'no cart shelf index — .data/roms/consoles/<list>/_manifest.json is missing');
+// The shelf the room shows, as the generator wrote it.
+const shelf = scope === 'shelf'
+  ? readJson<ShelfIndex>(join(machineDir, 'shelf', `${list}.json`),
+    'no shelf index: generate the machine first: `npm run gen -- <target>`')
+  : undefined;
+// A console writes its whole catalogue beside the shelf; a computer's shelf index is its catalogue.
+const catalog: Catalog = existsSync(join(machineDir, 'softlist.json')) || !shelf
+  ? readJson<Catalog>(join(machineDir, 'softlist.json'), 'generate the console first: `npm run gen -- <target>`')
+  : {
+      entries: shelf.titles.flatMap(title => title.versions.map(version => ({
+        name: version.name,
+        description: version.description ?? title.title ?? version.name,
+        ...(version.year ? { year: version.year } : {}),
+        ...(version.name !== title.name ? { cloneof: title.name } : {}),
+        slot: '',
+      }))),
+    };
+if (shelf && !shelf.titles.length) fail(`${list}: the shelf holds no title`);
 
-const supported = config.cart?.games ?? [];
-// The shelf scope needs no support list: a candidate machine claims none yet.
-if (scope === 'supported' && !supported.length) fail(`${list}: the machine claims no supported cartridges`);
-
-/** softlist short name -> the bucket file the shelf's "⌕ Search" would fetch. */
-const availableDumps = new Map<string, string>();
-for (const cart of availability.carts) {
-  if (cart.tier === 'verified' && cart.name) availableDumps.set(cart.name, cart.file);
-}
+/** softlist short name -> the bucket file the shelf would fetch, from the local audit. */
+const availableDumps = verifiedCartDumps(join(romsDir(root), machine));
 
 const byName = new Map(catalog.entries.map(entry => [entry.name, entry]));
 const family = new Map<string, SoftEntry[]>();
@@ -167,24 +179,20 @@ for (const entry of catalog.entries) {
 }
 
 /**
- * The dump a wanted title actually plays as.
- *
- * A support entry names the softlist PARENT, and a parent is frequently a
- * region the collection does not hold — `smb` is the European Super Mario Bros.
- * and the dump on hand is `smb1`. The shelf keys both art and the fetch button
- * off the dump, so that is what has to be resolved here. Shelf scope needs no
- * resolving: every entry there IS a dump.
+ * What needs art. On the shelf, a title is drawn with the art of the version
+ * it plays first (src/gen/shelf-index.ts), so that version is the one a scan
+ * is fetched for; one that already has a sibling's art is not wanting. The
+ * library scope takes every verified dump as it is.
  */
-interface Wanted { title: string; dump?: SoftEntry; file?: string }
-const wanted: Wanted[] = scope === 'shelf'
-  ? [...availableDumps].flatMap(([name, file]) => {
+interface Wanted { title: string; dump?: SoftEntry; file?: string; drawn?: boolean }
+const wanted: Wanted[] = shelf
+  ? shelf.titles.map(title => {
+      const head = title.versions[0]!;
+      return { title: title.name, dump: byName.get(head.name), file: head.file, drawn: title.art !== undefined };
+    })
+  : [...availableDumps].flatMap(([name, file]) => {
       const dump = byName.get(name);
       return dump ? [{ title: name, dump, file }] : [];
-    })
-  : supported.map(title => {
-      const candidates = (family.get(title) ?? []).filter(entry => availableDumps.has(entry.name));
-      const dump = candidates.find(entry => entry.name === title) ?? candidates[0];
-      return { title, dump, file: dump && availableDumps.get(dump.name) };
     });
 
 const missingDump = wanted.filter(item => !item.dump);
@@ -206,11 +214,11 @@ const haveArt = new Set(onDisk.map(stemOf));
 const handFetched = new Set(onDisk.filter(file => !/\.webp$/i.test(file)).map(stemOf));
 
 const missingArt = wanted.filter(item =>
-  item.dump && (force ? !handFetched.has(item.dump.name) : !haveArt.has(item.dump.name)));
+  item.dump && (force ? !handFetched.has(item.dump.name) : !(item.drawn || haveArt.has(item.dump.name))));
 
 console.log(`${list} (${scope}): ${wanted.length} title(s), ` +
   `${wanted.length - missingDump.length} with a dump the web search can fetch, ` +
-  `${wanted.filter(item => item.dump && haveArt.has(item.dump.name)).length} with cartridge art`);
+  `${wanted.filter(item => item.dump && (item.drawn || haveArt.has(item.dump.name))).length} with cartridge art`);
 
 for (const item of missingDump) {
   const entry = byName.get(item.title);
@@ -219,7 +227,7 @@ for (const item of missingDump) {
 }
 
 if (!missingArt.length) {
-  console.log(missingDump.length ? '' : `every ${scope === 'shelf' ? 'cart on the shelf' : 'supported title'} already has cartridge art`);
+  console.log(missingDump.length ? '' : `every ${scope === 'shelf' ? 'title on the shelf' : 'verified dump'} already has cartridge art`);
   process.exit(missingDump.length ? 1 : 0);
 }
 
@@ -252,6 +260,37 @@ for (const members of family.values()) {
 }
 
 writeMapping();
+
+// Game screens, for the room's montage: the collection names a title's screen as it names its box.
+const snapCount = Number(flagValue('--snaps') ?? 0);
+if (snapCount) {
+  if (!shelf) fail('--snaps reads the shelf: use --scope shelf');
+  requireCwebp();
+  mkdirSync(artDir, { recursive: true });
+  const boxed = shelf.titles.filter(title => {
+    const head = title.versions[0]!.name;
+    return picks.has(head) && existsSync(join(artDir, `${head}.sticker.webp`));
+  });
+  let got = 0;
+  const todo = mostReleased(boxed, snapCount).map(title => title.versions[0]!.name);
+  await Promise.all(Array.from({ length: Math.min(jobs, todo.length) }, async () => {
+    for (;;) {
+      const name = todo.shift();
+      if (!name) return;
+      const dest = join(artDir, `${name}.snap.webp`);
+      if (existsSync(dest) && !force) { got++; continue; }
+      const png = await download(`${RAW}/Named_Snaps/${picks.get(name)!.file}`, 1, true);
+      if (!png || !isPng(png)) continue;
+      const tmp = join(artDir, `_${name}.snap.png`);
+      writeFileSync(tmp, png);
+      execFileSync('cwebp', ['-q', String(quality), ...(pngWidth(png) > 256 ? ['-resize', '256', '0'] : []), '-quiet', tmp, '-o', dest], { stdio: 'pipe' });
+      rmSync(tmp, { force: true });
+      got++;
+    }
+  }));
+  console.log(`${got} game screens in ${rel(artDir)} — regenerate the target to pick these up.`);
+  process.exit(0);
+}
 
 const queue = missingArt
   .filter(item => picks.has(item.dump!.name))

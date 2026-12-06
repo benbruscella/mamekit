@@ -1,0 +1,24 @@
+{
+  "target": "gameboy",
+  "titles": {
+    "gameboy:3punyoso": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-9b227ea9","pixels":0},
+    "gameboy:4in1_001": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-413aa90d","pixels":0},
+    "gameboy:4in1_601": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-d8ba09f2","pixels":0},
+    "gameboy:4in1_602": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-b760931a","pixels":0},
+    "gameboy:alleyway": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-d8564bd9","pixels":0},
+    "gameboy:bokujom": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-a63b1d08","pixels":0},
+    "gameboy:dbzeng": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-74d49cce","pixels":0},
+    "gameboy:debagame": {"verdict":"error","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","detail":"gameboy: debagame: board rom_camera does not build: GB_ROM_CAMERA: acquire did not lower"},
+    "gameboy:exodus": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-caeeb9e9","pixels":0},
+    "gameboy:gbsjous": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-479b6747","pixels":0},
+    "gameboy:lasama": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-085a17dd","pixels":0},
+    "gameboy:pockfam": {"verdict":"error","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","detail":"GB_CART_SLOT.call_load: GB_ROM_HUC3.load: GB_ROM_HUC3.install_ram: GB_ROM_HUC3.install_ram: GB_ROM_HUC3.install_ram: GB_ROM_HUC3.install_ram: GB_ROM_HUC3.instal"},
+    "gameboy:rockman8": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-21ddc546","pixels":0},
+    "gameboy:sml2": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-9016311c","pixels":0},
+    "gameboy:sonic3d5": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-c037ef60","pixels":0},
+    "gameboy:spinner": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-78ea2300","pixels":0},
+    "gameboy:tamafrnd": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-131fd4c1","pixels":0},
+    "gameboy:tamaosu": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-0a7701ae","pixels":0},
+    "gameboy:tetris": {"verdict":"exact","frame":1500,"input":"start","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"5a00-1320a864","pixels":0}
+  }
+}

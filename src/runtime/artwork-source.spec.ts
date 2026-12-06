@@ -54,7 +54,7 @@ assert.deepEqual(artworkSources('covers/1942.png'), [
   `${ARTWORK_BUCKET_BASE}/covers/1942.png`,
 ]);
 // Root-relative, not relative: the menu lives at /app/ and a dossier at
-// /app/g/<game>/dossier/, and both must resolve to the same file.
+// /app/<section>/<game>/dossier/, and both must resolve to the same file.
 assert.ok(artworkSources('covers/1942.png')[0].startsWith('/'));
 // Only the extension is rewritten: a bezel zip has no sibling and must be left
 // exactly as it is, or the fallback would fetch a path that cannot exist.

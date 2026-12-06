@@ -141,7 +141,7 @@ function browser(joinCode?: string) {
     toast: text => events.push(`toast: ${text}`),
     showPanel: panel => panels.push(panel as unknown as FakeElement),
     hidePanel: () => panels.pop(),
-    inviteUrl: code => `https://mamehistory.com/app/g/joust/#join=${code}`,
+    inviteUrl: code => `https://mamehistory.com/app/arcade/joust/#join=${code}`,
     joinCode,
     host: async () => ({ code: 'OFFER', link, accept: async () => {} }),
     guest: async () => ({ code: 'ANSWER', link }),
@@ -181,7 +181,7 @@ const settle = async (): Promise<void> => { for (let i = 0; i < 6; i++) await Pr
   await settle();
   const invite = byLabel(host.panels[0]!, 'invite link');
   assert.ok(invite, 'which produces a link to hand out');
-  assert.equal(invite.value, 'https://mamehistory.com/app/g/joust/#join=OFFER');
+  assert.equal(invite.value, 'https://mamehistory.com/app/arcade/joust/#join=OFFER');
   assert.match(text(host.panels[0]!), /Send them this link[\s\S]*Paste the code they send back/,
     'and lays the handshake out as the two steps it actually is');
 
@@ -196,7 +196,7 @@ const settle = async (): Promise<void> => { for (let i = 0; i < 6; i++) await Pr
   // player may already be answering the one that is out.
   assert.ok(pasteHandler, 'the lobby is listening while an invite is out');
   pasteHandler({
-    clipboardData: { getData: () => 'https://mamehistory.com/app/g/joust/#join=OFFER' },
+    clipboardData: { getData: () => 'https://mamehistory.com/app/arcade/joust/#join=OFFER' },
     preventDefault: () => {},
   });
   assert.match(text(host.panels[0]!), /your own invite link/i, 'it names the mistake');

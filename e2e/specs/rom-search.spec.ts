@@ -18,7 +18,7 @@ test.describe('rom web search', () => {
   for (const contract of selectedContracts()) {
     test(`${contractKey(contract)} is findable on the web and boots`, async ({ page }) => {
       const faults = watchFaults(page);
-      await page.goto(`/app/g/${contract.game}/?qa=1`);
+      await page.goto(`/app/${contract.category}/${contract.game}/?qa=1`);
       await page.locator('[data-dropzone]').waitFor({ state: 'visible' });
 
       // The search only ever runs on a real click, so this is the visitor's

@@ -1608,6 +1608,7 @@ machine*:
 | configuration switches (PORT_CONFNAME) and their settings | a Machine settings toggle, kept per title |
 | the keys a driver declares and what each types | the on-screen keyboard that presses them |
 | what a machine's state *is*, a disk in its drive included | a title's resume point |
+| a software list's sets and how they are related (`cloneof`); whether a set runs, checked against MAME | the shelf: titles with their versions, search, filters, the visitor's place |
 
 A host feature is legitimately MAMEKIT's own design and owes MAME nothing:
 it does not need a MAME counterpart, a source span, or a lowering rule. What
@@ -1677,11 +1678,31 @@ executors.
 
 ## 9. BROWSER BOOT SEQUENCE
 
-1. `/app/main.js` imports the generated registry.
-2. The registry registers shared generated CPU/device definitions and each
-   target's canonical generated board.
-3. The route `/app/g/<target>/` resolves the target's generated `dataPath`.
-4. The app fetches `games/<category>/<target>/config.json`.
+1. `/app/main.js` imports the generated registry, `app/registry.js`, which
+   imports nothing: it maps each target to its `dataPath` and to its machine
+   module. The page's own `index.html` paints the app's backdrop before any
+   of this arrives, so moving between pages never shows a white one.
+2. A machine module, `app/machine/<target>.js`, imports that target's
+   canonical generated board and the device definitions the hardware manifest
+   says it is built from (its `uses`, and what those compose), and registers
+   them. A page imports the one machine it runs, and the boot menu none until
+   a tile wants a cover shot (`loadGeneratedBoard`): importing every machine
+   on every page was 250 modules and 90 MB of JavaScript ahead of the menu's
+   first paint. The Node acceptance harness loads a machine through the same
+   module, so a device missing from a closure fails a contract.
+3. The route names what the page is. `/app/<section>/` (`arcade`, `consoles`,
+   `computers`) is the menu on that section; `/app/` is the section the
+   visitor left, else the first, and takes its address. `/app/<section>/<target>/`
+   is a machine, and resolves the target's generated `dataPath`. The section
+   is the target's output category, so a machine's page and its data sit
+   under the same name.
+   The menu and the rooms are one page (`src/runtime/router.ts`): going
+   between them swaps the view in the same document, under a spinner while
+   the next loads, and each view's listeners fall with the signal `takeView`
+   gave it. A running machine is not a view: leaving it loads the page
+   afresh, which is what shuts the emulator and its sound down completely.
+4. The app fetches `games/<category>/<target>/config.json` while the machine
+   module loads.
 5. Arcade targets boot from the set this browser already keeps for the
    machine (`romstore.ts`, graded against the manifest exactly as a drop is),
    or request a user-supplied ROM zip and validate every required chip
@@ -1728,13 +1749,56 @@ executors.
    the bus under a tag of its own, each entry's windows as view ranges, and
    the device view's `select()` and `disable()` reach `bus.selectView`: an
    MBC's cartridge RAM is there only while its RAM-enable register says so.
-   Computer targets open their software room instead. A machine's regional
+   **The shelf (issue #330).** Consoles and computers share one room
+   (`src/runtime/room.ts`): the top bar and side nav the menu also wears
+   (`src/runtime/topbar.ts`: the name, a centred search, the archive link;
+   `src/runtime/sidenav.ts`: the sections and, under each, every machine
+   with a room, read from the manifest), a banner for the machine (its
+   picture, name and figures from its generated config: titles, processor,
+   screen), and one shelf per software list. The room hangs three views in
+   the nav: the library, the visitor's own collection (what was played,
+   bookmarked or inserted) and what was played lately; `view=` in the
+   address holds the choice. They sit under the machine's name, over a
+   montage of its own library: the covers and game screens
+   (`art.snap`) of the shelf's most released titles (`mostReleased`: the
+   titles MAME's list holds the most versions of), so what is shown as
+   famous is the list's own measure and no list written for a machine. What differs between a cartridge slot and a tape
+   deck reaches it as a `RoomMedia` (`console.ts`, `software.ts`): how a file
+   is identified and kept, how a title is drawn, how the machine boots with
+   it. The room names no machine, list or medium.
+   A shelf lists titles, not dumps, and every set of MAME's software list is
+   on it. The generator writes `shelf/<list>.json` (`src/gen/shelf-index.ts`)
+   from three sources and no list written for a machine: the software list
+   (the catalogue, and `cloneof` for the families), the local dump audit
+   (which sets have a verified dump a web search can fetch), and the recorded
+   checks against MAME (`src/games/shelf/<target>.json`, written by `mamekit
+   against <target> --shelf`). The last two hide nothing: a version says
+   whether it can be fetched, whether this build mounts it, what MAME says of
+   it, and how its check came out. A check passes when the title boots,
+   animates and ends on a picture that is its own -- a picture two different
+   titles both end on is the machine's (`machinePictures`: a BIOS's built-in
+   game, a no-cartridge screen) -- and whether that picture is MAME's pixel
+   for pixel is recorded, not required. A tile marks only what stands in a
+   title's way (a failed check, MAME's "not working", no dump, no mount);
+   its details and the check filter carry the rest.
+   The version a title plays first is the finished
+   release from the region the machine's picture rate belongs to
+   (`orderVersions`), MAME's parent only breaking a tie, and what can be
+   played ahead of what cannot (`playableFirst`); the others sit under it. Search matches a version's own words and says which versions held
+   them. The room's place is its address (`?list=&title=&q=` and the
+   filters, `placeToSearch`), so a title has a stable URL, and closing a game
+   comes back to the same shelf, search, scroll and tile; the menu keeps its
+   own place the same way. Anything else a visitor has is bring-your-own: it
+   is identified against the whole catalogue (`softlist.json`,
+   `software/<list>.json`), kept in the browser and played, with no shelf
+   entry.
+   Computer targets open the same room with their own media. A machine's regional
    versions -- MAME's clones of one parent (`meta.json`'s `cloneof`), the PAL
    C64 of the NTSC one -- are one box on the menu and one room
    (`menuEntries`, `src/runtime/machine-versions.ts`). The room merges every
-   version's shelves; a title's versions are the ones whose filtered catalogue
-   holds it, and a title only one lists says so (`PAL ONLY`). Play boots the
-   only version that lists it, else the region chosen in the room's REGION
+   version's shelves; a set plays on the versions it was checked on, and one
+   checked on a single version says so (`PAL ONLY`). Play boots the
+   only version that holds it, else the region chosen in the room's REGION
    control, else on Auto the version whose `set_filter` names the list's own
    `<info name="video">` note, else an accepted version before a candidate.
    Each version boots with its own config, and the firmware the browser keeps
@@ -1838,6 +1902,7 @@ The final layout is:
 dist/
 ├── index.html                 home page
 ├── app/                       app HTML, archive routes, compiled entry/registry
+│   └── machine/<target>.js    one module a machine: its board and its devices
 ├── artwork/                   web-sized artwork and bezels
 ├── build-manifest.json        target set, capability closure, versions
 ├── runtime/
@@ -1855,10 +1920,10 @@ dist/
 Generated game directories contain configuration, graphs, metadata, reports,
 `DOSSIER.md`, and a `generated/` directory with `board.ts`, `board.js`,
 `board.json` and `provenance.json`. A console adds `softlist.json`, its
-cartridge catalogue, and `carts.json`, the shelf index of local cartridge dumps
-(verified or experimental) when the ROM library has them; a computer adds
-`software/<list>.json` per software list and `software/<list>.available.json`
-where the local dump audit filed verified sets for it. A machine that has been
+cartridge catalogue; a computer adds `software/<list>.json` per software
+list. Both add `shelf/<list>.json`, the titles the room lists: every set of the
+list, with its verified dump and its check against MAME where it has them
+(section 9, "The shelf"). A machine that has been
 compared with MAME carries `oracle.json` (`src/gen/oracle-result.ts`), the
 summary of its latest comparison; one never compared has none.
 

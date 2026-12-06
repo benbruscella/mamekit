@@ -25,8 +25,11 @@ import {
   fitCoverCropAspect,
   type CoverCrop,
 } from './cover-crop.ts';
-import { createBoard } from './generated-board.ts';
+import { createBoard, loadGeneratedBoard } from './generated-board.ts';
 import { openCartStore } from './cartstore.ts';
+import { navigate, takeView } from './router.ts';
+import { buildSideNav, navMachines, withSideNav } from './sidenav.ts';
+import { buildTopBar, machineUrl, pinAppBase, sectionFromPath, sectionUrl, typingTarget, type TopSection } from './topbar.ts';
 
 interface GameEntry {
   game: string;
@@ -98,6 +101,10 @@ import { oracleFacet, oracleLines, type OracleCheck } from './oracle-check.ts';
 
 export type MenuTab = 'arcade' | 'console' | 'computer';
 
+/** Session key for the place a game was opened from. Not `mamekit:`-prefixed: the menu purges those. */
+const MENU_PLACE = 'mamekit-menu-place';
+interface MenuPlace { tab: MenuTab; search: string; scroll: number; game: string }
+
 export function menuTitle(entry: Pick<GameEntry, 'kind' | 'fullname'>): string {
   return entry.kind === 'computer' ? entry.fullname
     : entry.fullname.replace(/\s*\(.*\)$/, '').split(' / ')[0]!;
@@ -147,6 +154,11 @@ export function menuEntries<T extends Pick<GameEntry, 'game' | 'kind' | 'fullnam
 
 function entryTab(entry: Pick<GameEntry, 'kind'>): MenuTab {
   return entry.kind === 'console' || entry.kind === 'computer' ? entry.kind : 'arcade';
+}
+
+/** The section a machine's page is under. */
+function entrySection(entry: Pick<GameEntry, 'kind'>): TopSection {
+  return entry.kind === 'console' ? 'consoles' : entry.kind === 'computer' ? 'computers' : 'arcade';
 }
 
 /**
@@ -258,111 +270,64 @@ export async function runMenu(): Promise<void> {
   const root = el('div', `min-height:100vh;box-sizing:border-box;margin:0;padding:0 0 60px;
     background:linear-gradient(#06070f, #0b0d1d 30%, #10142a);color:#eee;
     font:14px ui-sans-serif,system-ui`);
+  const signal = takeView();
   document.body.style.margin = '0';
   document.body.style.background = '#06070f';
-  document.body.appendChild(root);
-
-  // --- marquee header ---------------------------------------------------------
-  const header = el('div', `position:relative;display:flex;align-items:center;gap:24px;flex-wrap:wrap;
-    padding:26px 36px 18px;border-bottom:4px solid #f2c200;
-    background:linear-gradient(#141838,#0c0f24);box-shadow:0 6px 30px rgba(242,194,0,.15)`);
-  const marquee = el('div', 'display:flex;flex-direction:column;gap:2px');
-  const title = el('div', `font-size:34px;font-weight:800;letter-spacing:3px;
-    color:#f2c200;text-shadow:0 0 18px rgba(242,194,0,.55), 0 2px 0 #7a5c00;font-family:ui-monospace,monospace`);
-  title.textContent = 'MAME History';
-  const sub = el('div', 'color:#7f8ac9;letter-spacing:6px;font-size:11px;font-weight:600');
-  sub.textContent = 'Arcade · Consoles · Computers';
-  marquee.append(title, sub);
-
-  // corner sash to the source — band centered on the viewport's top-right
-  // diagonal inside an overflow:hidden square, so both ends clip cleanly at
-  // the edges (same geometry as the tiles' INSERT ROM ribbon)
-  // anchored in the header and clipped to its height, so the band never
-  // drapes past the bottom border — the shorter label is what fits the
-  // smaller diagonal (the full URL lives in the tooltip)
-  const sashClip = el('div', 'position:absolute;top:0;right:0;bottom:0;width:150px;overflow:hidden;z-index:40;pointer-events:none');
-  const sash = document.createElement('a');
-  sash.href = 'https://github.com/benbruscella/mamekit';
-  sash.target = '_blank';
-  sash.rel = 'noopener';
-  sash.textContent = '★ ON GITHUB';
-  sash.title = 'Open source — github.com/benbruscella/mamekit';
-  sash.style.cssText = `position:absolute;top:23px;right:-65px;width:200px;text-align:center;
-    transform:rotate(45deg);pointer-events:auto;
-    background:#f2c200;color:#1b1b1b;font-weight:800;font-size:10px;letter-spacing:1px;
-    padding:7px 0;box-shadow:0 4px 16px rgba(0,0,0,.5);text-decoration:none`;
-  sashClip.appendChild(sash);
-  header.appendChild(sashClip);
-
-  const search = document.createElement('input');
-  search.type = 'search';
-  search.placeholder = 'Search titles, makers, years…';
-  // centered in the header bar; absolute so the marquee doesn't skew it
-  search.style.cssText = `position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    min-width:260px;padding:10px 14px;border-radius:20px;
-    border:2px solid #2a3160;background:#0a0c1c;color:#eee;font:14px ui-sans-serif,system-ui;outline:none`;
-  search.addEventListener('focus', () => { search.style.borderColor = '#f2c200'; });
-  search.addEventListener('blur', () => { search.style.borderColor = '#2a3160'; });
-  const browse = document.createElement('a');
-  browse.href = 'browse/';
-  browse.textContent = 'BROWSE THE ARCHIVE';
-  browse.style.cssText = `margin-left:auto;margin-right:112px;padding:9px 15px;border:1px solid #43509a;
-    border-radius:999px;color:#b9c3ff;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:1px`;
-  header.append(marquee, search, browse);
-  root.appendChild(header);
-
-  // --- ARCADE | CONSOLES tab pills ------------------------------------------------
-  // Only tabs the manifest actually fills are offered: a build with no console
-  // target must not show a CONSOLES pill onto an empty shelf, and a single
-  // populated category needs no tab bar at all.
+  // --- the top bar, the same one the rooms wear (topbar.ts) -----------------------
+  // Only sections the manifest actually fills are offered: a build with no
+  // console target must not show a CONSOLES tab onto an empty shelf.
   const populatedTabs = menuTabs(games);
-  // active tab from ?tab=consoles (deep-linkable, Pages-safe); switching
-  // rewrites the query via replaceState so reload/share lands on the same tab
-  const requested = new URLSearchParams(location.search).get('tab');
-  const requestedTab: MenuTab = requested === 'consoles'
-    ? 'console'
-    : requested === 'computers' ? 'computer' : 'arcade';
+  const tabOf = (section: TopSection): MenuTab =>
+    section === 'consoles' ? 'console' : section === 'computers' ? 'computer' : 'arcade';
+  const sectionOf = (tab: MenuTab): TopSection =>
+    tab === 'console' ? 'consoles' : tab === 'computer' ? 'computers' : 'arcade';
+  // Where the visitor was when a game was opened, so closing it comes back
+  // to the same shelf, search and tile instead of the top of the page.
+  let remembered: MenuPlace | undefined;
+  try {
+    const raw = sessionStorage.getItem(MENU_PLACE);
+    sessionStorage.removeItem(MENU_PLACE);
+    if (raw) remembered = JSON.parse(raw) as MenuPlace;
+  } catch { /* no session storage: the menu opens at its top */ }
+  // The section is the route: /app/arcade/, /app/consoles/, /app/computers/
+  // (real directories, so a static host serves them). The bare /app/ is the
+  // section the visitor left, else the first one, and takes that address; a
+  // `?tab=` link from before the routes still lands on its section.
+  const legacy = new URLSearchParams(location.search).get('tab');
+  const requestedSection = sectionFromPath(location.pathname)
+    ?? (legacy === 'arcade' || legacy === 'consoles' || legacy === 'computers' ? legacy : undefined);
+  const requestedTab: MenuTab = requestedSection ? tabOf(requestedSection) : remembered?.tab ?? 'arcade';
+  if (remembered && remembered.tab !== requestedTab) remembered = undefined;
   let activeTab: MenuTab =
     populatedTabs.includes(requestedTab) ? requestedTab : populatedTabs[0] ?? 'arcade';
-  const tabsBar = el('div', 'display:flex;gap:14px;justify-content:center;padding:24px 36px 0');
-  const pills = new Map<MenuTab, HTMLElement>();
-  const stylePills = () => {
-    for (const [tab, pill] of pills) {
-      const active = tab === activeTab;
-      pill.style.background = active ? '#f2c200' : 'transparent';
-      pill.style.color = active ? '#1b1b1b' : '#9fb0ff';
-      pill.style.borderColor = active ? '#f2c200' : '#2a3160';
-    }
-  };
-  const setTab = (tab: MenuTab) => {
+  pinAppBase();
+  history.replaceState(history.state, '', sectionUrl(sectionOf(activeTab)));
+  const search = document.createElement('input');
+  search.placeholder = 'Search titles, makers, years…';
+  if (remembered?.search) search.value = remembered.search;
+  // Switching is a navigation, without a page load: Back returns to the
+  // section before.
+  const setTab = (tab: MenuTab, navigate = true) => {
     if (tab === activeTab) return;
     activeTab = tab;
-    history.replaceState(null, '', tab === 'console'
-      ? '?tab=consoles'
-      : tab === 'computer' ? '?tab=computers' : location.pathname);
-    stylePills();
+    if (navigate) history.pushState(null, '', sectionUrl(sectionOf(tab)));
+    nav.setActive(sectionOf(tab));
     const shelf = document.querySelector<HTMLElement>('[data-game-wall]');
     if (shelf) shelf.style.maxWidth = menuShelfMaxWidth(tab);
     applyFilter();
   };
-  for (const [tab, text] of ([
-    ['arcade', 'ARCADE'],
-    ['console', 'CONSOLES'],
-    ['computer', 'COMPUTERS'],
-  ] as const)
-    .filter(([tab]) => populatedTabs.length > 1 && populatedTabs.includes(tab))) {
-    const pill = el('button', `padding:9px 26px;border-radius:20px;border:2px solid #2a3160;
-      font:inherit;font-weight:800;letter-spacing:2px;font-size:12px;cursor:pointer`);
-    pill.textContent = text;
-    pill.setAttribute('data-tab', tab === 'console'
-      ? 'consoles'
-      : tab === 'computer' ? 'computers' : 'arcade');
-    pill.addEventListener('click', () => setTab(tab));
-    pills.set(tab, pill);
-    tabsBar.appendChild(pill);
-  }
-  stylePills();
-  root.appendChild(tabsBar);
+  const bar = buildTopBar({ search });
+  const nav = buildSideNav({
+    sections: populatedTabs.map(sectionOf),
+    machines: navMachines(games),
+    section: sectionOf(activeTab),
+    onSection: section => setTab(tabOf(section)),
+  });
+  document.body.appendChild(withSideNav(bar.element, nav.element, root));
+  addEventListener('popstate', () => {
+    const section = sectionFromPath(location.pathname);
+    if (section && populatedTabs.includes(tabOf(section))) setTab(tabOf(section), false);
+  }, { signal });
 
   // --- shelves ------------------------------------------------------------------
   const wall = el('div', `display:flex;flex-wrap:wrap;gap:34px 26px;justify-content:center;
@@ -418,8 +383,9 @@ export async function runMenu(): Promise<void> {
     const vis = boxes.filter(b => b.visible);
     if (!vis.length) return;
     selected = ((i % vis.length) + vis.length) % vis.length;
-    boxes.forEach(b => { b.box.style.outline = 'none'; b.box.style.transform = ''; });
+    boxes.forEach(b => { b.box.style.outline = 'none'; b.box.style.transform = ''; b.box.removeAttribute('data-selected'); });
     const b = vis[selected];
+    b.box.setAttribute('data-selected', b.entry.game);
     b.box.style.outline = '3px solid #f2c200';
     b.box.style.transform = 'translateY(-12px) scale(1.03)';
     b.box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -440,9 +406,16 @@ export async function runMenu(): Promise<void> {
 
   // consoles skip the learn modal: the console's story lives in the room's
   // own About button, so the tile navigates straight to the room
+  const rememberPlace = (game: string): void => {
+    try {
+      sessionStorage.setItem(MENU_PLACE, JSON.stringify(
+        { tab: activeTab, search: search.value, scroll: scrollY, game } satisfies MenuPlace));
+    } catch { /* not kept */ }
+  };
   const openEntry = (entry: GameEntry) => {
+    rememberPlace(entry.game);
     if (entry.kind === 'console' || entry.kind === 'computer') {
-      location.href = `g/${encodeURIComponent(entry.game)}/`;
+      navigate(machineUrl(entrySection(entry), entry.game));
     }
     else void openLearnModal(entry);
   };
@@ -453,7 +426,8 @@ export async function runMenu(): Promise<void> {
   };
 
   addEventListener('keydown', ev => {
-    if (ev.target === search && ev.key !== 'Enter' && ev.key !== 'ArrowDown') return;
+    // Keys typed into a field are that field's; the search box alone hands Enter and Down to the wall.
+    if (typingTarget(ev) && (ev.target !== search || (ev.key !== 'Enter' && ev.key !== 'ArrowDown'))) return;
     const perRow = Math.max(1, Math.floor((wall.clientWidth - 72) / 350));
     switch (ev.key) {
       case 'ArrowRight': select(selected + 1); ev.preventDefault(); break;
@@ -465,8 +439,13 @@ export async function runMenu(): Promise<void> {
         // start typing anywhere -> search
         if (ev.target !== search && ev.key.length === 1 && !ev.metaKey && !ev.ctrlKey) search.focus();
     }
-  });
+  }, { signal });
   applyFilter(); // hides the inactive tab's boxes + selects the first visible
+  if (remembered) {
+    const at = boxes.filter(b => b.visible).findIndex(b => b.entry.game === remembered!.game);
+    if (at >= 0) select(at);
+    scrollTo(0, remembered.scroll);
+  }
 
   // --- box construction --------------------------------------------------------
 
@@ -780,7 +759,7 @@ export async function runMenu(): Promise<void> {
       return a;
     };
     if (entry.supported !== false || entry.preview) {
-      links.appendChild(mkBtn(entry.preview ? '▶ Test' : '▶ Play', `g/${game}/`, true));
+      links.appendChild(mkBtn(entry.preview ? '▶ Test' : '▶ Play', machineUrl(entrySection(entry), entry.game), true));
     } else {
       const soon = el('span', `padding:9px 18px;border-radius:8px;font-weight:700;
         border:2px solid #555;color:#aaa;max-width:100%;overflow-wrap:anywhere`);
@@ -797,14 +776,14 @@ export async function runMenu(): Promise<void> {
     );
     viewer.target = '_blank';
     links.appendChild(viewer);
-    const dossier = mkBtn('Full dossier', `g/${game}/dossier/`, false);
+    const dossier = mkBtn('Full dossier', `${machineUrl(entrySection(entry), entry.game)}dossier/`, false);
     links.appendChild(dossier);
     card.appendChild(links);
 
     const close = () => { backdrop.remove(); removeEventListener('keydown', onKey, true); };
     const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
     backdrop.addEventListener('click', ev => { if (ev.target === backdrop) close(); });
-    addEventListener('keydown', onKey, true);
+    addEventListener('keydown', onKey, { capture: true, signal });
     document.body.appendChild(backdrop);
     (links.firstChild as HTMLElement | null)?.focus?.(); // Enter = Play
   }
@@ -930,6 +909,8 @@ export async function runMenu(): Promise<void> {
       const regions = await loadRegions(entry.game, cfg);
       if (!regions) return null;
       const ports = Object.fromEntries(cfg.ports.map(p => [p.tag, p.init]));
+      // The menu holds no machine until a cover is wanted of one.
+      await loadGeneratedBoard(entry.game);
       const board = createBoard(
         { ...cfg.board, game: entry.game },
         regions,
@@ -938,6 +919,7 @@ export async function runMenu(): Promise<void> {
       );
       const fb = new Uint32Array(board.fbWidth * board.fbHeight);
       for (let f = 0; f < COVER_FRAMES; f += 30) {
+        if (signal.aborted) return null; // nobody is looking at the wall any more
         for (let i = 0; i < 30; i++) board.frame(fb);
         await new Promise(r => setTimeout(r)); // yield to keep the shelf responsive
       }

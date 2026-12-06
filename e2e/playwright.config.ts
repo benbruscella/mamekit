@@ -6,7 +6,7 @@
 // is therefore unproven until here, which is why an audio-wiring break can
 // pass `npm run test:games` and still ship a silent game.
 //
-// These tests drive the real app at /app/g/<game>/ and reuse the goldens the
+// These tests drive the real app at /app/<section>/<game>/ and reuse the goldens the
 // Node contracts already own, so a browser failure means the app path
 // diverged — not that a new baseline needs recording.
 //

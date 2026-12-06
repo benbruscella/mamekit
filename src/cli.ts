@@ -594,7 +594,7 @@ if (generateAll) {
     { '': outRoot }, // neither ROMs nor artwork are served from .data
     Number(opts.serve) || 8280,
   );
-  console.log(`\nserving http://localhost:${port}/app/  (menu; games at /app/g/<game>/)`);
+  console.log(`\nserving http://localhost:${port}/app/  (menu; machines at /app/<section>/<game>/)`);
 } else if (command === 'init-game') {
   await initializeGame(game!);
 } else if (command === 'dev-game') {
@@ -698,7 +698,7 @@ if ('serve' in opts || argv.includes('--serve')) {
   );
   console.log(
     `\nserving http://localhost:${port}/app/  ` +
-    `(game: /app/g/${game}/, viewer: /games/${category}/${game}/viewer.html)`,
+    `(game: /app/${category}/${game}/, viewer: /games/${category}/${game}/viewer.html)`,
   );
 }
 }

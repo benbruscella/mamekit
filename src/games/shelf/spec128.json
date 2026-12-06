@@ -1,0 +1,6 @@
+{
+  "target": "spec128",
+  "titles": {
+    "spectrum_cass:elite": {"verdict":"exact","frame":1500,"input":"none","mame":"0.289","mamekit":"c8c7ade2","checked":"2026-12-05","picture":"19700-95791a1c","pixels":0}
+  }
+}

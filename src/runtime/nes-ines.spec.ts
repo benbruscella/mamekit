@@ -171,7 +171,16 @@ function makeINes(opts: {
   })() };
   const r2 = identify(smbParsed, cat2, support);
   eq('multi-chip sub-slice match', r2.meta?.name, 'smbc');
-  eq('clone of allowlisted parent supported', r2.supported, true);
+  // A version is vouched for by its own check against MAME, not its parent's (#330).
+  eq('an unchecked clone is not vouched for by its parent', r2.tier === 'tested', false);
+  const checked = identify(smbParsed, cat2, { ...support, games: ['smb', 'smbc'] });
+  eq('a checked clone is tested', checked.tier, 'tested');
+  // Two sets with the same chips: the name the file was filed under says which (#330).
+  const twin: SoftEntry = { ...entries[0]!, name: 'smbtwin', cloneof: 'smb' };
+  const twins: SoftCatalog = { ...catalog, entries: [...entries, twin], crcIndex: { ...crcIndex, [smbPrgCrc]: [...crcIndex[smbPrgCrc]!, entries.length] } };
+  eq('the first of twins unnamed', identify(smbParsed, twins, support).meta?.name, 'smb');
+  eq('the named twin', identify(smbParsed, twins, support, 'smbtwin').meta?.name, 'smbtwin');
+  eq('a name that is no twin', identify(smbParsed, twins, support, 'mmc3game').meta?.name, 'smb');
 
   // chr mismatch -> approx prg-only match
   const otherChr = makeINes({ prgBanks: 2, chrBanks: 1, flags6: 0x01, chrFill: i => (i * 31) & 0xff });

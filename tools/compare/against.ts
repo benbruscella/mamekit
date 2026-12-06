@@ -9,6 +9,19 @@
  *                        any list's title as <list>:<name> (c64_cart:pacman)
  *   --titles a,b,c       several titles of one machine, one run each
  *   --survey             one title per cartridge board (a console's slot types)
+ *   --shelf boards|all|checked|<names>
+ *                        check software titles and record which run, in
+ *                        src/games/shelf/<target>.json: the evidence a
+ *                        machine's shelf is built from (#330). `boards` is one
+ *                        title per cartridge board plus every contract's own
+ *                        title, `all` every set with a local dump, and names
+ *                        are families (`smb,zelda`, or `c64_cass:nebulus` for
+ *                        a computer's list). Titles already checked against
+ *                        this MAME release are skipped (--retry re-runs the
+ *                        ones that did not pass, --fresh every one).
+ *                        `checked` is every set already on record: with
+ *                        --retry, the failures to run again after a fix.
+ *   --versions           with --shelf <names>: every clone of each family too
  *   --frames 600,1500    our frames whose pictures are compared (default 600)
  *   --search N           try MAME offsets -N..N (default 2); the run is read at 0 unless
  *                        another offset has more frames exact
@@ -92,6 +105,7 @@ import { differingCapture, mameCacheKey, markUncacheable, restoreMame, setFiles,
 import { boardRam, boardRamByName, boardWriteOnly, parseIoTap, parseRanges, ramFrames, type InputMode, type OraclePlan, type OracleTitle, type OursBoot, type RamPlan } from './plan.ts';
 import { compareStereo, readPcm16WavChannels, type StereoComparison } from './stereo-plan.ts';
 import { readMameWavForListener } from './mame-wav.ts';
+import { PASSING, readShelfEvidence, shelfEvidencePath, shelfVerdict, writeShelfEvidence, type ShelfTitleCheck } from '../../src/games/shelf-evidence.ts';
 import { gradeRun, pickSurveyTitles, surveyGroups, type AudioComparison, type RunReport, type SurveyEntry } from './report.ts';
 
 const thisFile = fileURLToPath(import.meta.url);
@@ -114,7 +128,7 @@ if (childAt >= 0) {
 
 // --- options ---------------------------------------------------------------
 const argv = process.argv.slice(2);
-const valued = new Set(['--titles', '--frames', '--search', '--offset', '--settled-offset', '--input', '--scenario', '--ram-frames',
+const valued = new Set(['--shelf', '--titles', '--frames', '--search', '--offset', '--settled-offset', '--input', '--scenario', '--ram-frames',
   '--io', '--io-frames', '--io-offset', '--io-watch', '--state-frames', '--events-frames', '--draws-frames', '--jobs', '--limit', '--dist', '--runtime', '--levels', '--mame', '--mame-src', '--timeout', '--out']);
 const positional: string[] = [];
 const options = new Map<string, string[]>();
@@ -665,9 +679,130 @@ function printSurvey(result: NonNullable<OracleReport['survey']>): void {
   console.log(`report: ${relative(projectRoot, reportPath)}`);
 }
 
+// --- shelf evidence ----------------------------------------------------------
+
+interface ShelfListSource {
+  list: string;
+  cartridge: boolean;
+  entries: { name: string; cloneof?: string; slot?: string; supported?: 'no' | 'partial' }[];
+  dumped: (name: string) => boolean;
+}
+
+/** The machine's software lists as generated, each with which of its sets the library holds. */
+function shelfLists(): ShelfListSource[] {
+  const read = (url: string) => JSON.parse(readFileSync(join(outputDir.dir, url), 'utf8')) as { list: string; entries: ShelfListSource['entries'] };
+  if (config.cart) {
+    const catalog = read(config.cart.catalogUrl ?? 'softlist.json');
+    const dumps = join(romsDir(projectRoot), cartridgeShelfDir(outputDir.category, target!, config.cart.list));
+    return [{ list: catalog.list, cartridge: true, entries: catalog.entries, dumped: name => existsSync(join(dumps, `${name}.zip`)) }];
+  }
+  return (config.software?.shelves ?? []).filter(shelf => shelf.mountable).map(shelf => {
+    const dumps = join(romsDir(projectRoot), config.software!.dumpsKey, shelf.list);
+    return { list: shelf.list, cartridge: false, entries: read(shelf.catalogUrl).entries, dumped: name => existsSync(join(dumps, `${name}.zip`)) };
+  });
+}
+
+/** The titles `--shelf` names, as `<list>:<name>` keys with a local dump. */
+async function shelfSelection(lists: ShelfListSource[], what: string): Promise<string[]> {
+  const keys = new Set<string>();
+  const add = (source: ShelfListSource, name: string) => {
+    const entry = source.entries.find(candidate => candidate.name === name);
+    if (entry && entry.supported !== 'no' && source.dumped(name)) keys.add(`${source.list}:${name}`);
+  };
+  if (what === 'all') {
+    for (const source of lists) for (const entry of source.entries) add(source, entry.name);
+  } else if (what === 'checked') {
+    // The sets already on record: with --retry, the ones to run again after a fix.
+    for (const key of Object.keys(readShelfEvidence(projectRoot, target!).titles)) {
+      const source = lists.find(candidate => key.startsWith(`${candidate.list}:`));
+      if (source) add(source, key.slice(source.list.length + 1));
+    }
+  } else if (what === 'boards') {
+    for (const source of lists.filter(candidate => candidate.cartridge)) {
+      for (const { title } of pickSurveyTitles(source.entries.filter(entry => entry.supported !== 'no'), source.dumped)) add(source, title);
+    }
+    const { loadGenerationGameContracts } = await import('../../src/games/contracts.ts');
+    for (const contract of (await loadGenerationGameContracts()).filter(candidate => candidate.game === target)) {
+      if (contract.cartridge && lists[0]) add(lists[0], contract.cartridge);
+      const source = contract.software && lists.find(candidate => candidate.list === contract.software!.list);
+      if (source) add(source, contract.software!.name);
+    }
+  } else {
+    for (const word of what.split(',').map(text => text.trim()).filter(Boolean)) {
+      const at = word.indexOf(':');
+      const source = at < 0 ? lists[0] : lists.find(candidate => candidate.list === word.slice(0, at));
+      const name = at < 0 ? word : word.slice(at + 1);
+      if (!source) throw new Error(`${target} has no software list for ${word}`);
+      const named = source.entries.find(entry => entry.name === name);
+      if (!named) throw new Error(`${source.list} lists no set named ${name}`);
+      const family = named.cloneof ?? named.name;
+      const members = flag('--versions')
+        ? source.entries.filter(entry => (entry.cloneof ?? entry.name) === family).map(entry => entry.name)
+        : [name];
+      const before = keys.size;
+      for (const member of members) add(source, member);
+      if (keys.size === before && !members.some(member => keys.has(`${source.list}:${member}`))) {
+        console.log(`  ${source.list}:${name}: no local dump, or MAME lists it as not working`);
+      }
+    }
+  }
+  return [...keys];
+}
+
+async function shelf(): Promise<void> {
+  const frame = option('--frames') ? comparedFrames.at(-1)! : 1500;
+  const lists = shelfLists();
+  if (!lists.length) throw new Error(`${target} has no software list this build mounts`);
+  let keys = await shelfSelection(lists, option('--shelf')!);
+  const evidence = readShelfEvidence(projectRoot, target!);
+  // A title already checked against this MAME release is not run again;
+  // --retry runs the ones that did not pass, --fresh every one.
+  const pending = keys.filter(key => {
+    const known = evidence.titles[key];
+    if (flag('--fresh') || known?.mame !== mame.version) return true;
+    return flag('--retry') && !PASSING.includes(known.verdict);
+  });
+  if (option('--limit')) pending.splice(Number(option('--limit')));
+  keys = pending;
+  console.log(`${target}: ${keys.length} titles to check (frame ${frame}, ${Number(option('--jobs') ?? 1)} at a time)`);
+  let next = 0;
+  const worker = async () => {
+    while (next < keys.length) {
+      const key = keys[next++]!;
+      const source = lists.find(candidate => key.startsWith(`${candidate.list}:`))!;
+      const name = key.slice(source.list.length + 1);
+      const input = (option('--input') ?? (source.cartridge ? 'start' : 'none')) as InputMode;
+      const title: OracleTitle = source.cartridge ? { cartridge: name } : { software: { list: source.list, name } };
+      const run = await runOne({ title, frames: [frame], input, grade: true }, true);
+      const graded = gradeRun(run);
+      const pixels = run.pixels?.frames[0]?.pixels;
+      const verdict = shelfVerdict(graded.cause, pixels);
+      const check: ShelfTitleCheck = {
+        verdict, frame, input, mame: mame.version, mamekit: identity.commit, checked: new Date().toISOString().slice(0, 10),
+        ...(run.grade?.picture ? { picture: run.grade.picture } : {}),
+        ...(pixels !== undefined ? { pixels } : {}),
+        ...(graded.detail ? { detail: graded.detail.slice(0, 160) } : {}),
+      };
+      // Read again before writing: another check of this target may be running.
+      const latest = readShelfEvidence(projectRoot, target!);
+      latest.titles[key] = check;
+      if (!overlay) writeShelfEvidence(projectRoot, latest);
+      console.log(`  ${key.padEnd(28)} ${verdict}${pixels ? ` ${pixels} px` : ''}${graded.detail ? `  ${graded.detail.slice(0, 100)}` : ''}`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Number(option('--jobs') ?? 1)) }, worker));
+  const result = readShelfEvidence(projectRoot, target!);
+  const counts: Record<string, number> = {};
+  for (const check of Object.values(result.titles)) counts[check.verdict] = (counts[check.verdict] ?? 0) + 1;
+  console.log(`\n${target} shelf evidence: ${Object.entries(counts).map(([verdict, count]) => `${count} ${verdict}`).join(', ')}`);
+  console.log(`evidence: ${relative(projectRoot, shelfEvidencePath(projectRoot, target!))} (${mameRuns} MAME runs); regenerate ${target} to rebuild its shelf`);
+}
+
 // --- main ------------------------------------------------------------------
 
-if (flag('--survey')) {
+if (flag('--shelf')) {
+  await shelf();
+} else if (flag('--survey')) {
   await survey();
 } else {
   const titles: (OracleTitle | undefined)[] = option('--titles')

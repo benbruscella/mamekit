@@ -7,8 +7,8 @@ export function stageGeneratedBoards(
   outRoot: string,
   srcDir: string,
   published?: ReadonlySet<string>,
-): { binding: string; dataPath: string }[] {
-  const entries: { binding: string; dataPath: string }[] = [];
+): { binding: string; dataPath: string; game: string }[] {
+  const entries: { binding: string; dataPath: string; game: string }[] = [];
   for (const { category, game, dir } of generatedGameOutputs(outRoot)) {
     const generated = join(dir, 'generated');
     if (!existsSync(join(generated, 'board.ts'))) continue;
@@ -16,7 +16,7 @@ export function stageGeneratedBoards(
     const staged = join(srcDir, dataPath, 'generated');
     mkdirSync(staged, { recursive: true });
     cpSync(generated, staged, { recursive: true });
-    if (!published || published.has(game)) entries.push({ binding: `board_${entries.length}`, dataPath });
+    if (!published || published.has(game)) entries.push({ binding: `board_${entries.length}`, dataPath, game });
   }
   return entries;
 }

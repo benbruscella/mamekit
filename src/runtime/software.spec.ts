@@ -27,8 +27,8 @@ assert.ok(mediaSvg('cassette', art).includes('data-medium="cassette"'));
 assert.ok(mediaSvg('cassette', { ...art, parts: 2 }).includes('×2'), 'a two-sided tape says so');
 assert.ok(mediaSvg('cassette', { ...art, supported: 'no' }).includes('MAME: NOT WORKING'));
 assert.ok(mediaSvg('cassette', { ...art, supported: 'partial' }).includes('MAME: PARTIAL'));
-assert.ok(!mediaSvg('cassette', { ...art, state: 'catalog' }).includes('✓'), 'no seal without a dump');
-assert.ok(mediaSvg('cassette', art).includes('✓'), 'an available dump carries the seal');
+// The medium carries no tick: what is saved or checked is the room's to say.
+for (const state of ['catalog', 'available', 'owned'] as const) assert.ok(!mediaSvg('cassette', { ...art, state }).includes('✓'));
 
 assert.equal(mediumNoun('cassette'), 'cassettes');
 assert.equal(mediumNoun('floppy', 1), 'disk');
@@ -66,6 +66,13 @@ assert.equal(found?.list, 'c64_cass', 'the tape list claims the tape set');
 assert.equal(found?.entry.name, '180');
 assert.equal(found?.matched, 2, 'both sides counted');
 assert.equal(identifySet(new Map([['x.g64', other]]), [tapes, disks])?.entry.name, 'aztecchl');
+// Two sets holding the same image: the name the archive was filed under says which (#330).
+{
+  const twins: SoftCatalog = { ...disks, entries: [disks.entries[0]!, { ...disks.entries[0]!, name: 'aztecchla' }], crcIndex: { [hex8(crc32(other))]: [0, 1] } };
+  assert.equal(identifySet(new Map([['x.g64', other]]), [twins])?.entry.name, 'aztecchl');
+  assert.equal(identifySet(new Map([['x.g64', other]]), [twins], 'aztecchla')?.entry.name, 'aztecchla');
+  assert.equal(identifySet(new Map([['x.g64', other]]), [twins], 'unknown')?.entry.name, 'aztecchl');
+}
 assert.equal(identifySet(new Map([['x.tap', new Uint8Array([7, 7])]]), [tapes, disks]), null);
 
 // The images the shell mounts, in the list's own order, never the zip's.

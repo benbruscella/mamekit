@@ -6,7 +6,7 @@ import { decodeBoardIr } from '../ir/decode.ts';
 import { validateBoardIr } from '../ir/validate.ts';
 import { buildClosureFailures, readBuildManifest } from './build-manifest.ts';
 import { configurationFailures, droppedConfigurationIn } from './configuration-calls.ts';
-import { gameDataPath, generatedGameOutputs } from './output-layout.ts';
+import { gameDataPath, generatedGameOutputs, machineRoute } from './output-layout.ts';
 import { CANDIDATE_TARGETS } from './targets.ts';
 
 export { REQUIRED_TARGETS } from './targets.ts';
@@ -30,6 +30,30 @@ interface GeneratedSoundSurface {
   kind?: string;
 }
 
+/** Executable device types a board's IR names that its machine module does not import. */
+function machineModuleGaps(outRoot: string, gameDir: string, machineModule: string): string[] {
+  const manifestPath = join(outRoot, 'runtime/generated/hardware-manifest.json');
+  const boardPath = join(gameDir, 'generated/board.json');
+  if (!existsSync(manifestPath) || !existsSync(boardPath)) return [];
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+    hardware?: { type: string; executable?: boolean; executableKind?: string }[];
+  };
+  const executable = new Set((manifest.hardware ?? [])
+    .filter(hardware => hardware.executable && hardware.executableKind === 'device')
+    .map(hardware => hardware.type.toLowerCase()));
+  const imported = new Set([...machineModule.matchAll(/\/devices\/([^/"']+)\.js/g)].map(match => match[1]!.toLowerCase()));
+  const named = new Set<string>();
+  const walk = (value: unknown): void => {
+    if (Array.isArray(value)) { for (const item of value) walk(item); return; }
+    if (!value || typeof value !== 'object') return;
+    const node = value as Record<string, unknown>;
+    if (typeof node.type === 'string' && 'tag' in node) named.add(node.type.toLowerCase());
+    for (const item of Object.values(node)) walk(item);
+  };
+  walk(JSON.parse(readFileSync(boardPath, 'utf8')));
+  return [...named].filter(type => executable.has(type) && !imported.has(type)).sort();
+}
+
 export function auditGenerated(outRoot: string): GeneratedAudit {
   const failures: string[] = [];
   let callbacks = 0;
@@ -46,8 +70,27 @@ export function auditGenerated(outRoot: string): GeneratedAudit {
   const registryPath = join(outRoot, 'app/registry.js');
   const registry = existsSync(registryPath) ? readFileSync(registryPath, 'utf8') : '';
   if (!registry) failures.push('unified generated registry is missing');
-  else if (!registry.includes('registerGeneratedBoard')) {
-    failures.push('unified generated registry does not register board factories');
+  else if (!registry.includes('loadGeneratedMachine')) {
+    failures.push('unified generated registry does not load machines');
+  }
+  // One module a machine, and the registry itself imports none of them: a
+  // page that loaded every machine to show a menu is what #330 removed.
+  else if (/^import /m.test(registry)) {
+    failures.push('unified generated registry imports modules up front');
+  }
+  for (const target of generatedTargets) {
+    if (!publishedTargets.has(target.game)) continue;
+    const machinePath = join(outRoot, 'app/machine', `${target.game}.js`);
+    const machineModule = existsSync(machinePath) ? readFileSync(machinePath, 'utf8') : '';
+    if (!machineModule.includes('registerGeneratedBoard')) {
+      failures.push(`${target.game}: no machine module registers its board`);
+      continue;
+    }
+    // The module is the machine's whole hardware on a page: a device its
+    // board composes and the module does not import would be looked up and
+    // not found, which a board answers by leaving the device out.
+    const missing = machineModuleGaps(outRoot, target.dir, machineModule);
+    if (missing.length) failures.push(`${target.game}: its machine module does not import ${missing.join(', ')}`);
   }
   if (!existsSync(join(outRoot, 'app/browse/index.html'))) {
     failures.push('browse archive index is missing');
@@ -221,7 +264,7 @@ export function auditGenerated(outRoot: string): GeneratedAudit {
       if (!existsSync(join(dir, file))) failures.push(`${target}: missing ${file}`);
     }
     if (publishedTargets.has(target) &&
-      !existsSync(join(outRoot, `app/g/${target}/dossier/index.html`))) {
+      !existsSync(join(outRoot, `app/${machineRoute(category, target)}/dossier/index.html`))) {
       failures.push(`${target}: styled dossier route is missing`);
     }
     if (!existsSync(join(dir, 'generated/board.json'))) continue;
@@ -427,10 +470,13 @@ export function auditGenerated(outRoot: string): GeneratedAudit {
       }
     }
 
-    const boardImport = `../${gameDataPath(category, target)}/generated/board.js`;
-    if (publishedTargets.has(target) && !registry.includes(boardImport)) {
+    // The registry names a machine by where its data lives and loads its
+    // module; the module imports the board.
+    const listed = registry.includes(`dataPath: '${gameDataPath(category, target)}'`) ||
+      registry.includes(`dataPath: "${gameDataPath(category, target)}"`);
+    if (publishedTargets.has(target) && !listed) {
       failures.push(`${target}: missing from unified generated registry`);
-    } else if (!publishedTargets.has(target) && registry.includes(boardImport)) {
+    } else if (!publishedTargets.has(target) && listed) {
       failures.push(`${target}: candidate leaked into the unified generated registry`);
     }
   }

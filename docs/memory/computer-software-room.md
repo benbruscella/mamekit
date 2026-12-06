@@ -8,6 +8,8 @@ metadata:
   modified: 2026-09-06T04:42:04.345Z
 ---
 
+**Superseded in part 2026-12 by [[shelf-330]]:** `runSoftwareRoom` now only supplies a `RoomMedia` to the shared room, and `software/<list>.available.json` is gone (the shelf is `shelf/<list>.json`). The catalogue and filter notes below still hold.
+
 Computers (kind `computer`) route to `runSoftwareRoom` (src/runtime/software.ts), not the console room. The generator (src/gen/software-shelves.ts, called from generate.ts) writes `software/<list>.json` per original SOFTWARE_LIST plus `software/<list>.available.json` reduced from the audit `_manifest.json` files under `.data/roms/computers/<game|family>/*/`. config.json carries `software: { dumpsKey, shelves[] }`; `mountable` comes from a device capability table (cassette ← PET_DATASSETTE_PORT / CASSETTE); carts, disks, quickload are display only until a transport is generated.
 
 **Why:** the C64 declares six lists on several media; the console room is one-list, one-cartridge. Verified 2026-09-06: Nebulus fetched from the bucket, Play → firmware web search (`computers/c64/bios/c64.zip`, family fallback because c64p's roms carry no romSet) → tape mounted on the transport.

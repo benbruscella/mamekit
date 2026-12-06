@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { generatedGameOutputs, type GameCategory } from './output-layout.ts';
+import { generatedGameOutputs, machineRoute, type GameCategory } from './output-layout.ts';
 import {
   machineDossierHtml,
   type DossierData,
@@ -339,7 +339,7 @@ function authorPageHtml(group: FacetValue): string {
           ? `${author.firstRelease}–${author.lastRelease}`
           : author?.firstRelease ?? '',
       ].filter(Boolean).join(' · ');
-      return gameCard(game, `../../../g/${encodeURIComponent(game.game)}/`, context);
+      return gameCard(game, `../../../${machineRoute(game.category, encodeURIComponent(game.game))}/`, context);
     }).join('');
     return `<section class="group"><h2>${escapeHtml(driver)}</h2><div class="games">${cards}</div></section>`;
   }).join('');
@@ -361,7 +361,7 @@ function facetValueHtml(
   group: FacetValue,
 ): string {
   const cards = group.games.map(game =>
-    gameCard(game, `../../../g/${encodeURIComponent(game.game)}/`)).join('');
+    gameCard(game, `../../../${machineRoute(game.category, encodeURIComponent(game.game))}/`)).join('');
   return page(
     group.value,
     `<strong>MAME HISTORY</strong><a href="../">All ${escapeHtml(facet.label.toLowerCase())}</a>` +
@@ -412,7 +412,7 @@ export function emitArchiveRoutes(
     if (!existsSync(dossierPath)) continue;
     try {
       const dossier = JSON.parse(readFileSync(dossierPath, 'utf8')) as DossierData;
-      const dossierDir = join(appDir, 'g', output.game, 'dossier');
+      const dossierDir = join(appDir, machineRoute(output.category, output.game), 'dossier');
       mkdirSync(dossierDir, { recursive: true });
       writeFileSync(join(dossierDir, 'index.html'),
         machineDossierHtml(dossier, { dataPath: `games/${output.category}/${output.game}` }));
