@@ -40,6 +40,14 @@ MAMEDEV's release notes (see the README).
 - A table field written `&(name)`, as discrete.h's `DISCRETE_IMPORT` spells it, lowers as a reference to that table. Moon Cresta's network imports Galaxian's, then deletes and replaces its final mixer.
 - `MOONCRST_SOUND` compiles whole as a device, beside `GALAXIAN_SOUND`.
 
+### The site deploys again: compact generated IR, and only what pages load ships
+
+**For players:** The site can be published again. GitHub had refused the last deploy because one generated file was over its 100 MB limit. Pages also load less device data. Everything a visitor can reach is still there: every machine, its dossier, the knowledge-graph viewer and the browse pages.
+
+**Under the hood:** Every capability package's `*.device.ir.json` and the per-type `*.ir.json` from `src/mame/hardware.ts` were written with two-space indentation. The generic device package already wrote compact JSON. The cartridge slots nest every card's devices several levels deep, so the indentation alone made `c64_expansion_slot.device.ir.json` 144 MB (26 MB compact) and `sns_cart_slot.device.ir.json` 56 MB. Shipped JSON drops from about 657 MB to 288 MB, which also brings `dist` back under GitHub Pages' 1 GB site limit. `npm run deploy` now names any file over 100 MB before pushing, rather than after uploading the whole pack. Read a file with `jq .` to see it indented.
+
+The deploy also leaves out what only the compiler, the audits or the dev server read. That covers every `.ts` twin (the 390 NES board twins had slipped past the old pattern), the per-type `*.ir.json` entries, `generated/dsl/`, and each game's knowledge-graph exports (`graph.full.json`, `graph.json`, `graph.cypher`). It also covers the unlinked `viewer.full.html`, the duplicate `DOSSIER.md`, and `dossier.json`, `meta.json`, `provenance.json`, `runtime-report.*`, `build-manifest.json` and `.driver-cache.json`. The published tree, before artwork, goes from 878 MB to 373 MB, and every relative import and link in what ships resolves. Local `dist` is untouched.
+
 ### Super Cobra, generated from MAME's `galaxian.cpp` ([#333](https://github.com/benbruscella/mamekit/issues/333))
 
 **For players:** Super Cobra (`scobra`, Konami 1981) is a new arcade game, with its flyer, cabinet, marquee and MAME bezel. With coin, start, fire, bomb and flying input it matches MAME pixel for pixel at every compared frame, its RAM is identical on all 1,200 frames, every input read agrees, and its sound is within 0.1 dB of MAME's in every band. It is an accepted contract, and CI checks it against MAME's own hashes: four pictures and RAM through 1,200 frames.

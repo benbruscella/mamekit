@@ -43,7 +43,7 @@ export function extractStreamVariants(input: CapabilityInput): CapabilityExtract
     device.hotMethods = device.methods.map(method => method.name);
     const stem = `devices/${entry.type.toLowerCase()}.stream`;
     artifacts.push(
-      { path: `${stem}.device.ir.json`, contents: JSON.stringify(device, null, 2) },
+      { path: `${stem}.device.ir.json`, contents: JSON.stringify(device) },
       { path: `${stem}.ts`, contents: generatedDeviceExecutableSource(device, `${entry.type.toLowerCase()}.stream.device.ir.json`) },
     );
     streamVariants[entry.type] = `${stem}.ts`;
@@ -90,7 +90,7 @@ export function extractStreamDevice(
     executable: Object.fromEntries(compiled.map(({ type, stem }) => [type, { kind: 'device' as const, artifact: `${stem}.device.ir.json` }])),
     artifacts: [
       ...compiled.flatMap(({ type, device, stem }) => [
-        { path: `${stem}.device.ir.json`, contents: JSON.stringify(device, null, 2) },
+        { path: `${stem}.device.ir.json`, contents: JSON.stringify(device) },
         { path: `${stem}.ts`, contents: generatedDeviceExecutableSource(device, `${type.toLowerCase()}.device.ir.json`) },
       ]),
       streamWorkletArtifact(),

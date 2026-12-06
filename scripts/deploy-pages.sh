@@ -75,17 +75,64 @@ fi
 URL="$(git remote get-url origin)"
 trap 'rm -rf dist/.git' EXIT
 rm -rf dist/.git
-# dist/runtime is imported by the app in the browser (registry.js loads
-# runtime/core/*.js and generated/devices/*.js, which import their own
-# *.device.ir.json), so it ships. Only compiler-side files stay out: the
-# manifest/graph/report and the .ts twins of each device. hardware-manifest.json
-# alone is >100 MB, over GitHub's per-file limit. Only the local dev server and
-# build tooling read them.
-printf '%s\n' '/.build/' '/runtime/generated/hardware-manifest.json' \
-  '/runtime/generated/hardware-graph.json' '/runtime/generated/hardware-report.md' \
-  '/runtime/generated/devices/*.ts' > dist/.gitignore
+# The site ships what a page loads, and nothing the compiler, the audits or the
+# local dev server alone read (they read dist/ itself, which this leaves as is).
+#
+# Ships: index.html, games.json, app/ (the shelves, each machine's page, its
+#   dossier page and browse/), runtime/ JavaScript, each device's
+#   *.device.ir.json (its generated module imports it), and per game
+#   generated/board.js + board.json, config.json, its software lists,
+#   viewer.html (the knowledge-graph explorer, linked from the menu and the
+#   dossier) and <game>-dossier.md (linked from the dossier page).
+#
+# Stays out:
+#   *.ts                 TypeScript twins of the emitted .js; browsers run the .js
+#   devices/**/*.ir.json the compiler's per-type entries; only *.device.ir.json
+#                        is imported
+#   hardware-manifest/graph/report, generated/dsl/   compiler input and reports
+#   graph.full.json, graph.json, graph.cypher   knowledge graph exports; the
+#                        viewer carries its own copy, and nothing links them
+#   viewer.full.html     unlinked unfiltered viewer
+#   DOSSIER.md           byte-identical copy of <game>-dossier.md
+#   dossier.json, meta.json, provenance.json, runtime-report.*   read by the
+#                        archive builder, audits and dev server
+#   build-manifest.json, .driver-cache.json   build bookkeeping
+cat > dist/.gitignore <<'IGNORE'
+/.build/
+/.driver-cache.json
+/build-manifest.json
+*.ts
+/runtime/generated/hardware-manifest.json
+/runtime/generated/hardware-graph.json
+/runtime/generated/hardware-report.md
+/runtime/generated/dsl/
+/runtime/generated/devices/**/*.ir.json
+!/runtime/generated/devices/**/*.device.ir.json
+/games/**/graph.full.json
+/games/**/graph.json
+/games/**/graph.cypher
+/games/**/viewer.full.html
+/games/**/DOSSIER.md
+/games/**/dossier.json
+/games/**/meta.json
+/games/**/provenance.json
+/games/**/runtime-report.json
+/games/**/runtime-report.md
+IGNORE
 git -C dist init -q -b gh-pages
 git -C dist add -A
+# GitHub refuses any file over 100 MB, but only after the whole pack has gone
+# up. Check what is about to ship first, so the deploy fails in a second with
+# the file named instead of after a 165 MB upload. (Generated IR is written as
+# compact JSON for this reason: indented, the C64 expansion slot alone was 144 MB.)
+oversize="$(cd dist && find . -type f -size +100000000c ! -path './.git/*' | while read -r f; do
+  if git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then echo "$f"; fi
+done)"
+if [[ -n "$oversize" ]]; then
+  echo "DEPLOY FAILED: over GitHub's 100 MB per-file limit:" >&2
+  echo "$oversize" >&2
+  exit 1
+fi
 git -C dist commit -qm "deploy"
 git -C dist push -f "$URL" gh-pages
 echo "pushed gh-pages — waiting for the Pages build (healthy ≈ 45 s)..."

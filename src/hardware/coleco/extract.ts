@@ -86,7 +86,7 @@ export function extractColeco(input: CapabilityInput): CapabilityExtraction | un
   for (const [type, device] of compiled) {
     const ir = colecoDeviceIrArtifact(type);
     artifacts.push(
-      { path: ir, contents: JSON.stringify(device, null, 2) },
+      { path: ir, contents: JSON.stringify(device) },
       {
         path: colecoDeviceModuleArtifact(type),
         contents: generatedDeviceExecutableSource(device, ir.replace('devices/', '')),

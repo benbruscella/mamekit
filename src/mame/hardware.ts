@@ -805,7 +805,7 @@ export async function emitHardwareClosure(
   for (const entry of closure.hardware) {
     const slug = entry.type.toLowerCase();
     const emitted = compactEntry(entry);
-    writeFileSync(join(devicesDir, `${slug}.ir.json`), JSON.stringify(emitted, null, 2));
+    writeFileSync(join(devicesDir, `${slug}.ir.json`), JSON.stringify(emitted));
     // CPU cores and devices are emitted by their capability packages.
     if (['cpu', 'device'].includes(capabilityExecutable.get(entry.type)?.kind ?? '')) continue;
   }

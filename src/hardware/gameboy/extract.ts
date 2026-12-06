@@ -89,7 +89,7 @@ export function extractGameboy(input: CapabilityInput): CapabilityExtraction | u
   for (const [type, device] of compiled) {
     const ir = gameboyDeviceIrArtifact(type);
     artifacts.push(
-      { path: ir, contents: JSON.stringify(device, null, 2) },
+      { path: ir, contents: JSON.stringify(device) },
       {
         path: gameboyDeviceModuleArtifact(type),
         contents: generatedDeviceExecutableSource(device, ir.replace('devices/', '')),

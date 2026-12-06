@@ -75,7 +75,7 @@ export function extractSerialEeprom(input: CapabilityInput): CapabilityExtractio
     executableTypes: [device.type],
     executable: { [device.type]: { kind: 'device', artifact: ir } },
     artifacts: [
-      { path: ir, contents: JSON.stringify(device, null, 2) },
+      { path: ir, contents: JSON.stringify(device) },
       { path: `devices/${slug}.ts`, contents: generatedDeviceExecutableSource(device, `${slug}.device.ir.json`) },
     ],
     entrySourceFiles: { [device.type]: device.sourceFiles },
