@@ -56,11 +56,11 @@
       "palette": "none"
     },
     "bnj": {
-      "sha256": "70677dacf4212a67824f610b95d792318bfbd605ae61506ccb7ae5319a04ac01",
+      "sha256": "9dee7039317cfe1eb83b1843d2bf40c5eb55d32ebd2dd451ff75f3af160b4b04",
       "callbacks": 6,
       "frameEvents": 34,
       "devices": 12,
-      "handlers": 24,
+      "handlers": 25,
       "maps": 3,
       "palette": "ram:palette:-:native:16:1"
     },
@@ -74,11 +74,11 @@
       "palette": "ram:palette:-:native:128:2"
     },
     "btime": {
-      "sha256": "c4140498a42f5f3502e417a6313f398346e5e503937e630a9fef7874e4eeb726",
+      "sha256": "da07e48b6c21de982c419c71e162697fc2ceb0c9d821aa3559399f70670075d8",
       "callbacks": 6,
       "frameEvents": 34,
       "devices": 12,
-      "handlers": 22,
+      "handlers": 23,
       "maps": 2,
       "palette": "ram:palette:-:native:16:1"
     },
@@ -182,11 +182,11 @@
       "palette": "none"
     },
     "ddragon": {
-      "sha256": "d787bb42fd6b9f39b8bb3db009c414db4e5dc5446970e002e239977db7f7568d",
+      "sha256": "676901c50552af715f3e439d016dc7cda98a8d0484e96c07fe4186888648ab47",
       "callbacks": 7,
       "frameEvents": 272,
       "devices": 12,
-      "handlers": 29,
+      "handlers": 30,
       "maps": 4,
       "palette": "ram:palette:palette_ext:native:512:2"
     },
@@ -416,11 +416,11 @@
       "palette": "none"
     },
     "marble": {
-      "sha256": "0eb7afa28061dabef395826489f0dbb73ad6f7c2186a06987dedf9ea75b6e17a",
+      "sha256": "cae6340a8b74fdea638220b349273eb31bab1404234fa926ce918c5dc66f2fba",
       "callbacks": 14,
       "frameEvents": 1,
       "devices": 20,
-      "handlers": 52,
+      "handlers": 53,
       "maps": 3,
       "palette": "ram:palette:-:native:1024:2"
     },
@@ -533,13 +533,22 @@
       "palette": "none"
     },
     "panic": {
-      "sha256": "5b4472f4a5c4b1fb71cd15dc6916eedac31decf686d09ef60aecc9a3ef9f7c92",
+      "sha256": "31b1adb489c0942d24329ecb7b88cf792e5b7213038a400da8ab2493f1373397",
       "callbacks": 3,
       "frameEvents": 2,
       "devices": 8,
-      "handlers": 12,
+      "handlers": 13,
       "maps": 1,
       "palette": "none"
+    },
+    "paperboy": {
+      "sha256": "f57bff82c290ad18cb2edc87b068f8e618f4b0acdc152bc09f8a9b776a40c29b",
+      "callbacks": 14,
+      "frameEvents": 10,
+      "devices": 20,
+      "handlers": 56,
+      "maps": 2,
+      "palette": "ram:palette:-:native:256:2"
     },
     "pengo": {
       "sha256": "fb214009ba2732d46485a1888c22a6ce9bb0e67ebef4dfef7ead673bb04020b9",
@@ -641,11 +650,11 @@
       "palette": "ram:palette:-:native:512:2"
     },
     "rygar": {
-      "sha256": "60446c58d356fd950a728972bae6223281d061dd93ddc9daaa2b968c5f49637d",
+      "sha256": "8e69b1f5dc2458d749554ccbaa30d5da5afbced0ead1d6fdb8df4706e075d750",
       "callbacks": 6,
       "frameEvents": 1,
       "devices": 11,
-      "handlers": 34,
+      "handlers": 35,
       "maps": 2,
       "palette": "ram:palette:-:big:1024:2"
     },
@@ -758,11 +767,11 @@
       "palette": "none"
     },
     "spyhunt": {
-      "sha256": "020475e079326ae27d305f5fabe8512a4915f43768d5383627da5cf8ddd963fb",
+      "sha256": "79dbb92ca2fe99b5653a6db3f3220f222f8e3cc0007060c08eb1b9c4540a6048",
       "callbacks": 17,
       "frameEvents": 3,
       "devices": 19,
-      "handlers": 56,
+      "handlers": 57,
       "maps": 7,
       "palette": "ram:paletteram:-:native:68:1"
     },

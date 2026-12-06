@@ -30,6 +30,16 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Paperboy, generated from MAME's `atarisy2.cpp` ([#335](https://github.com/benbruscella/mamekit/issues/335))
+
+**For players:** Paperboy (`paperboy`, Atari Games 1984) is a new arcade game, with its flyer, cabinet and marquee. With coin, throw, steering and pedalling input, it matches MAME pixel for pixel at every compared frame, and its RAM is identical on all 2,400 frames. Its YM2151 music is the same samples as MAME's, and the attract-mode mix is within 0.1 dB. It is an accepted contract, and CI checks it against MAME's own hashes: eight pictures, and RAM through 2,400 frames. Missile Command and Metal Slug stay exact against MAME through the scheduler changes this needed. Double Dragon's and Street Fighter II' Champion Edition's YM2151 now give MAME's exact samples, and Gauntlet's, Mortal Kombat's and R-Type's sound moved with the same YM2151 fix.
+
+**Under the hood:** Atari System 2 runs a DEC T11 on an octal, little-endian 16-bit map, with a slapstic banking its ROM. The fixes are generic:
+- The compiler gains the T11 and ADC0809 as generated devices, octal literals, and `signed` / `signed char` widths. A driver init's member assignments and device calls now run as a handler (`init_paperboy`'s pedal count and TMS5220 `/RS`; Marble Madness's trackball type and Spy Hunter's scroll offset run too). The init's `memcpy` mirrors of ROM regions stay with region assembly. The video compiler reads constants from nested headers (atarimo.h's `DATA_MASK`).
+- In the runtime, finder arrays (`required_memory_bank_array`) are concrete members. Tilemap words are in host order on a little-endian bus too. Inside a device-compiled core's slice, the beam counts the core's elapsed cycles. Nested integer arrays keep typed rows (ymfm's signed LFO table).
+- On a board whose rounds end at timers, the driver's own emu_timers end them too. Their expiries are held to the attosecond and put on the screen's raster grid, and ties fire in the order they were armed, as MAME's timer list does. `vpos()` wraps into the raster: in VBLANK, Metal Slug's sprite chip had read line -23 and drawn the frame from an empty sprite list. Mortal Kombat's and NBA Jam's first frame now runs MAME's number of rounds (about 2,970), and their work counts rose with it.
+- `promote-game` accepts a candidate whose gaps are bounded by its own declared runtime coverage.
+
 ### Moon Cresta, generated from MAME's `galaxian.cpp` ([#338](https://github.com/benbruscella/mamekit/issues/338))
 
 **For players:** Moon Cresta (`mooncrst`, Nichibutsu 1980) is a new arcade game, with its flyer, cabinet, marquee and MAME bezel. With coin, start, fire and left/right input it matches MAME pixel for pixel at every compared frame, its RAM is identical on all 1,200 frames, every input read agrees, and its sound is level with MAME's overall and in every band. It is an accepted contract, and CI checks it against MAME's own hashes: four pictures and RAM through 1,200 frames.
