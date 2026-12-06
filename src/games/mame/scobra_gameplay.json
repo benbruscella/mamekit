@@ -1,0 +1,46 @@
+{
+  "contract": "scobra:gameplay",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 90,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [32768, 34815],
+          [34816, 35839],
+          [36864, 37119]
+        ]
+      },
+      {
+        "tag": "audiocpu",
+        "ranges": [
+          [32768, 33791]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "1bc8d33576eda1ac",
+      "ram": "d3d6af7f9ed326af"
+    },
+    "600": {
+      "picture": "896048d567a2cb64",
+      "ram": "3bca5bdeef74d638"
+    },
+    "900": {
+      "picture": "1cd421bda460e995",
+      "ram": "9f9b9837bb0a483b"
+    },
+    "1200": {
+      "picture": "0a62bd243836841f",
+      "ram": "2d3855cb1b4592f1"
+    }
+  }
+}

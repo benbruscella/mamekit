@@ -30,6 +30,12 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Super Cobra, generated from MAME's `galaxian.cpp` ([#333](https://github.com/benbruscella/mamekit/issues/333))
+
+**For players:** Super Cobra (`scobra`, Konami 1981) is a new arcade game, with its flyer, cabinet, marquee and MAME bezel. With coin, start, fire, bomb and flying input it matches MAME pixel for pixel at every compared frame, its RAM is identical on all 1,200 frames, every input read agrees, and its sound is within 0.1 dB of MAME's in every band. It is an accepted contract, and CI checks it against MAME's own hashes: four pictures and RAM through 1,200 frames.
+
+**Under the hood:** No compiler change was needed. MAME's `scobra()` is `scramble_base()` with its own `scobra_map` and `init_scobra()` with Scramble's video extensions, and all of it compiles from source: 44/44 methods and 11/11 address-map handlers. `tools/download-artwork.ts` fetches flyers, cabinets and marquees from the Arcade Database's per-machine media paths (`media/mame/machines/<game>/<kind>`). Its old `media/mame.current/` tree now answers 403 to every request.
+
 ### Sega Master System and Mark III, generated from MAME's `sms.cpp` ([#172](https://github.com/benbruscella/mamekit/issues/172))
 
 **For players:** The Sega Master System II (`sms`) and the Sega Mark III (`sg1000m3`) are new consoles, and both run at full speed. Alex Kidd in Miracle World boots on the Master System II and plays from the title screen into the first level, matching MAME in picture, RAM, input reads and sound over 30 seconds. The Mark III has no BIOS, so it runs the Korean and unlicensed cartridges the Master System II's BIOS turns away. One title on each of its ten cartridge boards matches MAME pixel for pixel, among them Nemesis, Janggun-ui Adeul and Cosmic Spacehead. Both are accepted contracts, and CI checks them against MAME's own hashes: six pictures and RAM through 1,800 frames on Alex Kidd, five pictures and RAM through 1,500 on Nemesis. The Light Phaser and paddle follow in #331, and the shelf in #330.

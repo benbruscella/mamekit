@@ -25,10 +25,15 @@ import { discoverGameNames } from '../src/games/discovery.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const artwork = join(root, '.data/artwork');
+// `adb` is the image's name under the Arcade Database's per-machine media path,
+// https://adb.arcadeitalia.net/media/mame/machines/<game>/<adb> (the address its
+// scraper API, service_scraper.php?ajax=query_mame, hands out). The older
+// media/mame.current/<remote>/<game>.png tree answers 403 to every request
+// since late 2026.
 const mediaKinds = [
-  { remote: 'flyers', local: 'covers' },
-  { remote: 'cabinets', local: 'media/cabinets' },
-  { remote: 'marquees', local: 'media/marquees' },
+  { remote: 'flyers', adb: 'flyer', local: 'covers' },
+  { remote: 'cabinets', adb: 'cabinet', local: 'media/cabinets' },
+  { remote: 'marquees', adb: 'marquee', local: 'media/marquees' },
 ] as const;
 
 /**
@@ -224,9 +229,13 @@ repairKnownLayoutTypos();
 
 const mediaWanted = games.reduce((total, game) => total + kindsFor(game).length, 0);
 const mediaFailures = await pool(
-  games.flatMap(game => kindsFor(game).map(kind => ({ game, kind }))),
+  games.flatMap(game => kindsFor(game).map(kind => ({
+    game,
+    kind,
+    toString: () => `${game} ${kind.adb}`,
+  }))),
   async ({ game, kind }) => download(
-    `https://adb.arcadeitalia.net/media/mame.current/${kind.remote}/${game}.png`,
+    `https://adb.arcadeitalia.net/media/mame/machines/${game}/${kind.adb}`,
     join(artwork, mediaDir(game, kind), `${game}.png`),
     validPng,
   ),

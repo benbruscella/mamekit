@@ -640,6 +640,15 @@
       "maps": 2,
       "palette": "ram:palette:-:big:1024:2"
     },
+    "scobra": {
+      "sha256": "3df4b708b5d83358b65e79b81d8716eb881ab67752572215e2ebf17601bef976",
+      "callbacks": 14,
+      "frameEvents": 3,
+      "devices": 33,
+      "handlers": 56,
+      "maps": 6,
+      "palette": "none"
+    },
     "scramble": {
       "sha256": "b3e8fecc879fe78a91fb5917e56a6e71b87ac464d4d94a86fe2877e619c53490",
       "callbacks": 14,
