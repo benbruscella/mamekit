@@ -9,7 +9,7 @@
       "rounds": 520,
       "timers": 21,
       "handlerCalls": 21,
-      "interpreted": 32,
+      "interpreted": 30,
       "streams": {
         "sn1": {
           "updates": 19,
@@ -24,7 +24,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 1,
         "I8255A.device_reset": 1,
         "I8255A.device_start": 1,
         "INPUT_MERGER_ANY_LOW.device_start": 1,
@@ -43,7 +42,6 @@
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
         "system1_state.sound_control_w": 6,
-        "system1_state.sound_data_r": 1,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 2
@@ -57,7 +55,7 @@
       "rounds": 9912,
       "timers": 1852,
       "handlerCalls": 22372,
-      "interpreted": 41,
+      "interpreted": 37,
       "streams": {
         "sn1": {
           "updates": 1718,
@@ -72,7 +70,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 2,
         "I8255A.device_reset": 1,
         "I8255A.device_start": 1,
         "INPUT_MERGER_ANY_LOW.device_start": 1,
@@ -91,7 +88,6 @@
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
         "system1_state.sound_control_w": 10,
-        "system1_state.sound_data_r": 2,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 5
@@ -105,7 +101,7 @@
       "rounds": 27952,
       "timers": 5580,
       "handlerCalls": 43809,
-      "interpreted": 44,
+      "interpreted": 40,
       "streams": {
         "sn1": {
           "updates": 5180,
@@ -120,7 +116,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 2,
         "I8255A.device_reset": 1,
         "I8255A.device_start": 1,
         "INPUT_MERGER_ANY_LOW.device_start": 1,
@@ -139,7 +134,6 @@
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
         "system1_state.sound_control_w": 11,
-        "system1_state.sound_data_r": 2,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 7
@@ -153,7 +147,7 @@
       "rounds": 46118,
       "timers": 8453,
       "handlerCalls": 73444,
-      "interpreted": 49,
+      "interpreted": 43,
       "streams": {
         "sn1": {
           "updates": 7736,
@@ -168,7 +162,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 3,
         "I8255A.device_reset": 1,
         "I8255A.device_start": 1,
         "INPUT_MERGER_ANY_LOW.device_start": 1,
@@ -187,7 +180,6 @@
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
         "system1_state.sound_control_w": 14,
-        "system1_state.sound_data_r": 3,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 7
@@ -201,7 +193,7 @@
       "rounds": 94950,
       "timers": 17743,
       "handlerCalls": 148659,
-      "interpreted": 100,
+      "interpreted": 88,
       "streams": {
         "sn1": {
           "updates": 17397,
@@ -216,7 +208,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 6,
         "I8255A.device_reset": 1,
         "I8255A.device_start": 1,
         "INPUT_MERGER_ANY_LOW.device_start": 1,
@@ -235,7 +226,6 @@
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
         "system1_state.sound_control_w": 25,
-        "system1_state.sound_data_r": 6,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 41
@@ -249,7 +239,7 @@
       "rounds": 143956,
       "timers": 27607,
       "handlerCalls": 228777,
-      "interpreted": 111,
+      "interpreted": 95,
       "streams": {
         "sn1": {
           "updates": 29233,
@@ -264,7 +254,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 8,
         "I8255A.device_reset": 1,
         "I8255A.device_start": 1,
         "INPUT_MERGER_ANY_LOW.device_start": 1,
@@ -283,7 +272,6 @@
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
         "system1_state.sound_control_w": 31,
-        "system1_state.sound_data_r": 8,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 42
@@ -297,7 +285,7 @@
       "rounds": 190080,
       "timers": 35068,
       "handlerCalls": 296175,
-      "interpreted": 119,
+      "interpreted": 101,
       "streams": {
         "sn1": {
           "updates": 37827,
@@ -312,7 +300,6 @@
         "GENERIC_LATCH_8.device_reset": 1,
         "GENERIC_LATCH_8.device_start": 1,
         "GENERIC_LATCH_8.generic_latch_base_device::device_start": 1,
-        "GENERIC_LATCH_8.read": 9,
         "I8255A.device_reset": 1,
         "I8255A.device_start": 1,
         "INPUT_MERGER_ANY_LOW.device_start": 1,
@@ -333,7 +320,6 @@
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
         "system1_state.sound_control_w": 34,
-        "system1_state.sound_data_r": 9,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 43

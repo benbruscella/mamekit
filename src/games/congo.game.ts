@@ -30,8 +30,8 @@ export const congo = sourceTarget({
     audio: {
       writes: 960009,
       nonzeroWrites: 212759,
-      writeHash: '9c46fdfe',
-      pcmHash: '266b13a4',
+      writeHash: 'f3e09abd',
+      pcmHash: '39e89f30',
       rms: 0.071866,
     },
   },

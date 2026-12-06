@@ -27,8 +27,8 @@ export const mrdo = sourceTarget({
     audio: {
       writes: 960909,
       nonzeroWrites: 393453,
-      writeHash: '5365f381',
-      pcmHash: '97b2f918',
+      writeHash: '60d639cb',
+      pcmHash: '5493df1f',
       rms: 0.095408,
     },
   },

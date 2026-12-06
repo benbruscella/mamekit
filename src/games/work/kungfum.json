@@ -9,23 +9,23 @@
       "rounds": 333,
       "timers": 264,
       "handlerCalls": 209,
-      "interpreted": 21,
+      "interpreted": 20,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 10,
-          "samples": 1985
+          "updates": 2,
+          "samples": 218
         },
         "irem_audio:ay_45m": {
-          "updates": 10,
-          "samples": 1985
+          "updates": 2,
+          "samples": 141
         },
         "irem_audio:msm1": {
-          "updates": 11,
-          "samples": 6815
+          "updates": 3,
+          "samples": 482
         },
         "irem_audio:msm2": {
-          "updates": 10,
-          "samples": 6822
+          "updates": 2,
+          "samples": 482
         }
       },
       "interpretedByName": {
@@ -42,7 +42,6 @@
         "Z80.set_service_attention_5_0": 1,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
-        "m62_state.m62_amplify_contrast": 1,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -59,23 +58,23 @@
       "rounds": 44097,
       "timers": 34179,
       "handlerCalls": 22544,
-      "interpreted": 21,
+      "interpreted": 20,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 492,
-          "samples": 238259
+          "updates": 180,
+          "samples": 237145
         },
         "irem_audio:ay_45m": {
-          "updates": 492,
-          "samples": 238259
+          "updates": 180,
+          "samples": 237145
         },
         "irem_audio:msm1": {
-          "updates": 491,
-          "samples": 817912
+          "updates": 179,
+          "samples": 814088
         },
         "irem_audio:msm2": {
-          "updates": 490,
-          "samples": 817919
+          "updates": 178,
+          "samples": 814088
         }
       },
       "interpretedByName": {
@@ -92,7 +91,6 @@
         "Z80.set_service_attention_5_0": 1,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
-        "m62_state.m62_amplify_contrast": 1,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -109,23 +107,23 @@
       "rounds": 109024,
       "timers": 85479,
       "handlerCalls": 49734,
-      "interpreted": 21,
+      "interpreted": 20,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 1212,
-          "samples": 595652
+          "updates": 448,
+          "samples": 595097
         },
         "irem_audio:ay_45m": {
-          "updates": 1212,
-          "samples": 595652
+          "updates": 448,
+          "samples": 595097
         },
         "irem_audio:msm1": {
-          "updates": 1211,
-          "samples": 2044792
+          "updates": 447,
+          "samples": 2042888
         },
         "irem_audio:msm2": {
-          "updates": 1210,
-          "samples": 2044799
+          "updates": 446,
+          "samples": 2042888
         }
       },
       "interpretedByName": {
@@ -142,7 +140,6 @@
         "Z80.set_service_attention_5_0": 1,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
-        "m62_state.m62_amplify_contrast": 1,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -159,23 +156,23 @@
       "rounds": 216021,
       "timers": 170979,
       "handlerCalls": 95096,
-      "interpreted": 21,
+      "interpreted": 20,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 2412,
-          "samples": 1191306
+          "updates": 891,
+          "samples": 1190192
         },
         "irem_audio:ay_45m": {
-          "updates": 2412,
-          "samples": 1191306
+          "updates": 891,
+          "samples": 1190192
         },
         "irem_audio:msm1": {
-          "updates": 2411,
-          "samples": 4089592
+          "updates": 890,
+          "samples": 4085768
         },
         "irem_audio:msm2": {
-          "updates": 2410,
-          "samples": 4089599
+          "updates": 889,
+          "samples": 4085768
         }
       },
       "interpretedByName": {
@@ -192,7 +189,6 @@
         "Z80.set_service_attention_5_0": 1,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
-        "m62_state.m62_amplify_contrast": 1,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -209,23 +205,23 @@
       "rounds": 326123,
       "timers": 256479,
       "handlerCalls": 168739,
-      "interpreted": 21,
+      "interpreted": 20,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 5148,
-          "samples": 1786961
+          "updates": 1329,
+          "samples": 1785287
         },
         "irem_audio:ay_45m": {
-          "updates": 5349,
-          "samples": 1786961
+          "updates": 1531,
+          "samples": 1785287
         },
         "irem_audio:msm1": {
-          "updates": 6522,
-          "samples": 6134392
+          "updates": 2703,
+          "samples": 6128648
         },
         "irem_audio:msm2": {
-          "updates": 5146,
-          "samples": 6134399
+          "updates": 1327,
+          "samples": 6128648
         }
       },
       "interpretedByName": {
@@ -242,7 +238,6 @@
         "Z80.set_service_attention_5_0": 1,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
-        "m62_state.m62_amplify_contrast": 1,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -259,23 +254,23 @@
       "rounds": 435697,
       "timers": 341979,
       "handlerCalls": 259418,
-      "interpreted": 21,
+      "interpreted": 20,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 7411,
-          "samples": 2382615
+          "updates": 1833,
+          "samples": 2380383
         },
         "irem_audio:ay_45m": {
-          "updates": 7640,
-          "samples": 2382615
+          "updates": 2064,
+          "samples": 2382471
         },
         "irem_audio:msm1": {
-          "updates": 9583,
-          "samples": 8179192
+          "updates": 4005,
+          "samples": 8171527
         },
         "irem_audio:msm2": {
-          "updates": 7343,
-          "samples": 8179199
+          "updates": 1765,
+          "samples": 8171527
         }
       },
       "interpretedByName": {
@@ -292,7 +287,6 @@
         "Z80.set_service_attention_5_0": 1,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
-        "m62_state.m62_amplify_contrast": 1,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -309,23 +303,23 @@
       "rounds": 543087,
       "timers": 427479,
       "handlerCalls": 420583,
-      "interpreted": 21,
+      "interpreted": 20,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 12812,
-          "samples": 2978270
+          "updates": 2289,
+          "samples": 2977715
         },
         "irem_audio:ay_45m": {
-          "updates": 13259,
-          "samples": 2978270
+          "updates": 2739,
+          "samples": 2977715
         },
         "irem_audio:msm1": {
-          "updates": 14981,
-          "samples": 10223992
+          "updates": 4458,
+          "samples": 10222088
         },
         "irem_audio:msm2": {
-          "updates": 16837,
-          "samples": 10223999
+          "updates": 6314,
+          "samples": 10222088
         }
       },
       "interpretedByName": {
@@ -342,7 +336,6 @@
         "Z80.set_service_attention_5_0": 1,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
-        "m62_state.m62_amplify_contrast": 1,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,
@@ -359,23 +352,23 @@
       "rounds": 652038,
       "timers": 512979,
       "handlerCalls": 535965,
-      "interpreted": 22,
+      "interpreted": 21,
       "streams": {
         "irem_audio:ay_45l": {
-          "updates": 14263,
-          "samples": 3573924
+          "updates": 2795,
+          "samples": 3572810
         },
         "irem_audio:ay_45m": {
-          "updates": 14770,
-          "samples": 3573924
+          "updates": 3305,
+          "samples": 3572810
         },
         "irem_audio:msm1": {
-          "updates": 16366,
-          "samples": 12268792
+          "updates": 4898,
+          "samples": 12264968
         },
         "irem_audio:msm2": {
-          "updates": 18222,
-          "samples": 12268799
+          "updates": 6754,
+          "samples": 12264968
         }
       },
       "interpretedByName": {
@@ -393,7 +386,6 @@
         "Z80.set_service_attention_5_0": 1,
         "irem_audio_device.device_reset": 1,
         "irem_audio_device.device_start": 1,
-        "m62_state.m62_amplify_contrast": 1,
         "m62_state.m62_start": 1,
         "m62_state.machine_init_save": 1,
         "m62_state.machine_reset": 1,

@@ -13,11 +13,11 @@
       "interpreted": 317,
       "streams": {
         "upd": {
-          "updates": 362,
-          "samples": 2663
+          "updates": 2,
+          "samples": 1735
         },
         "ym2151": {
-          "updates": 471,
+          "updates": 449,
           "samples": 1041
         }
       },
@@ -71,11 +71,11 @@
       "interpreted": 4026,
       "streams": {
         "upd": {
-          "updates": 43476,
-          "samples": 159853
+          "updates": 104,
+          "samples": 156803
         },
         "ym2151": {
-          "updates": 56688,
+          "updates": 56468,
           "samples": 62444
         }
       },
@@ -138,11 +138,11 @@
       "interpreted": 12650,
       "streams": {
         "upd": {
-          "updates": 221941,
-          "samples": 799273
+          "updates": 501,
+          "samples": 796803
         },
         "ym2151": {
-          "updates": 289348,
+          "updates": 288605,
           "samples": 312217
         }
       },
@@ -205,11 +205,11 @@
       "interpreted": 22864,
       "streams": {
         "upd": {
-          "updates": 435660,
-          "samples": 1598550
+          "updates": 25174,
+          "samples": 1598537
         },
         "ym2151": {
-          "updates": 547469,
+          "updates": 534482,
           "samples": 624434
         }
       },
@@ -272,11 +272,11 @@
       "interpreted": 30585,
       "streams": {
         "upd": {
-          "updates": 684747,
-          "samples": 2397823
+          "updates": 94940,
+          "samples": 2396803
         },
         "ym2151": {
-          "updates": 802831,
+          "updates": 769141,
           "samples": 936651
         }
       },
@@ -339,12 +339,12 @@
       "interpreted": 39894,
       "streams": {
         "upd": {
-          "updates": 879450,
-          "samples": 3197100
+          "updates": 101452,
+          "samples": 3196803
         },
         "ym2151": {
-          "updates": 1055400,
-          "samples": 1248867
+          "updates": 1012005,
+          "samples": 1248849
         }
       },
       "interpretedByName": {
@@ -406,11 +406,11 @@
       "interpreted": 51482,
       "streams": {
         "upd": {
-          "updates": 1088629,
-          "samples": 3996376
+          "updates": 130275,
+          "samples": 3995101
         },
         "ym2151": {
-          "updates": 1302829,
+          "updates": 1244429,
           "samples": 1561085
         }
       },
@@ -473,11 +473,11 @@
       "interpreted": 62266,
       "streams": {
         "upd": {
-          "updates": 1299163,
-          "samples": 4795650
+          "updates": 169775,
+          "samples": 4793603
         },
         "ym2151": {
-          "updates": 1538106,
+          "updates": 1459773,
           "samples": 1873302
         }
       },
@@ -540,11 +540,11 @@
       "interpreted": 73891,
       "streams": {
         "upd": {
-          "updates": 1486900,
-          "samples": 5594926
+          "updates": 188079,
+          "samples": 5593603
         },
         "ym2151": {
-          "updates": 1770773,
+          "updates": 1676051,
           "samples": 2185519
         }
       },
@@ -607,11 +607,11 @@
       "interpreted": 85157,
       "streams": {
         "upd": {
-          "updates": 1682002,
-          "samples": 6394203
+          "updates": 217994,
+          "samples": 6393603
         },
         "ym2151": {
-          "updates": 1999476,
+          "updates": 1884878,
           "samples": 2497736
         }
       },

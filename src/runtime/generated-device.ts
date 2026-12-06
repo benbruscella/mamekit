@@ -570,6 +570,8 @@ export interface Device {
   /** All numeric constants declared by this generated device family. */
   constants(): Readonly<Record<string, number>>;
   methodNames(): readonly string[];
+  /** Whether it has the method: asked on every call through a processor finder's proxy. */
+  hasMethod?(name: string): boolean;
   /** Its MAME classes, most derived first, as `dynamic_cast` tests them. */
   classHierarchy?(): readonly string[];
   /** Whether the core stops between an instruction's cycles (its m_inst_substate). */
@@ -1661,6 +1663,7 @@ class IrDevice implements Device {
   private readonly memberBits = new Map<string, 1 | 8 | 16 | 32>();
   private readonly memberSigned = new Set<string>();
   private readonly methods = new Map<string, DeviceMethod[]>();
+  private methodNameList: readonly string[] | undefined;
   /** Parameter names resolved once per method (the regex is a hot-path cost). */
   private readonly methodParams = new Map<DeviceMethod, string[]>();
   /** C++ default argument values, applied when a caller omits a parameter. */
@@ -3718,7 +3721,11 @@ class IrDevice implements Device {
   }
 
   methodNames(): readonly string[] {
-    return [...this.methods.keys()];
+    return this.methodNameList ??= Object.freeze([...this.methods.keys()]);
+  }
+
+  hasMethod(name: string): boolean {
+    return this.methods.has(name);
   }
 
   suspendsMidInstruction(): boolean {

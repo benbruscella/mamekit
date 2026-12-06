@@ -30,6 +30,23 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Altered Beast, generated from MAME's `segas16b.cpp` ([#334](https://github.com/benbruscella/mamekit/issues/334))
+
+**For players:** Altered Beast (`altbeast`, Sega 1988) is a new arcade game, with its flyer, cabinet and marquee. With coin, start, movement, punch, kick and jump input, it matches MAME pixel for pixel at every compared frame, and its RAM is identical on all 2,400 frames. Its YM2151 music, UPD7759 speech and the mixer netlist give the same samples as MAME's. It is an accepted contract, and CI checks it against MAME's own hashes. Kung-Fu Master's and 1942's netlist sound now gives MAME's exact samples, and Popeye's and Frogger's stay exact. Shinobi's DAC no longer holds a stuck DC level. The SN76489 games (Bank Panic, Lady Bug, Mr. Do!, Wonder Boy, Track & Field and others) moved to MAME's integer volume table.
+
+**Under the hood:** The fixes are generic:
+- System 16B's i8751 and 315-5195 mapper come from MAME's source. On the 68000, asserting RESET only suspends the CPU; releasing it resets the device and restarts `total_cycles()` (`vpa_sync` counts from it).
+- MAME's netlist sound device runs a block whole, at its 50 Hz update or a driver write's cut, and the speaker now does the same:
+  - Inputs are handed over through the block's update sample, inclusive, and the mix waits for the block.
+  - Feeder ticks due together run in the netlist queue's LIFO order.
+  - Machine time converts to netlist ticks with a relative tolerance, so exact ticks are no longer cut one short after about a second.
+  - Nothing renders before the first block ends, and a write just past a block boundary cuts the block it falls in.
+  - A block's first input sample is kept, even when the previous block's trailing tick ran past its own samples.
+- A machine-config init's statements are read with comments stripped, so `m_romboard` after a comment is no longer dropped.
+- An `int32_t` member array with an initialiser is stored typed, so MAME's double-to-int truncation applies (the SN76489 `m_vol_table`).
+- A processor's methods are looked up in a set, not a fresh copy of their list. The 315-5195 mapper asks for its CPU's `pc()` at every open-bus read, and a RAM dump of Altered Beast ran seven times faster.
+- Carnival's state hash moved, and it stays pixel- and RAM-exact against MAME. Scramble's and Super Cobra's netlists differ from MAME at 9 s, as they did before. Mario's netlist differs only from solver round-off, as it did before.
+
 ### Paperboy, generated from MAME's `atarisy2.cpp` ([#335](https://github.com/benbruscella/mamekit/issues/335))
 
 **For players:** Paperboy (`paperboy`, Atari Games 1984) is a new arcade game, with its flyer, cabinet and marquee. With coin, throw, steering and pedalling input, it matches MAME pixel for pixel at every compared frame, and its RAM is identical on all 2,400 frames. Its YM2151 music is the same samples as MAME's, and the attract-mode mix is within 0.1 dB. It is an accepted contract, and CI checks it against MAME's own hashes: eight pictures, and RAM through 2,400 frames. Missile Command and Metal Slug stay exact against MAME through the scheduler changes this needed. Double Dragon's and Street Fighter II' Champion Edition's YM2151 now give MAME's exact samples, and Gauntlet's, Mortal Kombat's and R-Type's sound moved with the same YM2151 fix.

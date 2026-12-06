@@ -76,11 +76,11 @@ export const altbeast = {
           2400: { video: '291db60b', state: '8b31786f' },
         },
         audio: {
-          writes: 1918261,
-          nonzeroWrites: 1918261,
-          writeHash: '3ffb44c9',
-          pcmHash: '9af9ab2e',
-          rms: 0.061099,
+          writes: 1918081,
+          nonzeroWrites: 1918081,
+          writeHash: 'e56645d5',
+          pcmHash: 'fbe6b44d',
+          rms: 0.061125,
         },
       }
     }

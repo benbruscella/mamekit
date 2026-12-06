@@ -1540,7 +1540,8 @@ class IrBoard implements Board {
               // device_execute_interface's surface; the board answers it, as
               // MAME's CPU does to whoever holds it. The Namco 06xx asks its
               // CPU `suspended(SUSPEND_REASON_HALT | ...)` before an NMI.
-              if (cpu instanceof DeviceCpu && !this.devices.get(tag)?.methodNames().includes(method)) {
+              const held = this.devices.get(tag);
+              if (cpu instanceof DeviceCpu && !(held?.hasMethod ? held.hasMethod(method) : held?.methodNames().includes(method))) {
                 const surface = this.deviceReferents.get(cpuSpec.tag) as Record<string, unknown> | undefined;
                 if (typeof surface?.[method] === 'function') return surface[method] as (...args: number[]) => unknown;
               }

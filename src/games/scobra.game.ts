@@ -63,11 +63,11 @@ export const scobra = {
           1200: { video: 'e76aa5bc', state: '57852390' },
         },
         audio: {
-          writes: 950399,
-          nonzeroWrites: 950399,
-          writeHash: 'eda1f9f2',
-          pcmHash: '1b860acf',
-          rms: 0.121213,
+          writes: 949441,
+          nonzeroWrites: 949441,
+          writeHash: '8287e522',
+          pcmHash: 'd5f2b3cc',
+          rms: 0.121205,
         },
       }
     }

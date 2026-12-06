@@ -10,16 +10,7 @@
       "timers": 1,
       "handlerCalls": 24,
       "interpreted": 32,
-      "streams": {
-        "8910.0": {
-          "updates": 2,
-          "samples": 3686
-        },
-        "8910.1": {
-          "updates": 2,
-          "samples": 3686
-        }
-      },
+      "streams": {},
       "interpretedByName": {
         "AY8910.ay8910_statesave": 2,
         "GENERIC_LATCH_8.device_reset": 1,
@@ -51,12 +42,12 @@
       "interpreted": 151,
       "streams": {
         "8910.0": {
-          "updates": 104,
-          "samples": 221479
+          "updates": 75,
+          "samples": 219251
         },
         "8910.1": {
-          "updates": 104,
-          "samples": 221479
+          "updates": 75,
+          "samples": 219251
         }
       },
       "interpretedByName": {
@@ -92,12 +83,12 @@
       "interpreted": 391,
       "streams": {
         "8910.0": {
-          "updates": 298,
-          "samples": 664446
+          "updates": 228,
+          "samples": 662218
         },
         "8910.1": {
-          "updates": 298,
-          "samples": 664446
+          "updates": 228,
+          "samples": 662218
         }
       },
       "interpretedByName": {
@@ -133,12 +124,12 @@
       "interpreted": 631,
       "streams": {
         "8910.0": {
-          "updates": 495,
-          "samples": 1107414
+          "updates": 383,
+          "samples": 1105186
         },
         "8910.1": {
-          "updates": 495,
-          "samples": 1107414
+          "updates": 383,
+          "samples": 1105186
         }
       },
       "interpretedByName": {
@@ -174,12 +165,12 @@
       "interpreted": 1244,
       "streams": {
         "8910.0": {
-          "updates": 2471,
-          "samples": 2214833
+          "updates": 1518,
+          "samples": 2214784
         },
         "8910.1": {
-          "updates": 1729,
-          "samples": 2214833
+          "updates": 769,
+          "samples": 2210368
         }
       },
       "interpretedByName": {
@@ -215,12 +206,12 @@
       "interpreted": 1930,
       "streams": {
         "8910.0": {
-          "updates": 8776,
-          "samples": 3322252
+          "updates": 4585,
+          "samples": 3322095
         },
         "8910.1": {
-          "updates": 5811,
-          "samples": 3322252
+          "updates": 1608,
+          "samples": 3320024
         }
       },
       "interpretedByName": {
@@ -256,12 +247,12 @@
       "interpreted": 2560,
       "streams": {
         "8910.0": {
-          "updates": 12915,
-          "samples": 4429671
+          "updates": 6797,
+          "samples": 4429198
         },
         "8910.1": {
-          "updates": 8124,
-          "samples": 4429671
+          "updates": 1985,
+          "samples": 4425206
         }
       },
       "interpretedByName": {

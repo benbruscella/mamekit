@@ -32,9 +32,9 @@ export const phoenix = sourceTarget({
     audio: {
       writes: 943718,
       nonzeroWrites: 943718,
-      writeHash: '98dcdea6',
-      pcmHash: '9d7c0f30',
-      rms: 0.094117,
+      writeHash: 'ec76a9dc',
+      pcmHash: '158d7626',
+      rms: 0.094135,
     },
   },
 });

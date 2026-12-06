@@ -1,0 +1,64 @@
+{
+  "contract": "altbeast:gameplay",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 0,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [1048576, 1050623],
+          [2097152, 2101247],
+          [3145728, 3211263],
+          [4194304, 4198399],
+          [5242880, 5259263]
+        ]
+      },
+      {
+        "tag": "soundcpu",
+        "ranges": [
+          [63488, 65535]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "36af8d92c85e3183",
+      "ram": "3b56ff36d54121f5"
+    },
+    "600": {
+      "picture": "97951b5ad315b28a",
+      "ram": "79c083e2f848291a"
+    },
+    "900": {
+      "picture": "98a6db96375b7bf4",
+      "ram": "276330e6694c2dd2"
+    },
+    "1200": {
+      "picture": "6066ca4cf4aa7913",
+      "ram": "08c6722a38fbff00"
+    },
+    "1500": {
+      "picture": "9d98956309c52a42",
+      "ram": "5c932909db778f82"
+    },
+    "1800": {
+      "picture": "d67276f0ef38876e",
+      "ram": "a37395eaad5fb304"
+    },
+    "2100": {
+      "picture": "873b98851f5cf9d9",
+      "ram": "199d2305bcac2c21"
+    },
+    "2400": {
+      "picture": "20f3ad42e5c6ad99",
+      "ram": "ffac843f129eed67"
+    }
+  }
+}

@@ -53,7 +53,7 @@
       "rounds": 16907,
       "timers": 2904,
       "handlerCalls": 15066,
-      "interpreted": 83,
+      "interpreted": 81,
       "streams": {
         "sn1": {
           "updates": 2843,
@@ -85,7 +85,6 @@
         "Z80PIO.interface_post_reset": 1,
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
-        "system1_state.sound_data_r": 2,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 59
@@ -99,7 +98,7 @@
       "rounds": 39152,
       "timers": 8784,
       "handlerCalls": 22216,
-      "interpreted": 203,
+      "interpreted": 201,
       "streams": {
         "sn1": {
           "updates": 8603,
@@ -131,7 +130,6 @@
         "Z80PIO.interface_post_reset": 1,
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
-        "system1_state.sound_data_r": 2,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 179
@@ -145,7 +143,7 @@
       "rounds": 61401,
       "timers": 14664,
       "handlerCalls": 29140,
-      "interpreted": 323,
+      "interpreted": 321,
       "streams": {
         "sn1": {
           "updates": 14363,
@@ -177,7 +175,6 @@
         "Z80PIO.interface_post_reset": 1,
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
-        "system1_state.sound_data_r": 2,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 299
@@ -191,7 +188,7 @@
       "rounds": 219920,
       "timers": 29364,
       "handlerCalls": 55996,
-      "interpreted": 638,
+      "interpreted": 621,
       "streams": {
         "sn1": {
           "updates": 28763,
@@ -223,7 +220,6 @@
         "Z80PIO.interface_post_reset": 1,
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
-        "system1_state.sound_data_r": 17,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 599
@@ -237,7 +233,7 @@
       "rounds": 275535,
       "timers": 44064,
       "handlerCalls": 73154,
-      "interpreted": 938,
+      "interpreted": 921,
       "streams": {
         "sn1": {
           "updates": 43163,
@@ -269,7 +265,6 @@
         "Z80PIO.interface_post_reset": 1,
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
-        "system1_state.sound_data_r": 17,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 899
@@ -283,7 +278,7 @@
       "rounds": 331143,
       "timers": 58764,
       "handlerCalls": 88968,
-      "interpreted": 1240,
+      "interpreted": 1223,
       "streams": {
         "sn1": {
           "updates": 57563,
@@ -317,7 +312,6 @@
         "Z80PIO.interface_post_reset": 1,
         "system1_state.machine_reset": 1,
         "system1_state.machine_start": 1,
-        "system1_state.sound_data_r": 17,
         "system1_state.video_start": 1,
         "system1_state.video_start_common": 1,
         "system1_state.videomode_w": 1199

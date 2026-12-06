@@ -10,12 +10,7 @@
       "timers": 0,
       "handlerCalls": 284,
       "interpreted": 23,
-      "streams": {
-        "8910.0": {
-          "updates": 2,
-          "samples": 3691
-        }
-      },
+      "streams": {},
       "interpretedByName": {
         "AY8910.ay8910_statesave": 1,
         "GENERIC_LATCH_8.device_reset": 1,
@@ -47,8 +42,8 @@
       "interpreted": 145,
       "streams": {
         "8910.0": {
-          "updates": 106,
-          "samples": 221483
+          "updates": 78,
+          "samples": 219251
         }
       },
       "interpretedByName": {
@@ -84,8 +79,8 @@
       "interpreted": 396,
       "streams": {
         "8910.0": {
-          "updates": 293,
-          "samples": 664446
+          "updates": 238,
+          "samples": 662218
         }
       },
       "interpretedByName": {
@@ -121,8 +116,8 @@
       "interpreted": 636,
       "streams": {
         "8910.0": {
-          "updates": 483,
-          "samples": 1107414
+          "updates": 381,
+          "samples": 1105186
         }
       },
       "interpretedByName": {
@@ -158,8 +153,8 @@
       "interpreted": 1517,
       "streams": {
         "8910.0": {
-          "updates": 1387,
-          "samples": 1771865
+          "updates": 941,
+          "samples": 1771711
         }
       },
       "interpretedByName": {
@@ -195,8 +190,8 @@
       "interpreted": 1764,
       "streams": {
         "8910.0": {
-          "updates": 2830,
-          "samples": 2214833
+          "updates": 1719,
+          "samples": 2214281
         }
       },
       "interpretedByName": {
@@ -232,8 +227,8 @@
       "interpreted": 2374,
       "streams": {
         "8910.0": {
-          "updates": 3556,
-          "samples": 3322252
+          "updates": 2220,
+          "samples": 3320024
         }
       },
       "interpretedByName": {

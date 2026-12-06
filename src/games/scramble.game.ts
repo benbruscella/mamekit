@@ -37,11 +37,11 @@ export const scramble = sourceTarget({
       900: { video: '7261b147', state: 'b1d85e79' },
     },
     audio: {
-      writes: 712799,
-      nonzeroWrites: 712799,
-      writeHash: '7c6f8138',
-      pcmHash: '86214b7f',
-      rms: 0.161316,
+      writes: 712321,
+      nonzeroWrites: 712321,
+      writeHash: '6fc710fb',
+      pcmHash: '2ae81ed2',
+      rms: 0.160933,
     },
   },
 });

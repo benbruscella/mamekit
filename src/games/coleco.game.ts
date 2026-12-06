@@ -49,9 +49,9 @@ export const coleco = {
       audio: {
         writes: 1441856,
         nonzeroWrites: 215474,
-        writeHash: '7878c408',
-        pcmHash: '2c613d82',
-        rms: 0.04681,
+        writeHash: '583bc7a3',
+        pcmHash: 'cd56ea7d',
+        rms: 0.046809,
       },
     },
   }],

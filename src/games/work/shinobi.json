@@ -13,7 +13,7 @@
       "interpreted": 278,
       "streams": {
         "dac": {
-          "updates": 7,
+          "updates": 8,
           "samples": 25568
         },
         "ymsnd": {
@@ -72,7 +72,7 @@
       "interpreted": 3782,
       "streams": {
         "dac": {
-          "updates": 154,
+          "updates": 155,
           "samples": 1535968
         },
         "ymsnd": {
@@ -136,7 +136,7 @@
       "interpreted": 9374,
       "streams": {
         "dac": {
-          "updates": 443,
+          "updates": 444,
           "samples": 4607968
         },
         "ymsnd": {
@@ -200,7 +200,7 @@
       "interpreted": 15134,
       "streams": {
         "dac": {
-          "updates": 730,
+          "updates": 731,
           "samples": 7679968
         },
         "ymsnd": {
@@ -261,10 +261,10 @@
       "rounds": 91007,
       "timers": 1790,
       "handlerCalls": 1382404,
-      "interpreted": 27224,
+      "interpreted": 27222,
       "streams": {
         "dac": {
-          "updates": 11306,
+          "updates": 11304,
           "samples": 15359968
         },
         "ymsnd": {
@@ -295,7 +295,7 @@
         "SEGA_SYS16A_SPRITES.sprite_device::device_start": 1,
         "UPD7751.data_map": 1,
         "UPD7751.device_config_complete": 1,
-        "UPD7751.device_reset": 6,
+        "UPD7751.device_reset": 4,
         "UPD7751.device_start": 1,
         "UPD7751.program_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
@@ -325,10 +325,10 @@
       "rounds": 95046,
       "timers": 2686,
       "handlerCalls": 1957802,
-      "interpreted": 39493,
+      "interpreted": 39491,
       "streams": {
         "dac": {
-          "updates": 12012,
+          "updates": 12010,
           "samples": 23039968
         },
         "ymsnd": {
@@ -359,7 +359,7 @@
         "SEGA_SYS16A_SPRITES.sprite_device::device_start": 1,
         "UPD7751.data_map": 1,
         "UPD7751.device_config_complete": 1,
-        "UPD7751.device_reset": 6,
+        "UPD7751.device_reset": 4,
         "UPD7751.device_start": 1,
         "UPD7751.program_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,
@@ -389,10 +389,10 @@
       "rounds": 99189,
       "timers": 3582,
       "handlerCalls": 2359604,
-      "interpreted": 52026,
+      "interpreted": 52024,
       "streams": {
         "dac": {
-          "updates": 12739,
+          "updates": 12737,
           "samples": 30719968
         },
         "ymsnd": {
@@ -423,7 +423,7 @@
         "SEGA_SYS16A_SPRITES.sprite_device::device_start": 1,
         "UPD7751.data_map": 1,
         "UPD7751.device_config_complete": 1,
-        "UPD7751.device_reset": 6,
+        "UPD7751.device_reset": 4,
         "UPD7751.device_start": 1,
         "UPD7751.program_map": 1,
         "WATCHDOG_TIMER.device_reset": 1,

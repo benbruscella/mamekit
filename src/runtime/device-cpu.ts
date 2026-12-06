@@ -274,7 +274,10 @@ export class DeviceCpu implements Cpu {
   }
 
   hasMethod(name: string): boolean {
-    return this.device.methodNames().includes(name);
+    // Asked on every call through a finder's proxy (the 315-5195 mapper's
+    // `m_cpu->pc()` at each open-bus read): copying the method list each time
+    // was most of a RAM dump of Altered Beast.
+    return this.device.hasMethod ? this.device.hasMethod(name) : this.device.methodNames().includes(name);
   }
 
   methodNames(): string[] {

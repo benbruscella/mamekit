@@ -236,10 +236,10 @@ console.log('speaker/runtime.spec: speaker-rate and native-rate streams mix at t
 // A netlist's stream inputs, as MAME's netlist sound device takes them: a
 // stub solver records each input sample it is handed, on which channel and at
 // what netlist time.
-const netlistRun = (frames: number) => {
+const netlistRun = (frames: number, rendered: Record<string, number> = {}, ymRate = 62500) => {
   let seconds = 0;
   const handed: { channel: number; value: number; tick: number }[] = [];
-  const rates: Record<string, number> = { ym: 62500, upd: 160000 };
+  const rates: Record<string, number> = { ym: ymRate, upd: 160000 };
   const solver = {
     outputGain: 1,
     set: (channel: number, value: number, at: number) => handed.push({ channel, value, tick: Math.round(at * 1e10) }),
@@ -252,13 +252,14 @@ const netlistRun = (frames: number) => {
     fraction: () => 0,
     bindDeviceCall: () => undefined,
     deviceStreamRate: (tag: string) => rates[tag],
-    // Each sample's value is its index (plus one), so a lost or repeated one shows.
-    callDevice: (tag: string, _method: string, surface: Surface & { start?: number }) => {
-      const base = (surface as unknown as { sample_index?: () => number }).sample_index?.() ?? 0;
+    // The YM's samples are numbered from one, so a lost or repeated one shows.
+    callDevice: (tag: string, _method: string, surface: Surface) => {
+      const first = rendered[tag] ?? 0;
+      rendered[tag] = first + surface.samples();
       for (let index = 0; index < surface.samples(); index++) {
-        for (let output = 0; output < (tag === 'ym' ? 2 : 1); output++) surface.put(output, index, tag === 'ym' ? 0 : 0.5);
+        for (let output = 0; output < (tag === 'ym' ? 2 : 1); output++) surface.put(output, index, tag === 'ym' ? first + index + 1 : 0.5);
       }
-      return base;
+      return 0;
     },
   } as unknown as SoundRuntimeContext, [{ tag: 'ym', gain: 1 }, { tag: 'upd', gain: 1 }], () => undefined, {
     solver: solver as never,
@@ -274,8 +275,11 @@ const netlistRun = (frames: number) => {
     hooks.tickCpu!('cpu', 1);
     hooks.endFrame!();
   }
+  // A driver write into the netlist at `at` (NETLIST_LOGIC_INPUT's sync).
+  write = (at: number) => { seconds = at; hooks.renderTo!(at); };
   return handed;
 };
+let write = (_at: number): void => undefined;
 
 // Every input tick in a block is handed a sample: MAME runs a netlist block
 // whole, its inputs rendered through the block's end. Run to wherever each
@@ -304,4 +308,41 @@ const netlistRun = (frames: number) => {
     assert.ok(channels.indexOf(2) < channels.indexOf(0), `at ${tick} the UPD7759's tick runs before the YM2151's`);
   }
 }
-console.log('speaker/runtime.spec: netlist input ticks: whole blocks, queue order');
+// Before the first block ends (20 ms) the netlist runs nothing, and nothing
+// renders its inputs: a frame in, Scramble's AYs had been rendered to block
+// 0's end, ahead of every write the sound CPU had still to make.
+{
+  const rendered: Record<string, number> = {};
+  assert.deepEqual(netlistRun(1, rendered), [], 'no input handed over a frame in');
+  assert.deepEqual(rendered, {}, 'no feeder rendered before the first block ends');
+}
+// A write into the netlist just past a block's end cuts the next block
+// there: its inputs are rendered through the write, not to that block's end.
+{
+  const rendered: Record<string, number> = {};
+  netlistRun(2, rendered);
+  const before = rendered.ym ?? 0;
+  write(0.0405);
+  const through = Math.floor(0.0405 * 62500) + 1;
+  assert.ok((rendered.ym ?? 0) <= through, `the YM rendered through the write (${rendered.ym} of ${through}), from ${before}`);
+}
+// A block's first input tick is handed the block's first sample: the sample
+// after the one its update fell in. The clock's truncated period drifts round
+// the blocks, and where a block's last tick ran past its samples (it sets
+// nothing), that tick had used up the next block's first: at an AY's 223,721
+// Hz every few blocks, and kungfum's AY went in a period late at 20.18 s.
+{
+  const rate = 223721;
+  const step = Math.floor(1e10 / rate);
+  const handed = netlistRun(60, {}, rate).filter(entry => entry.channel === 0);
+  const byTick = new Map(handed.map(entry => [entry.tick, entry.value]));
+  const late: string[] = [];
+  for (let block = 1; block < 49; block++) {
+    const tick = 208333 + Math.ceil((block * 2e8 - 208333) / step) * step;
+    // Samples are numbered from one: the block's first is its update's sample, plus one.
+    const first = Math.floor(block * rate / 50) + 2;
+    if (byTick.get(tick) !== first) late.push(`block ${block}: ${byTick.get(tick)} for ${first}`);
+  }
+  assert.deepEqual(late, [], 'each block\'s first tick takes its first sample');
+}
+console.log('speaker/runtime.spec: netlist input ticks: whole blocks, queue order, nothing before the first block, a cut, a block\'s first input');
