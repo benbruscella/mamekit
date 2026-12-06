@@ -1,0 +1,831 @@
+{
+  "game": "scobra",
+  "title": "Super Cobra (Konami, 1981)",
+  "family": "galaxian",
+  "dataPath": "games/arcade/scobra",
+  "board": {
+    "family": "galaxian",
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "type": "z80",
+        "clock": 3072000,
+        "region": "maincpu",
+        "ranges": [
+          {
+            "start": 0,
+            "end": 32767,
+            "kind": "rom"
+          },
+          {
+            "start": 32768,
+            "end": 34815,
+            "kind": "ram",
+            "mirror": 16384
+          },
+          {
+            "start": 34816,
+            "end": 35839,
+            "kind": "ram",
+            "mirror": 17408,
+            "share": "videoram",
+            "write": "galaxian_state.galaxian_videoram_w",
+            "writeHandlerOwnsRam": true,
+            "handlerWidth": 8
+          },
+          {
+            "start": 36864,
+            "end": 37119,
+            "kind": "ram",
+            "mirror": 18176,
+            "share": "spriteram",
+            "write": "galaxian_state.galaxian_objram_w",
+            "writeHandlerOwnsRam": true,
+            "handlerWidth": 8
+          },
+          {
+            "start": 38912,
+            "end": 38915,
+            "kind": "handler",
+            "mirror": 18428,
+            "read": "ppi8255_0.read",
+            "write": "ppi8255_0.write"
+          },
+          {
+            "start": 40960,
+            "end": 40963,
+            "kind": "handler",
+            "mirror": 18428,
+            "read": "ppi8255_1.read",
+            "write": "ppi8255_1.write"
+          },
+          {
+            "start": 43009,
+            "end": 43009,
+            "kind": "handler",
+            "mirror": 18424,
+            "write": "galaxian_state.irq_enable_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 43010,
+            "end": 43010,
+            "kind": "handler",
+            "mirror": 18424,
+            "write": "galaxian_state.coin_count_0_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 43011,
+            "end": 43011,
+            "kind": "handler",
+            "mirror": 18424,
+            "write": "galaxian_state.scramble_background_enable_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 43012,
+            "end": 43012,
+            "kind": "handler",
+            "mirror": 18424,
+            "write": "galaxian_state.galaxian_stars_enable_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 43013,
+            "end": 43013,
+            "kind": "nop",
+            "mirror": 18424
+          },
+          {
+            "start": 43014,
+            "end": 43014,
+            "kind": "handler",
+            "mirror": 18424,
+            "write": "galaxian_state.galaxian_flip_screen_x_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 43015,
+            "end": 43015,
+            "kind": "handler",
+            "mirror": 18424,
+            "write": "galaxian_state.galaxian_flip_screen_y_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 45056,
+            "end": 45056,
+            "kind": "handler",
+            "mirror": 18431,
+            "read": "watchdog.reset_r"
+          }
+        ],
+        "unmapHigh": true
+      },
+      {
+        "tag": "audiocpu",
+        "type": "z80",
+        "clock": 1789772.625,
+        "region": "audiocpu",
+        "ranges": [
+          {
+            "start": 0,
+            "end": 8191,
+            "kind": "rom",
+            "romOffset": 0
+          },
+          {
+            "start": 32768,
+            "end": 33791,
+            "kind": "ram",
+            "mirror": 27648
+          },
+          {
+            "start": 36864,
+            "end": 40959,
+            "kind": "handler",
+            "mirror": 24576,
+            "write": "galaxian_state.konami_sound_filter_w",
+            "handlerWidth": 8
+          }
+        ],
+        "io": {
+          "ranges": [
+            {
+              "start": 0,
+              "end": 255,
+              "kind": "handler",
+              "read": "galaxian_state.konami_ay8910_r",
+              "write": "galaxian_state.konami_ay8910_w",
+              "handlerWidth": 8
+            }
+          ],
+          "globalMask": 255
+        }
+      }
+    ],
+    "ranges": [
+      {
+        "start": 0,
+        "end": 32767,
+        "kind": "rom"
+      },
+      {
+        "start": 32768,
+        "end": 34815,
+        "kind": "ram",
+        "mirror": 16384
+      },
+      {
+        "start": 34816,
+        "end": 35839,
+        "kind": "ram",
+        "mirror": 17408,
+        "share": "videoram",
+        "write": "galaxian_state.galaxian_videoram_w",
+        "writeHandlerOwnsRam": true,
+        "handlerWidth": 8
+      },
+      {
+        "start": 36864,
+        "end": 37119,
+        "kind": "ram",
+        "mirror": 18176,
+        "share": "spriteram",
+        "write": "galaxian_state.galaxian_objram_w",
+        "writeHandlerOwnsRam": true,
+        "handlerWidth": 8
+      },
+      {
+        "start": 38912,
+        "end": 38915,
+        "kind": "handler",
+        "mirror": 18428,
+        "read": "ppi8255_0.read",
+        "write": "ppi8255_0.write"
+      },
+      {
+        "start": 40960,
+        "end": 40963,
+        "kind": "handler",
+        "mirror": 18428,
+        "read": "ppi8255_1.read",
+        "write": "ppi8255_1.write"
+      },
+      {
+        "start": 43009,
+        "end": 43009,
+        "kind": "handler",
+        "mirror": 18424,
+        "write": "galaxian_state.irq_enable_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 43010,
+        "end": 43010,
+        "kind": "handler",
+        "mirror": 18424,
+        "write": "galaxian_state.coin_count_0_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 43011,
+        "end": 43011,
+        "kind": "handler",
+        "mirror": 18424,
+        "write": "galaxian_state.scramble_background_enable_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 43012,
+        "end": 43012,
+        "kind": "handler",
+        "mirror": 18424,
+        "write": "galaxian_state.galaxian_stars_enable_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 43013,
+        "end": 43013,
+        "kind": "nop",
+        "mirror": 18424
+      },
+      {
+        "start": 43014,
+        "end": 43014,
+        "kind": "handler",
+        "mirror": 18424,
+        "write": "galaxian_state.galaxian_flip_screen_x_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 43015,
+        "end": 43015,
+        "kind": "handler",
+        "mirror": 18424,
+        "write": "galaxian_state.galaxian_flip_screen_y_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 45056,
+        "end": 45056,
+        "kind": "handler",
+        "mirror": 18431,
+        "read": "watchdog.reset_r"
+      }
+    ],
+    "screen": {
+      "width": 768,
+      "height": 224,
+      "xOffset": 0,
+      "yOffset": 16,
+      "refresh": 60.60606060606061,
+      "frameAttoseconds": "16499999999932416",
+      "htotal": 1152,
+      "vtotal": 264,
+      "vbstart": 240,
+      "vbend": 16,
+      "updateMode": "partial",
+      "physicalAspect": [
+        4,
+        3
+      ],
+      "rotate": 90
+    },
+    "clocks": {
+      "namco06": 48000,
+      "wsg": 96000
+    },
+    "videoMode": "handler"
+  },
+  "sound": {
+    "kind": "stream",
+    "clock": 48000,
+    "deviceTag": "8910.0",
+    "speakerFilter": {
+      "type": "highpass",
+      "frequency": 20,
+      "q": 0.7071067,
+      "source": {
+        "file": "src/emu/audio_effects/filter.cpp",
+        "line": 67
+      }
+    },
+    "speakers": [
+      {
+        "tag": "speaker",
+        "sides": [
+          0
+        ]
+      }
+    ]
+  },
+  "roms": [
+    {
+      "region": "maincpu",
+      "size": 65536,
+      "loads": [
+        {
+          "file": "epr1265.2c",
+          "offset": 0,
+          "size": 4096,
+          "crc": "a0744b3f",
+          "alt": [
+            {
+              "file": "scobra2c.bin",
+              "crc": "e15ade38"
+            },
+            {
+              "file": "super cobra ra1 2c 1981.2c",
+              "crc": "ba9d4152"
+            },
+            {
+              "file": "2c",
+              "crc": "5f38340b"
+            },
+            {
+              "file": "2c_32.bin",
+              "crc": "04ffab61"
+            },
+            {
+              "file": "1.2c",
+              "crc": "b25141d8"
+            }
+          ]
+        },
+        {
+          "file": "2e",
+          "offset": 4096,
+          "size": 4096,
+          "crc": "8e7245cd",
+          "alt": [
+            {
+              "file": "epr1266.2e",
+              "crc": "65306279"
+            },
+            {
+              "file": "scobra2e.bin",
+              "crc": "a270e44d"
+            },
+            {
+              "file": "super cobra ra1 2e 1981.2e",
+              "crc": "f9b77b27"
+            },
+            {
+              "file": "2e",
+              "crc": "a3edcdb4"
+            },
+            {
+              "file": "2e_32.bin",
+              "crc": "f82a52de"
+            },
+            {
+              "file": "2e_b.bin",
+              "crc": "4e29d35f"
+            }
+          ]
+        },
+        {
+          "file": "epr1267.2f",
+          "offset": 8192,
+          "size": 4096,
+          "crc": "47a4e6fb",
+          "alt": [
+            {
+              "file": "scobra2f.bin",
+              "crc": "bdd70346"
+            },
+            {
+              "file": "super cobra ra1 2f 1981.2f",
+              "crc": "e6109c2c"
+            },
+            {
+              "file": "2f",
+              "crc": "c6291ea6"
+            },
+            {
+              "file": "2f_32.bin",
+              "crc": "9dee81cc"
+            }
+          ]
+        },
+        {
+          "file": "2h",
+          "offset": 12288,
+          "size": 4096,
+          "crc": "7244f21c",
+          "alt": [
+            {
+              "file": "epr1268.2h",
+              "crc": "53eecaf2"
+            },
+            {
+              "file": "scobra2h.bin",
+              "crc": "dca5ec31"
+            },
+            {
+              "file": "super cobra ra1 2h 1981.2h",
+              "crc": "8762735b"
+            },
+            {
+              "file": "2h",
+              "crc": "c2197fac"
+            },
+            {
+              "file": "2h_32.bin",
+              "crc": "99dee0c6"
+            }
+          ]
+        },
+        {
+          "file": "epr1269.2j",
+          "offset": 16384,
+          "size": 4096,
+          "crc": "e1f8a801",
+          "alt": [
+            {
+              "file": "scobra2j.bin",
+              "crc": "0d8f6b6e"
+            },
+            {
+              "file": "super cobra ra1 2j 1981.2j",
+              "crc": "5648f404"
+            },
+            {
+              "file": "2j",
+              "crc": "80b8270f"
+            },
+            {
+              "file": "2j_32.bin",
+              "crc": "db7fb865"
+            }
+          ]
+        },
+        {
+          "file": "2l",
+          "offset": 20480,
+          "size": 4096,
+          "crc": "d52affde",
+          "alt": [
+            {
+              "file": "epr1270.2l",
+              "crc": "f7709710"
+            },
+            {
+              "file": "scobra2l.bin",
+              "crc": "6f80f3a9"
+            },
+            {
+              "file": "super cobra ra1 2l 1981.2l",
+              "crc": "34476cc3"
+            },
+            {
+              "file": "2l",
+              "crc": "f03475f6"
+            },
+            {
+              "file": "2l_32.bin",
+              "crc": "6493d2d3"
+            },
+            {
+              "file": "2l_b.bin",
+              "crc": "5825d73b"
+            },
+            {
+              "file": "6.2l",
+              "crc": "10a474d9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "region": "audiocpu",
+      "size": 65536,
+      "loads": [
+        {
+          "file": "5c",
+          "offset": 0,
+          "size": 2048,
+          "crc": "d4346959",
+          "alt": [
+            {
+              "file": "epr1275.5c",
+              "crc": "deeb0dd3"
+            }
+          ]
+        },
+        {
+          "file": "5d",
+          "offset": 2048,
+          "size": 2048,
+          "crc": "cc025d95",
+          "alt": [
+            {
+              "file": "epr1276.5d",
+              "crc": "872c1a74"
+            }
+          ]
+        },
+        {
+          "file": "5e",
+          "offset": 4096,
+          "size": 2048,
+          "crc": "1628c53f",
+          "alt": [
+            {
+              "file": "epr1277.5e",
+              "crc": "ccd7a110"
+            },
+            {
+              "file": "9.9d",
+              "crc": "2b69b8f3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "region": "gfx1",
+      "size": 4096,
+      "loads": [
+        {
+          "file": "epr1274.5h",
+          "offset": 0,
+          "size": 2048,
+          "crc": "64d113b4"
+        },
+        {
+          "file": "epr1273.5f",
+          "offset": 2048,
+          "size": 2048,
+          "crc": "a96316d3"
+        }
+      ]
+    },
+    {
+      "region": "proms",
+      "size": 32,
+      "loads": [
+        {
+          "file": "82s123.6e",
+          "offset": 0,
+          "size": 32,
+          "crc": "9b87f90d",
+          "alt": [
+            {
+              "file": "pr1278.6e",
+              "crc": "fd35c561"
+            },
+            {
+              "file": "super_cobra_288_6e",
+              "crc": "4e3caeab"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "hiscore": {
+    "rows": [
+      {
+        "cpu": "maincpu",
+        "space": "program",
+        "address": 33280,
+        "length": 30,
+        "first": 0,
+        "last": 1
+      },
+      {
+        "cpu": "maincpu",
+        "space": "program",
+        "address": 32936,
+        "length": 3,
+        "first": 0,
+        "last": 1
+      }
+    ]
+  },
+  "bindings": [
+    {
+      "port": "IN0",
+      "mask": 1,
+      "keys": [],
+      "label": "IPT_JOYSTICK_UP",
+      "type": "IPT_JOYSTICK_UP",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "IN0",
+      "mask": 2,
+      "keys": [
+        "KeyZ"
+      ],
+      "label": "IPT_BUTTON2",
+      "type": "IPT_BUTTON2",
+      "activeLow": true
+    },
+    {
+      "port": "IN0",
+      "mask": 4,
+      "keys": [
+        "Digit9"
+      ],
+      "label": "IPT_SERVICE1",
+      "type": "IPT_SERVICE1",
+      "activeLow": true
+    },
+    {
+      "port": "IN0",
+      "mask": 8,
+      "keys": [
+        "Space",
+        "KeyX"
+      ],
+      "label": "IPT_BUTTON1",
+      "type": "IPT_BUTTON1",
+      "activeLow": true
+    },
+    {
+      "port": "IN0",
+      "mask": 16,
+      "keys": [
+        "ArrowRight"
+      ],
+      "label": "IPT_JOYSTICK_RIGHT",
+      "type": "IPT_JOYSTICK_RIGHT",
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "IN0",
+      "mask": 32,
+      "keys": [
+        "ArrowLeft"
+      ],
+      "label": "IPT_JOYSTICK_LEFT",
+      "type": "IPT_JOYSTICK_LEFT",
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "IN0",
+      "mask": 64,
+      "keys": [
+        "Digit6"
+      ],
+      "label": "IPT_COIN2",
+      "type": "IPT_COIN2",
+      "activeLow": true
+    },
+    {
+      "port": "IN0",
+      "mask": 128,
+      "keys": [
+        "Digit5"
+      ],
+      "label": "IPT_COIN1",
+      "type": "IPT_COIN1",
+      "activeLow": true
+    },
+    {
+      "port": "IN1",
+      "mask": 4,
+      "keys": [],
+      "label": "IPT_BUTTON2",
+      "type": "IPT_BUTTON2",
+      "player": 2,
+      "activeLow": true
+    },
+    {
+      "port": "IN1",
+      "mask": 8,
+      "keys": [],
+      "label": "IPT_BUTTON1",
+      "type": "IPT_BUTTON1",
+      "player": 2,
+      "activeLow": true
+    },
+    {
+      "port": "IN1",
+      "mask": 16,
+      "keys": [],
+      "label": "IPT_JOYSTICK_RIGHT",
+      "type": "IPT_JOYSTICK_RIGHT",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "IN1",
+      "mask": 32,
+      "keys": [],
+      "label": "IPT_JOYSTICK_LEFT",
+      "type": "IPT_JOYSTICK_LEFT",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "IN1",
+      "mask": 64,
+      "keys": [
+        "Digit2"
+      ],
+      "label": "IPT_START2",
+      "type": "IPT_START2",
+      "activeLow": true
+    },
+    {
+      "port": "IN1",
+      "mask": 128,
+      "keys": [
+        "Digit1"
+      ],
+      "label": "IPT_START1",
+      "type": "IPT_START1",
+      "activeLow": true
+    },
+    {
+      "port": "IN2",
+      "mask": 1,
+      "keys": [],
+      "label": "IPT_JOYSTICK_DOWN",
+      "type": "IPT_JOYSTICK_DOWN",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "IN2",
+      "mask": 16,
+      "keys": [
+        "ArrowUp"
+      ],
+      "label": "IPT_JOYSTICK_UP",
+      "type": "IPT_JOYSTICK_UP",
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "IN2",
+      "mask": 64,
+      "keys": [
+        "ArrowDown"
+      ],
+      "label": "IPT_JOYSTICK_DOWN",
+      "type": "IPT_JOYSTICK_DOWN",
+      "activeLow": true,
+      "ways": 8
+    }
+  ],
+  "dipDefaults": [
+    {
+      "port": "IN1",
+      "mask": 1,
+      "value": 1,
+      "name": "Allow Continue"
+    },
+    {
+      "port": "IN1",
+      "mask": 2,
+      "value": 0,
+      "name": "Lives"
+    },
+    {
+      "port": "IN2",
+      "mask": 6,
+      "value": 2,
+      "name": "Coinage"
+    },
+    {
+      "port": "IN2",
+      "mask": 8,
+      "value": 0,
+      "name": "Cabinet"
+    }
+  ],
+  "ports": [
+    {
+      "tag": "IN0",
+      "init": 255
+    },
+    {
+      "tag": "IN1",
+      "init": 253
+    },
+    {
+      "tag": "IN2",
+      "init": 243
+    },
+    {
+      "tag": "IN3",
+      "init": 0
+    }
+  ],
+  "runtimeUrl": "../runtime/generated/audio/",
+  "menuUrl": "./"
+}

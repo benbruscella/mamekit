@@ -1,0 +1,1 @@
+{"list":"c64_quik","description":"Commodore 64 quickload","interface":"cbm_quik","kind":"quickload","dumpsKey":"computers/c64","titles":[{"name":"brklmts","title":"Broken Limits","year":"1987","publisher":"Wizax","versions":[{"name":"brklmts","description":"Broken Limits","year":"1987","publisher":"Wizax","file":"c64_quik/brklmts.zip","check":"exact","tags":[]}]}]}

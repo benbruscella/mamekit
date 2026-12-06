@@ -1,0 +1,1418 @@
+{
+  "game": "paperboy",
+  "title": "Paperboy (rev 3) (Atari Games, 1984)",
+  "family": "atarisy2",
+  "dataPath": "games/arcade/paperboy",
+  "board": {
+    "family": "atarisy2",
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "type": "t11",
+        "clock": 10000000,
+        "region": "maincpu",
+        "ranges": [
+          {
+            "start": 0,
+            "end": 4095,
+            "kind": "ram"
+          },
+          {
+            "start": 4096,
+            "end": 4607,
+            "kind": "ram",
+            "mirror": 512,
+            "share": "palette",
+            "write": "palette.write16"
+          },
+          {
+            "start": 5120,
+            "end": 5120,
+            "kind": "handler",
+            "mirror": 126,
+            "read": "adc.data_r"
+          },
+          {
+            "start": 5120,
+            "end": 5123,
+            "kind": "handler",
+            "mirror": 124,
+            "write": "atarisy2_state.bankselect_w"
+          },
+          {
+            "start": 5248,
+            "end": 5263,
+            "kind": "handler",
+            "mirror": 112,
+            "umask": 255,
+            "write": "adc.address_offset_start_w"
+          },
+          {
+            "start": 5504,
+            "end": 5504,
+            "kind": "handler",
+            "mirror": 30,
+            "write": "atarisy2_state.int0_ack_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 5536,
+            "end": 5536,
+            "kind": "handler",
+            "mirror": 30,
+            "write": "atarisy2_state.sound_reset_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 5568,
+            "end": 5568,
+            "kind": "handler",
+            "mirror": 30,
+            "write": "atarisy2_state.scanline_int_ack_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 5600,
+            "end": 5600,
+            "kind": "handler",
+            "mirror": 30,
+            "write": "atarisy2_state.video_int_ack_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 5632,
+            "end": 5632,
+            "kind": "handler",
+            "mirror": 126,
+            "write": "atarisy2_state.int_enable_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 5760,
+            "end": 5760,
+            "kind": "handler",
+            "mirror": 126,
+            "write": "soundlatch.write"
+          },
+          {
+            "start": 5888,
+            "end": 5889,
+            "kind": "handler",
+            "mirror": 126,
+            "share": "xscroll",
+            "write": "atarisy2_state.xscroll_w",
+            "writeHandlerOwnsRam": true
+          },
+          {
+            "start": 6016,
+            "end": 6017,
+            "kind": "handler",
+            "mirror": 126,
+            "share": "yscroll",
+            "write": "atarisy2_state.yscroll_w",
+            "writeHandlerOwnsRam": true
+          },
+          {
+            "start": 6144,
+            "end": 6145,
+            "kind": "handler",
+            "mirror": 1022,
+            "read": "port.IN0"
+          },
+          {
+            "start": 6144,
+            "end": 6144,
+            "kind": "handler",
+            "mirror": 1022,
+            "write": "watchdog.reset_w"
+          },
+          {
+            "start": 7168,
+            "end": 7169,
+            "kind": "handler",
+            "mirror": 1022,
+            "read": "atarisy2_state.sound_r"
+          },
+          {
+            "start": 8192,
+            "end": 16383,
+            "kind": "nop"
+          },
+          {
+            "start": 8192,
+            "end": 14335,
+            "kind": "ram",
+            "share": "alpha",
+            "viewTag": "m_vmmu",
+            "viewEntry": 0,
+            "write": "alpha.write16"
+          },
+          {
+            "start": 14336,
+            "end": 16383,
+            "kind": "ram",
+            "share": "mob",
+            "viewTag": "m_vmmu",
+            "viewEntry": 0,
+            "write": "atarisy2_state.spriteram_w",
+            "writeHandlerOwnsRam": true
+          },
+          {
+            "start": 8192,
+            "end": 16383,
+            "kind": "ram",
+            "share": "playfieldt",
+            "viewTag": "m_vmmu",
+            "viewEntry": 2,
+            "write": "atarisy2_state.playfieldt_w",
+            "writeHandlerOwnsRam": true
+          },
+          {
+            "start": 8192,
+            "end": 16383,
+            "kind": "ram",
+            "share": "playfieldb",
+            "viewTag": "m_vmmu",
+            "viewEntry": 3,
+            "write": "atarisy2_state.playfieldb_w",
+            "writeHandlerOwnsRam": true
+          },
+          {
+            "start": 16384,
+            "end": 24575,
+            "kind": "handler",
+            "read": "bank.rombank1",
+            "bank": "rombank1"
+          },
+          {
+            "start": 24576,
+            "end": 32767,
+            "kind": "handler",
+            "read": "bank.rombank2",
+            "bank": "rombank2"
+          },
+          {
+            "start": 32768,
+            "end": 65535,
+            "kind": "rom"
+          }
+        ],
+        "unmapHigh": true
+      },
+      {
+        "tag": "audiocpu",
+        "type": "m6502",
+        "clock": 1789772.625,
+        "region": "audiocpu",
+        "ranges": [
+          {
+            "start": 0,
+            "end": 4095,
+            "kind": "ram",
+            "mirror": 8192
+          },
+          {
+            "start": 4096,
+            "end": 4607,
+            "kind": "handler",
+            "mirror": 9728,
+            "read": "eeprom.read",
+            "write": "eeprom.write"
+          },
+          {
+            "start": 6144,
+            "end": 6159,
+            "kind": "handler",
+            "mirror": 10112,
+            "read": "pokey1.read",
+            "write": "pokey1.write"
+          },
+          {
+            "start": 6160,
+            "end": 6163,
+            "kind": "handler",
+            "mirror": 10124,
+            "read": "atarisy2_state.leta_r"
+          },
+          {
+            "start": 6192,
+            "end": 6207,
+            "kind": "handler",
+            "mirror": 10112,
+            "read": "pokey2.read",
+            "write": "pokey2.write"
+          },
+          {
+            "start": 6208,
+            "end": 6208,
+            "kind": "handler",
+            "mirror": 10127,
+            "read": "port.IN1"
+          },
+          {
+            "start": 6224,
+            "end": 6225,
+            "kind": "handler",
+            "mirror": 10126,
+            "read": "ymsnd.read",
+            "write": "ymsnd.write"
+          },
+          {
+            "start": 6240,
+            "end": 6240,
+            "kind": "handler",
+            "mirror": 10127,
+            "read": "atarisy2_state.sound_6502_r"
+          },
+          {
+            "start": 6256,
+            "end": 6256,
+            "kind": "handler",
+            "mirror": 10113,
+            "write": "atarisy2_state.tms5220_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 6258,
+            "end": 6259,
+            "kind": "handler",
+            "mirror": 10112,
+            "write": "atarisy2_state.tms5220_strobe_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 6260,
+            "end": 6260,
+            "kind": "handler",
+            "mirror": 10113,
+            "write": "atarisy2_state.sound_6502_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 6262,
+            "end": 6262,
+            "kind": "handler",
+            "mirror": 10113,
+            "write": "atarisy2_state.coincount_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 6264,
+            "end": 6264,
+            "kind": "handler",
+            "mirror": 10113,
+            "write": "atarisy2_state.sound_irq_ack_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 6266,
+            "end": 6266,
+            "kind": "handler",
+            "mirror": 10113,
+            "write": "atarisy2_state.mixer_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 6268,
+            "end": 6268,
+            "kind": "handler",
+            "mirror": 10113,
+            "write": "atarisy2_state.switch_6502_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 6270,
+            "end": 6270,
+            "kind": "handler",
+            "mirror": 10113,
+            "write": "atarisy2_state.sndrst_6502_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 16384,
+            "end": 65535,
+            "kind": "rom"
+          }
+        ]
+      }
+    ],
+    "ranges": [
+      {
+        "start": 0,
+        "end": 4095,
+        "kind": "ram"
+      },
+      {
+        "start": 4096,
+        "end": 4607,
+        "kind": "ram",
+        "mirror": 512,
+        "share": "palette",
+        "write": "palette.write16"
+      },
+      {
+        "start": 5120,
+        "end": 5120,
+        "kind": "handler",
+        "mirror": 126,
+        "read": "adc.data_r"
+      },
+      {
+        "start": 5120,
+        "end": 5123,
+        "kind": "handler",
+        "mirror": 124,
+        "write": "atarisy2_state.bankselect_w"
+      },
+      {
+        "start": 5248,
+        "end": 5263,
+        "kind": "handler",
+        "mirror": 112,
+        "umask": 255,
+        "write": "adc.address_offset_start_w"
+      },
+      {
+        "start": 5504,
+        "end": 5504,
+        "kind": "handler",
+        "mirror": 30,
+        "write": "atarisy2_state.int0_ack_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 5536,
+        "end": 5536,
+        "kind": "handler",
+        "mirror": 30,
+        "write": "atarisy2_state.sound_reset_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 5568,
+        "end": 5568,
+        "kind": "handler",
+        "mirror": 30,
+        "write": "atarisy2_state.scanline_int_ack_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 5600,
+        "end": 5600,
+        "kind": "handler",
+        "mirror": 30,
+        "write": "atarisy2_state.video_int_ack_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 5632,
+        "end": 5632,
+        "kind": "handler",
+        "mirror": 126,
+        "write": "atarisy2_state.int_enable_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 5760,
+        "end": 5760,
+        "kind": "handler",
+        "mirror": 126,
+        "write": "soundlatch.write"
+      },
+      {
+        "start": 5888,
+        "end": 5889,
+        "kind": "handler",
+        "mirror": 126,
+        "share": "xscroll",
+        "write": "atarisy2_state.xscroll_w",
+        "writeHandlerOwnsRam": true
+      },
+      {
+        "start": 6016,
+        "end": 6017,
+        "kind": "handler",
+        "mirror": 126,
+        "share": "yscroll",
+        "write": "atarisy2_state.yscroll_w",
+        "writeHandlerOwnsRam": true
+      },
+      {
+        "start": 6144,
+        "end": 6145,
+        "kind": "handler",
+        "mirror": 1022,
+        "read": "port.IN0"
+      },
+      {
+        "start": 6144,
+        "end": 6144,
+        "kind": "handler",
+        "mirror": 1022,
+        "write": "watchdog.reset_w"
+      },
+      {
+        "start": 7168,
+        "end": 7169,
+        "kind": "handler",
+        "mirror": 1022,
+        "read": "atarisy2_state.sound_r"
+      },
+      {
+        "start": 8192,
+        "end": 16383,
+        "kind": "nop"
+      },
+      {
+        "start": 8192,
+        "end": 14335,
+        "kind": "ram",
+        "share": "alpha",
+        "viewTag": "m_vmmu",
+        "viewEntry": 0,
+        "write": "alpha.write16"
+      },
+      {
+        "start": 14336,
+        "end": 16383,
+        "kind": "ram",
+        "share": "mob",
+        "viewTag": "m_vmmu",
+        "viewEntry": 0,
+        "write": "atarisy2_state.spriteram_w",
+        "writeHandlerOwnsRam": true
+      },
+      {
+        "start": 8192,
+        "end": 16383,
+        "kind": "ram",
+        "share": "playfieldt",
+        "viewTag": "m_vmmu",
+        "viewEntry": 2,
+        "write": "atarisy2_state.playfieldt_w",
+        "writeHandlerOwnsRam": true
+      },
+      {
+        "start": 8192,
+        "end": 16383,
+        "kind": "ram",
+        "share": "playfieldb",
+        "viewTag": "m_vmmu",
+        "viewEntry": 3,
+        "write": "atarisy2_state.playfieldb_w",
+        "writeHandlerOwnsRam": true
+      },
+      {
+        "start": 16384,
+        "end": 24575,
+        "kind": "handler",
+        "read": "bank.rombank1",
+        "bank": "rombank1"
+      },
+      {
+        "start": 24576,
+        "end": 32767,
+        "kind": "handler",
+        "read": "bank.rombank2",
+        "bank": "rombank2"
+      },
+      {
+        "start": 32768,
+        "end": 65535,
+        "kind": "rom"
+      }
+    ],
+    "customs": [
+      {
+        "port": "IN0",
+        "mask": 16,
+        "member": "pending_r",
+        "source": "device-line",
+        "deviceTag": "mainlatch",
+        "activeLow": false
+      },
+      {
+        "port": "IN0",
+        "mask": 32,
+        "member": "pending_r",
+        "source": "device-line",
+        "deviceTag": "soundlatch",
+        "activeLow": false
+      },
+      {
+        "port": "IN1",
+        "mask": 1,
+        "member": "pending_r",
+        "source": "device-line",
+        "deviceTag": "soundlatch",
+        "activeLow": false
+      },
+      {
+        "port": "IN1",
+        "mask": 2,
+        "member": "pending_r",
+        "source": "device-line",
+        "deviceTag": "mainlatch",
+        "activeLow": false
+      },
+      {
+        "port": "IN1",
+        "mask": 4,
+        "member": "readyq_r",
+        "source": "device-line",
+        "deviceTag": "tms",
+        "activeLow": false
+      }
+    ],
+    "screen": {
+      "width": 512,
+      "height": 384,
+      "xOffset": 0,
+      "yOffset": 0,
+      "refresh": 60.09615384615385,
+      "frameAttoseconds": "16640000000000000",
+      "htotal": 640,
+      "vtotal": 416,
+      "vbstart": 384,
+      "vbend": 0,
+      "updateMode": "partial",
+      "physicalAspect": [
+        4,
+        3
+      ],
+      "rotate": 0
+    },
+    "clocks": {
+      "namco06": 48000,
+      "wsg": 96000
+    },
+    "videoMode": "handler"
+  },
+  "sound": {
+    "kind": "stream",
+    "clock": 48000,
+    "deviceTag": "ymsnd",
+    "speakerFilter": {
+      "type": "highpass",
+      "frequency": 20,
+      "q": 0.7071067,
+      "source": {
+        "file": "src/emu/audio_effects/filter.cpp",
+        "line": 67
+      }
+    },
+    "speakers": [
+      {
+        "tag": "speaker",
+        "sides": [
+          -1,
+          1
+        ]
+      }
+    ]
+  },
+  "roms": [
+    {
+      "region": "maincpu",
+      "size": 589824,
+      "loads": [
+        {
+          "file": "cpu_l07.rv3",
+          "offset": 32768,
+          "size": 16384,
+          "crc": "4024bb9b",
+          "alt": [
+            {
+              "file": "cpu_l07.rv2",
+              "crc": "39d0a625"
+            },
+            {
+              "file": "cpu_l07.rv1",
+              "crc": "fd87a8ee"
+            },
+            {
+              "file": "fix-low.5p",
+              "crc": "55a7137b"
+            }
+          ],
+          "skip": 1
+        },
+        {
+          "file": "cpu_n07.rv3",
+          "offset": 32769,
+          "size": 16384,
+          "crc": "0260901a",
+          "alt": [
+            {
+              "file": "cpu_n07.rv2",
+              "crc": "3c5de588"
+            },
+            {
+              "file": "cpu_n07.rv1",
+              "crc": "a997e217"
+            },
+            {
+              "file": "fix-hi.5m",
+              "crc": "e386b4f9"
+            }
+          ],
+          "skip": 1
+        },
+        {
+          "file": "cpu_f06.rv2",
+          "offset": 65536,
+          "size": 16384,
+          "crc": "3fea86ac",
+          "alt": [
+            {
+              "file": "cpu_f06.rv1",
+              "crc": "e871248d"
+            },
+            {
+              "file": "l-0.7t",
+              "crc": "fbf26418"
+            }
+          ],
+          "skip": 1
+        },
+        {
+          "file": "cpu_n06.rv2",
+          "offset": 65537,
+          "size": 16384,
+          "crc": "711b17ba",
+          "alt": [
+            {
+              "file": "cpu_n06.rv1",
+              "crc": "4d110e5f"
+            },
+            {
+              "file": "h-0.6t",
+              "crc": "ee4334ea"
+            }
+          ],
+          "skip": 1
+        },
+        {
+          "file": "cpu_j06.rv1",
+          "offset": 196608,
+          "size": 16384,
+          "crc": "a754b12d",
+          "alt": [
+            {
+              "file": "pagroml-1.6rs",
+              "crc": "1414b432"
+            }
+          ],
+          "skip": 1
+        },
+        {
+          "file": "cpu_p06.rv1",
+          "offset": 196609,
+          "size": 16384,
+          "crc": "89a1ff9c",
+          "alt": [
+            {
+              "file": "h-1.5t",
+              "crc": "ee902968"
+            }
+          ],
+          "skip": 1
+        },
+        {
+          "file": "cpu_k06.rv1",
+          "offset": 327680,
+          "size": 16384,
+          "crc": "290bb034",
+          "alt": [
+            {
+              "file": "pagroml-2.7rs",
+              "crc": "be537e48"
+            }
+          ],
+          "skip": 1
+        },
+        {
+          "file": "cpu_r06.rv1",
+          "offset": 327681,
+          "size": 16384,
+          "crc": "826993de",
+          "alt": [
+            {
+              "file": "pagromh-2.4t",
+              "crc": "949defeb"
+            }
+          ],
+          "skip": 1
+        },
+        {
+          "file": "cpu_l06.rv2",
+          "offset": 458752,
+          "size": 16384,
+          "crc": "8a754466",
+          "alt": [
+            {
+              "file": "cpu_l06.rv1",
+              "crc": "ccbc58a6"
+            },
+            {
+              "file": "low-3.5rs",
+              "crc": "a0afde83"
+            }
+          ],
+          "skip": 1
+        },
+        {
+          "file": "cpu_s06.rv2",
+          "offset": 458753,
+          "size": 16384,
+          "crc": "224209f9",
+          "alt": [
+            {
+              "file": "cpu_s06.rv1",
+              "crc": "a7f14643"
+            },
+            {
+              "file": "hi-3.4rs",
+              "crc": "7a1a4d69"
+            }
+          ],
+          "skip": 1
+        }
+      ]
+    },
+    {
+      "region": "audiocpu",
+      "size": 65536,
+      "loads": [
+        {
+          "file": "cpu_a02.rv3",
+          "offset": 16384,
+          "size": 16384,
+          "crc": "ba251bc4",
+          "alt": [
+            {
+              "file": "cpu_a02.rv2",
+              "crc": "4a759092"
+            },
+            {
+              "file": "cpu_a02.rv1",
+              "crc": "5479a788"
+            },
+            {
+              "file": "paptst4000.2a",
+              "crc": "e5ee1bca"
+            }
+          ]
+        },
+        {
+          "file": "cpu_b02.rv2",
+          "offset": 32768,
+          "size": 16384,
+          "crc": "e4e7a8b9",
+          "alt": [
+            {
+              "file": "cpu_b02.rv1",
+              "crc": "de4147c6"
+            },
+            {
+              "file": "paptst8000.2c",
+              "crc": "c51ebdb0"
+            }
+          ]
+        },
+        {
+          "file": "cpu_c02.rv2",
+          "offset": 49152,
+          "size": 16384,
+          "crc": "d44c2aa2",
+          "alt": [
+            {
+              "file": "cpu_c02.rv1",
+              "crc": "b71505fc"
+            },
+            {
+              "file": "paptstc000.2g",
+              "crc": "e663d9c2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "region": "tiles",
+      "size": 131072,
+      "loads": [
+        {
+          "file": "vid_a06.rv1",
+          "offset": 0,
+          "size": 32768,
+          "crc": "b32ffddf"
+        },
+        {
+          "file": "vid_b06.rv1",
+          "offset": 49152,
+          "size": 16384,
+          "crc": "301b849d"
+        },
+        {
+          "file": "vid_c06.rv1",
+          "offset": 65536,
+          "size": 32768,
+          "crc": "7bb59d68"
+        },
+        {
+          "file": "vid_d06.rv1",
+          "offset": 114688,
+          "size": 16384,
+          "crc": "1a1d4ba8"
+        }
+      ]
+    },
+    {
+      "region": "sprites",
+      "size": 262144,
+      "invert": true,
+      "loads": [
+        {
+          "file": "vid_l06.rv1",
+          "offset": 0,
+          "size": 32768,
+          "crc": "067ef202"
+        },
+        {
+          "file": "vid_k06.rv1",
+          "offset": 32768,
+          "size": 32768,
+          "crc": "76b977c4"
+        },
+        {
+          "file": "vid_j06.rv1",
+          "offset": 65536,
+          "size": 32768,
+          "crc": "2a3cc8d0"
+        },
+        {
+          "file": "vid_h06.rv1",
+          "offset": 98304,
+          "size": 32768,
+          "crc": "6763a321"
+        },
+        {
+          "file": "vid_s06.rv1",
+          "offset": 131072,
+          "size": 32768,
+          "crc": "0a321b7b"
+        },
+        {
+          "file": "vid_p06.rv1",
+          "offset": 163840,
+          "size": 32768,
+          "crc": "5bd089ee"
+        },
+        {
+          "file": "vid_n06.rv1",
+          "offset": 196608,
+          "size": 32768,
+          "crc": "c34a517d"
+        },
+        {
+          "file": "vid_m06.rv1",
+          "offset": 229376,
+          "size": 32768,
+          "crc": "df723956"
+        }
+      ]
+    },
+    {
+      "region": "chars",
+      "size": 8192,
+      "loads": [
+        {
+          "file": "vid_t06.rv1",
+          "offset": 0,
+          "size": 8192,
+          "crc": "60d7aebb"
+        }
+      ]
+    },
+    {
+      "region": "eeprom",
+      "size": 512,
+      "loads": [
+        {
+          "file": "paperboy-eeprom.bin",
+          "offset": 0,
+          "size": 512,
+          "crc": "756b90cc"
+        }
+      ]
+    }
+  ],
+  "romTransforms": [
+    {
+      "kind": "init-program",
+      "method": "init_paperboy",
+      "parameters": "",
+      "program": {
+        "operations": [
+          {
+            "op": "declare",
+            "name": "cpu1",
+            "valueType": "uint8_t*",
+            "value": {
+              "kind": "call",
+              "callee": {
+                "kind": "member",
+                "object": {
+                  "kind": "call",
+                  "callee": {
+                    "kind": "identifier",
+                    "name": "memregion"
+                  },
+                  "args": [
+                    {
+                      "kind": "string",
+                      "value": "maincpu"
+                    }
+                  ]
+                },
+                "property": "base"
+              },
+              "args": []
+            }
+          },
+          {
+            "op": "for",
+            "initialize": [
+              {
+                "op": "declare",
+                "name": "i",
+                "valueType": "int",
+                "value": {
+                  "kind": "number",
+                  "value": 65536
+                }
+              }
+            ],
+            "condition": {
+              "kind": "binary",
+              "operator": "<",
+              "left": {
+                "kind": "identifier",
+                "name": "i"
+              },
+              "right": {
+                "kind": "number",
+                "value": 589824
+              }
+            },
+            "iterate": [
+              {
+                "op": "assign",
+                "target": {
+                  "kind": "identifier",
+                  "name": "i"
+                },
+                "operator": "+=",
+                "value": {
+                  "kind": "number",
+                  "value": 131072
+                }
+              }
+            ],
+            "body": [
+              {
+                "op": "call",
+                "expression": {
+                  "kind": "call",
+                  "callee": {
+                    "kind": "identifier",
+                    "name": "memcpy"
+                  },
+                  "args": [
+                    {
+                      "kind": "unary",
+                      "operator": "&",
+                      "operand": {
+                        "kind": "index",
+                        "object": {
+                          "kind": "identifier",
+                          "name": "cpu1"
+                        },
+                        "index": {
+                          "kind": "binary",
+                          "operator": "+",
+                          "left": {
+                            "kind": "identifier",
+                            "name": "i"
+                          },
+                          "right": {
+                            "kind": "number",
+                            "value": 32768
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "unary",
+                      "operator": "&",
+                      "operand": {
+                        "kind": "index",
+                        "object": {
+                          "kind": "identifier",
+                          "name": "cpu1"
+                        },
+                        "index": {
+                          "kind": "identifier",
+                          "name": "i"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "number",
+                      "value": 32768
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "call",
+                "expression": {
+                  "kind": "call",
+                  "callee": {
+                    "kind": "identifier",
+                    "name": "memcpy"
+                  },
+                  "args": [
+                    {
+                      "kind": "unary",
+                      "operator": "&",
+                      "operand": {
+                        "kind": "index",
+                        "object": {
+                          "kind": "identifier",
+                          "name": "cpu1"
+                        },
+                        "index": {
+                          "kind": "binary",
+                          "operator": "+",
+                          "left": {
+                            "kind": "identifier",
+                            "name": "i"
+                          },
+                          "right": {
+                            "kind": "number",
+                            "value": 65536
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "unary",
+                      "operator": "&",
+                      "operand": {
+                        "kind": "index",
+                        "object": {
+                          "kind": "identifier",
+                          "name": "cpu1"
+                        },
+                        "index": {
+                          "kind": "identifier",
+                          "name": "i"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "number",
+                      "value": 32768
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "call",
+                "expression": {
+                  "kind": "call",
+                  "callee": {
+                    "kind": "identifier",
+                    "name": "memcpy"
+                  },
+                  "args": [
+                    {
+                      "kind": "unary",
+                      "operator": "&",
+                      "operand": {
+                        "kind": "index",
+                        "object": {
+                          "kind": "identifier",
+                          "name": "cpu1"
+                        },
+                        "index": {
+                          "kind": "binary",
+                          "operator": "+",
+                          "left": {
+                            "kind": "identifier",
+                            "name": "i"
+                          },
+                          "right": {
+                            "kind": "number",
+                            "value": 98304
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "kind": "unary",
+                      "operator": "&",
+                      "operand": {
+                        "kind": "index",
+                        "object": {
+                          "kind": "identifier",
+                          "name": "cpu1"
+                        },
+                        "index": {
+                          "kind": "identifier",
+                          "name": "i"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "number",
+                      "value": 32768
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "diagnostics": []
+      },
+      "helpers": [],
+      "source": {
+        "file": "src/mame/atari/atarisy2.cpp",
+        "line": 3268,
+        "column": 1
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "IN0",
+      "mask": 64,
+      "keys": [
+        "KeyZ"
+      ],
+      "label": "IPT_BUTTON2",
+      "type": "IPT_BUTTON2",
+      "activeLow": true
+    },
+    {
+      "port": "IN0",
+      "mask": 128,
+      "keys": [
+        "Space",
+        "KeyX"
+      ],
+      "label": "IPT_BUTTON1",
+      "type": "IPT_BUTTON1",
+      "activeLow": true
+    },
+    {
+      "port": "IN1",
+      "mask": 32,
+      "keys": [
+        "Digit9"
+      ],
+      "label": "IPT_SERVICE1",
+      "type": "IPT_SERVICE1",
+      "activeLow": true
+    },
+    {
+      "port": "IN1",
+      "mask": 64,
+      "keys": [
+        "Digit5"
+      ],
+      "label": "IPT_COIN1",
+      "type": "IPT_COIN1",
+      "activeLow": true
+    },
+    {
+      "port": "IN1",
+      "mask": 128,
+      "keys": [
+        "Digit6"
+      ],
+      "label": "IPT_COIN2",
+      "type": "IPT_COIN2",
+      "activeLow": true
+    },
+    {
+      "port": "ADC0",
+      "mask": 255,
+      "keys": [
+        "ArrowLeft"
+      ],
+      "label": "IPT_AD_STICK_X_LEFT",
+      "type": "IPT_AD_STICK_X_LEFT",
+      "activeLow": false,
+      "activeValue": 16,
+      "keyDelta": 10,
+      "sensitivity": 100
+    },
+    {
+      "port": "ADC0",
+      "mask": 255,
+      "keys": [
+        "ArrowRight"
+      ],
+      "label": "IPT_AD_STICK_X_RIGHT",
+      "type": "IPT_AD_STICK_X_RIGHT",
+      "activeLow": false,
+      "activeValue": 240,
+      "keyDelta": 10,
+      "sensitivity": 100
+    },
+    {
+      "port": "ADC1",
+      "mask": 255,
+      "keys": [
+        "ArrowUp"
+      ],
+      "label": "IPT_AD_STICK_Y_UP",
+      "type": "IPT_AD_STICK_Y_UP",
+      "activeLow": false,
+      "activeValue": 16,
+      "keyDelta": 10,
+      "sensitivity": 100
+    },
+    {
+      "port": "ADC1",
+      "mask": 255,
+      "keys": [
+        "ArrowDown"
+      ],
+      "label": "IPT_AD_STICK_Y_DOWN",
+      "type": "IPT_AD_STICK_Y_DOWN",
+      "activeLow": false,
+      "activeValue": 240,
+      "keyDelta": 10,
+      "sensitivity": 100
+    }
+  ],
+  "dipDefaults": [
+    {
+      "port": "IN0",
+      "mask": 32768,
+      "value": 32768,
+      "name": "Service Mode"
+    },
+    {
+      "port": "DSW0",
+      "mask": 3,
+      "value": 0,
+      "name": "Coinage"
+    },
+    {
+      "port": "DSW0",
+      "mask": 12,
+      "value": 0,
+      "name": "Right Coin"
+    },
+    {
+      "port": "DSW0",
+      "mask": 16,
+      "value": 0,
+      "name": "Left Coin"
+    },
+    {
+      "port": "DSW0",
+      "mask": 224,
+      "value": 0,
+      "name": "Bonus Coins"
+    },
+    {
+      "port": "DSW1",
+      "mask": 3,
+      "value": 0,
+      "name": "Difficulty"
+    },
+    {
+      "port": "DSW1",
+      "mask": 12,
+      "value": 0,
+      "name": "Bonus Life"
+    },
+    {
+      "port": "DSW1",
+      "mask": 48,
+      "value": 0,
+      "name": "Lives"
+    },
+    {
+      "port": "DSW1",
+      "mask": 64,
+      "value": 64,
+      "name": "Unused"
+    },
+    {
+      "port": "DSW1",
+      "mask": 128,
+      "value": 128,
+      "name": "Unused"
+    }
+  ],
+  "ports": [
+    {
+      "tag": "IN0",
+      "init": 65487
+    },
+    {
+      "tag": "IN1",
+      "init": 240
+    },
+    {
+      "tag": "ADC0",
+      "init": 128
+    },
+    {
+      "tag": "ADC1",
+      "init": 128
+    },
+    {
+      "tag": "ADC2",
+      "init": 255
+    },
+    {
+      "tag": "ADC3",
+      "init": 255
+    },
+    {
+      "tag": "LETA0",
+      "init": 255
+    },
+    {
+      "tag": "LETA1",
+      "init": 255
+    },
+    {
+      "tag": "LETA2",
+      "init": 255
+    },
+    {
+      "tag": "LETA3",
+      "init": 255
+    },
+    {
+      "tag": "DSW0",
+      "init": 0
+    },
+    {
+      "tag": "DSW1",
+      "init": 192
+    }
+  ],
+  "runtimeUrl": "../runtime/generated/audio/",
+  "menuUrl": "./"
+}

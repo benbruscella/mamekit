@@ -1,0 +1,1665 @@
+{
+  "game": "mooncrst",
+  "title": "Moon Cresta (Nichibutsu) (Nichibutsu, 1980)",
+  "family": "galaxian",
+  "dataPath": "games/arcade/mooncrst",
+  "board": {
+    "family": "galaxian",
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "type": "z80",
+        "clock": 3072000,
+        "region": "maincpu",
+        "ranges": [
+          {
+            "start": 0,
+            "end": 16383,
+            "kind": "rom"
+          },
+          {
+            "start": 32768,
+            "end": 33791,
+            "kind": "ram",
+            "mirror": 1024
+          },
+          {
+            "start": 36864,
+            "end": 37887,
+            "kind": "ram",
+            "mirror": 1024,
+            "share": "videoram",
+            "write": "galaxian_state.galaxian_videoram_w",
+            "writeHandlerOwnsRam": true,
+            "handlerWidth": 8
+          },
+          {
+            "start": 38912,
+            "end": 39167,
+            "kind": "ram",
+            "mirror": 1792,
+            "share": "spriteram",
+            "write": "galaxian_state.galaxian_objram_w",
+            "writeHandlerOwnsRam": true,
+            "handlerWidth": 8
+          },
+          {
+            "start": 40960,
+            "end": 40960,
+            "kind": "handler",
+            "mirror": 2047,
+            "read": "port.IN0"
+          },
+          {
+            "start": 43008,
+            "end": 43008,
+            "kind": "handler",
+            "mirror": 2047,
+            "read": "port.IN1"
+          },
+          {
+            "start": 45056,
+            "end": 45056,
+            "kind": "handler",
+            "mirror": 2047,
+            "read": "port.IN2"
+          },
+          {
+            "start": 45056,
+            "end": 45056,
+            "kind": "handler",
+            "mirror": 2040,
+            "write": "galaxian_state.irq_enable_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 45060,
+            "end": 45060,
+            "kind": "handler",
+            "mirror": 2040,
+            "write": "galaxian_state.galaxian_stars_enable_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 45062,
+            "end": 45062,
+            "kind": "handler",
+            "mirror": 2040,
+            "write": "galaxian_state.galaxian_flip_screen_x_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 45063,
+            "end": 45063,
+            "kind": "handler",
+            "mirror": 2040,
+            "write": "galaxian_state.galaxian_flip_screen_y_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 47104,
+            "end": 47104,
+            "kind": "handler",
+            "mirror": 2047,
+            "read": "watchdog.reset_r"
+          },
+          {
+            "start": 40964,
+            "end": 40967,
+            "kind": "handler",
+            "mirror": 2040,
+            "write": "cust.lfo_freq_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 43008,
+            "end": 43015,
+            "kind": "handler",
+            "mirror": 2040,
+            "write": "cust.sound_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 47104,
+            "end": 47104,
+            "kind": "handler",
+            "mirror": 2047,
+            "write": "cust.pitch_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 40960,
+            "end": 40962,
+            "kind": "handler",
+            "mirror": 2040,
+            "write": "galaxian_state.galaxian_gfxbank_w",
+            "handlerWidth": 8
+          },
+          {
+            "start": 40963,
+            "end": 40963,
+            "kind": "handler",
+            "mirror": 2040,
+            "write": "galaxian_state.coin_count_0_w",
+            "handlerWidth": 8
+          }
+        ],
+        "unmapHigh": true
+      }
+    ],
+    "ranges": [
+      {
+        "start": 0,
+        "end": 16383,
+        "kind": "rom"
+      },
+      {
+        "start": 32768,
+        "end": 33791,
+        "kind": "ram",
+        "mirror": 1024
+      },
+      {
+        "start": 36864,
+        "end": 37887,
+        "kind": "ram",
+        "mirror": 1024,
+        "share": "videoram",
+        "write": "galaxian_state.galaxian_videoram_w",
+        "writeHandlerOwnsRam": true,
+        "handlerWidth": 8
+      },
+      {
+        "start": 38912,
+        "end": 39167,
+        "kind": "ram",
+        "mirror": 1792,
+        "share": "spriteram",
+        "write": "galaxian_state.galaxian_objram_w",
+        "writeHandlerOwnsRam": true,
+        "handlerWidth": 8
+      },
+      {
+        "start": 40960,
+        "end": 40960,
+        "kind": "handler",
+        "mirror": 2047,
+        "read": "port.IN0"
+      },
+      {
+        "start": 43008,
+        "end": 43008,
+        "kind": "handler",
+        "mirror": 2047,
+        "read": "port.IN1"
+      },
+      {
+        "start": 45056,
+        "end": 45056,
+        "kind": "handler",
+        "mirror": 2047,
+        "read": "port.IN2"
+      },
+      {
+        "start": 45056,
+        "end": 45056,
+        "kind": "handler",
+        "mirror": 2040,
+        "write": "galaxian_state.irq_enable_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 45060,
+        "end": 45060,
+        "kind": "handler",
+        "mirror": 2040,
+        "write": "galaxian_state.galaxian_stars_enable_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 45062,
+        "end": 45062,
+        "kind": "handler",
+        "mirror": 2040,
+        "write": "galaxian_state.galaxian_flip_screen_x_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 45063,
+        "end": 45063,
+        "kind": "handler",
+        "mirror": 2040,
+        "write": "galaxian_state.galaxian_flip_screen_y_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 47104,
+        "end": 47104,
+        "kind": "handler",
+        "mirror": 2047,
+        "read": "watchdog.reset_r"
+      },
+      {
+        "start": 40964,
+        "end": 40967,
+        "kind": "handler",
+        "mirror": 2040,
+        "write": "cust.lfo_freq_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 43008,
+        "end": 43015,
+        "kind": "handler",
+        "mirror": 2040,
+        "write": "cust.sound_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 47104,
+        "end": 47104,
+        "kind": "handler",
+        "mirror": 2047,
+        "write": "cust.pitch_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 40960,
+        "end": 40962,
+        "kind": "handler",
+        "mirror": 2040,
+        "write": "galaxian_state.galaxian_gfxbank_w",
+        "handlerWidth": 8
+      },
+      {
+        "start": 40963,
+        "end": 40963,
+        "kind": "handler",
+        "mirror": 2040,
+        "write": "galaxian_state.coin_count_0_w",
+        "handlerWidth": 8
+      }
+    ],
+    "screen": {
+      "width": 768,
+      "height": 224,
+      "xOffset": 0,
+      "yOffset": 16,
+      "refresh": 60.60606060606061,
+      "frameAttoseconds": "16499999999932416",
+      "htotal": 1152,
+      "vtotal": 264,
+      "vbstart": 240,
+      "vbend": 16,
+      "updateMode": "partial",
+      "physicalAspect": [
+        4,
+        3
+      ],
+      "rotate": 90
+    },
+    "clocks": {
+      "namco06": 48000,
+      "wsg": 96000
+    },
+    "videoMode": "handler"
+  },
+  "sound": {
+    "kind": "stream",
+    "clock": 48000,
+    "deviceTag": "cust:discrete",
+    "speakerFilter": {
+      "type": "highpass",
+      "frequency": 20,
+      "q": 0.7071067,
+      "source": {
+        "file": "src/emu/audio_effects/filter.cpp",
+        "line": 67
+      }
+    },
+    "speakers": [
+      {
+        "tag": "speaker",
+        "sides": [
+          0
+        ]
+      }
+    ]
+  },
+  "roms": [
+    {
+      "region": "maincpu",
+      "size": 32768,
+      "loads": [
+        {
+          "file": "mc1",
+          "offset": 0,
+          "size": 2048,
+          "crc": "7d954a7a",
+          "alt": [
+            {
+              "file": "smc1f",
+              "crc": "389ca0d6"
+            },
+            {
+              "file": "mcue_mc1.bin",
+              "crc": "2ff840d1"
+            },
+            {
+              "file": "mc1.7d",
+              "crc": "92a86aac"
+            },
+            {
+              "file": "epr194",
+              "crc": "0e5582b1"
+            },
+            {
+              "file": "mcs1.bin",
+              "crc": "322859e6"
+            },
+            {
+              "file": "e1",
+              "crc": "224c9526"
+            },
+            {
+              "file": "e1.7f",
+              "crc": "45aab7a3"
+            },
+            {
+              "file": "bepr194",
+              "crc": "6a23ec6d"
+            },
+            {
+              "file": "f8.bin",
+              "crc": "d36003e5"
+            },
+            {
+              "file": "b1.7f",
+              "crc": "0b28cd8a"
+            },
+            {
+              "file": "f_r_a.bin",
+              "crc": "73cd07cf"
+            },
+            {
+              "file": "f01.bin",
+              "crc": "d3e23863"
+            },
+            {
+              "file": "927",
+              "crc": "55c5b994"
+            },
+            {
+              "file": "1.bin",
+              "crc": "0357ab1a"
+            },
+            {
+              "file": "mc1.bin",
+              "crc": "16f17cd5"
+            },
+            {
+              "file": "w.7f",
+              "crc": "b8ef3a6b"
+            },
+            {
+              "file": "sirio2_1.bin",
+              "crc": "1e6a4b49"
+            },
+            {
+              "file": "ss1",
+              "crc": "2ff72897"
+            },
+            {
+              "file": "a.bin",
+              "crc": "38cc9839"
+            },
+            {
+              "file": "rom1-2716.bin",
+              "crc": "f82b5b29"
+            },
+            {
+              "file": "eg1",
+              "crc": "a67ca4af"
+            },
+            {
+              "file": "mc1b.bin",
+              "crc": "bfc72c59"
+            },
+            {
+              "file": "stera.1",
+              "crc": "cd04fea8"
+            },
+            {
+              "file": "1",
+              "crc": "84cf420b"
+            }
+          ]
+        },
+        {
+          "file": "mc2",
+          "offset": 2048,
+          "size": 2048,
+          "crc": "44bb7cfa",
+          "alt": [
+            {
+              "file": "smc2f",
+              "crc": "410ab430"
+            },
+            {
+              "file": "mc2.7e",
+              "crc": "438c2b4b"
+            },
+            {
+              "file": "epr195",
+              "crc": "12cb201b"
+            },
+            {
+              "file": "mcs2.bin",
+              "crc": "463de381"
+            },
+            {
+              "file": "e2",
+              "crc": "cc538ebd"
+            },
+            {
+              "file": "bepr195",
+              "crc": "ee262ff2"
+            },
+            {
+              "file": "b2.7h",
+              "crc": "74a6f0ca"
+            },
+            {
+              "file": "f02.bin",
+              "crc": "63fa4149"
+            },
+            {
+              "file": "tssa-7h",
+              "crc": "8b328f48"
+            },
+            {
+              "file": "928a",
+              "crc": "77ae26d3"
+            },
+            {
+              "file": "mr01.5",
+              "crc": "0f08057e"
+            },
+            {
+              "file": "2.bin",
+              "crc": "cf6e78f5"
+            },
+            {
+              "file": "mc2.bin",
+              "crc": "e2128805"
+            },
+            {
+              "file": "x.7h",
+              "crc": "b878f354"
+            },
+            {
+              "file": "sirio2_2.bin",
+              "crc": "0b316f33"
+            },
+            {
+              "file": "ataque_androide_2.bin",
+              "crc": "382f5e37"
+            },
+            {
+              "file": "ss2",
+              "crc": "565e7880"
+            },
+            {
+              "file": "61.2x",
+              "crc": "c249902d"
+            },
+            {
+              "file": "sei-sf-a1.bin",
+              "crc": "7fed0654"
+            },
+            {
+              "file": "b.bin",
+              "crc": "419fa8d6"
+            },
+            {
+              "file": "2.7g",
+              "crc": "29e00ae4"
+            },
+            {
+              "file": "rom2-2716.bin",
+              "crc": "ee234f00"
+            },
+            {
+              "file": "eg2",
+              "crc": "b57b140e"
+            },
+            {
+              "file": "2_bb.bin",
+              "crc": "b5e90c11"
+            },
+            {
+              "file": "02.bin",
+              "crc": "16edce3e"
+            },
+            {
+              "file": "mc2b.bin",
+              "crc": "0e78c5a1"
+            },
+            {
+              "file": "stera.2",
+              "crc": "ccd1878e"
+            },
+            {
+              "file": "2",
+              "crc": "4c2a61a1"
+            }
+          ]
+        },
+        {
+          "file": "mc3",
+          "offset": 4096,
+          "size": 2048,
+          "crc": "9c412104",
+          "alt": [
+            {
+              "file": "smc3f",
+              "crc": "a6b4144b"
+            },
+            {
+              "file": "mc3.7j",
+              "crc": "67e3d21d"
+            },
+            {
+              "file": "epr196",
+              "crc": "18255614"
+            },
+            {
+              "file": "mcs3.bin",
+              "crc": "29a2b0ab"
+            },
+            {
+              "file": "b3.7j",
+              "crc": "eeb34cc9"
+            },
+            {
+              "file": "929",
+              "crc": "716eaa10"
+            },
+            {
+              "file": "y.7j",
+              "crc": "021762f4"
+            },
+            {
+              "file": "ss3",
+              "crc": "a1939def"
+            },
+            {
+              "file": "sei-sf-b2.bin",
+              "crc": "935f7435"
+            },
+            {
+              "file": "rom3-2716.bin",
+              "crc": "4e384771"
+            },
+            {
+              "file": "3",
+              "crc": "1962523a"
+            }
+          ]
+        },
+        {
+          "file": "mc4",
+          "offset": 6144,
+          "size": 2048,
+          "crc": "7e9b1ab5",
+          "alt": [
+            {
+              "file": "smc4f",
+              "crc": "4cc046fe"
+            },
+            {
+              "file": "mc4.7p",
+              "crc": "f4db39f6"
+            },
+            {
+              "file": "epr197",
+              "crc": "05ac1466"
+            },
+            {
+              "file": "mcs4.bin",
+              "crc": "4c6a5a6d"
+            },
+            {
+              "file": "b4.7k",
+              "crc": "714330e5"
+            },
+            {
+              "file": "tssa-7m",
+              "crc": "99c9166d"
+            },
+            {
+              "file": "930",
+              "crc": "cea864f2"
+            },
+            {
+              "file": "mc4.bin",
+              "crc": "bd45cd8f"
+            },
+            {
+              "file": "z.7k",
+              "crc": "f249ae30"
+            },
+            {
+              "file": "sirio2_4.bin",
+              "crc": "73d0b1f2"
+            },
+            {
+              "file": "ss4",
+              "crc": "a332e012"
+            },
+            {
+              "file": "sei-sf-c1.bin",
+              "crc": "29d54869"
+            },
+            {
+              "file": "d.bin",
+              "crc": "cbcf17c5"
+            },
+            {
+              "file": "4.7g",
+              "crc": "068f8830"
+            },
+            {
+              "file": "rom4-2716.bin",
+              "crc": "27f7cda1"
+            },
+            {
+              "file": "4",
+              "crc": "75dca896"
+            }
+          ]
+        },
+        {
+          "file": "mc5.7r",
+          "offset": 8192,
+          "size": 2048,
+          "crc": "16c759af",
+          "alt": [
+            {
+              "file": "smc5f",
+              "crc": "06d378a6"
+            },
+            {
+              "file": "epr198",
+              "crc": "c28a2e8f"
+            },
+            {
+              "file": "f09.bin",
+              "crc": "75fd5ca1"
+            },
+            {
+              "file": "tssa-5",
+              "crc": "797b6261"
+            },
+            {
+              "file": "931",
+              "crc": "702c5f51"
+            },
+            {
+              "file": "5.bin",
+              "crc": "32cd9adc"
+            },
+            {
+              "file": "mc5.bin",
+              "crc": "9a1e0528"
+            },
+            {
+              "file": "sirio2_5.bin",
+              "crc": "413a836a"
+            },
+            {
+              "file": "ss5",
+              "crc": "b9e58453"
+            },
+            {
+              "file": "sei-sf-d1.bin",
+              "crc": "9126cca6"
+            },
+            {
+              "file": "em.bin",
+              "crc": "eb81c19c"
+            },
+            {
+              "file": "05.bin",
+              "crc": "28ae612d"
+            },
+            {
+              "file": "mc5b.bin",
+              "crc": "59a390d0"
+            },
+            {
+              "file": "5",
+              "crc": "32483039"
+            }
+          ]
+        },
+        {
+          "file": "mc6.8d",
+          "offset": 10240,
+          "size": 2048,
+          "crc": "69bcafdb",
+          "alt": [
+            {
+              "file": "smc6f",
+              "crc": "6e84a927"
+            },
+            {
+              "file": "epr199",
+              "crc": "5a4571de"
+            },
+            {
+              "file": "e6",
+              "crc": "0dea20d5"
+            },
+            {
+              "file": "e6.6",
+              "crc": "9f09f8c6"
+            },
+            {
+              "file": "f10.bin",
+              "crc": "e4da2dd4"
+            },
+            {
+              "file": "tssa-6",
+              "crc": "4825692c"
+            },
+            {
+              "file": "932a",
+              "crc": "e6a2039f"
+            },
+            {
+              "file": "mr06.19",
+              "crc": "d2a740b2"
+            },
+            {
+              "file": "6.bin",
+              "crc": "f0230048"
+            },
+            {
+              "file": "sirio2_6.bin",
+              "crc": "2a9c3f13"
+            },
+            {
+              "file": "ss6",
+              "crc": "7cbb5bc8"
+            },
+            {
+              "file": "sei-sf-e2.bin",
+              "crc": "9d394261"
+            },
+            {
+              "file": "fm.bin",
+              "crc": "757b7672"
+            },
+            {
+              "file": "6.10g",
+              "crc": "50db67c5"
+            },
+            {
+              "file": "rom6-2716.bin",
+              "crc": "811f2e0d"
+            },
+            {
+              "file": "eg6",
+              "crc": "3a4b62d9"
+            },
+            {
+              "file": "06.bin",
+              "crc": "803da987"
+            },
+            {
+              "file": "mc6b.bin",
+              "crc": "00286799"
+            },
+            {
+              "file": "6",
+              "crc": "43f2ab89"
+            }
+          ]
+        },
+        {
+          "file": "mc7.8e",
+          "offset": 12288,
+          "size": 2048,
+          "crc": "b50dbc46",
+          "alt": [
+            {
+              "file": "smc7f",
+              "crc": "b45af1e8"
+            },
+            {
+              "file": "epr200",
+              "crc": "b7c85bf1"
+            },
+            {
+              "file": "f11.bin",
+              "crc": "42869646"
+            },
+            {
+              "file": "933",
+              "crc": "73783cee"
+            },
+            {
+              "file": "mc7.bin",
+              "crc": "eafd4d02"
+            },
+            {
+              "file": "ss7",
+              "crc": "57713b91"
+            },
+            {
+              "file": "66.7x",
+              "crc": "f23cd8ce"
+            },
+            {
+              "file": "sei-sf-f2.bin",
+              "crc": "94f161dd"
+            },
+            {
+              "file": "7.10g",
+              "crc": "22415271"
+            },
+            {
+              "file": "rom7-2716.bin",
+              "crc": "36a25d93"
+            },
+            {
+              "file": "7_r.bin",
+              "crc": "3e798858"
+            },
+            {
+              "file": "07.bin",
+              "crc": "8e9ac0fc"
+            },
+            {
+              "file": "mc7b.bin",
+              "crc": "34e7a54e"
+            },
+            {
+              "file": "7",
+              "crc": "1e9c168c"
+            }
+          ]
+        },
+        {
+          "file": "mc8",
+          "offset": 14336,
+          "size": 2048,
+          "crc": "18ca312b",
+          "alt": [
+            {
+              "file": "8_uk.bin",
+              "crc": "ce727ad4"
+            },
+            {
+              "file": "smc8f_uk",
+              "crc": "b968b2ff"
+            },
+            {
+              "file": "mcue_mc8.bin",
+              "crc": "414678b4"
+            },
+            {
+              "file": "smc8f",
+              "crc": "f42164c5"
+            },
+            {
+              "file": "mc8.8h",
+              "crc": "7e2b1928"
+            },
+            {
+              "file": "epr201",
+              "crc": "2caba07f"
+            },
+            {
+              "file": "mcs8.bin",
+              "crc": "699197dd"
+            },
+            {
+              "file": "e8",
+              "crc": "c437a876"
+            },
+            {
+              "file": "bepr201",
+              "crc": "66da55d5"
+            },
+            {
+              "file": "m7.bin",
+              "crc": "957ee078"
+            },
+            {
+              "file": "f_r_f.bin",
+              "crc": "2d36a3e6"
+            },
+            {
+              "file": "f12.bin",
+              "crc": "a48d7fb0"
+            },
+            {
+              "file": "tssa-8",
+              "crc": "c9b77b85"
+            },
+            {
+              "file": "934",
+              "crc": "c1a14aa2"
+            },
+            {
+              "file": "8.bin",
+              "crc": "1644965a"
+            },
+            {
+              "file": "mc8.bin",
+              "crc": "ccee32f8"
+            },
+            {
+              "file": "sirio2_8.bin",
+              "crc": "6e614bd6"
+            },
+            {
+              "file": "ss8",
+              "crc": "c857e898"
+            },
+            {
+              "file": "sei-sf-f1.bin",
+              "crc": "6ced7f80"
+            },
+            {
+              "file": "h.bin",
+              "crc": "159ad847"
+            },
+            {
+              "file": "rom8-2716.bin",
+              "crc": "bead5e83"
+            },
+            {
+              "file": "eg8",
+              "crc": "7b9cc105"
+            },
+            {
+              "file": "08.bin",
+              "crc": "020a8e2f"
+            },
+            {
+              "file": "stera.8",
+              "crc": "37f19956"
+            },
+            {
+              "file": "8",
+              "crc": "5e09da94"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "region": "gfx1",
+      "size": 8192,
+      "loads": [
+        {
+          "file": "mcs_b",
+          "offset": 0,
+          "size": 2048,
+          "crc": "fb0f1f81",
+          "alt": [
+            {
+              "file": "epr203",
+              "crc": "be26b561"
+            },
+            {
+              "file": "mcs_b.bin",
+              "crc": "bf14074e"
+            },
+            {
+              "file": "e10",
+              "crc": "40ce58bf"
+            },
+            {
+              "file": "e10.2",
+              "crc": "25b38ebd"
+            },
+            {
+              "file": "e10a",
+              "crc": "e3c63d4c"
+            },
+            {
+              "file": "1h_1_10.bin",
+              "crc": "528da705"
+            },
+            {
+              "file": "tssb-2",
+              "crc": "7d23e1f2"
+            },
+            {
+              "file": "mutacion_i.f2",
+              "crc": "91664e98"
+            },
+            {
+              "file": "ss10",
+              "crc": "2a95b8ea"
+            },
+            {
+              "file": "68.1h",
+              "crc": "78663d86"
+            },
+            {
+              "file": "sei-sf-jh2.bin",
+              "crc": "8edba3cd"
+            },
+            {
+              "file": "203.bin",
+              "crc": "a2e82527"
+            },
+            {
+              "file": "a2.7a",
+              "crc": "38b042dd"
+            }
+          ]
+        },
+        {
+          "file": "mcs_d",
+          "offset": 2048,
+          "size": 2048,
+          "crc": "13932a15",
+          "alt": [
+            {
+              "file": "sei-sf-jh3.bin",
+              "crc": "f5a871a9"
+            }
+          ]
+        },
+        {
+          "file": "mcs_a",
+          "offset": 4096,
+          "size": 2048,
+          "crc": "631ebb5a",
+          "alt": [
+            {
+              "file": "epr202",
+              "crc": "26c7e800"
+            },
+            {
+              "file": "mcs_a.bin",
+              "crc": "2705a395"
+            },
+            {
+              "file": "e9",
+              "crc": "ba664099"
+            },
+            {
+              "file": "e9a",
+              "crc": "59429e47"
+            },
+            {
+              "file": "1k_1_11.bin",
+              "crc": "4e79ff6b"
+            },
+            {
+              "file": "tssb-1",
+              "crc": "9b9267c3"
+            },
+            {
+              "file": "ss9",
+              "crc": "3661e084"
+            },
+            {
+              "file": "69.1k",
+              "crc": "162c50d3"
+            },
+            {
+              "file": "sei-sf-lk2.bin",
+              "crc": "44b0f06a"
+            },
+            {
+              "file": "202.bin",
+              "crc": "80c3ad74"
+            },
+            {
+              "file": "a1.9a",
+              "crc": "24441ab3"
+            },
+            {
+              "file": "9.chr",
+              "crc": "70df525c"
+            }
+          ]
+        },
+        {
+          "file": "mcs_c",
+          "offset": 6144,
+          "size": 2048,
+          "crc": "24cfd145",
+          "alt": [
+            {
+              "file": "mr11.20",
+              "crc": "e0edccbd"
+            },
+            {
+              "file": "sei-sf-lk3.bin",
+              "crc": "773b1ee6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "region": "proms",
+      "size": 32,
+      "loads": [
+        {
+          "file": "mmi6331.6l",
+          "offset": 0,
+          "size": 32,
+          "crc": "6a0c7d87",
+          "alt": [
+            {
+              "file": "fantazia.clr",
+              "crc": "a84ff0af"
+            },
+            {
+              "file": "prom.6l",
+              "crc": "aa1f7f5e"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "romTransforms": [
+    {
+      "kind": "init-program",
+      "method": "init_mooncrst",
+      "parameters": "",
+      "program": {
+        "operations": [
+          {
+            "op": "call",
+            "expression": {
+              "kind": "call",
+              "callee": {
+                "kind": "identifier",
+                "name": "decode_mooncrst"
+              },
+              "args": [
+                {
+                  "kind": "number",
+                  "value": 16384
+                },
+                {
+                  "kind": "call",
+                  "callee": {
+                    "kind": "member",
+                    "object": {
+                      "kind": "call",
+                      "callee": {
+                        "kind": "identifier",
+                        "name": "memregion"
+                      },
+                      "args": [
+                        {
+                          "kind": "string",
+                          "value": "maincpu"
+                        }
+                      ]
+                    },
+                    "property": "base"
+                  },
+                  "args": []
+                }
+              ]
+            }
+          }
+        ],
+        "diagnostics": []
+      },
+      "helpers": [
+        {
+          "method": "decode_mooncrst",
+          "parameters": "int length, uint8_t *dest",
+          "program": {
+            "operations": [
+              {
+                "op": "declare",
+                "name": "rom",
+                "valueType": "uint8_t*",
+                "value": {
+                  "kind": "call",
+                  "callee": {
+                    "kind": "member",
+                    "object": {
+                      "kind": "call",
+                      "callee": {
+                        "kind": "identifier",
+                        "name": "memregion"
+                      },
+                      "args": [
+                        {
+                          "kind": "string",
+                          "value": "maincpu"
+                        }
+                      ]
+                    },
+                    "property": "base"
+                  },
+                  "args": []
+                }
+              },
+              {
+                "op": "for",
+                "initialize": [
+                  {
+                    "op": "declare",
+                    "name": "offs",
+                    "valueType": "int",
+                    "value": {
+                      "kind": "number",
+                      "value": 0
+                    }
+                  }
+                ],
+                "condition": {
+                  "kind": "binary",
+                  "operator": "<",
+                  "left": {
+                    "kind": "identifier",
+                    "name": "offs"
+                  },
+                  "right": {
+                    "kind": "identifier",
+                    "name": "length"
+                  }
+                },
+                "iterate": [
+                  {
+                    "op": "assign",
+                    "target": {
+                      "kind": "identifier",
+                      "name": "offs"
+                    },
+                    "operator": "+=",
+                    "value": {
+                      "kind": "number",
+                      "value": 1
+                    }
+                  }
+                ],
+                "body": [
+                  {
+                    "op": "declare",
+                    "name": "data",
+                    "valueType": "uint8_t",
+                    "value": {
+                      "kind": "index",
+                      "object": {
+                        "kind": "identifier",
+                        "name": "rom"
+                      },
+                      "index": {
+                        "kind": "identifier",
+                        "name": "offs"
+                      }
+                    }
+                  },
+                  {
+                    "op": "declare",
+                    "name": "res",
+                    "valueType": "uint8_t",
+                    "value": {
+                      "kind": "identifier",
+                      "name": "data"
+                    }
+                  },
+                  {
+                    "op": "if",
+                    "condition": {
+                      "kind": "call",
+                      "callee": {
+                        "kind": "identifier",
+                        "name": "BIT"
+                      },
+                      "args": [
+                        {
+                          "kind": "identifier",
+                          "name": "data"
+                        },
+                        {
+                          "kind": "number",
+                          "value": 1
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "op": "assign",
+                        "target": {
+                          "kind": "identifier",
+                          "name": "res"
+                        },
+                        "operator": "^=",
+                        "value": {
+                          "kind": "number",
+                          "value": 64
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "if",
+                    "condition": {
+                      "kind": "call",
+                      "callee": {
+                        "kind": "identifier",
+                        "name": "BIT"
+                      },
+                      "args": [
+                        {
+                          "kind": "identifier",
+                          "name": "data"
+                        },
+                        {
+                          "kind": "number",
+                          "value": 5
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "op": "assign",
+                        "target": {
+                          "kind": "identifier",
+                          "name": "res"
+                        },
+                        "operator": "^=",
+                        "value": {
+                          "kind": "number",
+                          "value": 4
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "if",
+                    "condition": {
+                      "kind": "unary",
+                      "operator": "!",
+                      "operand": {
+                        "kind": "call",
+                        "callee": {
+                          "kind": "identifier",
+                          "name": "BIT"
+                        },
+                        "args": [
+                          {
+                            "kind": "identifier",
+                            "name": "offs"
+                          },
+                          {
+                            "kind": "number",
+                            "value": 0
+                          }
+                        ]
+                      }
+                    },
+                    "then": [
+                      {
+                        "op": "assign",
+                        "target": {
+                          "kind": "identifier",
+                          "name": "res"
+                        },
+                        "operator": "=",
+                        "value": {
+                          "kind": "call",
+                          "callee": {
+                            "kind": "identifier",
+                            "name": "bitswap_8"
+                          },
+                          "args": [
+                            {
+                              "kind": "identifier",
+                              "name": "res"
+                            },
+                            {
+                              "kind": "number",
+                              "value": 7
+                            },
+                            {
+                              "kind": "number",
+                              "value": 2
+                            },
+                            {
+                              "kind": "number",
+                              "value": 5
+                            },
+                            {
+                              "kind": "number",
+                              "value": 4
+                            },
+                            {
+                              "kind": "number",
+                              "value": 3
+                            },
+                            {
+                              "kind": "number",
+                              "value": 6
+                            },
+                            {
+                              "kind": "number",
+                              "value": 1
+                            },
+                            {
+                              "kind": "number",
+                              "value": 0
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "op": "assign",
+                    "target": {
+                      "kind": "index",
+                      "object": {
+                        "kind": "identifier",
+                        "name": "dest"
+                      },
+                      "index": {
+                        "kind": "identifier",
+                        "name": "offs"
+                      }
+                    },
+                    "operator": "=",
+                    "value": {
+                      "kind": "identifier",
+                      "name": "res"
+                    }
+                  }
+                ]
+              }
+            ],
+            "diagnostics": []
+          }
+        }
+      ],
+      "source": {
+        "file": "src/mame/galaxian/galaxian.cpp",
+        "line": 9047,
+        "column": 1
+      }
+    }
+  ],
+  "hiscore": {
+    "rows": [
+      {
+        "cpu": "maincpu",
+        "space": "program",
+        "address": 32834,
+        "length": 84,
+        "first": 0,
+        "last": 36
+      }
+    ]
+  },
+  "bindings": [
+    {
+      "port": "IN0",
+      "mask": 1,
+      "keys": [
+        "Digit5"
+      ],
+      "label": "IPT_COIN1",
+      "type": "IPT_COIN1",
+      "activeLow": false
+    },
+    {
+      "port": "IN0",
+      "mask": 2,
+      "keys": [
+        "Digit6"
+      ],
+      "label": "IPT_COIN2",
+      "type": "IPT_COIN2",
+      "activeLow": false
+    },
+    {
+      "port": "IN0",
+      "mask": 4,
+      "keys": [
+        "ArrowLeft"
+      ],
+      "label": "IPT_JOYSTICK_LEFT",
+      "type": "IPT_JOYSTICK_LEFT",
+      "activeLow": false,
+      "ways": 2
+    },
+    {
+      "port": "IN0",
+      "mask": 8,
+      "keys": [
+        "ArrowRight"
+      ],
+      "label": "IPT_JOYSTICK_RIGHT",
+      "type": "IPT_JOYSTICK_RIGHT",
+      "activeLow": false,
+      "ways": 2
+    },
+    {
+      "port": "IN0",
+      "mask": 16,
+      "keys": [
+        "Space",
+        "KeyX"
+      ],
+      "label": "IPT_BUTTON1",
+      "type": "IPT_BUTTON1",
+      "activeLow": false
+    },
+    {
+      "port": "IN1",
+      "mask": 1,
+      "keys": [
+        "Digit1"
+      ],
+      "label": "IPT_START1",
+      "type": "IPT_START1",
+      "activeLow": false
+    },
+    {
+      "port": "IN1",
+      "mask": 2,
+      "keys": [
+        "Digit2"
+      ],
+      "label": "IPT_START2",
+      "type": "IPT_START2",
+      "activeLow": false
+    },
+    {
+      "port": "IN1",
+      "mask": 4,
+      "keys": [],
+      "label": "IPT_JOYSTICK_LEFT",
+      "type": "IPT_JOYSTICK_LEFT",
+      "player": 2,
+      "activeLow": false,
+      "ways": 2
+    },
+    {
+      "port": "IN1",
+      "mask": 8,
+      "keys": [],
+      "label": "IPT_JOYSTICK_RIGHT",
+      "type": "IPT_JOYSTICK_RIGHT",
+      "player": 2,
+      "activeLow": false,
+      "ways": 2
+    },
+    {
+      "port": "IN1",
+      "mask": 16,
+      "keys": [],
+      "label": "IPT_BUTTON1",
+      "type": "IPT_BUTTON1",
+      "player": 2,
+      "activeLow": false
+    }
+  ],
+  "dipDefaults": [
+    {
+      "port": "IN0",
+      "mask": 32,
+      "value": 0,
+      "name": "Cabinet"
+    },
+    {
+      "port": "IN1",
+      "mask": 64,
+      "value": 0,
+      "name": "Bonus Life"
+    },
+    {
+      "port": "IN1",
+      "mask": 128,
+      "value": 128,
+      "name": "Language"
+    },
+    {
+      "port": "IN2",
+      "mask": 3,
+      "value": 0,
+      "name": "Coin A"
+    },
+    {
+      "port": "IN2",
+      "mask": 12,
+      "value": 0,
+      "name": "Coin B"
+    }
+  ],
+  "ports": [
+    {
+      "tag": "IN0",
+      "init": 0
+    },
+    {
+      "tag": "IN1",
+      "init": 128
+    },
+    {
+      "tag": "IN2",
+      "init": 0
+    }
+  ],
+  "runtimeUrl": "../runtime/generated/audio/",
+  "menuUrl": "./"
+}

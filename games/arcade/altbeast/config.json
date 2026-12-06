@@ -1,0 +1,775 @@
+{
+  "game": "altbeast",
+  "title": "Altered Beast (set 8) (8751 317-0078) (Sega, 1988)",
+  "family": "segas16b",
+  "dataPath": "games/arcade/altbeast",
+  "board": {
+    "family": "segas16b",
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "type": "m68000",
+        "clock": 10000000,
+        "region": "maincpu",
+        "ranges": [
+          {
+            "start": 0,
+            "end": 16777215,
+            "kind": "handler",
+            "umask": 255,
+            "read": "mapper.read",
+            "write": "mapper.write",
+            "handlerWidth": 8
+          },
+          {
+            "start": 1048576,
+            "end": 1050623,
+            "kind": "ram",
+            "share": "sprites"
+          },
+          {
+            "start": 2097152,
+            "end": 2101247,
+            "kind": "ram",
+            "share": "paletteram"
+          },
+          {
+            "start": 3145728,
+            "end": 3211263,
+            "kind": "ram",
+            "share": "tileram"
+          },
+          {
+            "start": 4194304,
+            "end": 4198399,
+            "kind": "ram",
+            "share": "textram"
+          },
+          {
+            "start": 5242880,
+            "end": 5259263,
+            "kind": "ram",
+            "share": "workram"
+          }
+        ],
+        "unmapHigh": true
+      },
+      {
+        "tag": "soundcpu",
+        "type": "z80",
+        "clock": 5000000,
+        "region": "soundcpu",
+        "ranges": [
+          {
+            "start": 0,
+            "end": 32767,
+            "kind": "rom"
+          },
+          {
+            "start": 32768,
+            "end": 57343,
+            "kind": "handler",
+            "read": "bank.soundbank",
+            "bank": "soundbank"
+          },
+          {
+            "start": 59392,
+            "end": 59392,
+            "kind": "handler",
+            "read": "mapper.pread"
+          },
+          {
+            "start": 63488,
+            "end": 65535,
+            "kind": "ram"
+          }
+        ],
+        "unmapHigh": true,
+        "io": {
+          "ranges": [
+            {
+              "start": 0,
+              "end": 1,
+              "kind": "handler",
+              "mirror": 62,
+              "read": "ym2151.read",
+              "write": "ym2151.write"
+            },
+            {
+              "start": 64,
+              "end": 64,
+              "kind": "handler",
+              "mirror": 63,
+              "write": "segas16b_state.upd7759_control_w",
+              "handlerWidth": 8
+            },
+            {
+              "start": 128,
+              "end": 128,
+              "kind": "handler",
+              "mirror": 63,
+              "read": "segas16b_state.upd7759_status_r",
+              "write": "upd.port_w"
+            },
+            {
+              "start": 192,
+              "end": 192,
+              "kind": "handler",
+              "mirror": 63,
+              "read": "mapper.pread"
+            }
+          ],
+          "globalMask": 255
+        }
+      },
+      {
+        "tag": "mcu",
+        "type": "i8751",
+        "clock": 8000000,
+        "region": "mcu",
+        "ranges": [],
+        "data": {
+          "ranges": [
+            {
+              "start": 0,
+              "end": 31,
+              "kind": "handler",
+              "read": "mapper.read",
+              "write": "mapper.write",
+              "handlerWidth": 8
+            }
+          ],
+          "globalMask": 255,
+          "unmapHigh": true
+        }
+      }
+    ],
+    "ranges": [
+      {
+        "start": 0,
+        "end": 16777215,
+        "kind": "handler",
+        "umask": 255,
+        "read": "mapper.read",
+        "write": "mapper.write",
+        "handlerWidth": 8
+      },
+      {
+        "start": 1048576,
+        "end": 1050623,
+        "kind": "ram",
+        "share": "sprites"
+      },
+      {
+        "start": 2097152,
+        "end": 2101247,
+        "kind": "ram",
+        "share": "paletteram"
+      },
+      {
+        "start": 3145728,
+        "end": 3211263,
+        "kind": "ram",
+        "share": "tileram"
+      },
+      {
+        "start": 4194304,
+        "end": 4198399,
+        "kind": "ram",
+        "share": "textram"
+      },
+      {
+        "start": 5242880,
+        "end": 5259263,
+        "kind": "ram",
+        "share": "workram"
+      }
+    ],
+    "screen": {
+      "width": 320,
+      "height": 224,
+      "xOffset": 0,
+      "yOffset": 0,
+      "refresh": 60.0543893129771,
+      "frameAttoseconds": "16651572207029600",
+      "htotal": 400,
+      "vtotal": 262,
+      "vbstart": 224,
+      "vbend": 0,
+      "updateMode": "partial",
+      "physicalAspect": [
+        4,
+        3
+      ],
+      "rotate": 0
+    },
+    "clocks": {
+      "namco06": 48000,
+      "wsg": 96000
+    },
+    "videoMode": "handler"
+  },
+  "sound": {
+    "kind": "stream",
+    "clock": 48000,
+    "deviceTag": "ym2151",
+    "speakerFilter": {
+      "type": "highpass",
+      "frequency": 20,
+      "q": 0.7071067,
+      "source": {
+        "file": "src/emu/audio_effects/filter.cpp",
+        "line": 67
+      }
+    },
+    "speakers": [
+      {
+        "tag": "mono",
+        "sides": [
+          0
+        ]
+      }
+    ]
+  },
+  "roms": [
+    {
+      "region": "maincpu",
+      "size": 262144,
+      "loads": [
+        {
+          "file": "epr-11907.a7",
+          "offset": 0,
+          "size": 131072,
+          "crc": "29e0c3ad",
+          "alt": [
+            {
+              "file": "epr-11885.a7",
+              "crc": "5bb715aa"
+            },
+            {
+              "file": "epr-11883.a7",
+              "crc": "c5b3e8f7"
+            },
+            {
+              "file": "epr-11742.a7",
+              "crc": "61839534"
+            },
+            {
+              "file": "epr-11740.a7",
+              "crc": "ce227542"
+            },
+            {
+              "file": "epr-11721.a7",
+              "crc": "1c5d11de"
+            },
+            {
+              "file": "epr-11705.a7",
+              "crc": "57dc5c7a"
+            },
+            {
+              "file": "epr-11670.a7",
+              "crc": "b748eb07"
+            },
+            {
+              "file": "bootleg_epr-11742.a7",
+              "crc": "62c517e1"
+            },
+            {
+              "file": "bootleg_epr-11721.a7",
+              "crc": "b9c963a0"
+            }
+          ],
+          "skip": 1
+        },
+        {
+          "file": "epr-11906.a5",
+          "offset": 1,
+          "size": 131072,
+          "crc": "4c9e9cd8",
+          "alt": [
+            {
+              "file": "epr-11884.a5",
+              "crc": "e1707090"
+            },
+            {
+              "file": "epr-11882.a5",
+              "crc": "9c01170b"
+            },
+            {
+              "file": "epr-11741.a5",
+              "crc": "9b2159cb"
+            },
+            {
+              "file": "epr-11739.a5",
+              "crc": "e466eb65"
+            },
+            {
+              "file": "epr-11720.a5",
+              "crc": "735350cf"
+            },
+            {
+              "file": "epr-11704.a5",
+              "crc": "33bbcf07"
+            },
+            {
+              "file": "epr-11669.a5",
+              "crc": "005ecd11"
+            },
+            {
+              "file": "bootleg_epr-11741.a5",
+              "crc": "5873f049"
+            },
+            {
+              "file": "bootleg_epr-11720.a5",
+              "crc": "6a1e91fc"
+            }
+          ],
+          "skip": 1
+        }
+      ]
+    },
+    {
+      "region": "tiles",
+      "size": 393216,
+      "loads": [
+        {
+          "file": "opr-11674.a14",
+          "offset": 0,
+          "size": 131072,
+          "crc": "a57a66d5"
+        },
+        {
+          "file": "opr-11675.a15",
+          "offset": 131072,
+          "size": 131072,
+          "crc": "2ef2f144"
+        },
+        {
+          "file": "opr-11676.a16",
+          "offset": 262144,
+          "size": 131072,
+          "crc": "0c04acac"
+        }
+      ]
+    },
+    {
+      "region": "sprites",
+      "size": 1048576,
+      "bigEndianWords": true,
+      "loads": [
+        {
+          "file": "epr-11677.b1",
+          "offset": 1,
+          "size": 131072,
+          "crc": "a01425cd",
+          "skip": 1
+        },
+        {
+          "file": "epr-11681.b5",
+          "offset": 0,
+          "size": 131072,
+          "crc": "d9e03363",
+          "skip": 1
+        },
+        {
+          "file": "epr-11678.b2",
+          "offset": 262145,
+          "size": 131072,
+          "crc": "17a9fc53",
+          "skip": 1
+        },
+        {
+          "file": "epr-11682.b6",
+          "offset": 262144,
+          "size": 131072,
+          "crc": "e3f77c5e",
+          "skip": 1
+        },
+        {
+          "file": "epr-11679.b3",
+          "offset": 524289,
+          "size": 131072,
+          "crc": "14dcc245",
+          "skip": 1
+        },
+        {
+          "file": "epr-11683.b7",
+          "offset": 524288,
+          "size": 131072,
+          "crc": "f9a60f06",
+          "skip": 1
+        },
+        {
+          "file": "epr-11680.b4",
+          "offset": 786433,
+          "size": 131072,
+          "crc": "f43dcdec",
+          "skip": 1
+        },
+        {
+          "file": "epr-11684.b8",
+          "offset": 786432,
+          "size": 131072,
+          "crc": "b20c0edb",
+          "skip": 1
+        }
+      ]
+    },
+    {
+      "region": "soundcpu",
+      "size": 327680,
+      "loads": [
+        {
+          "file": "epr-11671.a10",
+          "offset": 0,
+          "size": 32768,
+          "crc": "2b71343b",
+          "alt": [
+            {
+              "file": "epr-11686.a10",
+              "crc": "828a45b3"
+            }
+          ]
+        },
+        {
+          "file": "opr-11672.a11",
+          "offset": 65536,
+          "size": 131072,
+          "crc": "bbd7f460"
+        },
+        {
+          "file": "opr-11673.a12",
+          "offset": 196608,
+          "size": 131072,
+          "crc": "400c4a36"
+        }
+      ]
+    },
+    {
+      "region": "mcu",
+      "size": 4096,
+      "loads": [
+        {
+          "file": "317-0078.c2",
+          "offset": 0,
+          "size": 4096,
+          "crc": "8101925f",
+          "alt": [
+            {
+              "file": "317-0077.c2",
+              "crc": "eef80d68"
+            },
+            {
+              "file": "317-0076.c2",
+              "crc": "32c91f89"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "region": "plds",
+      "size": 256,
+      "loads": [
+        {
+          "file": "315-5298.b9",
+          "offset": 0,
+          "size": 235,
+          "crc": "39b47212"
+        }
+      ]
+    }
+  ],
+  "hiscore": {
+    "rows": [
+      {
+        "cpu": "maincpu",
+        "space": "program",
+        "address": 16776192,
+        "length": 116,
+        "first": 0,
+        "last": 51
+      },
+      {
+        "cpu": "maincpu",
+        "space": "program",
+        "address": 16773136,
+        "length": 4,
+        "first": 0,
+        "last": 0
+      }
+    ]
+  },
+  "bindings": [
+    {
+      "port": "SERVICE",
+      "mask": 1,
+      "keys": [
+        "Digit5"
+      ],
+      "label": "IPT_COIN1",
+      "type": "IPT_COIN1",
+      "activeLow": true
+    },
+    {
+      "port": "SERVICE",
+      "mask": 2,
+      "keys": [
+        "Digit6"
+      ],
+      "label": "IPT_COIN2",
+      "type": "IPT_COIN2",
+      "activeLow": true
+    },
+    {
+      "port": "SERVICE",
+      "mask": 8,
+      "keys": [
+        "Digit9"
+      ],
+      "label": "IPT_SERVICE1",
+      "type": "IPT_SERVICE1",
+      "activeLow": true
+    },
+    {
+      "port": "SERVICE",
+      "mask": 16,
+      "keys": [
+        "Digit1"
+      ],
+      "label": "IPT_START1",
+      "type": "IPT_START1",
+      "activeLow": true
+    },
+    {
+      "port": "SERVICE",
+      "mask": 32,
+      "keys": [
+        "Digit2"
+      ],
+      "label": "IPT_START2",
+      "type": "IPT_START2",
+      "activeLow": true
+    },
+    {
+      "port": "P1",
+      "mask": 1,
+      "keys": [
+        "KeyC"
+      ],
+      "label": "IPT_BUTTON3",
+      "type": "IPT_BUTTON3",
+      "activeLow": true
+    },
+    {
+      "port": "P1",
+      "mask": 2,
+      "keys": [
+        "Space",
+        "KeyX"
+      ],
+      "label": "IPT_BUTTON1",
+      "type": "IPT_BUTTON1",
+      "activeLow": true
+    },
+    {
+      "port": "P1",
+      "mask": 4,
+      "keys": [
+        "KeyZ"
+      ],
+      "label": "IPT_BUTTON2",
+      "type": "IPT_BUTTON2",
+      "activeLow": true
+    },
+    {
+      "port": "P1",
+      "mask": 16,
+      "keys": [
+        "ArrowDown"
+      ],
+      "label": "IPT_JOYSTICK_DOWN",
+      "type": "IPT_JOYSTICK_DOWN",
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "P1",
+      "mask": 32,
+      "keys": [
+        "ArrowUp"
+      ],
+      "label": "IPT_JOYSTICK_UP",
+      "type": "IPT_JOYSTICK_UP",
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "P1",
+      "mask": 64,
+      "keys": [
+        "ArrowRight"
+      ],
+      "label": "IPT_JOYSTICK_RIGHT",
+      "type": "IPT_JOYSTICK_RIGHT",
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "P1",
+      "mask": 128,
+      "keys": [
+        "ArrowLeft"
+      ],
+      "label": "IPT_JOYSTICK_LEFT",
+      "type": "IPT_JOYSTICK_LEFT",
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "P2",
+      "mask": 1,
+      "keys": [],
+      "label": "IPT_BUTTON3",
+      "type": "IPT_BUTTON3",
+      "player": 2,
+      "activeLow": true
+    },
+    {
+      "port": "P2",
+      "mask": 2,
+      "keys": [],
+      "label": "IPT_BUTTON1",
+      "type": "IPT_BUTTON1",
+      "player": 2,
+      "activeLow": true
+    },
+    {
+      "port": "P2",
+      "mask": 4,
+      "keys": [],
+      "label": "IPT_BUTTON2",
+      "type": "IPT_BUTTON2",
+      "player": 2,
+      "activeLow": true
+    },
+    {
+      "port": "P2",
+      "mask": 16,
+      "keys": [],
+      "label": "IPT_JOYSTICK_DOWN",
+      "type": "IPT_JOYSTICK_DOWN",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "P2",
+      "mask": 32,
+      "keys": [],
+      "label": "IPT_JOYSTICK_UP",
+      "type": "IPT_JOYSTICK_UP",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "P2",
+      "mask": 64,
+      "keys": [],
+      "label": "IPT_JOYSTICK_RIGHT",
+      "type": "IPT_JOYSTICK_RIGHT",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "P2",
+      "mask": 128,
+      "keys": [],
+      "label": "IPT_JOYSTICK_LEFT",
+      "type": "IPT_JOYSTICK_LEFT",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    }
+  ],
+  "dipDefaults": [
+    {
+      "port": "SERVICE",
+      "mask": 4,
+      "value": 4,
+      "name": "Service Mode"
+    },
+    {
+      "port": "DSW2",
+      "mask": 1,
+      "value": 1,
+      "name": "Credits Needed"
+    },
+    {
+      "port": "DSW2",
+      "mask": 2,
+      "value": 0,
+      "name": "Demo Sounds"
+    },
+    {
+      "port": "DSW2",
+      "mask": 12,
+      "value": 12,
+      "name": "Lives"
+    },
+    {
+      "port": "DSW2",
+      "mask": 48,
+      "value": 48,
+      "name": "Player Meter"
+    },
+    {
+      "port": "DSW2",
+      "mask": 192,
+      "value": 192,
+      "name": "Difficulty"
+    },
+    {
+      "port": "DSW1",
+      "mask": 15,
+      "value": 15,
+      "name": "Coin A"
+    },
+    {
+      "port": "DSW1",
+      "mask": 240,
+      "value": 240,
+      "name": "Coin B"
+    }
+  ],
+  "ports": [
+    {
+      "tag": "SERVICE",
+      "init": 255
+    },
+    {
+      "tag": "P1",
+      "init": 255
+    },
+    {
+      "tag": "UNUSED",
+      "init": 255
+    },
+    {
+      "tag": "P2",
+      "init": 255
+    },
+    {
+      "tag": "DSW2",
+      "init": 253
+    },
+    {
+      "tag": "DSW1",
+      "init": 255
+    }
+  ],
+  "runtimeUrl": "../runtime/generated/audio/",
+  "menuUrl": "./"
+}
