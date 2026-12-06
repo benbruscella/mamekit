@@ -115,7 +115,7 @@ export function extractSms(input: CapabilityInput): CapabilityExtraction | undef
   for (const [type, device] of compiled) {
     const ir = smsDeviceIrArtifact(type);
     artifacts.push(
-      { path: ir, contents: JSON.stringify(device, null, 2) },
+      { path: ir, contents: JSON.stringify(device) },
       {
         path: smsDeviceModuleArtifact(type),
         contents: generatedDeviceExecutableSource(device, ir.replace('devices/', '')),

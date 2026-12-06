@@ -30,6 +30,12 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Generated IR written as compact JSON, so the site deploys again
+
+**For players:** The site can be published again. GitHub had refused the last deploy because one generated file was over its 100 MB limit. Pages also load less device data.
+
+**Under the hood:** Every capability package's `*.device.ir.json` and the per-type `*.ir.json` from `src/mame/hardware.ts` were written with two-space indentation. The generic device package already wrote compact JSON. The cartridge slots nest every card's devices several levels deep, so the indentation alone made `c64_expansion_slot.device.ir.json` 144 MB (26 MB compact) and `sns_cart_slot.device.ir.json` 56 MB. Shipped JSON drops from about 657 MB to 288 MB, which also brings `dist` back under GitHub Pages' 1 GB site limit. `npm run deploy` now names any file over 100 MB before pushing, rather than after uploading the whole pack. Read a file with `jq .` to see it indented.
+
 ### Sega Master System and Mark III, generated from MAME's `sms.cpp` ([#172](https://github.com/benbruscella/mamekit/issues/172))
 
 **For players:** The Sega Master System II (`sms`) and the Sega Mark III (`sg1000m3`) are new consoles, and both run at full speed. Alex Kidd in Miracle World boots on the Master System II and plays from the title screen into the first level, matching MAME in picture, RAM, input reads and sound over 30 seconds. The Mark III has no BIOS, so it runs the Korean and unlicensed cartridges the Master System II's BIOS turns away. One title on each of its ten cartridge boards matches MAME pixel for pixel, among them Nemesis, Janggun-ui Adeul and Cosmic Spacehead. Both are accepted contracts, and CI checks them against MAME's own hashes: six pictures and RAM through 1,800 frames on Alex Kidd, five pictures and RAM through 1,500 on Nemesis. The Light Phaser and paddle follow in #331, and the shelf in #330.

@@ -86,6 +86,18 @@ printf '%s\n' '/.build/' '/runtime/generated/hardware-manifest.json' \
   '/runtime/generated/devices/*.ts' > dist/.gitignore
 git -C dist init -q -b gh-pages
 git -C dist add -A
+# GitHub refuses any file over 100 MB, but only after the whole pack has gone
+# up. Check what is about to ship first, so the deploy fails in a second with
+# the file named instead of after a 165 MB upload. (Generated IR is written as
+# compact JSON for this reason: indented, the C64 expansion slot alone was 144 MB.)
+oversize="$(cd dist && find . -type f -size +100000000c ! -path './.git/*' | while read -r f; do
+  if git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then echo "$f"; fi
+done)"
+if [[ -n "$oversize" ]]; then
+  echo "DEPLOY FAILED: over GitHub's 100 MB per-file limit:" >&2
+  echo "$oversize" >&2
+  exit 1
+fi
 git -C dist commit -qm "deploy"
 git -C dist push -f "$URL" gh-pages
 echo "pushed gh-pages — waiting for the Pages build (healthy ≈ 45 s)..."

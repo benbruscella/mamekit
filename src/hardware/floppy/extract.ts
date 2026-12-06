@@ -40,7 +40,7 @@ export function extractFloppy(input: CapabilityInput): CapabilityExtraction | un
     result.executableTypes.push(entry.type);
     result.executable[entry.type] = { kind: 'device', artifact: `${stem}.device.ir.json` };
     result.artifacts.push(
-      { path: `${stem}.device.ir.json`, contents: JSON.stringify(device, null, 2) },
+      { path: `${stem}.device.ir.json`, contents: JSON.stringify(device) },
       { path: `${stem}.ts`, contents: generatedDeviceExecutableSource(device, `${entry.type.toLowerCase()}.device.ir.json`) },
     );
     result.entrySourceFiles![entry.type] = device.sourceFiles;
