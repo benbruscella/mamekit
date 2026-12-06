@@ -93,7 +93,7 @@ export function extractSnes(input: CapabilityInput): CapabilityExtraction | unde
   for (const [type, device] of compiled) {
     const ir = snesDeviceIrArtifact(type);
     artifacts.push(
-      { path: ir, contents: JSON.stringify(device, null, 2) },
+      { path: ir, contents: JSON.stringify(device) },
       {
         path: snesDeviceModuleArtifact(type),
         contents: generatedDeviceExecutableSource(device, ir.replace('devices/', '')),

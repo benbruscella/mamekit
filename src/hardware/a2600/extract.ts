@@ -129,7 +129,7 @@ export function extractA2600(input: CapabilityInput): CapabilityExtraction | und
   for (const [type, device] of compiled) {
     const ir = a2600DeviceIrArtifact(type);
     artifacts.push(
-      { path: ir, contents: JSON.stringify(device, null, 2) },
+      { path: ir, contents: JSON.stringify(device) },
       {
         path: a2600DeviceModuleArtifact(type),
         contents: generatedDeviceExecutableSource(device, ir.replace('devices/', '')),

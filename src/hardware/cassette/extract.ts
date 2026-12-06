@@ -39,7 +39,7 @@ export function extractCassette(input: CapabilityInput): CapabilityExtraction | 
     executableTypes: [entry.type],
     executable: { [entry.type]: { kind: 'device', artifact: `${stem}.device.ir.json` } },
     artifacts: [
-      { path: `${stem}.device.ir.json`, contents: JSON.stringify(device, null, 2) },
+      { path: `${stem}.device.ir.json`, contents: JSON.stringify(device) },
       { path: `${stem}.ts`, contents: generatedDeviceExecutableSource(device, `${entry.type.toLowerCase()}.device.ir.json`) },
     ],
     entrySourceFiles: { [entry.type]: device.sourceFiles },
