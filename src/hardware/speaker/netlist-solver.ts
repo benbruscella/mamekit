@@ -290,10 +290,17 @@ function netlistTicks(seconds: number): number {
 /**
  * nltime_from_attotime (netlist.cpp): machine time as netlist time, cut down
  * to a whole tick. A driver's write lands there, so the solves it starts stay
- * on the tick grid.
+ * on the tick grid. A time already on a tick (a stream input's, whole ticks
+ * over 10^10) comes back from seconds within a few ulps of it, either side,
+ * so the cut allows for that: an ulp grows with the time, and a fixed 1e-6
+ * tick held only to about a second. Past it, Altered Beast's YM2151 samples
+ * at 62.5 kHz landed a tick early every other sample from 5.18 s, before the
+ * solve they belong after, and the System 16B mixer netlist drifted 22 dB
+ * below MAME's signal.
  */
-function fromMachineTime(seconds: number): number {
-  return Math.floor(seconds / NETLIST_TIME_QUANTUM + 1e-6) * NETLIST_TIME_QUANTUM;
+export function fromMachineTime(seconds: number): number {
+  const ticks = seconds / NETLIST_TIME_QUANTUM;
+  return Math.floor(ticks + Math.max(1e-6, Math.abs(ticks) * 1e-14)) * NETLIST_TIME_QUANTUM;
 }
 
 /** A time on netlist time's 100 ps grid, as seconds. */

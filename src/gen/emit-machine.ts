@@ -853,12 +853,6 @@ export function lowerGeneratedMachine(
   // Members the selected game's init points at a static table (build.ts).
   for (const node of graph.nodes) {
     if (node.label !== 'Game' || node.props.name !== game) continue;
-    // And the constants it leaves in members: System 16B's `m_romboard`.
-    for (const raw of (node.props.initAssignments as string[] | undefined) ?? []) {
-      const separator = raw.indexOf('=');
-      const member = stateMembers.find(candidate => candidate.name === raw.slice(0, separator));
-      if (member && member.arrayLength === undefined && member.bits !== undefined) member.initial = Number(raw.slice(separator + 1));
-    }
     for (const raw of (node.props.initTables as string[] | undefined) ?? []) {
       const table = JSON.parse(raw) as GeneratedStateMember;
       const index = stateMembers.findIndex(member => member.name === table.name);

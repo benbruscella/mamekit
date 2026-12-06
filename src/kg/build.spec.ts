@@ -14,7 +14,6 @@ import {
   classStaticConstants,
   constructorConfigCalls,
   initMachineStatements,
-  initMemberAssignments,
 } from './build.ts';
 import type { KnowledgeGraph, KGNode } from './types.ts';
 import { MameAstIndex, parseMameAst } from '../mame/ast.ts';
@@ -444,16 +443,6 @@ public:
   ], 'a constructor forwarding its argument to finders names each');
 }
 
-{
-  // System 16B's init_generic sets the ROM board unconditionally; a value
-  // under an if is not the member's value from the start.
-  assert.deepEqual(initMemberAssignments(`{
-    m_romboard = ROM_BOARD_171_5521;
-    if (flag) m_other = 3;
-    m_tilemap_type = 2;
-  }`, { ROM_BOARD_171_5521: 3 }), ['m_romboard=3', 'm_tilemap_type=2']);
-}
-
 assert.deepEqual(classStaticConstants([['segaic16_video_device', `
   static constexpr unsigned TILEMAP_HANGON = 0;
   static constexpr unsigned TILEMAP_16B = 2;
@@ -482,5 +471,7 @@ assert.deepEqual(initMachineStatements(`
   m_ssio->set_custom_input(1, 0x60, *this, FUNC(state::ip1_r));
   m_dynamic = m_other;
   { m_inlined = NMI; }
-`, { NMI: -1 }), ['m_pedal_count = 0;', 'm_tms5220->rsq_w(1);', 'm_inlined = NMI;']);
+  // System 16B's init_generic: the ROM board on the line after a comment
+  m_romboard = ROM_BOARD_171_5521; // and one after
+`, { NMI: -1, ROM_BOARD_171_5521: 3 }), ['m_pedal_count = 0;', 'm_tms5220->rsq_w(1);', 'm_inlined = NMI;', 'm_romboard = ROM_BOARD_171_5521;']);
 console.log('build.spec: init machine statements passed');

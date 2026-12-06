@@ -401,12 +401,8 @@ export function buildGraph(mameSrc: string, driverFile: string, cardUnits: reado
         initDelegates.push({ member: match[1]!, handler: `${target.className}.${target.name}` });
       }
     }
-    const initAssignments = initFunction
-      ? initMemberAssignments(effectiveInitBody(ast, gm.cls, initFunction, consts), consts)
-      : [];
     g.node('Game', id, {
       ...(initTables.length ? { initTables: initTables.map(table => JSON.stringify(table)) } : {}),
-      ...(initAssignments.length ? { initAssignments } : {}),
       ...(initDelegates.length ? { initDelegates: initDelegates.map(delegate => JSON.stringify(delegate)) } : {}),
       name: gm.name, year: gm.year, company: gm.company, fullname: gm.fullname,
       monitor: gm.monitor, cls: gm.cls, init: gm.init, flags: gm.flags,
@@ -5025,7 +5021,9 @@ function expandSubmap(
  * driver member assigned a value (`m_pedal_count = 0;`) and a device method
  * called with values (`m_tms5220->rsq_w(1);`). Only statements outside any
  * loop or condition count; a delegate setter (`FUNC(...)`) is configuration,
- * lowered with the callbacks.
+ * lowered with the callbacks. Comments go first: System 16B's init_generic
+ * sets `m_romboard`, which lays out the 315-5195 mapper's ROM regions, on the
+ * line after one.
  */
 export function initMachineStatements(body: string, consts: Record<string, number>): string[] {
   const statements: string[] = [];
@@ -5048,7 +5046,7 @@ export function initMachineStatements(body: string, consts: Record<string, numbe
     }
     return out;
   };
-  for (const raw of flat(body).split(';')) {
+  for (const raw of flat(stripComments(body)).split(';')) {
     const statement = raw.trim();
     // A control statement without braces governs the next statement only.
     if (!statement || /^(?:if|for|while|switch|else|do|return)\b/.test(statement)) continue;
@@ -5089,44 +5087,6 @@ export function effectiveInitBody(
       return `${lead}{${selectConstantBranches(body, consts)}}`;
     },
   ), consts);
-}
-
-/**
- * The constant values a game's init leaves in members of its state class,
- * unconditionally, as `member=value`: System 16B's
- * `init_generic(ROM_BOARD_171_5521)` sets `m_romboard`, which picks how the
- * 315-5195 mapper lays out every ROM region. MAME runs the init before the
- * machine starts, so each is the member's value from the start. An assignment
- * under an `if`, a loop or a `switch` the init could not fold is left out.
- */
-export function initMemberAssignments(source: string, consts: Record<string, number>): string[] {
-  const body = stripComments(source);
-  const assignments = new Map<string, number>();
-  const blocks: boolean[] = [];
-  let statementStart = 0;
-  for (let index = 0; index < body.length; index++) {
-    const char = body[index];
-    if (char === '{') {
-      // A block an inlined helper made follows a statement's end; one a
-      // control statement opens follows its `)`, `else` or `do`.
-      const before = body.slice(statementStart, index).trim();
-      blocks.push(before.length > 0);
-      statementStart = index + 1;
-    } else if (char === '}') {
-      blocks.pop();
-      statementStart = index + 1;
-    } else if (char === ';') {
-      const statement = body.slice(statementStart, index).trim();
-      statementStart = index + 1;
-      if (blocks.some(Boolean)) continue;
-      const found = /^(m_\w+)\s*=\s*([^=][^]*)$/.exec(statement);
-      if (!found) continue;
-      const value = evalExpr(found[2]!.trim(), consts);
-      if (typeof value === 'number' && Number.isFinite(value)) assignments.set(found[1]!, value);
-      else assignments.delete(found[1]!);
-    }
-  }
-  return [...assignments].map(([member, value]) => `${member}=${value}`);
 }
 
 /** `if (constant) {A} else {B}` as the block the constant selects. */

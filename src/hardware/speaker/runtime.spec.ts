@@ -232,3 +232,76 @@ console.log('speaker/runtime.spec: speaker-rate and native-rate streams mix at t
   hooks.endFrame!();
   assert.deepEqual(emitted, Array(4).fill([0.125, 0.5, -0.25]), 'output 0 is the left, output 1 the right, the mono their mean');
 }
+
+// A netlist's stream inputs, as MAME's netlist sound device takes them: a
+// stub solver records each input sample it is handed, on which channel and at
+// what netlist time.
+const netlistRun = (frames: number) => {
+  let seconds = 0;
+  const handed: { channel: number; value: number; tick: number }[] = [];
+  const rates: Record<string, number> = { ym: 62500, upd: 160000 };
+  const solver = {
+    outputGain: 1,
+    set: (channel: number, value: number, at: number) => handed.push({ channel, value, tick: Math.round(at * 1e10) }),
+    read: () => 0,
+  };
+  const hooks = createStreamMixer({
+    board: { execution: { cpus: [{ tag: 'cpu' }] } },
+    calls: {},
+    time: () => seconds,
+    fraction: () => 0,
+    bindDeviceCall: () => undefined,
+    deviceStreamRate: (tag: string) => rates[tag],
+    // Each sample's value is its index (plus one), so a lost or repeated one shows.
+    callDevice: (tag: string, _method: string, surface: Surface & { start?: number }) => {
+      const base = (surface as unknown as { sample_index?: () => number }).sample_index?.() ?? 0;
+      for (let index = 0; index < surface.samples(); index++) {
+        for (let output = 0; output < (tag === 'ym' ? 2 : 1); output++) surface.put(output, index, tag === 'ym' ? 0 : 0.5);
+      }
+      return base;
+    },
+  } as unknown as SoundRuntimeContext, [{ tag: 'ym', gain: 1 }, { tag: 'upd', gain: 1 }], () => undefined, {
+    solver: solver as never,
+    feeds: [
+      { tag: 'ym', output: 0, input: 0, gain: 1 },
+      { tag: 'ym', output: 1, input: 1, gain: 1 },
+      { tag: 'upd', output: 0, input: 2, gain: 1 },
+    ],
+  });
+  // Frames of 1/60 s end the mix inside the netlist's 50 Hz blocks.
+  for (let frame = 0; frame < frames; frame++) {
+    seconds += 1 / 60;
+    hooks.tickCpu!('cpu', 1);
+    hooks.endFrame!();
+  }
+  return handed;
+};
+
+// Every input tick in a block is handed a sample: MAME runs a netlist block
+// whole, its inputs rendered through the block's end. Run to wherever each
+// frame's mix stood, the ticks past the samples rendered so far set nothing,
+// and Altered Beast's YM2151 lost one at every frame and register write.
+{
+  const handed = netlistRun(30).filter(entry => entry.channel === 0);
+  const ticks = handed.map(entry => entry.tick);
+  const expected = Array.from({ length: ticks.length }, (_unused, index) => 208333 + index * 160000);
+  assert.ok(ticks.length >= 29000, `the blocks done in half a second handed over (${ticks.length})`);
+  assert.deepEqual(ticks, expected, 'one sample handed at each YM tick, none lost at a frame end');
+}
+
+// Ticks due at the same netlist time run as MAME's queue runs them
+// (timed_queue_linear::push): the one queued last first. The UPD7759's
+// 160 kHz and the YM2151's 62.5 kHz tick together every 200 us; the UPD's
+// tick was queued later each time, and at the first, the inputs queued at
+// reset in channel order put channel 2 last in, so first out.
+{
+  const handed = netlistRun(6);
+  const byTick = new Map<number, number[]>();
+  for (const entry of handed) (byTick.get(entry.tick) ?? byTick.set(entry.tick, []).get(entry.tick)!).push(entry.channel);
+  const ties = [...byTick].filter(([, channels]) => channels.includes(0) && channels.includes(2));
+  assert.ok(ties.length > 100, `the two clocks meet (${ties.length} times)`);
+  for (const [tick, channels] of ties) {
+    assert.ok(channels.indexOf(2) < channels.indexOf(0), `at ${tick} the UPD7759's tick runs before the YM2151's`);
+  }
+}
+console.log('speaker/runtime.spec: netlist input ticks: whole blocks, queue order');
