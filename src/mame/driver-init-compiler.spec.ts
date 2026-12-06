@@ -23,6 +23,33 @@ assert.deepEqual(
 assert.deepEqual(mspacman.program.diagnostics, []);
 assert.ok(mspacman.helpers.every(helper => !helper.program.diagnostics.length));
 
+// init_mooncrst hands its program region to a helper that writes through a
+// pointer parameter (`decode_mooncrst(int length, uint8_t *dest)`), and first
+// calls `common_init`, which picks the video extensions and writes no ROM:
+// that set-up belongs to the video compiler and is left out of the program.
+const mooncrst = compileDriverInitProgram(
+  mameSrc,
+  'src/mame/galaxian/galaxian.cpp',
+  'galaxian_state',
+  'init_mooncrst',
+);
+assert.ok(mooncrst, 'init_mooncrst must lower to an executable init program');
+assert.deepEqual(mooncrst.helpers.map(helper => helper.method), ['decode_mooncrst']);
+assert.deepEqual(
+  mooncrst.program.operations.map(operation =>
+    operation.op === 'call' && operation.expression.kind === 'call' &&
+    operation.expression.callee.kind === 'identifier'
+      ? operation.expression.callee.name
+      : operation.op),
+  ['decode_mooncrst'],
+);
+
+// An init that only picks video extensions writes no ROM.
+assert.equal(
+  compileDriverInitProgram(mameSrc, 'src/mame/galaxian/galaxian.cpp', 'galaxian_state', 'init_mooncrsu'),
+  undefined,
+);
+
 // An init that only configures banks is not ROM assembly work. Banks are
 // lowered declaratively from the same function, so replaying the init here
 // would configure them twice.
@@ -37,4 +64,4 @@ assert.equal(
   undefined,
 );
 
-console.log('driver-init-compiler.spec: Ms. Pac-Man init program passed');
+console.log('driver-init-compiler.spec: Ms. Pac-Man and Moon Cresta init programs passed');

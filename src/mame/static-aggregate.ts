@@ -155,7 +155,9 @@ export function driverAggregates(
     if (function_ && (text.startsWith('&') || function_[1]!.includes('<')) && !declarations.has(function_[1]!)) {
       return function_[1]!.replace(/\s+/g, '');
     }
-    const reference = /^&?\s*(\w+)$/.exec(text);
+    // Parenthesized as a macro writes it: discrete.h's DISCRETE_IMPORT is
+    // `&(INFO)`, and Moon Cresta's network imports Galaxian's that way.
+    const reference = /^&?\s*(\w+)$/.exec(text) ?? /^&\s*\(\s*(\w+)\s*\)$/.exec(text);
     if (reference && declarations.has(reference[1]!)) return lower(reference[1]!);
     const value = numeric(text);
     if (value === undefined) diagnostics.push(`${where}: cannot evaluate ${text}`);

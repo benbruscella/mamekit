@@ -67,10 +67,40 @@ export function compileDriverInitProgram(
   if (!init) return undefined;
   // Only inits that rewrite ROM belong to region assembly. Bank configuration,
   // member defaults and installed handlers are already lowered elsewhere, and
-  // replaying them here would run them twice.
-  if (!writesRegionBytes(init.body)) return undefined;
+  // replaying them here would run them twice. The write may sit in a helper
+  // the init hands a region to (`decode_mooncrst(0x4000,
+  // memregion("maincpu")->base())` writes through its `uint8_t *dest`).
+  const writesRom = new Map<string, boolean>();
+  const romWork = (name: string, body: string, parameters: string): boolean => {
+    const known = writesRom.get(name);
+    if (known !== undefined) return known;
+    writesRom.set(name, false);
+    const result = writesRegionBytes(body, parameters) ||
+      [...body.matchAll(/\b(\w+)\s*\(/g)].some(([, callee]) => {
+        if (callee === name || INIT_ENVIRONMENT.has(callee!)) return false;
+        const helper = ast.findFunctionInHierarchy(className, callee!);
+        return Boolean(helper && romWork(callee!, helper.body, helper.parameters ?? ''));
+      });
+    writesRom.set(name, result);
+    return result;
+  };
+  if (!romWork(initName, init.body, init.parameters ?? '')) return undefined;
 
-  const program = compileMameHandler(init.body);
+  // A call statement into a class method that writes no ROM is machine set-up
+  // (Galaxian's `common_init` picks the video extensions), lowered by its own
+  // compiler; it is not part of region assembly, so it is left out here.
+  const romOnly = (lowered: GeneratedHandlerProgram): GeneratedHandlerProgram => ({
+    ...lowered,
+    operations: lowered.operations.filter(operation => {
+      if (operation.op !== 'call' || operation.expression.kind !== 'call') return true;
+      const callee = operation.expression.callee;
+      if (callee.kind !== 'identifier' || INIT_ENVIRONMENT.has(callee.name)) return true;
+      const helper = ast.findFunctionInHierarchy(className, callee.name);
+      return !helper || romWork(callee.name, helper.body, helper.parameters ?? '');
+    }),
+  });
+
+  const program = romOnly(compileMameHandler(init.body));
   if (program.diagnostics.length) return undefined;
 
   const helpers: GeneratedInitProgramFunction[] = [];
@@ -82,7 +112,7 @@ export function compileDriverInitProgram(
       const helper = ast.findFunctionInHierarchy(className, name);
       if (!helper) continue;
       seen.add(name);
-      const compiled = compileMameHandler(helper.body);
+      const compiled = romOnly(compileMameHandler(helper.body));
       if (compiled.diagnostics.length) return undefined;
       helpers.push({
         method: name,
@@ -115,11 +145,17 @@ export function compileDriverInitProgram(
   };
 }
 
-/** `ROM[i] = ...` through a local bound to a ROM region's base pointer. */
-function writesRegionBytes(body: string): boolean {
+/**
+ * `ROM[i] = ...` through a local bound to a ROM region's base pointer, or
+ * through a byte or word pointer parameter the caller hands a region to.
+ */
+function writesRegionBytes(body: string, parameters = ''): boolean {
   const aliases = new Set<string>();
   for (const match of body.matchAll(
     /\b(?:uint8_t|u8|uint16_t|u16)\s*\*\s*(\w+)\s*=\s*(?:&\s*)?memregion\s*\(/g,
+  )) aliases.add(match[1]!);
+  for (const match of parameters.matchAll(
+    /\b(?:uint8_t|u8|uint16_t|u16)\s*\*\s*(\w+)\s*(?:,|$)/g,
   )) aliases.add(match[1]!);
   return [...aliases].some(alias =>
     new RegExp(`\\b${alias}\\s*\\[[^\\]]*\\]\\s*=[^=]`).test(body));

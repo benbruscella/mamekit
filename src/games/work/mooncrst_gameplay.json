@@ -1,0 +1,208 @@
+{
+  "contract": "mooncrst:gameplay",
+  "checkpoints": {
+    "1": {
+      "cycles": {
+        "maincpu": 50688
+      },
+      "rounds": 7,
+      "timers": 0,
+      "handlerCalls": 117,
+      "interpreted": 11,
+      "streams": {
+        "cust:discrete": {
+          "updates": 2,
+          "samples": 791
+        }
+      },
+      "interpretedByName": {
+        "MOONCRST_SOUND.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "60": {
+      "cycles": {
+        "maincpu": 3041279
+      },
+      "rounds": 564,
+      "timers": 118,
+      "handlerCalls": 1919,
+      "interpreted": 129,
+      "streams": {
+        "cust:discrete": {
+          "updates": 129,
+          "samples": 47519
+        }
+      },
+      "interpretedByName": {
+        "MOONCRST_SOUND.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 118,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "180": {
+      "cycles": {
+        "maincpu": 9123839
+      },
+      "rounds": 1779,
+      "timers": 358,
+      "handlerCalls": 3469,
+      "interpreted": 369,
+      "streams": {
+        "cust:discrete": {
+          "updates": 386,
+          "samples": 142559
+        }
+      },
+      "interpretedByName": {
+        "MOONCRST_SOUND.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 358,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "300": {
+      "cycles": {
+        "maincpu": 15206400
+      },
+      "rounds": 2993,
+      "timers": 598,
+      "handlerCalls": 5025,
+      "interpreted": 609,
+      "streams": {
+        "cust:discrete": {
+          "updates": 638,
+          "samples": 237599
+        }
+      },
+      "interpretedByName": {
+        "MOONCRST_SOUND.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 598,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "600": {
+      "cycles": {
+        "maincpu": 30412801
+      },
+      "rounds": 19347,
+      "timers": 1198,
+      "handlerCalls": 49081,
+      "interpreted": 1209,
+      "streams": {
+        "cust:discrete": {
+          "updates": 1657,
+          "samples": 475200
+        }
+      },
+      "interpretedByName": {
+        "MOONCRST_SOUND.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1198,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "900": {
+      "cycles": {
+        "maincpu": 45619199
+      },
+      "rounds": 35785,
+      "timers": 1798,
+      "handlerCalls": 83924,
+      "interpreted": 1809,
+      "streams": {
+        "cust:discrete": {
+          "updates": 2703,
+          "samples": 712799
+        }
+      },
+      "interpretedByName": {
+        "MOONCRST_SOUND.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 1798,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    },
+    "1200": {
+      "cycles": {
+        "maincpu": 60825600
+      },
+      "rounds": 50696,
+      "timers": 2398,
+      "handlerCalls": 117591,
+      "interpreted": 2410,
+      "streams": {
+        "cust:discrete": {
+          "updates": 3761,
+          "samples": 950399
+        }
+      },
+      "interpretedByName": {
+        "MOONCRST_SOUND.device_start": 1,
+        "WATCHDOG_TIMER.device_reset": 1,
+        "WATCHDOG_TIMER.device_start": 1,
+        "WATCHDOG_TIMER.set_vblank_count": 1,
+        "WATCHDOG_TIMER.watchdog_vblank": 2398,
+        "Z80.device_pre_save": 1,
+        "Z80.device_reset": 1,
+        "Z80.device_start": 1,
+        "Z80.interface_post_reset": 1,
+        "Z80.set_service_attention_5_0": 1,
+        "galaxian_state.stars_init": 1,
+        "galaxian_state.state_save_register": 1,
+        "galaxian_state.video_start": 1
+      }
+    }
+  }
+}

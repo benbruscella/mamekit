@@ -460,6 +460,15 @@
       "maps": 4,
       "palette": "ram:palette:-:native:32768:2"
     },
+    "mooncrst": {
+      "sha256": "dd4cacfb1cc87f1372004cd2d15143a40f3aebe6e61773efb5f7194d8b8e5e54",
+      "callbacks": 3,
+      "frameEvents": 2,
+      "devices": 8,
+      "handlers": 45,
+      "maps": 6,
+      "palette": "none"
+    },
     "mpatrol": {
       "sha256": "7d8f105988f569e3926129a34eff732cd309e6c1b040f6aad3c13e6567f4f2c3",
       "callbacks": 10,

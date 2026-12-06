@@ -1,0 +1,40 @@
+{
+  "contract": "mooncrst:gameplay",
+  "mame": "0.289",
+  "picture": {
+    "rotate": 90,
+    "scale": 1,
+    "offset": 0
+  },
+  "ram": {
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "ranges": [
+          [32768, 33791],
+          [36864, 37887],
+          [38912, 39167]
+        ]
+      }
+    ],
+    "offset": 0
+  },
+  "frames": {
+    "300": {
+      "picture": "18e0be7e2eb3b21e",
+      "ram": "d74d814116ff4532"
+    },
+    "600": {
+      "picture": "3add435eec0c37cc",
+      "ram": "c65aa360b763271d"
+    },
+    "900": {
+      "picture": "80fff4c216ec61b4",
+      "ram": "340a6f7f428e0363"
+    },
+    "1200": {
+      "picture": "44a05fe7d3269980",
+      "ram": "0262ed69685ca04b"
+    }
+  }
+}
