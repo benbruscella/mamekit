@@ -21,6 +21,7 @@ import {
   type ShelfIndex, type ShelfListing, type ShelfMatch, type ShelfPlace, type ShelfQuery, type ShelfRow,
   type ShelfTitle, type ShelfVersion,
 } from './shelf.ts';
+import { machineStarted, navigate, takeView } from './router.ts';
 import { buildTopBar, sectionUrl, typingTarget, type TopSection } from './topbar.ts';
 import { artworkSources } from './artwork-source.ts';
 
@@ -148,8 +149,6 @@ interface Tile {
 interface KeptPlace { scroll: number; selected?: string }
 
 export async function runRoom(media: RoomMedia): Promise<void> {
-  // A booted title replaces the room's DOM; Back rebuilds it by reloading.
-  addEventListener('popstate', () => location.reload());
   const placeKey = `mamekit-room:${media.game}`;
   const initial = placeFromSearch(location.search);
   const params = new URLSearchParams(location.search);
@@ -159,7 +158,12 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   let modalDepth = 0;
 
   document.title = media.heading.title;
-  document.body.textContent = '';
+  const signal = takeView();
+  signal.addEventListener('abort', () => { inRoom = false; });
+  // A booted title replaces the room's DOM; Back rebuilds it by reloading. A
+  // move to another address is the router's.
+  const own = location.pathname;
+  addEventListener('popstate', () => { if (location.pathname === own) location.reload(); }, { signal });
   document.body.style.cssText = 'margin:0;background:#06070f;color:#e8eaf6;font:14px/1.5 ui-sans-serif,system-ui,sans-serif;min-height:100vh';
   const root = el('div', `min-height:100vh;box-sizing:border-box;padding:0 0 60px;
     background:linear-gradient(#06070f, #0b0d1d 30%, #10142a)`);
@@ -172,7 +176,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   search.placeholder = 'Search titles, publishers, years…';
   search.setAttribute('data-shelf-search', '');
   search.value = initial.query.text;
-  root.appendChild(buildTopBar({ sections: media.sections, active: media.section, search }).element);
+  root.appendChild(buildTopBar({ sections: media.sections, active: media.section }).element);
 
   // --- toasts, buttons, modals --------------------------------------------------------
   const toastHost = el('div', 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:6px;align-items:center');
@@ -234,15 +238,15 @@ export async function runRoom(media: RoomMedia): Promise<void> {
       if (ev.key === 'Escape') { ev.stopPropagation(); ev.preventDefault(); close(); }
     };
     backdrop.addEventListener('click', ev => { if (ev.target === backdrop) close(); });
-    addEventListener('keydown', onKey, true);
+    addEventListener('keydown', onKey, { capture: true, signal });
     build(body, footer, close);
     document.body.appendChild(backdrop);
     (footer.querySelector<HTMLElement>('[data-primary]') ?? footer.querySelector<HTMLElement>('button'))?.focus();
   };
   const api: RoomApi = { toast, button, openModal, repaintOwned: () => paintOwned(), play: item => bootItem(item) };
 
-  // --- masthead: the machine, and what can be done with it ---------------------------
-  const masthead = el('div', `display:flex;align-items:center;gap:18px 26px;flex-wrap:wrap;
+  // --- masthead: the machine, and the search of its shelf ------------------------------
+  const masthead = el('div', `display:flex;align-items:stretch;gap:18px 26px;flex-wrap:wrap;
     max-width:1280px;margin:0 auto;padding:22px 36px 6px;box-sizing:border-box`);
   if (media.photo || media.drawnHero) {
     const hero = el('div', `width:200px;height:112px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
@@ -263,7 +267,10 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     }
     masthead.appendChild(hero);
   }
-  const heading = el('div', 'min-width:0;flex:1 1 260px');
+  // The name over its line, then the search: the column is as tall as the picture
+  // beside it, the search on its bottom edge.
+  const heading = el('div', 'min-width:0;flex:1 1 320px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;gap:10px');
+  const named = el('div', '');
   const h1 = el('h1', `margin:0;font-size:30px;font-weight:900;color:${GOLD};line-height:1.1`);
   h1.textContent = media.heading.title;
   if (media.heading.beta) {
@@ -274,33 +281,14 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   }
   const sub = el('div', 'color:#8f99d2;font-size:13px;margin-top:4px');
   sub.textContent = media.heading.sub;
-  heading.append(h1, sub);
+  named.append(h1, sub);
+  search.type = 'search';
+  search.style.cssText = `width:100%;box-sizing:border-box;padding:9px 16px;border-radius:20px;border:2px solid #2a3160;
+    background:#0a0c1c;color:#eee;font:14px ui-sans-serif,system-ui;outline:none`;
+  search.addEventListener('focus', () => { search.style.borderColor = GOLD; });
+  search.addEventListener('blur', () => { search.style.borderColor = '#2a3160'; });
+  heading.append(named, search);
   masthead.appendChild(heading);
-  const actions = el('div', 'display:flex;gap:10px;flex-wrap:wrap;align-items:center');
-  for (const action of media.actions(api)) {
-    const b = button(action.label, action.primary === true, action.enabled);
-    b.setAttribute(action.attr, '');
-    b.title = action.title;
-    b.addEventListener('click', () => action.run());
-    actions.appendChild(b);
-    action.mounted?.(b);
-  }
-  const insert = button('◍ Insert your own…', false, true);
-  insert.setAttribute('data-insert', '');
-  insert.title = media.dropHint;
-  actions.appendChild(insert);
-  if (media.about) {
-    const about = button('About this machine', false, true);
-    about.setAttribute('data-about', '');
-    about.addEventListener('click', () => openModal((body, footer, close) => {
-      media.about!(body, footer, close, api);
-      const note = el('div', 'color:#7f8ac9;font-size:12px;line-height:1.6;margin-top:16px');
-      note.textContent = 'Software is never distributed with mamekit: a title you play is found by a web search and saved only in this browser.';
-      body.appendChild(note);
-    }));
-    actions.appendChild(about);
-  }
-  masthead.appendChild(actions);
   root.appendChild(masthead);
 
   const board = el('div', 'max-width:1280px;margin:0 auto;padding:0 36px;box-sizing:border-box');
@@ -330,7 +318,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   ownHead.style.display = 'none';
   // One row that scrolls sideways: however much is saved, the shelf and what a
   // search finds on it stay on the first screen.
-  const ownRow = el('div', 'display:flex;gap:22px;justify-content:safe center;overflow-x:auto;padding:10px 8px 8px;scrollbar-width:thin');
+  const ownRow = el('div', 'display:flex;gap:22px;justify-content:flex-start;overflow-x:auto;padding:10px 8px 8px;scrollbar-width:thin');
   ownRow.setAttribute('data-own-shelf', '');
   // A mouse with no sideways scroll, a keyboard or a finger all need a way
   // along it: an arrow at each end that has more, over a fade of what is cut.
@@ -376,7 +364,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     const s = document.createElement('select');
     s.setAttribute(attr, '');
     s.setAttribute('aria-label', label);
-    s.style.cssText = `padding:8px 10px;border-radius:8px;border:2px solid #303a78;max-width:220px;
+    s.style.cssText = `padding:8px 10px;border-radius:8px;border:2px solid #303a78;max-width:160px;min-width:0;flex:0 1 auto;
       background:#111633;color:#d8dcff;font:inherit;font-size:13px;cursor:pointer`;
     return s;
   };
@@ -401,6 +389,37 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   const count = el('div', 'margin-left:auto;color:#8f99d2;font:12px ui-monospace,monospace;white-space:nowrap');
   count.setAttribute('data-shelf-count', '');
   filters.append(checkFilter, publisherFilter, decadeFilter, regionFilter, sortBy, keptToggle, clear, count);
+  // What can be done with the machine ends the strip.
+  const actions = el('div', 'display:flex;gap:8px;align-items:center;flex:0 0 auto');
+  for (const action of media.actions(api)) {
+    const b = button(action.label, action.primary === true, action.enabled);
+    b.setAttribute(action.attr, '');
+    b.title = action.title;
+    b.addEventListener('click', () => action.run());
+    b.style.cssText += ';padding:6px 12px;font-size:12px';
+    actions.appendChild(b);
+    action.mounted?.(b);
+  }
+  const insert = button('◍ Insert', false, true);
+  insert.setAttribute('aria-label', 'Insert your own');
+  insert.setAttribute('data-insert', '');
+  insert.title = media.dropHint;
+  insert.style.cssText += ';padding:6px 12px;font-size:12px';
+  actions.appendChild(insert);
+  if (media.about) {
+    const about = button('About', false, true);
+    about.setAttribute('aria-label', 'About this machine');
+    about.setAttribute('data-about', '');
+    about.addEventListener('click', () => openModal((body, footer, close) => {
+      media.about!(body, footer, close, api);
+      const note = el('div', 'color:#7f8ac9;font-size:12px;line-height:1.6;margin-top:16px');
+      note.textContent = 'Software is never distributed with mamekit: a title you play is found by a web search and saved only in this browser.';
+      body.appendChild(note);
+    }));
+    about.style.cssText += ';padding:6px 12px;font-size:12px';
+    actions.appendChild(about);
+  }
+  filters.appendChild(actions);
   board.appendChild(filters);
   const stage = el('div', `position:relative;padding:22px 18px 32px;border-radius:14px;
     background:linear-gradient(90deg,#080913,#101329 50%,#080913);
@@ -850,6 +869,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     // The game's own address boots it again; the kept file is named by its crc.
     history.pushState({ play: item?.id ?? null }, '', item ? roomUrl(`play=${encodeURIComponent(item.id.split(':').pop() ?? item.id)}`) : back);
     inRoom = false;
+    machineStarted();
     toastHost.remove();
     void media.boot(item, back.replace(/^.*\/app\//, ''));
   }
@@ -1034,9 +1054,9 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     root.style.outline = on ? `3px dashed ${GOLD}` : 'none';
     root.style.outlineOffset = on ? '-10px' : '';
   };
-  addEventListener('dragover', ev => { if (inRoom) ev.preventDefault(); });
-  addEventListener('dragenter', ev => { if (!inRoom) return; ev.preventDefault(); if (++dragDepth === 1) armed(true); });
-  addEventListener('dragleave', () => { if (!inRoom) return; if (--dragDepth <= 0) { dragDepth = 0; armed(false); } });
+  addEventListener('dragover', ev => { if (inRoom) ev.preventDefault(); }, { signal });
+  addEventListener('dragenter', ev => { if (!inRoom) return; ev.preventDefault(); if (++dragDepth === 1) armed(true); }, { signal });
+  addEventListener('dragleave', () => { if (!inRoom) return; if (--dragDepth <= 0) { dragDepth = 0; armed(false); } }, { signal });
   addEventListener('drop', ev => {
     if (!inRoom) return;
     ev.preventDefault();
@@ -1044,7 +1064,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     armed(false);
     const files = [...(ev.dataTransfer?.files ?? [])];
     if (files.length) void handleFiles(files);
-  });
+  }, { signal });
 
   // --- keyboard and pad ------------------------------------------------------------------
   // Selection order mirrors the page: the visitor's own files, then the shelf.
@@ -1083,7 +1103,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     if (best >= 0) select(best);
     else if (dy > 0 && painted < matches.length) { paintMore(); move(0, dy); }
   }
-  const leave = (): void => { location.href = sectionUrl(media.section); };
+  const leave = (): void => { navigate(sectionUrl(media.section)); };
   const switchList = (step: number): void => {
     if (media.listings.length < 2 || !active) return;
     const at = media.listings.indexOf(active);
@@ -1118,7 +1138,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
       case ']': switchList(1); break;
       case 'Escape': leave(); break;
     }
-  });
+  }, { signal });
   // A pad browses the shelf as the arrows do: the d-pad or left stick moves,
   // the bottom face button plays, the top one opens a title, the right one
   // goes back, and the shoulders change list. Read only while the room is up.
@@ -1179,7 +1199,8 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   if (kept.length) render();
 
   const back = roomUrl();
-  if (await media.resume?.(kept, back.replace(/^.*\/app\//, ''))) { inRoom = false; toastHost.remove(); return; }
+  if (signal.aborted) return; // the visitor has already gone elsewhere
+  if (await media.resume?.(kept, back.replace(/^.*\/app\//, ''))) { inRoom = false; machineStarted(); toastHost.remove(); return; }
   // A game's own address: boot the kept file it names, or fall back to the room.
   if (playParam) {
     const item = kept.find(candidate => candidate.id === playParam || candidate.id.split(':').pop() === playParam);

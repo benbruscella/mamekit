@@ -27,6 +27,7 @@ import {
 } from './cover-crop.ts';
 import { createBoard, loadGeneratedBoard } from './generated-board.ts';
 import { openCartStore } from './cartstore.ts';
+import { navigate, takeView } from './router.ts';
 import { buildTopBar, machineUrl, pinAppBase, sectionFromPath, sectionUrl, typingTarget, type TopSection } from './topbar.ts';
 
 interface GameEntry {
@@ -268,6 +269,7 @@ export async function runMenu(): Promise<void> {
   const root = el('div', `min-height:100vh;box-sizing:border-box;margin:0;padding:0 0 60px;
     background:linear-gradient(#06070f, #0b0d1d 30%, #10142a);color:#eee;
     font:14px ui-sans-serif,system-ui`);
+  const signal = takeView();
   document.body.style.margin = '0';
   document.body.style.background = '#06070f';
   document.body.appendChild(root);
@@ -325,7 +327,7 @@ export async function runMenu(): Promise<void> {
   addEventListener('popstate', () => {
     const section = sectionFromPath(location.pathname);
     if (section && populatedTabs.includes(tabOf(section))) setTab(tabOf(section), false);
-  });
+  }, { signal });
 
   // --- shelves ------------------------------------------------------------------
   const wall = el('div', `display:flex;flex-wrap:wrap;gap:34px 26px;justify-content:center;
@@ -413,7 +415,7 @@ export async function runMenu(): Promise<void> {
   const openEntry = (entry: GameEntry) => {
     rememberPlace(entry.game);
     if (entry.kind === 'console' || entry.kind === 'computer') {
-      location.href = machineUrl(entrySection(entry), entry.game);
+      navigate(machineUrl(entrySection(entry), entry.game));
     }
     else void openLearnModal(entry);
   };
@@ -437,7 +439,7 @@ export async function runMenu(): Promise<void> {
         // start typing anywhere -> search
         if (ev.target !== search && ev.key.length === 1 && !ev.metaKey && !ev.ctrlKey) search.focus();
     }
-  });
+  }, { signal });
   applyFilter(); // hides the inactive tab's boxes + selects the first visible
   if (remembered) {
     const at = boxes.filter(b => b.visible).findIndex(b => b.entry.game === remembered!.game);
@@ -781,7 +783,7 @@ export async function runMenu(): Promise<void> {
     const close = () => { backdrop.remove(); removeEventListener('keydown', onKey, true); };
     const onKey = (ev: KeyboardEvent) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
     backdrop.addEventListener('click', ev => { if (ev.target === backdrop) close(); });
-    addEventListener('keydown', onKey, true);
+    addEventListener('keydown', onKey, { capture: true, signal });
     document.body.appendChild(backdrop);
     (links.firstChild as HTMLElement | null)?.focus?.(); // Enter = Play
   }
@@ -917,6 +919,7 @@ export async function runMenu(): Promise<void> {
       );
       const fb = new Uint32Array(board.fbWidth * board.fbHeight);
       for (let f = 0; f < COVER_FRAMES; f += 30) {
+        if (signal.aborted) return null; // nobody is looking at the wall any more
         for (let i = 0; i < 30; i++) board.frame(fb);
         await new Promise(r => setTimeout(r)); // yield to keep the shelf responsive
       }

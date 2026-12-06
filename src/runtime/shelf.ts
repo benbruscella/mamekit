@@ -219,6 +219,8 @@ export interface ShelfMatch {
   row: ShelfRow;
   /** indices into `row.title.versions` the text matched, when the title's own text did not */
   versions?: number[];
+  /** how near a text search landed: 0 the title's own name, 1 its publisher, year or set, 2 a version only */
+  rank?: number;
 }
 
 /**
@@ -243,11 +245,15 @@ export function queryShelf(
     if (!words.length) { matches.push({ row }); continue; }
     if (!words.every(word => row.haystack.includes(word))) continue;
     const own = fold(`${title.title} ${title.publisher} ${title.year} ${title.name}`);
-    if (words.every(word => own.includes(word))) { matches.push({ row }); continue; }
+    if (words.every(word => own.includes(word))) {
+      const name = fold(title.title);
+      matches.push({ row, rank: words.every(word => name.includes(word)) ? 0 : 1 });
+      continue;
+    }
     const versions = row.versionText
       .map((text, index) => words.every(word => text.includes(word) || own.includes(word)) ? index : -1)
       .filter(index => index >= 0);
-    matches.push(versions.length && versions.length < title.versions.length ? { row, versions } : { row });
+    matches.push(versions.length && versions.length < title.versions.length ? { row, versions, rank: 2 } : { row, rank: 2 });
   }
   const by: Record<ShelfSort, (match: ShelfMatch) => string> = {
     title: match => match.row.sortKey,
@@ -256,7 +262,9 @@ export function queryShelf(
   };
   const key = by[query.sort];
   return matches.map(match => ({ match, key: key(match) }))
-    .sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+    // What was searched for by name comes first: "mario" is Super Mario Bros.
+    // before a title whose pirate version alone carries the word.
+    .sort((a, b) => (a.match.rank ?? 0) - (b.match.rank ?? 0) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
     .map(entry => entry.match);
 }
 

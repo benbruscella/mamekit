@@ -199,6 +199,7 @@ import { runShell, type ShellConfig } from '../runtime/core/shell.ts';
 import { runConsole } from '../runtime/core/console.ts';
 import { runSoftwareRoom } from '../runtime/core/software.ts';
 import { runMenu } from '../runtime/core/menu.ts';
+import { startApp } from '../runtime/core/router.ts';
 import { registerGeneratedBoardLoader } from '../runtime/core/generated-board.ts';
 import { generatedGamePath, loadGeneratedMachine } from './registry.ts';
 
@@ -212,33 +213,33 @@ if (location.protocol === 'http:' && !/^(localhost|127\\.|192\\.168\\.|10\\.)/.t
   location.replace(location.href.replace(/^http:/, 'https:'));
 }
 
-// The machine comes from its route, /app/<section>/<game>/, or the legacy
-// ?g= param. A section alone, /app/consoles/, is the menu.
-const game = decodeURIComponent(/\\/(?:arcade|consoles|computers)\\/([^/]+)\\/?$/.exec(location.pathname)?.[1] ?? '')
-  || new URLSearchParams(location.search).get('g');
 const fail = (err: unknown) => {
   console.error(err);
   document.body.insertAdjacentHTML('beforeend',
     '<pre style="color:#f66;padding:12px">' + String((err as Error)?.stack ?? err) + '</pre>');
 };
-if (game) {
+// The router reads the page's address: a section alone is the menu, a machine's
+// route (or the legacy ?g= param) its room or the running machine. Going
+// between them stays in this document (runtime/core/router.ts).
+function mount(game: string | null): Promise<void> {
+  if (!game) return runMenu().catch(fail);
   const dataPath = generatedGamePath(game);
-  if (!dataPath) fail(new Error(\`no generated board for "\${game}"\`));
-  else Promise.all([
+  if (!dataPath) return Promise.resolve(fail(new Error(\`no generated board for "\${game}"\`)));
+  return Promise.all([
     fetch(\`../\${dataPath}/config.json\`)
       .then(r => { if (!r.ok) throw new Error(\`no generated config for "\${game}" — run: mamekit \${game}\`); return r.json(); }),
     // a room reads its slot device (which boards a cartridge can sit on) before anything boots
     loadGeneratedMachine(game),
   ])
-    .then(([cfg]) => (cfg as ShellConfig).kind === 'console'
-      ? runConsole(cfg as ShellConfig)   // console room: cart shelf, drop zone, per-cart boot
-      : (cfg as ShellConfig).kind === 'computer'
-        ? runSoftwareRoom(cfg as ShellConfig) // software room: one shelf per software list
-        : runShell(cfg as ShellConfig))
+    .then(async ([cfg]) => {
+      const config = cfg as ShellConfig;
+      if (config.kind === 'console') await runConsole(config);      // console room: cart shelf, drop zone, per-cart boot
+      else if (config.kind === 'computer') await runSoftwareRoom(config); // software room: one shelf per software list
+      else await runShell(config);
+    })
     .catch(fail);
-} else {
-  runMenu().catch(fail);
 }
+startApp(mount);
 `);
 
   // The generated IR JSON is data each module casts to its IR type

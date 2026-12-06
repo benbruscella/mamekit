@@ -1696,6 +1696,11 @@ executors.
    is a machine, and resolves the target's generated `dataPath`. The section
    is the target's output category, so a machine's page and its data sit
    under the same name.
+   The menu and the rooms are one page (`src/runtime/router.ts`): going
+   between them swaps the view in the same document, under a spinner while
+   the next loads, and each view's listeners fall with the signal `takeView`
+   gave it. A running machine is not a view: leaving it loads the page
+   afresh, which is what shuts the emulator and its sound down completely.
 4. The app fetches `games/<category>/<target>/config.json` while the machine
    module loads.
 5. Arcade targets boot from the set this browser already keeps for the

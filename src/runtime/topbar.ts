@@ -1,7 +1,8 @@
 // The one top bar (#330): the boot menu, a console's room and a computer's
 // room all wear it, so going from one to another never rearranges the page.
-// Left to right: the name (the site's home page), the sections that have machines, the
-// search box of whatever shelf is under it, and the way into the archive.
+// Left to right: the name (the site's home page); in the middle, the sections
+// that have machines; the page's search box, where it has one in the bar (the
+// menu: a room's is under its machine's name), and the way into the archive.
 //
 // A page gives it what differs: which section is lit, what a section tab
 // does (the menu switches shelves in place, a room links back to the menu),
@@ -77,8 +78,10 @@ export function buildTopBar(options: TopBarOptions): TopBar {
   bar.setAttribute('data-top-bar', '');
   // It stays at the top of the window: the sections and the search are one
   // reach away however far down a shelf the visitor is.
-  bar.style.cssText = `position:sticky;top:0;z-index:45;display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;
-    padding:14px 150px 14px 28px;border-bottom:4px solid ${GOLD};overflow:hidden;
+  // Three columns, the outer two alike, so the sections sit in the middle of
+  // the window whatever is either side of them.
+  bar.style.cssText = `position:sticky;top:0;z-index:45;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px 22px;
+    padding:14px 28px;border-bottom:4px solid ${GOLD};overflow:hidden;
     background:linear-gradient(#141838,#0c0f24);box-shadow:0 6px 30px rgba(242,194,0,.15);
     font:14px ui-sans-serif,system-ui`;
 
@@ -96,7 +99,12 @@ export function buildTopBar(options: TopBarOptions): TopBar {
   sub.style.cssText = 'color:#7f8ac9;letter-spacing:4px;font-size:9px;font-weight:600';
   sub.textContent = 'RETRO GAMING, TRANSPILED';
   home.append(name, sub);
+  home.style.justifySelf = 'start';
   bar.appendChild(home);
+  // A narrow window has no room for three columns: the bar wraps instead.
+  const narrow = document.createElement('style');
+  narrow.textContent = '@media (max-width:900px){[data-top-bar]{display:flex!important;flex-wrap:wrap}}';
+  bar.appendChild(narrow);
 
   const tabs = document.createElement('nav');
   tabs.style.cssText = 'display:flex;gap:8px;flex:0 0 auto';
@@ -123,27 +131,31 @@ export function buildTopBar(options: TopBarOptions): TopBar {
       pills.set(section, pill);
       tabs.appendChild(pill);
     }
-    bar.appendChild(tabs);
   }
+  bar.appendChild(tabs);
   paint();
+  // The right column ends short of the corner sash.
+  const end = document.createElement('div');
+  end.style.cssText = 'display:flex;gap:14px;align-items:center;justify-content:flex-end;min-width:0;padding-right:122px';
 
   if (options.search) {
     const search = options.search;
     search.type = 'search';
-    search.style.cssText = `flex:1 1 220px;min-width:160px;max-width:420px;margin-left:auto;padding:9px 14px;
+    search.style.cssText = `flex:1 1 220px;min-width:80px;max-width:420px;padding:9px 14px;
       border-radius:20px;border:2px solid #2a3160;background:#0a0c1c;color:#eee;
       font:14px ui-sans-serif,system-ui;outline:none`;
     search.addEventListener('focus', () => { search.style.borderColor = GOLD; });
     search.addEventListener('blur', () => { search.style.borderColor = '#2a3160'; });
-    bar.appendChild(search);
+    end.appendChild(search);
   }
 
   const browse = document.createElement('a');
   browse.href = 'browse/';
   browse.textContent = 'BROWSE THE ARCHIVE';
-  browse.style.cssText = `${options.search ? '' : 'margin-left:auto;'}padding:8px 14px;border:1px solid #43509a;
+  browse.style.cssText = `padding:8px 14px;border:1px solid #43509a;
     border-radius:999px;color:#b9c3ff;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:1px;flex:0 0 auto`;
-  bar.appendChild(browse);
+  end.appendChild(browse);
+  bar.appendChild(end);
 
   // The corner sash to the source: a band centred on the bar's top-right
   // diagonal inside a clipping square, so both ends cut cleanly at its edges.

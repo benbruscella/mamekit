@@ -76,7 +76,7 @@ test.describe('console room', () => {
       await expect(drawn.locator('img')).toHaveCount(0);
       await search.fill('');
     }
-    await expect(page.locator('[data-shelf-count]')).toContainText(`${shelf.titles.length}`);
+    await expect(page.locator('[data-shelf-count]')).toContainText(shelf.titles.length.toLocaleString());
 
     // Every set of MAME's list is on the shelf, checked or not.
     const catalog: { entries: unknown[] } = JSON.parse(readFileSync(join(machineDir, 'softlist.json'), 'utf8'));

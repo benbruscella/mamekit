@@ -50,6 +50,32 @@ test.describe('routes', () => {
     await expect(page).toHaveURL(url => url.pathname === '/');
   });
 
+  // The menu and the rooms are one page (runtime/core/router.ts): moving
+  // between them swaps the view without loading the document again.
+  test('going between the menu and a room does not reload the page', async ({ page }) => {
+    const faults: string[] = [];
+    page.on('pageerror', error => faults.push(String(error)));
+    await page.goto('/app/consoles/');
+    await page.evaluate(() => { (window as unknown as { sameDocument?: boolean }).sameDocument = true; });
+    const same = (): Promise<boolean> => page.evaluate(() => (window as unknown as { sameDocument?: boolean }).sameDocument === true);
+    await page.locator('[data-cart-badge="coleco"]').click({ force: true });
+    await page.locator('[data-room="coleco"]').waitFor({ state: 'visible' });
+    await page.locator('[data-top-bar] [data-tab="computers"]').click();
+    await expect(page).toHaveURL(url => url.pathname === '/app/computers/');
+    await expect(page.locator(current('computers'))).toBeVisible();
+    await expect(page.locator('[data-room]')).toHaveCount(0);
+    await page.goBack();
+    await page.locator('[data-room="coleco"]').waitFor({ state: 'visible' });
+    // The room's shortcuts are the room's alone: gone with it, back with it.
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(url => url.pathname === '/app/consoles/');
+    await expect(page.locator(current('consoles'))).toBeVisible();
+    await expect(page.locator('[data-top-bar]')).toHaveCount(1);
+    await expect(page.locator('[data-route-spinner]')).toHaveCount(0);
+    expect(await same()).toBe(true);
+    expect(faults).toEqual([]);
+  });
+
   test('a machine sits under its section', async ({ page }) => {
     await page.goto('/app/consoles/nes/');
     await page.locator('[data-room]').waitFor({ state: 'visible' });
