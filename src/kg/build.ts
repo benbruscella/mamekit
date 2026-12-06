@@ -4406,8 +4406,8 @@ export function gameSubgraph(graph: KnowledgeGraph, game: string): KnowledgeGrap
       const config = nodes.find(node => node.id === id);
       const encoded = Array.isArray(config?.props.devicePatches) ? config.props.devicePatches.map(String) : [];
       for (const value of encoded) {
-        const patch = JSON.parse(value) as { tag: string; replacementType?: string; clock?: number; routeEdits?: ('reset' | { output: string; target: string; gain: number; input?: number; raw: string })[] };
-        if (!patch.routeEdits?.length && !patch.replacementType) continue;
+        const patch = JSON.parse(value) as { tag: string; config?: string[]; replacementType?: string; clock?: number; routeEdits?: ('reset' | { output: string; target: string; gain: number; input?: number; raw: string })[] };
+        if (!patch.routeEdits?.length && !patch.replacementType && !patch.config?.length) continue;
         const device = closure.flatMap(owner => edges
           .filter(edge => edge.from === owner && edge.rel === 'HAS_DEVICE')
           .map(edge => nodes.find(node => node.id === edge.to)))
@@ -4421,6 +4421,21 @@ export function gameSubgraph(graph: KnowledgeGraph, game: string): KnowledgeGrap
           device.props.type = patch.replacementType;
           if (patch.clock !== undefined) device.props.clock = patch.clock;
         }
+        // And its setters, after the base's: Moon Cresta's sound board calls
+        // Galaxian's config, which builds the DISCRETE with
+        // `set_intf(galaxian_discrete)`, then hands it its own network with
+        // `m_discrete->set_intf(mooncrst_discrete)`. Left out, Moon Cresta
+        // played Galaxian's mixer. Routes and a replacement are applied here
+        // already, as edges and a type, so their statements are not setters;
+        // and a statement the device's own parse already took (a base
+        // config's setter on a device the derived one built) is there once,
+        // as MAME runs it once.
+        const held = Array.isArray(device.props.config) ? device.props.config.map(String) : [];
+        const added = (patch.config ?? []).filter(statement =>
+          !held.includes(statement) &&
+          !/(?:->|\.)\s*(?:reset_routes|add_route)\s*\(/.test(statement) &&
+          !/\bconfig\s*\.\s*replace\s*\(/.test(statement));
+        if (added.length) device.props.config = [...held, ...added];
         if (!patch.routeEdits?.length) continue;
         for (const edit of patch.routeEdits) {
           if (edit === 'reset') {

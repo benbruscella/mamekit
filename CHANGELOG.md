@@ -30,6 +30,16 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Moon Cresta, generated from MAME's `galaxian.cpp` ([#338](https://github.com/benbruscella/mamekit/issues/338))
+
+**For players:** Moon Cresta (`mooncrst`, Nichibutsu 1980) is a new arcade game, with its flyer, cabinet, marquee and MAME bezel. With coin, start, fire and left/right input it matches MAME pixel for pixel at every compared frame, its RAM is identical on all 1,200 frames, every input read agrees, and its sound is level with MAME's overall and in every band. It is an accepted contract, and CI checks it against MAME's own hashes: four pictures and RAM through 1,200 frames.
+
+**Under the hood:** MAME's `mooncrst()` is `galaxian_base()` with its own `mooncrst_map` and Moon Cresta's sound board. `init_mooncrst()` adds the graphics-bank extensions and decrypts the program. The first run executed encrypted code and played Galaxian's sound mix; four generic fixes put both right:
+- The driver-init program compiler finds a ROM write in a helper the init hands a region to, through a pointer parameter (`decode_mooncrst(int length, uint8_t *dest)`). It leaves out call statements into class methods that write no ROM (`common_init`, which the video compiler lowers).
+- A device's own machine config now carries its setters onto the devices its base config built, as it already carried route edits and replacements. `mooncrst_sound_device` calls Galaxian's config, then `m_discrete->set_intf(mooncrst_discrete)`. Routes and replacements stay with their own handling, so Q*bert and Venture generate the same boards as before.
+- A table field written `&(name)`, as discrete.h's `DISCRETE_IMPORT` spells it, lowers as a reference to that table. Moon Cresta's network imports Galaxian's, then deletes and replaces its final mixer.
+- `MOONCRST_SOUND` compiles whole as a device, beside `GALAXIAN_SOUND`.
+
 ### Super Cobra, generated from MAME's `galaxian.cpp` ([#333](https://github.com/benbruscella/mamekit/issues/333))
 
 **For players:** Super Cobra (`scobra`, Konami 1981) is a new arcade game, with its flyer, cabinet, marquee and MAME bezel. With coin, start, fire, bomb and flying input it matches MAME pixel for pixel at every compared frame, its RAM is identical on all 1,200 frames, every input read agrees, and its sound is within 0.1 dB of MAME's in every band. It is an accepted contract, and CI checks it against MAME's own hashes: four pictures and RAM through 1,200 frames.
