@@ -237,6 +237,46 @@ export class Bus {
 
   installAccessTap(tap: (address: number, write: boolean) => void): void {
     this.accessTaps.push(tap);
+    this.forgetDirectPages();
+  }
+
+  /**
+   * Plain storage a read handler only indexes: a ROM range's bytes, or a
+   * little-endian RAM range's with no read handler. The byte at offset `off`
+   * of the range is `bytes[start + off]`.
+   */
+  private readonly directReads = new WeakMap<ReadHandler, { bytes: ArrayLike<number>; start: number }>();
+  /**
+   * The high page `read16le` reads straight from its storage, when the whole
+   * page decodes to one such range: the byte at `address` is
+   * `directBytes[address + directDelta]`. Every decode change forgets it.
+   */
+  private directPageNumber = -1;
+  private directBytes: ArrayLike<number> = new Uint8Array(0);
+  private directDelta = 0;
+  private readonly directPages = new Map<number, { bytes: ArrayLike<number>; delta: number } | null>();
+
+  private forgetDirectPages(): void {
+    this.directPageNumber = -1;
+    this.directPages?.clear();
+  }
+
+  /** A high page's direct storage, or null: one range decodes all of it, read by indexing. */
+  private directPage(page: number): { bytes: ArrayLike<number>; delta: number } | null {
+    let found = this.directPages.get(page);
+    if (found !== undefined) return found;
+    found = null;
+    const ids = this.highReadId.get(page);
+    const bases = this.highReadBase.get(page);
+    if (ids && bases) {
+      const id = ids[0]!, base = bases[0]!;
+      let uniform = true;
+      for (let offset = 1; offset < 0x1000 && uniform; offset++) uniform = ids[offset] === id && bases[offset] === base;
+      const direct = uniform && id !== 0 ? this.directReads.get(this.readFns[id]!) : undefined;
+      if (direct) found = { bytes: direct.bytes, delta: direct.start - base };
+    }
+    this.directPages.set(page, found);
+    return found;
   }
 
   private tap(address: number, write: boolean): void {
@@ -311,6 +351,7 @@ export class Bus {
     this.baseWriteId = this.writeId.slice();
     this.baseAddresses = this.base.slice();
     this.lastReadPage = -1;
+    this.forgetDirectPages();
     this.lastWritePage = -1;
     this.rebuildViews();
   }
@@ -339,6 +380,9 @@ export class Bus {
     let write: WriteHandler | null = null;
     let wordRead: WordReadHandler | null = null;
     let wordWrite: WordWriteHandler | null = null;
+    // Set beside a `read` that only indexes storage (directReads).
+    let directRead: { bytes: ArrayLike<number>; start: number } | undefined;
+    let directReadHandler: ReadHandler | null = null;
     // A byte-lane device is wired to one half of the bus. A full-width byte
     // handler is different: both lanes reach consecutive device offsets,
     // as with the K051960's byte-addressed sprite RAM on a 68000.
@@ -395,6 +439,8 @@ export class Bus {
       if (!rangeRom) throw new Error(`missing ROM region: ${r.region}`);
       // offset-based so mirror images read the same region bytes
       read = (_a, off) => rangeRom[(r.romOffset ?? r.start) + off];
+      directRead = { bytes: rangeRom, start: r.romOffset ?? r.start };
+      directReadHandler = read;
       // Both bytes of a word, in the bus's big-endian view as every word
       // function answers: on a 16-bit bus a ROM word read was two byte
       // reads, and the TMS34010 fetches every opcode from ROM.
@@ -414,6 +460,12 @@ export class Bus {
         read = (_a, off) => littleEndian
           ? (off & 1 ? words[off >>> 1]! >>> 8 : words[off >>> 1]! & 0xff)
           : (off & 1 ? words[off >>> 1]! & 0xff : words[off >>> 1]! >>> 8);
+        // The words are host-order views of the bytes, so on a little-endian
+        // bus the byte at an offset is the byte there (the host is little-endian).
+        if (littleEndian && new Uint8Array(Uint16Array.of(1).buffer)[0] === 1) {
+          directRead = { bytes, start: 0 };
+          directReadHandler = read;
+        }
         write = (_a, off, d) => {
           const index = off >>> 1;
           words[index] = littleEndian
@@ -525,6 +577,9 @@ export class Bus {
     }
 
     if ((read && this.readFns.length > 255) || (write && this.writeFns.length > 255)) this.compactHandlers();
+    // Only while `read` is still the storage's own: a handler, a lane merge or
+    // writeonly() replaced it otherwise.
+    if (directRead && read && directReadHandler === read) this.directReads.set(read, directRead);
     const readIdx = read ? this.readFns.push(read) - 1 : 0;
     const writeIdx = write ? this.writeFns.push(write) - 1 : 0;
     if (wordRead && readIdx) this.wordReadFns[readIdx] = wordRead;
@@ -640,6 +695,7 @@ export class Bus {
     reads.words.forEach((word, id) => { if (word) this.wordReadFns[id] = word; });
     writes.words.forEach((word, id) => { if (word) this.wordWriteFns[id] = word; });
     this.lastReadPage = -1;
+    this.forgetDirectPages();
     this.lastWritePage = -1;
     if (this.readFns.length > 255 || this.writeFns.length > 255) throw new Error('too many bus handlers');
   }
@@ -651,6 +707,7 @@ export class Bus {
 
   stateRestored(): void {
     this.lastReadPage = -1;
+    this.forgetDirectPages();
     this.lastWritePage = -1;
     this.rebuildViews();
   }
@@ -666,6 +723,7 @@ export class Bus {
   private rebuildViews(): void {
     if (!this.baseReadId || !this.baseWriteId || !this.baseAddresses) return;
     this.lastReadPage = -1;
+    this.forgetDirectPages();
     this.lastWritePage = -1;
     this.readId.set(this.baseReadId);
     this.writeId.set(this.baseWriteId);
@@ -736,7 +794,14 @@ export class Bus {
     addr &= this.addressMask;
     // As read16be: the tap bookkeeping costs an exception frame on every
     // access, and the TMS34010 fetches every opcode through here.
-    if (!this.accessTaps.length) return this.read16leUntapped(addr);
+    if (!this.accessTaps.length) {
+      // An aligned word of a page that is plain storage: its two bytes.
+      if ((addr >>> 12) === this.directPageNumber && (addr & 1) === 0) {
+        const at = addr + this.directDelta;
+        return (this.directBytes[at]! | (this.directBytes[at + 1]! << 8)) & 0xffff;
+      }
+      return this.read16leUntapped(addr);
+    }
     this.tap(addr, false);
     this.tapDepth++;
     try {
@@ -751,6 +816,16 @@ export class Bus {
     // whole space is high, and most of its words are aligned.
     if (addr > 0xffff && (addr & 0xfff) !== 0xfff) {
       const page = addr >>> 12;
+      if (!this.accessTaps.length && (addr & 1) === 0) {
+        const direct = this.directPage(page);
+        if (direct) {
+          this.directPageNumber = page;
+          this.directBytes = direct.bytes;
+          this.directDelta = direct.delta;
+          const at = addr + direct.delta;
+          return (direct.bytes[at]! | (direct.bytes[at + 1]! << 8)) & 0xffff;
+        }
+      }
       if (page !== this.lastReadPage) {
         this.lastReadPage = page;
         this.lastReadIds = this.highReadId.get(page);

@@ -1448,3 +1448,48 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
     'base() + offset is a pointer into the region');
 }
 console.log('device-codegen.spec: an unset delegate answers isnull() in emitted code');
+
+// A method whose body is one `return` over its integer parameters, the
+// class's members and other such methods is emitted in place at its callers:
+// ymfm's register accessors over `byte()` over `bitfield()`. Each argument is
+// evaluated once and in order, narrowed as the callee's entry narrows it.
+{
+  const inlined = generatedDeviceMethodsSource({
+    ...definition,
+    members: [{ name: 'm_regdata', valueType: 'uint8_t', bits: 8, arrayLength: 4, values: [0, 0, 0, 0] }],
+    hotMethods: ['bitfield', 'byte', 'narrow', 'read'], methods: [
+      { name: 'bitfield', parameters: 'uint32_t value, int start, int length = 1', source: { file: 'fixture.cpp', line: 1 },
+        program: compileMameHandler('return (value >> start) & ((1 << length) - 1);') },
+      { name: 'byte', parameters: 'uint32_t offset, uint32_t start, uint32_t count', source: { file: 'fixture.cpp', line: 2 },
+        program: compileMameHandler('return bitfield(m_regdata[offset], start, count);') },
+      { name: 'narrow', parameters: 'uint8_t value', source: { file: 'fixture.cpp', line: 3 },
+        program: compileMameHandler('return value + 1;') },
+      { name: 'read', parameters: 'uint32_t which', source: { file: 'fixture.cpp', line: 4 },
+        program: compileMameHandler('return byte(which++, 4, 4) + bitfield(which, 1) * 16 + narrow(0x1ff) * 256;') },
+    ],
+  });
+  const read = /function method_read\([\s\S]*?\n  }/.exec(inlined.source)![0];
+  assert.doesNotMatch(read, /method_(?:byte|bitfield|narrow)\(/, 'every call in read() is emitted in place');
+  const built = new Function(`return ${inlined.source}`)();
+  // byte(1, 4, 4) of 0xa5 is 0xa; bitfield(2, 1) is (2 >> 1) & 1 = 1; narrow(0x1ff) is 0xff + 1.
+  assert.equal(built.read({ members: { m_regdata: Uint8Array.of(0, 0xa5, 0, 0) } }, 1), 0xa + 16 + 0x100 * 256);
+}
+
+// A call on an object of a plain C++ class goes straight to the method the
+// object publishes (generated-device.ts DIRECT_METHODS), with its context,
+// and through the object's own method when it publishes none.
+{
+  const direct = generatedDeviceMethodsSource({
+    ...definition,
+    members: [{ name: 'm_op', valueType: 'fm_operator *', objectType: 'fm_operator' }],
+    hotMethods: ['tick'], methods: [{
+      name: 'tick', parameters: 'int value', source: { file: 'fixture.cpp', line: 1 },
+      program: compileMameHandler('return m_op->clock(value);'),
+    }],
+  });
+  assert.match(direct.source, /\.\$d\?\.clock/);
+  const built = new Function(`return ${direct.source}`)();
+  const published = { $d: { clock: (context: { base: number }, value: number) => context.base + value }, $c: { base: 10 }, clock: () => -1 };
+  assert.equal(built.tick({ members: { m_op: published } }, 3), 13);
+  assert.equal(built.tick({ members: { m_op: { clock: (value: number) => value * 2 } } }, 3), 6);
+}

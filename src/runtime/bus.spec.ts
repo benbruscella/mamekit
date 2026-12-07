@@ -441,3 +441,34 @@ console.log('bus.spec: byte/word ROM, RAM, mirrors/selects, byte lanes, banks, t
   assert.equal(little.read16le(0x100fff), 0x5634);
   assert.equal(big.read16be(0x100fff), 0x3456);
 }
+
+// A high page that is wholly one ROM or little-endian RAM range is read
+// straight from its storage by read16le, and forgotten when anything changes
+// how the page decodes: a RAM write shows at once, an install over it is
+// what a later read reaches, and a tap sees every access.
+{
+  const program = new Uint8Array(0x2000).map((_, index) => index & 0xff);
+  const handled: number[] = [];
+  const directRanges = [
+    { start: 0x200000, end: 0x201fff, kind: 'rom' as const, bytes: program, romOffset: 0 },
+    { start: 0x300000, end: 0x300fff, kind: 'ram' as const },
+  ];
+  const direct = new Bus(directRanges, rom, { read: { word: (_address, offset) => { handled.push(offset); return 0xbeef; } }, write: {} }, {}, 16, undefined, 'little');
+  assert.equal(direct.read16le(0x200010), 0x1110);
+  assert.equal(direct.read16le(0x200012), 0x1312, 'the page stays direct');
+  direct.write16le(0x300004, 0xa55a);
+  assert.equal(direct.read16le(0x300004), 0xa55a);
+  direct.write(0x300005, 0x77);
+  assert.equal(direct.read16le(0x300004), 0x775a, 'a byte written shows in the next word read');
+  // An odd word on RAM is still the aligned word the RAM's word handler answers.
+  assert.equal(direct.read16le(0x300005), 0x775a);
+  assert.equal(direct.read16le(0x200010), 0x1110);
+  direct.install([{ start: 0x200000, end: 0x200fff, kind: 'handler', read: 'word' }]);
+  assert.equal(direct.read16le(0x200010), 0xbeef, 'an install replaces the direct page');
+  assert.deepEqual(handled, [8]);
+  assert.equal(direct.read16le(0x201010), 0x1110, 'the next page is still ROM');
+  const tapped: number[] = [];
+  direct.installAccessTap(address => tapped.push(address));
+  direct.read16le(0x201012);
+  assert.deepEqual(tapped, [0x201012], 'a tap sees a read of a direct page');
+}

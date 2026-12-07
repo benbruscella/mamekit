@@ -2016,6 +2016,8 @@ class IrDevice implements Device {
     // called as it stands, its arity fixed: ymfm's operators and channels are
     // called this way four million times a second, and the rest-argument
     // wrapper above was the largest single cost of the OPLL.
+    // The methods emitted code may call without the wrapper (DIRECT_METHODS).
+    const directCandidates: [string, unknown, unknown][] = [];
     if (definition.construct) {
       const counts = new Map<string, number>();
       for (const method of definition.methods) counts.set(method.name, (counts.get(method.name) ?? 0) + 1);
@@ -2051,13 +2053,15 @@ class IrDevice implements Device {
         }
         if (!compiled || counts.get(method.name) !== 1 || references[method.name]) continue;
         const [d0, d1, d2] = parameters.map(parameterDefault);
-        self[method.name] = parameters.length === 0 ? () => compiled(device.executionContext)
+        const wrapper = parameters.length === 0 ? () => compiled(device.executionContext)
           : parameters.length === 1 ? (a: GeneratedCallArgument = d0!) => compiled(device.executionContext, a)
           : parameters.length === 2 ? (a: GeneratedCallArgument = d0!, b: GeneratedCallArgument = d1!) =>
             compiled(device.executionContext, a, b)
           : parameters.length === 3 ? (a: GeneratedCallArgument = d0!, b: GeneratedCallArgument = d1!, c: GeneratedCallArgument = d2!) =>
             compiled(device.executionContext, a, b, c)
           : (...args: GeneratedCallArgument[]) => compiled(device.executionContext, ...args);
+        self[method.name] = wrapper;
+        directCandidates.push([method.name, wrapper, compiled]);
       }
     }
     // device_t::tag() is the device's own full tag, which for a card or a
@@ -2799,6 +2803,20 @@ class IrDevice implements Device {
       member: () => 0,
       overrides: {},
     };
+    // What emitted code calls on an object of a plain C++ class, instead of
+    // its wrapper: `$d` its compiled methods still standing as `self`'s (no
+    // host override replaced the wrapper), `$c` the context they run in. The
+    // call site then sees one function for every object of the class, which
+    // V8 can inline; through the wrappers, which every method of every class
+    // shares, it saw thousands. ymfm's channel calls its operators this way.
+    if (directCandidates.length) {
+      Object.defineProperty(self, DIRECT_CONTEXT, { value: this.executionContext });
+      Object.defineProperty(self, DIRECT_METHODS, {
+        value: Object.fromEntries(directCandidates
+          .filter(([name, wrapper]) => self[name] === wrapper)
+          .map(([name, , compiled]) => [name, compiled])),
+      });
+    }
     // A lambda this device's methods write, emitted on its own
     // (device-codegen's deviceLambdaMethods): where the interpreter evaluates
     // it -- a map method installing the S-SMP's RAM window -- the emitted one
@@ -6290,6 +6308,14 @@ const STRUCT_BINDINGS = new WeakMap<object, GeneratedHandlerBindings>();
  * walks string keys only.
  */
 const STRUCT_RUNTIME = Symbol('struct runtime');
+/**
+ * A plain C++ object's compiled methods and their context, which emitted code
+ * calls directly (device-codegen.ts emits `obj.$d?.name`). Named properties,
+ * not symbols, so the emitted load is a plain one; never enumerable, so no
+ * save state, copy or comparison sees them.
+ */
+const DIRECT_METHODS = '$d';
+const DIRECT_CONTEXT = '$c';
 const STRUCT_METHODS = new WeakMap<object, Record<string, Record<string, (this: Record<string, unknown>, ...args: unknown[]) => unknown>>>();
 
 /**

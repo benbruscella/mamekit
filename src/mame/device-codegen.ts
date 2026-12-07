@@ -123,6 +123,8 @@ interface EmitContext {
   returnedReference?: string;
   /** See GeneratedDeviceMethod.returnWidth. */
   returnWidth?: 8 | 16 | 32 | -8 | -16 | -32;
+  /** How many inlined calls deep the expression being emitted is (emitInlinedPureCall). */
+  inlineDepth?: number;
   pointerSafeIndex: boolean;
   typescript: boolean;
   /** The emitted method's own constants, resolved before the scope's. */
@@ -2553,6 +2555,9 @@ function emitCall(
         assignsIdentifier(target?.program.operations ?? [], parameters[index].name)
           ? emitReferenceArgument(argument, context)
           : emitExpression(argument, context));
+      const inlined = !context.boardScope && target && !returnedReference
+        ? emitInlinedPureCall(target, args, context) : undefined;
+      if (inlined !== undefined) return inlined;
       const call = `method_${safeName(name)}(runtime${args.length ? `, ${args.join(', ')}` : ''})`;
       if (returnedReference) {
         const index = parameters.findIndex(parameter => parameter.name === returnedReference);
@@ -2936,8 +2941,17 @@ function emitCall(
     // `m_regs`, `m_channel[i]`, `m_op[i]`) is that object's method, called
     // without probing what the value is: the OPLL makes some four million
     // such calls a second.
+    // Its compiled method is called directly when the object publishes one
+    // (generated-device.ts DIRECT_METHODS): one target for every object of
+    // the class, which V8 inlines, where the wrapper every class shares is
+    // never inlined. ymfm's channel calls each operator so every sample.
     if (!context.boardScope && isObjectReceiver(expression.callee.object, context)) {
-      return `(${object}.${expression.callee.property}?.(${args.join(', ')}) ?? 0)`;
+      const property = expression.callee.property;
+      const held = methodTemp(context);
+      const direct = methodTemp(context);
+      const passed = args.length ? `, ${args.join(', ')}` : '';
+      return `((${held} = ${object}, ${direct} = ${held}.$d?.${property}) ? (${direct}(${held}.$c${passed}) ?? 0) : ` +
+        `(${held}.${property}?.(${args.join(', ')}) ?? 0))`;
     }
     const directName = linkedMemberCallName(expression);
     if (
@@ -3853,6 +3867,119 @@ function rangeLoopElement(operation: Extract<GeneratedHandlerOperation, { op: 'f
     sequence: sequence.name,
     element: { kind: 'index', object: { kind: 'identifier', name: sequence.name }, index: { kind: 'identifier', name: counter.name } },
   };
+}
+
+/**
+ * A call to a method whose whole body is `return <expression>` over its own
+ * integer parameters -- ymfm's `bitfield(value, start, length)` and the
+ * register accessors built on it -- as that expression, in place. Each
+ * argument is evaluated once, in order, into a temporary, narrowed and
+ * defaulted as the callee's entry would; the result is wrapped to the
+ * declared return width as its `return` is. Undefined when the callee is
+ * anything more (a member, a call, an index or an assignment in it), and then
+ * it is called. Emitted calls are many and small: ymfm makes hundreds a
+ * sample, and as calls they spent V8's inlining budget before the sample's
+ * real work was reached.
+ */
+/** A method whose body is one `return` of a value: emitInlinedPureCall's candidates. */
+function inlinablePure(method: GeneratedDeviceMethod | undefined): boolean {
+  const operations = method?.program.operations;
+  return Boolean(operations && operations.length === 1 && operations[0]!.op === 'return' && operations[0]!.value);
+}
+
+function emitInlinedPureCall(
+  target: GeneratedDeviceMethod,
+  args: string[],
+  context: EmitContext,
+): string | undefined {
+  if (context.definition.methods.filter(method => method.name === target.name).length !== 1) return undefined;
+  const operations = target.program.operations;
+  if (operations.length !== 1 || operations[0]!.op !== 'return' || !operations[0]!.value) return undefined;
+  const body = operations[0]!.value;
+  const declared = target.parameters.trim() === 'void' ? [] : target.parameters.split(',');
+  const parameters = tryParseParameters(target.parameters);
+  if (!parameters || args.length > parameters.length) return undefined;
+  const integer = (type: string) => {
+    const plain = type.replace(/\bconst\b/g, '').trim();
+    return !/[&*]|\b(?:bool|float|double)\b|64/.test(plain) && Boolean(integerBitsForType(plain));
+  };
+  if (!parameters.every(parameter => integer(parameter.valueType))) return undefined;
+  const names = new Set(parameters.map(parameter => parameter.name));
+  // A name that is not a parameter must mean in the caller what it means in
+  // the callee: one of the class's members (the same `members`, as the
+  // caller is a method of the same class) or constants, and nothing the
+  // caller declares over it.
+  const shared = (name: string) => !context.locals.has(name) && context.methodConstants?.[name] === undefined &&
+    (context.definition.members.some(member => member.name === name && !member.scratch) ||
+      context.definition.constants[name] !== undefined);
+  const depth = context.inlineDepth ?? 0;
+  const pure = (expression: GeneratedExpression): boolean => {
+    switch (expression.kind) {
+      case 'number': return !expression.floating && !expression.wide;
+      case 'identifier': return !expression.floating && (names.has(expression.name) || shared(expression.name));
+      case 'index': return expression.object.kind === 'identifier' && shared(expression.object.name) && pure(expression.index);
+      // Another method of the same kind, itself inlined (or called) in turn.
+      case 'call': return depth < 3 && expression.callee.kind === 'identifier' && expression.callee.name !== target.name &&
+        context.compiled.has(expression.callee.name) && expression.args.every(pure) &&
+        inlinablePure(context.definition.methods.find(method => method.name === (expression.callee as { name: string }).name));
+      case 'unary': return ['-', '~', '!', '+'].includes(expression.operator) && pure(expression.operand);
+      case 'cast': return !expression.pointer && integer(expression.valueType) && pure(expression.operand);
+      case 'binary': return !expression.precision && !expression.attotime && !expression.identity &&
+        !['/', '%', ','].includes(expression.operator) && pure(expression.left) && pure(expression.right);
+      case 'conditional': return pure(expression.condition) && pure(expression.whenTrue) && pure(expression.whenFalse);
+      default: return false;
+    }
+  };
+  if (!pure(body)) return undefined;
+  // The arguments, in order, each into a temporary of its parameter's type.
+  const temps = new Map<string, string>();
+  const bound: string[] = [];
+  for (const [index, parameter] of parameters.entries()) {
+    let value = args[index];
+    if (value === undefined) {
+      const fallback = cppDefaultArgument(declared[index] ?? '');
+      if (fallback === undefined) return undefined;
+      value = String(fallback);
+    }
+    const held = methodTemp(context);
+    temps.set(parameter.name, held);
+    const type = parameter.valueType.replace(/\bconst\b/g, '').trim();
+    bound.push(`${held} = ${NARROW_PARAMETER.test(type) ? wrapType(value, parameter.valueType) : value}`);
+  }
+  const renamed = (expression: GeneratedExpression): GeneratedExpression => {
+    switch (expression.kind) {
+      case 'identifier': return temps.has(expression.name) ? { ...expression, name: temps.get(expression.name)! } : expression;
+      case 'index': return { ...expression, index: renamed(expression.index) };
+      case 'call': return { ...expression, args: expression.args.map(renamed) };
+      case 'unary': return { ...expression, operand: renamed(expression.operand) };
+      case 'cast': return { ...expression, operand: renamed(expression.operand) };
+      case 'binary': return { ...expression, left: renamed(expression.left), right: renamed(expression.right) };
+      case 'conditional': return {
+        ...expression, condition: renamed(expression.condition),
+        whenTrue: renamed(expression.whenTrue), whenFalse: renamed(expression.whenFalse),
+      };
+      default: return expression;
+    }
+  };
+  // Typed as the callee declares its parameters, so the expression emits as
+  // it does in the callee (`>>>` on an unsigned, a plain integer compare).
+  for (const parameter of parameters) context.locals.set(temps.get(parameter.name)!, parameter.valueType);
+  let value: string;
+  context.inlineDepth = depth + 1;
+  try {
+    value = emitExpression(renamed(body), context);
+  } finally {
+    context.inlineDepth = depth;
+    for (const held of temps.values()) context.locals.delete(held);
+  }
+  const width = target.returnWidth;
+  const result = width === 8 ? `((${value}) & 0xff)`
+    : width === 16 ? `((${value}) & 0xffff)`
+      : width === 32 ? `((${value}) >>> 0)`
+        : width === -8 ? `((${value}) << 24 >> 24)`
+          : width === -16 ? `((${value}) << 16 >> 16)`
+            : width === -32 ? `((${value}) | 0)` : value;
+  return bound.length ? `(${bound.join(', ')}, ${result})` : `(${result})`;
 }
 
 function methodTemp(context: EmitContext): string {

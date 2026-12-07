@@ -30,14 +30,16 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
-### Mortal Kombat runs about a quarter faster
+### Mortal Kombat runs about a third faster
 
-**For players:** Mortal Kombat emulates about 26% faster: its acceptance run went from 32.9 to 41.6 emulated frames per second on the same machine, with every picture, sound and state hash unchanged. Other games that read words from ROM on a 16-bit bus, or that use ymfm sound chips, share the same fixes.
+**For players:** Mortal Kombat emulates about a third faster: on the same machine, its acceptance run went from about 30 to about 40 emulated frames per second, with every picture, sound and state hash unchanged. It still runs below full speed. Other games that read words from ROM or RAM on a 16-bit bus, or that use ymfm sound chips, share the same fixes.
 
-**Under the hood:** Five fixes, all generic, none of them changing a result:
+**Under the hood:** All the fixes are generic, and none changes a result:
 - The emitter knows that an element of a `std::array` of pointers is a pointer, as it already did for `std::vector`. ymfm's `m_op[opnum] != nullptr` had been emitted as `Number(object) !== 0`, which turned each operator into a string several times per YM2151 sample.
-- A device's `self` object, through which any other object calls it, is rebuilt in one operation once it is complete, like its member store. Built one keyed store at a time, V8 held ymfm's operators (72 keys) and registers (149 keys) as hash tables, so every call into them was a hash lookup.
-- A ROM range on a 16-bit bus has a word handler, so a word read is one call instead of two byte reads. `read16le`/`write16le` skip the tap bookkeeping when no taps are installed, as `read16be` already did, and a word inside one high page looks the page up once.
+- A device's `self` object, through which any other object calls it, is rebuilt in one operation once it is complete, like its member store. Built one keyed store at a time, V8 held ymfm's operators (72 keys) and registers (149 keys) as hash tables.
+- A plain C++ object publishes its compiled methods and their context (`$d`, `$c`, never enumerable). Emitted code calls them directly, so a call site sees one function for every object of a class instead of the wrapper every class shares.
+- A method whose whole body is `return <expression>` over its integer parameters, its class's members and other such methods is emitted in place at its callers. Each argument is evaluated once, in order, into a temporary, narrowed and defaulted as the callee's entry would, and the result is wrapped to the declared return width. ymfm's register accessors over `byte()` over `bitfield()` are now one expression each.
+- A ROM range on a 16-bit bus has a word handler. `read16le`/`write16le` skip the tap bookkeeping when no taps are installed. A high page that is wholly one ROM range, or one little-endian RAM range with no read handler, is read straight from its storage on an aligned `read16le`, and any decode change, view switch, restore or tap forgets it.
 - A sparse device space (the TMS34010's internal registers) hands a word in a page it does not map straight to the board's bus.
 - Emitted methods dereference and store through union-field pointers (the TMS34010's `&AREG(n)`) inline, and shift two plain numbers without calling the runtime.
 
