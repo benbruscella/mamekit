@@ -417,3 +417,27 @@ assert.deepEqual(
 );
 
 console.log('bus.spec: byte/word ROM, RAM, mirrors/selects, byte lanes, banks, taps and open bus passed');
+
+// A ROM on a 16-bit bus answers a word in one call, in either byte order, and
+// a word that straddles the ROM's end or a high page is still its two bytes.
+// The TMS34010 fetches every opcode as a little-endian ROM word.
+{
+  const words = Uint8Array.of(0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc);
+  const ranges = [
+    { start: 0x100000, end: 0x100003, kind: 'rom' as const, bytes: words, romOffset: 0 },
+    { start: 0x100ffe, end: 0x101001, kind: 'rom' as const, bytes: words, romOffset: 0 },
+    { start: 0x100004, end: 0x100005, kind: 'ram' as const },
+  ];
+  const little = new Bus(ranges, rom, { read: {}, write: {} }, {}, 16, undefined, 'little');
+  const big = new Bus(ranges, rom, { read: {}, write: {} }, {}, 16);
+  assert.equal(little.read16le(0x100000), 0x3412);
+  assert.equal(little.read16le(0x100002), 0x7856);
+  assert.equal(big.read16be(0x100000), 0x1234);
+  assert.equal(big.read16be(0x100002), 0x5678);
+  // Half ROM, half RAM: the two bytes, each from its own range.
+  little.write(0x100004, 0xee);
+  assert.equal(little.read16le(0x100003), 0xee78);
+  // Across the 4 KB page boundary.
+  assert.equal(little.read16le(0x100fff), 0x5634);
+  assert.equal(big.read16be(0x100fff), 0x3456);
+}

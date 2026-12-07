@@ -30,6 +30,17 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Mortal Kombat runs about a quarter faster
+
+**For players:** Mortal Kombat emulates about 26% faster: its acceptance run went from 32.9 to 41.6 emulated frames per second on the same machine, with every picture, sound and state hash unchanged. Other games that read words from ROM on a 16-bit bus, or that use ymfm sound chips, share the same fixes.
+
+**Under the hood:** Five fixes, all generic, none of them changing a result:
+- The emitter knows that an element of a `std::array` of pointers is a pointer, as it already did for `std::vector`. ymfm's `m_op[opnum] != nullptr` had been emitted as `Number(object) !== 0`, which turned each operator into a string several times per YM2151 sample.
+- A device's `self` object, through which any other object calls it, is rebuilt in one operation once it is complete, like its member store. Built one keyed store at a time, V8 held ymfm's operators (72 keys) and registers (149 keys) as hash tables, so every call into them was a hash lookup.
+- A ROM range on a 16-bit bus has a word handler, so a word read is one call instead of two byte reads. `read16le`/`write16le` skip the tap bookkeeping when no taps are installed, as `read16be` already did, and a word inside one high page looks the page up once.
+- A sparse device space (the TMS34010's internal registers) hands a word in a page it does not map straight to the board's bus.
+- Emitted methods dereference and store through union-field pointers (the TMS34010's `&AREG(n)`) inline, and shift two plain numbers without calling the runtime.
+
 ### Altered Beast, generated from MAME's `segas16b.cpp` ([#334](https://github.com/benbruscella/mamekit/issues/334))
 
 **For players:** Altered Beast (`altbeast`, Sega 1988) is a new arcade game, with its flyer, cabinet and marquee. With coin, start, movement, punch, kick and jump input, it matches MAME pixel for pixel at every compared frame, and its RAM is identical on all 2,400 frames. Its YM2151 music, UPD7759 speech and the mixer netlist give the same samples as MAME's. It is an accepted contract, and CI checks it against MAME's own hashes. Kung-Fu Master's and 1942's netlist sound now gives MAME's exact samples, and Popeye's and Frogger's stay exact. Shinobi's DAC no longer holds a stuck DC level. The SN76489 games (Bank Panic, Lady Bug, Mr. Do!, Wonder Boy, Track & Field and others) moved to MAME's integer volume table.

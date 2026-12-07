@@ -896,6 +896,24 @@ assert.equal(
   }), 1, 'the value pointed to does not determine whether a pointer is null');
 }
 
+// An element of a std::array of pointers is a pointer: ymfm's channel tests
+// `m_op[opnum] != nullptr` for each operator on every clock, and as a number
+// the test stringified the operator object.
+{
+  const arrayNullTest = generatedDeviceMethodsSource({
+    ...definition,
+    members: [{ name: 'm_op', valueType: 'std::array<fm_operator<opm_registers> *, 4>', arrayLength: 4, values: [0, 0, 0, 0] }],
+    hotMethods: ['count'], methods: [{
+      name: 'count', parameters: '', source: { file: 'fixture.cpp', line: 1 },
+      program: compileMameHandler('int n = 0; for (int i = 0; i < 4; i++) if (m_op[i] != nullptr) n++; return n;'),
+    }],
+  });
+  assert.doesNotMatch(arrayNullTest.source, /Number\(h_m_op/);
+  const built = new Function(`return ${arrayNullTest.source}`)();
+  const operator = { toString: () => { throw new Error('an operator was converted to a number'); } };
+  assert.equal(built.count({ members: { m_op: [operator, 0, operator, 0] } }), 2);
+}
+
 {
   const dispatch = compileMameHandler('auto sampler = &sample; return (*sampler)(7);');
   const pointers = generatedDeviceMethodsSource({
@@ -1266,9 +1284,14 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
   });
   assert.match(shifted.source, /\(\(v\) >> \(2\)\)/, 'a declared int32_t shifts in place');
   assert.match(shifted.source, /\(\(w\) >> \(1\)\)/, 'a declared s16 shifts in place');
-  assert.match(shifted.source, /runtime\.shiftRight\(\(\(offset\) \* \(2\)\)/, 'an undeclared operand still asks the runtime');
+  assert.match(shifted.source, /__shr_shift_r\(runtime, \(\(offset\) \* \(2\)\)/, 'an undeclared operand shifts through the method\'s helper');
   const shiftMethods = Function(`return ${shifted.source}`)() as Record<string, (runtime: unknown, ...args: unknown[]) => unknown>;
-  assert.equal(shiftMethods.shift_r!({ members: {}, shiftRight: (a: number, b: number) => a >>> b }, 6), -4 + 3 + 6);
+  // Two numbers shift in the helper, as BINARY_OPERATORS['>>'] does; anything
+  // else still asks the runtime.
+  const asked: unknown[] = [];
+  const shiftRuntime = { members: {}, shiftRight: (a: unknown, b: number) => { asked.push(a); return Number(a) >>> b; } };
+  assert.equal(shiftMethods.shift_r!(shiftRuntime, 6), -4 + 3 + 6);
+  assert.deepEqual(asked, [], 'two numbers never reach the runtime');
 }
 
 // A method that writes through its references is kept out of the map an

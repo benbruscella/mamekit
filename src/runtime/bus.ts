@@ -395,6 +395,13 @@ export class Bus {
       if (!rangeRom) throw new Error(`missing ROM region: ${r.region}`);
       // offset-based so mirror images read the same region bytes
       read = (_a, off) => rangeRom[(r.romOffset ?? r.start) + off];
+      // Both bytes of a word, in the bus's big-endian view as every word
+      // function answers: on a 16-bit bus a ROM word read was two byte
+      // reads, and the TMS34010 fetches every opcode from ROM.
+      if (dataWidth === 16) {
+        const romBase = r.romOffset ?? r.start;
+        wordRead = (_a, off) => ((rangeRom[romBase + off]! << 8) | rangeRom[romBase + off + 1]!) & 0xffff;
+      }
     } else if (r.kind === 'ram') {
       // Storage handed in is its owner's, which saves it (a RAM device's).
       const handed = (r as InstalledRange).bytes as Uint8Array | undefined;
@@ -727,46 +734,82 @@ export class Bus {
    */
   read16le = (addr: number): number => {
     addr &= this.addressMask;
-    if (this.accessTaps.length) this.tap(addr, false);
+    // As read16be: the tap bookkeeping costs an exception frame on every
+    // access, and the TMS34010 fetches every opcode through here.
+    if (!this.accessTaps.length) return this.read16leUntapped(addr);
+    this.tap(addr, false);
     this.tapDepth++;
     try {
-      this.lookup(addr, false);
-      const id = this.lookupId;
-      const base = this.lookupBase;
-      this.lookup((addr + 1) & this.addressMask, false);
-      const direct = id === this.lookupId && base === this.lookupBase ? this.wordReadFns[id] : undefined;
-      if (!direct) return (this.read(addr) | (this.read(addr + 1) << 8)) & 0xffff;
-      // Word functions answer in the big-endian view on every bus (a
-      // little-endian one swaps inside them, as read16be relies on), so the
-      // little-endian word is that one swapped.
-      const word = direct(addr, addr - base) & 0xffff;
-      return ((word & 0xff) << 8) | (word >>> 8);
+      return this.read16leUntapped(addr);
     } finally {
       this.tapDepth--;
     }
   };
 
+  private read16leUntapped(addr: number): number {
+    // Both bytes in one high page: one page lookup, not two. A TMS34010's
+    // whole space is high, and most of its words are aligned.
+    if (addr > 0xffff && (addr & 0xfff) !== 0xfff) {
+      const page = addr >>> 12;
+      if (page !== this.lastReadPage) {
+        this.lastReadPage = page;
+        this.lastReadIds = this.highReadId.get(page);
+        this.lastReadBases = this.highReadBase.get(page);
+      }
+      const ids = this.lastReadIds;
+      if (ids !== undefined) {
+        const offset = addr & 0xfff;
+        const id = ids[offset]!;
+        const base = this.lastReadBases![offset]!;
+        const direct = id === ids[offset + 1] && base === this.lastReadBases![offset + 1] ? this.wordReadFns[id] : undefined;
+        if (direct) {
+          const word = direct(addr, addr - base) & 0xffff;
+          return ((word & 0xff) << 8) | (word >>> 8);
+        }
+      }
+    }
+    this.lookup(addr, false);
+    const id = this.lookupId;
+    const base = this.lookupBase;
+    this.lookup((addr + 1) & this.addressMask, false);
+    const direct = id === this.lookupId && base === this.lookupBase ? this.wordReadFns[id] : undefined;
+    if (!direct) return (this.read(addr) | (this.read(addr + 1) << 8)) & 0xffff;
+    // Word functions answer in the big-endian view on every bus (a
+    // little-endian one swaps inside them, as read16be relies on), so the
+    // little-endian word is that one swapped.
+    const word = direct(addr, addr - base) & 0xffff;
+    return ((word & 0xff) << 8) | (word >>> 8);
+  }
+
   /** The little-endian word written: one word handler call, or two bytes, low first. */
   write16le = (addr: number, data: number): void => {
     addr &= this.addressMask;
-    if (this.accessTaps.length) this.tap(addr, true);
+    if (!this.accessTaps.length) {
+      this.write16leUntapped(addr, data);
+      return;
+    }
+    this.tap(addr, true);
     this.tapDepth++;
     try {
-      this.lookup(addr, true);
-      const id = this.lookupId;
-      const base = this.lookupBase;
-      this.lookup((addr + 1) & this.addressMask, true);
-      const direct = id === this.lookupId && base === this.lookupBase ? this.wordWriteFns[id] : undefined;
-      if (direct) {
-        direct(addr, addr - base, ((data & 0xff) << 8) | ((data >>> 8) & 0xff));
-        return;
-      }
-      this.write(addr, data);
-      this.write(addr + 1, data >>> 8);
+      this.write16leUntapped(addr, data);
     } finally {
       this.tapDepth--;
     }
   };
+
+  private write16leUntapped(addr: number, data: number): void {
+    this.lookup(addr, true);
+    const id = this.lookupId;
+    const base = this.lookupBase;
+    this.lookup((addr + 1) & this.addressMask, true);
+    const direct = id === this.lookupId && base === this.lookupBase ? this.wordWriteFns[id] : undefined;
+    if (direct) {
+      direct(addr, addr - base, ((data & 0xff) << 8) | ((data >>> 8) & 0xff));
+      return;
+    }
+    this.write(addr, data);
+    this.write(addr + 1, data >>> 8);
+  }
 
   /** MAME reads a 68000 long as two word accesses, and taps it as two. */
   read32be = (addr: number): number =>

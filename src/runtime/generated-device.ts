@@ -1977,7 +1977,7 @@ class IrDevice implements Device {
       }
     }
     Object.assign(this.members, options.members);
-    const self: Record<string, unknown> = {};
+    let self: Record<string, unknown> = {};
     // `self` is how a device that holds another calls it -- the IEC bus sits in
     // every drive's `m_bus` -- so each method is its prepared call, resolved on
     // first use, rather than overload selection on every call.
@@ -2125,7 +2125,6 @@ class IrDevice implements Device {
       .filter(member => member.memory?.kind === 'owned' || member.memory?.kind === 'growable')
       .map(member => member.name);
     markResizable(this.members, resizable);
-    markResizable(self, resizable);
     for (const callback of definition.callbacks) {
       const slots = Array.from({ length: callback.slots }, () => [] as DeviceCallbackListener[]);
       // One signal can name two different devcbs, told apart in MAME by how
@@ -2205,6 +2204,14 @@ class IrDevice implements Device {
     // The plain store behind the accessors, for emitted code that narrows its
     // own stores (allocatedObjectField). Not enumerable: no save state walks it.
     Object.defineProperty(self, '$members', { value: this.members, enumerable: false, configurable: true });
+    // `self` too, now that it is complete: its methods and accessors went on
+    // one keyed store at a time, so V8 held it as a hash table, and every
+    // call into an object a device holds was a probe -- ymfm's channel calls
+    // its four operators and its registers through theirs, a hundred times a
+    // sample on a YM2151. Nothing has held it yet but closures over `self`.
+    self = Object.create(Object.getPrototypeOf(self), Object.getOwnPropertyDescriptors(self)) as Record<string, unknown>;
+    this.members.this = self;
+    markResizable(self, resizable);
     // Storage for an uninitialised C++ local kept between calls (`scratch`)
     // carries nothing from one call to the next, so a save state does not
     // walk it: built from its declaration here, it is the same on a machine
@@ -5994,6 +6001,11 @@ function mappedDeviceSpace(
     // else two bytes in the space's order.
     read16: address => {
       const at = address & mask;
+      // A page the map leaves empty is the owner's, both bytes of it: the
+      // TMS34010 asks its internal register map before every word it reads
+      // from the board, its opcode fetches included.
+      if (!readAt && (at & 4095) !== 4095 && space.fallback?.wide &&
+        candidates(Math.floor(at / 4096), readable, readPages).length === 0) return space.fallback.wide.read16(address) & 0xffff;
       const index = readIndex(at);
       const entry = index < 0 ? undefined : resolve(index, at, false);
       // Neither byte mapped here: the owner's word, in one access.
@@ -6010,6 +6022,8 @@ function mappedDeviceSpace(
     },
     write16: (address, data) => {
       const at = address & mask;
+      if (!writeAt && (at & 4095) !== 4095 && space.fallback?.wide &&
+        candidates(Math.floor(at / 4096), writable, writePages).length === 0) { space.fallback.wide.write16(address, data & 0xffff); return; }
       const index = writeIndex(at);
       const entry = index < 0 ? undefined : resolve(index, at, true);
       if (entry?.words && entry.write) { entry.write(wordOffset(at, entry), data & 0xffff, 0xffff); return; }

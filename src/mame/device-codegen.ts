@@ -378,6 +378,9 @@ export function generatedDeviceMethodsSource(
   };
   // execute.ts's clearGeneratedStruct, field names read once per struct.
   const cppUnionElements = Symbol.for('mamekit.unionElements');
+  // A union field's pointer carries its lane on its path (execute.ts
+  // UNION_LANE): the TMS34010's \`int32_t *rd = &AREG(n)\`, once an instruction.
+  const cppUnionLane = Symbol.for('mamekit.unionLane');
   const cppStructKeys = new WeakMap${typescript ? '<object, string[]>' : ''}();
   const cppClearStruct = (target${typescript ? ': any' : ''}, value${operand})${typescript ? ': void' : ''} => {
     let keys = cppStructKeys.get(target);
@@ -1310,6 +1313,22 @@ ${narrowed}${hoisted}${hoisted ? '\n' : ''}${body}${returned}
     return runtime.add(a, b);
   }`;
   }
+  if (source.includes('runtime.shiftRight(')) {
+    // Two numbers shift here, as BINARY_OPERATORS['>>'] shifts them after
+    // toNumber (which answers a number itself): ymfm's operator output and
+    // the T-Unit's pixel extractor shift operands of no declared type.
+    const shift = `__shr_${safeName(method.name)}`;
+    source = source.replaceAll('runtime.shiftRight(', `${shift}(runtime, `);
+    helpers += `
+  function ${shift}(runtime${annotation}, a${annotation}, b${annotation})${annotation} {
+    if (typeof a === 'number' && typeof b === 'number') {
+      if (a < 0) return a >> b;
+      if (a <= 0xffffffff) return a >>> b;
+      return Math.floor(a / 2 ** b);
+    }
+    return runtime.shiftRight(a, b);
+  }`;
+  }
   if (source.includes('runtime.addressOf(')) {
     const address = `__addr_${safeName(method.name)}`;
     source = source.replaceAll('runtime.addressOf(', `${address}(runtime, `);
@@ -1317,6 +1336,21 @@ ${narrowed}${hoisted}${hoisted ? '\n' : ''}${body}${returned}
   function ${address}(runtime${annotation}, v${annotation}, i${annotation})${annotation} {
     if (Array.isArray(v) || ArrayBuffer.isView(v)) return { generatedPointer: true, source: v, offset: i };
     return runtime.addressOf(v, i);
+  }`;
+  }
+  if (source.includes('runtime.pointerStore(')) {
+    const store = `__store_${safeName(method.name)}`;
+    source = source.replaceAll('runtime.pointerStore(', `${store}(runtime, `);
+    // A number stored through a union field's pointer goes to its lane, as
+    // setPointerValue stores it (toNumber of a number is itself).
+    helpers += `
+  function ${store}(runtime${annotation}, p${annotation}, v${annotation})${annotation} {
+    if (typeof v === 'number' && p !== null && typeof p === 'object' && p.generatedPointer === true &&
+        p.target === undefined && p.offset === 0 && p.path !== undefined) {
+      const lane = p.path[cppUnionLane];
+      if (lane) { lane.lane[lane.index] = v; return v; }
+    }
+    return runtime.pointerStore(p, v);
   }`;
   }
   if (!source.includes('runtime.dereference(')) return `${source}${helpers}`;
@@ -1328,6 +1362,9 @@ ${narrowed}${hoisted}${hoisted ? '\n' : ''}${body}${returned}
         if (p.target === undefined) {
           const read = p.source[p.offset];
           if (read !== undefined && read !== null) return read;
+          // A union field's: its lane, as dereferenceGeneratedFast reads it.
+          const lane = p.path === undefined ? undefined : p.path[cppUnionLane];
+          if (lane && p.offset === 0) return lane.lane[lane.index];
         }
       } else if (ArrayBuffer.isView(p)) {
         // A share finder is its memory, and dereferenced is its first element.
@@ -2407,10 +2444,17 @@ function expressionValueType(
     // An element of a member array of structs is that struct: the SNES PPU's
     // `m_scanlines[SNES_MAINSCREEN]`.
     if (member?.fields && member.arrayLength !== undefined && context.definition.structs?.[member.valueType]) return member.valueType;
-    // An element of a vector of pointers is a pointer: discrete's block list
-    // is a `std::vector<const discrete_block *>`, read `block_list[i]->type`.
+    // An element of a vector or array of pointers is a pointer: discrete's
+    // block list is a `std::vector<const discrete_block *>`, read
+    // `block_list[i]->type`, and ymfm's channel holds its operators as
+    // `std::array<fm_operator<RegisterType> *, 4>`. Unknown, its null test
+    // `m_op[opnum] != nullptr` was `Number(object) !== 0`, which stringifies
+    // the operator: eight times a sample on every clock and prepare of a
+    // YM2151 channel, a sixth of Mortal Kombat's time.
     const container = expressionValueType(expression.object, context)?.replace(/&\s*$/, '').trim();
-    const element = container && /^(?:const\s+)?std::vector\s*<\s*([\s\S]+?)\s*>$/.exec(container)?.[1];
+    const element = container && (
+      /^(?:const\s+)?std::vector\s*<\s*([\s\S]+?)\s*>$/.exec(container)?.[1] ??
+      /^(?:const\s+)?std::array\s*<\s*([\s\S]+?)\s*,\s*[^,<>]+>$/.exec(container)?.[1]);
     if (element?.includes('*')) return element;
   }
   if (expression.kind === 'unary' && expression.operator === '&') {
