@@ -1855,6 +1855,14 @@ function emitCallObject(
  * is a tree of literals. Emitting it as written put 464 literal comparisons
  * in the VIC's per-cycle loop; a source constant is a constant here too.
  */
+/** An expression built only from integer number literals and operators. */
+function integerLiteralTree(expression: GeneratedExpression): boolean {
+  if (expression.kind === 'number') return expression.wide === undefined && !expression.floating && Number.isInteger(expression.value);
+  if (expression.kind === 'unary') return integerLiteralTree(expression.operand);
+  if (expression.kind === 'binary') return integerLiteralTree(expression.left) && integerLiteralTree(expression.right);
+  return false;
+}
+
 function literalValue(expression: GeneratedExpression, context?: EmitContext): number | undefined {
   if (expression.kind === 'number') {
     return expression.wide === undefined && !expression.floating && Number.isInteger(expression.value)
@@ -1905,6 +1913,15 @@ function literalValue(expression: GeneratedExpression, context?: EmitContext): n
     // of its int32 conversion, where the emitted runtime.shiftRight treats a
     // positive value as logical.
     case '>>': return right >= 0 && right < 32 && left <= 0x7fffffff ? left >> right : undefined;
+    // Integer literals divide as C++ does: ymfm's `s_detune2_delta[4] = { 0,
+    // (600*64+50)/100, ... }` was three runtime divisions and a new array on
+    // every phase step. Only trees of integer number literals (a named
+    // constant may be a whole-valued double) and only non-negative int32
+    // operands, where signed and unsigned division agree.
+    case '/':
+    case '%':
+      if (!integerLiteralTree(expression) || left < 0 || left > 0x7fffffff || right <= 0 || right > 0x7fffffff) return undefined;
+      return expression.operator === '/' ? Math.trunc(left / right) : left % right;
     default: return undefined;
   }
 }

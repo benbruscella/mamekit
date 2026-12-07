@@ -953,6 +953,21 @@ console.log('device-codegen.spec: IR selection, dependency closure, case scoping
   assert.match(tables.source, /const __mame_table_0/);
 }
 
+// Integer literal division folds as C++ truncates, so a static table of
+// divided literals (ymfm's s_detune2_delta) hoists instead of being rebuilt
+// with runtime divisions on every call.
+{
+  const divided = generatedDeviceMethodsSource({
+    ...definition, hotMethods: ['delta'], methods: [
+      { name: 'delta', parameters: 'int index', source: { file: 'fixture.cpp', line: 1 },
+        program: compileMameHandler('static const int16_t s_delta[4] = { 0, (600*64+50)/100, (781*64+50)/100, 23 % 7 }; return s_delta[index];') },
+    ],
+  });
+  assert.doesNotMatch(divided.source, /runtime\.divide|runtime\.modulo/);
+  const built = Function(`return ${divided.source}`)();
+  assert.deepEqual([0, 1, 2, 3].map(index => built.delta({ members: {} }, index)), [0, 384, 500, 2]);
+}
+
 // MAME's line handlers are entry points like bus handlers: a write-line takes
 // `int state`, a read-line takes nothing and is named `*_r`. Compiling them
 // exposed two gaps the interpreter never had. A finder call reaches the board's
