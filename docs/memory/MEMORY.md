@@ -8,6 +8,7 @@
 - [Use sweep, not the matrix](use-sweep-not-matrix.md) — parallel sweep + `record-goldens --from-sweep`; the user finds validation too slow
 - [gen:all only at the end](gen-all-at-end.md) · [CI local checks](ci-local-checks.md) · [Frugal blast radius](frugal-blast-radius.md) — compile only the game while developing, one gen:all at the end; `test:current`; derive impacted games
 - [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — #247 closed 2026-12-01; new findings get their own issue (#309 accuracy, #310 speed → #326, #311 tooling, #317 browser sound counts, #319 load-dependent results, #321 CI ROM cache, #344–#349 tooling/sound from 2026-12-12); PRs and commits never name #247, sub-issues stay attached
+- [Don't spray issues](dont-spray-issues.md) — never open several issues at once: one issue for a batch, small tool fixes in the current PR, ask first
 - [Attribution from release notes](attribution-from-release-notes.md) — MAMEDEV notes + copyright-holders, never git log
 - [Don't skim, do good](dont-skim-do-good.md) — offered thorough vs "accept as explained", the user wants the thorough fix and unproven claims proved
 - [Instrumented MAME is a patch](instrumented-mame-patch.md) — round-log patch kept in mamekit, built in a disposable worktree at the tag; MAME_SRC never touched; stock MAME_BIN stays the oracle; release-bump steps
