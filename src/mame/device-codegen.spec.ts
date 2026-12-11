@@ -1584,4 +1584,30 @@ console.log('device-codegen.spec: an unset delegate answers isnull() in emitted 
   const stateMembers = { m_state: 0 };
   assert.equal(builtGuarded.member_switch({ members: stateMembers }), 100);
   assert.equal(stateMembers.m_state, 10, 'switch folding never drops observable member state assignments');
+
+  // 3) Adding a typed scalar return to an untyped pointer-returning getter
+  // (`spriteram() + spriteram_elements()`) must stay pointer arithmetic, never JS `+`.
+  const ptrAdd = generatedDeviceMethodsSource({
+    ...definition,
+    members: [
+      { name: 'm_spriteram', valueType: 'required_shared_ptr<uint16_t>' },
+      { name: 'm_count', valueType: 'uint32_t', bits: 32, initial: 4 },
+    ],
+    hotMethods: ['spriteram', 'spriteram_elements', 'end_ptr'],
+    methods: [
+      { name: 'spriteram', parameters: '', source: { file: 'fixture.cpp', line: 20 },
+        program: compileMameHandler('return m_spriteram;') },
+      { name: 'spriteram_elements', parameters: '', returnWidth: 32, source: { file: 'fixture.cpp', line: 21 },
+        program: compileMameHandler('return m_count;') },
+      { name: 'end_ptr', parameters: '', source: { file: 'fixture.cpp', line: 22 },
+        program: compileMameHandler('return spriteram() + spriteram_elements();') },
+    ],
+  });
+  const builtPtrAdd = new Function(`return ${ptrAdd.source}`)();
+  const ram = new Uint16Array(8);
+  const end = builtPtrAdd.end_ptr({
+    members: { m_spriteram: ram, m_count: 4 },
+    addressOf: (source: unknown, offset: number) => ({ generatedPointer: true, source, offset }),
+  });
+  assert.deepEqual(end, { generatedPointer: true, source: ram, offset: 4 }, 'pointer getter + typed u32 call stays pointer arithmetic');
 }

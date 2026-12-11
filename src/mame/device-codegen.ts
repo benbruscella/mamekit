@@ -2409,12 +2409,20 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
     if (expression.operator === '+' && (rightType?.includes('*') || arrayOperand(expression.right))) {
       return `runtime.addressOf(${right}, ${left})`;
     }
-    // Neither side is known to be a number, so the value decides -- exactly as
-    // the interpreter does. A call that answers memory (`m_palette->pens()`)
-    // carries no declared type, and assuming a number silently turned pointer
-    // arithmetic into integer arithmetic.
-    if (expression.operator === '+' && !isKnownNumericType(leftType) &&
-        !isKnownNumericType(rightType)) {
+    // Either side may evaluate to a pointer when its type is unknown (e.g. an
+    // untyped pointer getter `spriteram() + spriteram_elements()` or
+    // `m_palette->pens() + offset`), even when the other side is a known
+    // integer; assuming numeric `+` silently concatenates the TypedArray into a string.
+    const maybePointer = (operand: GeneratedExpression, type: string | undefined): boolean => {
+      if (type !== undefined) return type === 'auto' || type.includes('*') || type.includes('&');
+      return operand.kind === 'call' || operand.kind === 'identifier' || operand.kind === 'member' ||
+        operand.kind === 'index' || (operand.kind === 'unary' && (operand.operator === '*' || operand.operator === '&'));
+    };
+    const leftNumeric = isKnownNumericType(leftType) || literalValue(expression.left, context) !== undefined;
+    const rightNumeric = isKnownNumericType(rightType) || literalValue(expression.right, context) !== undefined;
+    if (expression.operator === '+' &&
+        ((!leftNumeric && maybePointer(expression.left, leftType)) ||
+         (!rightNumeric && maybePointer(expression.right, rightType)))) {
       return `runtime.add(${left}, ${right})`;
     }
     if (expression.operator === '-' && leftType?.includes('*') && arrayOperand(expression.right)) {
@@ -2424,14 +2432,11 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
       return `runtime.addressOf(${left}, -(${right}))`;
     }
     // Two iterators into one container differ by a count, and either side
-    // may be a pointer the types cannot show (`it - buf.begin()`).
-    if (expression.operator === '-' && !isKnownNumericType(leftType) && !isKnownNumericType(rightType) &&
-        (expression.left.kind === 'call' || expression.right.kind === 'call' ||
-          leftType?.includes('*') || rightType?.includes('*') || leftType === 'auto' || rightType === 'auto' ||
-          // Two fields of no type it can follow: discrete's task counts what a
-          // source has buffered as `linked_outbuf->ptr - sn.ptr`.
-          (leftType === undefined && rightType === undefined &&
-            (expression.left.kind === 'member' || expression.right.kind === 'member')))) {
+    // may be a pointer the types cannot show (`it - buf.begin()`), or the
+    // left operand may be an untyped pointer (`spriteram() - 8`).
+    if (expression.operator === '-' &&
+        ((!leftNumeric && maybePointer(expression.left, leftType)) ||
+         (!rightNumeric && maybePointer(expression.right, rightType) && !leftNumeric))) {
       return `runtime.subtract(${left}, ${right})`;
     }
     if (expression.operator === '&&' || expression.operator === '||') {
@@ -2829,11 +2834,22 @@ function expressionValueType(
         const width = matches[0]!.returnWidth;
         if (width === 8 || width === 16 || width === 32) return 'u32';
         if (width === -8 || width === -16 || width === -32) return 's32';
-        // Single-return bitwise helpers (e.g. ymfm's bitfield) return an integer.
+        // Single-return helpers without a scalar returnWidth: infer bitwise
+        // integer helpers (e.g. ymfm's bitfield) and pointer/memory getters
+        // (e.g. `spriteram() { return m_spriteram; }`, `buffer() { return &m_buffer[0]; }`).
         const ops = matches[0]!.program.operations;
-        if (ops.length === 1 && ops[0]!.op === 'return' && ops[0]!.value?.kind === 'binary' &&
-            ['&', '|', '^', '<<', '>>'].includes(ops[0]!.value.operator)) {
-          return ops[0]!.value.operator === '&' ? 'u32' : 's32';
+        if (ops.length === 1 && ops[0]!.op === 'return' && ops[0]!.value) {
+          const ret = ops[0]!.value;
+          if (ret.kind === 'binary' && ['&', '|', '^', '<<', '>>'].includes(ret.operator)) {
+            return ret.operator === '&' ? 'u32' : 's32';
+          }
+          if (ret.kind === 'unary' && ret.operator === '&') return 'void*';
+          if (ret.kind === 'identifier') {
+            const retMember = context.definition.members.find(candidate => candidate.name === ret.name);
+            if (retMember?.valueType && (retMember.valueType.includes('*') || isMemoryFinderType(retMember.valueType))) {
+              return retMember.valueType;
+            }
+          }
         }
       }
     }
@@ -2896,7 +2912,25 @@ function expressionValueType(
     }
     return undefined;
   }
+  if (expression.kind === 'unary' && ['-', '~', '!', '+'].includes(expression.operator)) {
+    return expression.operator === '!' ? 'u32' : 's32';
+  }
+  if (expression.kind === 'assignment') {
+    return expressionValueType(expression.target, context);
+  }
+  if (expression.kind === 'conditional') {
+    const tType = expressionValueType(expression.whenTrue, context);
+    const fType = expressionValueType(expression.whenFalse, context);
+    if (tType?.includes('*')) return tType;
+    if (fType?.includes('*')) return fType;
+    if ((isKnownNumericType(tType) || literalValue(expression.whenTrue, context) !== undefined) &&
+        (isKnownNumericType(fType) || literalValue(expression.whenFalse, context) !== undefined)) {
+      return tType === fType ? tType : 'double';
+    }
+  }
   if (expression.kind === 'binary' && !expression.precision && !expression.attotime) {
+    if (['==', '!=', '<', '<=', '>', '>=', '&&', '||'].includes(expression.operator)) return 'u32';
+    if (['|', '^', '<<', '/', '%'].includes(expression.operator)) return 'double';
     if (expression.operator === '>>') {
       const left = expressionValueType(expression.left, context);
       if (/^(?:const\s+)?(?:uint(?:8|16|32)_t|u(?:8|16|32)|unsigned(?:\s+int)?|offs_t)$/.test(left ?? '')) return 'u32';
