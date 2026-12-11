@@ -10,6 +10,7 @@ metadata:
 - #310: CI speed and fps floors.
 - #311: gates, tooling and scheduler gaps.
 - #186: Game Boy.
+- Opened 2026-12-12: #344 `levels --chips` below-rate streams, #345 `--dist` absolute paths, #346 `MAMEKIT_OUT_ROOT` in the CLI, #347 `levels --solves` compares nothing, #348 Mario solver ulps, #349 OKIM6295 one sample early.
 - Known differences (14.1, 14.3, 14.6, 14.12) and flakes (7.8, 11.4) are recorded in its closing table, not being worked on.
 
 **Why:** a log with no finish line can't be closed, and it mixed bugs, old compares, floors and flakes.

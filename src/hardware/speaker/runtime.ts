@@ -605,6 +605,11 @@ export function createStreamMixer(
     };
     countStreamUpdate(stream.tag, due);
     context.callDevice(stream.tag, 'sound_stream_update', surface);
+    // Its own samples at its own rate, as the speaker-rate path hands them on
+    // (`mamekit levels --chips`): an OKIM6295 at clock/132 renders only here.
+    // Our stream files carry no stream id, so a device with several streams
+    // would interleave them in one file; only a lone stream is written.
+    if (context.streamSamples && surfaces(stream.tag).length === 1) context.streamSamples(stream.tag, channel.rate, lanes, due);
     lanes.forEach((values, output) => {
       const weight = (stream.outputGains ? stream.outputGains[output] ?? 0 : 1) * channel.outputGain;
       if (weight) for (let at = 0; at < due; at++) channel.history[from + at]! += values[at]! * weight;

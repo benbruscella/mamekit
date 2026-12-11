@@ -7,7 +7,7 @@
 - [Use the user's tree](dont-wipe-served-dist.md) · [Run data commands yourself](run-data-commands-yourself.md) · [Serve from dist](serve-from-dist.md) — no side trees; dry-run .data tooling; `npm run serve`
 - [Use sweep, not the matrix](use-sweep-not-matrix.md) — parallel sweep + `record-goldens --from-sweep`; the user finds validation too slow
 - [gen:all only at the end](gen-all-at-end.md) · [CI local checks](ci-local-checks.md) · [Frugal blast radius](frugal-blast-radius.md) — compile only the game while developing, one gen:all at the end; `test:current`; derive impacted games
-- [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — #247 closed 2026-12-01; new findings get their own issue (#309 accuracy, #310 speed → #326, #311 tooling, #317 browser sound counts, #319 load-dependent results, #321 CI ROM cache); PRs and commits never name #247, sub-issues stay attached
+- [Outstanding issue](outstanding-issue.md) · [Never reference the epic](no-closing-keywords-for-epics.md) — #247 closed 2026-12-01; new findings get their own issue (#309 accuracy, #310 speed → #326, #311 tooling, #317 browser sound counts, #319 load-dependent results, #321 CI ROM cache, #344–#349 tooling/sound from 2026-12-12); PRs and commits never name #247, sub-issues stay attached
 - [Attribution from release notes](attribution-from-release-notes.md) — MAMEDEV notes + copyright-holders, never git log
 - [Don't skim, do good](dont-skim-do-good.md) — offered thorough vs "accept as explained", the user wants the thorough fix and unproven claims proved
 - [Instrumented MAME is a patch](instrumented-mame-patch.md) — round-log patch kept in mamekit, built in a disposable worktree at the tag; MAME_SRC never touched; stock MAME_BIN stays the oracle; release-bump steps
@@ -55,7 +55,7 @@
 - [Gates #311](gates-311.md) — MAME hashes in src/games/mame/, meter must be uncounted, sweep breaks on mid-run regen, remove_*_callback in two places, composite children via CALLS
 - [Speed gates #314](speed-gates-314.md) — merged #315; fps only warns; work counts in src/games/work/ are the gate (5% + 1,000); perf counters need sudo on CI
 - [Speed #310](speed-310.md) — fallbacks closed (composed devices never compiled; nested-write and reference-delegate parity bugs); fps lever now typed pointers in emitted code
-- [Typed backend spike](typed-backend-spike.md) — YM2151 typed heap 5.4x faster than generated, bit-exact; ~70% of mk is generated code
+- [Typed backend spike](typed-backend-spike.md) — YM2151 typed heap 5.4x faster than generated, bit-exact; ~70% of mk is generated code; the hand port was a benchmark only, a typed backend is emitted
 - [Speed #309](speed-309.md) — local matrix pass ≠ CI floors; diff against a main worktree with --cpu-prof; card-scope bindings, hi/lo attotime, flat timer list, sound_stream object ref
 - [Interpreter share is the budget](interpreter-share-is-the-budget.md) · [Emulation hot paths](emulation-hot-paths.md) · [Runtime cost of declared types](runtime-cost-of-declared-types.md) · [Dictionary-mode call tables](dictionary-mode-call-tables.md) · [SNES speed #174](snes-speed-174.md)
 
@@ -73,8 +73,8 @@
 ## Arcade boards
 - [Wardner DSP handshake](wardner-dsp-handshake.md) · [TMS320C10 core](tms320c10-core.md) · [Wardner YM3812](wardner-ym3812.md) · [Disabled four status](disabled-four-status.md) · [Sinistar works](sinistar-works.md)
 - [Issue 149 next four](issue-149-next-four.md) · [Issue 151 next four](issue-151-next-four.md) · [T-Unit board lessons](tunit-board-lessons.md) · [Musashi prefetch and slapstic](musashi-prefetch-slapstic.md) · [Arkanoid MCU is live](arkanoid-mcu-live.md) · [Defender attract trap](defender-attract-trap.md)
-- [Altered Beast #334](altbeast-334.md) — exact incl. sound; RESET resets on release + total_cycles restart; netlist whole blocks, LIFO ties, tick tolerance, a block's first input kept; mario residue = solver ulps (main too); init statements strip comments
-- [Moon Cresta #338](mooncrst-338.md) — "source-complete" hid init decryption + sub-config setter + `&(table)` gaps; mamekit.js needs `--out`, not MAMEKIT_OUT_ROOT
+- [Altered Beast #334](altbeast-334.md) — exact incl. sound; RESET resets on release + total_cycles restart; netlist whole blocks, LIFO ties, tick tolerance, a block's first input kept; mario residue = solver ulps (#348)
+- [Moon Cresta #338](mooncrst-338.md) — "source-complete" hid init decryption + sub-config setter + `&(table)` gaps; mamekit.js needs `--out` (#346); a level match is not a sample match, use `levels --chips`
 - [Pinball support](pinball-support.md) — MAME emulates only 250 of 1973 pinball sets
 
 ## Consoles and computers
