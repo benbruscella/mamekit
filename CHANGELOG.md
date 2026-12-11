@@ -30,6 +30,20 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Mortal Kombat runs at full speed (over 2× faster)
+
+**For players:** Mortal Kombat now runs above its native 54.7 Hz speed: on the same machine, its acceptance run rose from about 28–30 to 55–68 emulated frames per second, with every picture, sound and state hash unchanged. Other games on 16-bit buses, MC6809E or TMS34010 CPUs, banked ROMs, or ymfm sound chips share the same generic speedups.
+
+**Under the hood:** All the fixes are generic, and none changes a result:
+- The emitter knows that elements of a `std::array` or C array of pointers are pointers, as it already did for `std::vector`, so ymfm's `m_op[opnum] != nullptr` tests the pointer instead of turning each operator into a string several times per sample.
+- A device's `self` object is rebuilt in one operation once complete, so V8 keeps large plain-C++ objects (ymfm's operators and register files) in fast property storage instead of hash tables.
+- Plain C++ objects publish their compiled methods and context (`$d`, `$c`, non-enumerable). Emitted code calls leaf allocations directly through module-level bindings, and inlines cross-class one-line pure getters straight onto the target's `$members`.
+- One-line pure methods substitute safe integer literals and plain identifiers directly so nested bit-extraction helpers fold to single expressions instead of temporary-variable chains.
+- Static constant tables written with east-const or empty bounds hoist out of hot methods, indexed method-dispatch tables hoist into function arrays, non-escaping `&obj.field` pointer locals alias their holder directly, pure trampoline cases inside `while (1) { switch (...) }` state loops fold onto their target cases when the state variable is an unobservable local, `memory_access` and non-array `std::unique_ptr` members call through directly without pointer dereferencing, anonymous union fields carry their declared integer types, and `__builtin_clz` emits `Math.clz32`.
+- Union members share cached getter and setter functions per lane and index across instances so V8 keeps register accessors monomorphic and inlines them; flat scalar structs allocate from cached prototypes.
+- A 16-bit bus gives ROM ranges word handlers, skips tap bookkeeping when no taps are installed, and keeps two direct read pages and two direct write pages across low and high memory so interleaved ROM fetches and RAM accesses do not evict each other. Sparse internal device spaces reject addresses outside their mapped span straight to the board's wide bus, and zero-shift bus address translation avoids per-access helper calls.
+- Memory banks cache their active slice (re-checking the selected entry so save-state restores stay coherent), device calls from the board reuse `preparedCall`, byte-array copies use `Uint8Array.set`, the scheduler avoids per-round `Attotime.exact` BigInt allocations, and the speaker runtime reuses scratch `Float64Array` buffers across stream updates.
+
 ### Altered Beast, generated from MAME's `segas16b.cpp` ([#334](https://github.com/benbruscella/mamekit/issues/334))
 
 **For players:** Altered Beast (`altbeast`, Sega 1988) is a new arcade game, with its flyer, cabinet and marquee. With coin, start, movement, punch, kick and jump input, it matches MAME pixel for pixel at every compared frame, and its RAM is identical on all 2,400 frames. Its YM2151 music, UPD7759 speech and the mixer netlist give the same samples as MAME's. It is an accepted contract, and CI checks it against MAME's own hashes. Kung-Fu Master's and 1942's netlist sound now gives MAME's exact samples, and Popeye's and Frogger's stay exact. Shinobi's DAC no longer holds a stuck DC level. The SN76489 games (Bank Panic, Lady Bug, Mr. Do!, Wonder Boy, Track & Field and others) moved to MAME's integer volume table.

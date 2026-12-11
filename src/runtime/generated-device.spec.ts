@@ -816,5 +816,36 @@ assert.equal(delegateDevice.call('arm', 0), 522, 'a screen_device parameter is t
 assert.equal(mameSubtag('nes_slot:nrom', ':maincpu'), 'maincpu');
 assert.equal(mameSubtag('a:b:c', '^^x'), 'a:x');
 
+// Union members share identical getter/setter functions across instances of
+// the same layout (monomorphic V8 access) while keeping independent storage.
+{
+  registerGeneratedDevice({
+    type: 'UNION_SHARED_TEST', constants: {}, callbacks: [],
+    members: [
+      { name: 'm_regs', valueType: 'reg_u', arrayLength: 4, fields: [
+        { name: '', union: true, fields: [
+          { name: 'reg', bits: 32, signed: true },
+          { name: 'xy', fields: [{ name: 'x', bits: 16, signed: true }, { name: 'y', bits: 16, signed: true }] },
+        ] },
+      ] },
+    ],
+    methods: [],
+    summary: { diagnostics: 0 },
+  } as GeneratedDeviceDefinition);
+  const dev = createDevice('UNION_SHARED_TEST') as unknown as {
+    members: { m_regs: { reg: number; xy: { x: number; y: number } }[] };
+  };
+  const d0 = Object.getOwnPropertyDescriptor(dev.members.m_regs[0], 'reg')!;
+  const d1 = Object.getOwnPropertyDescriptor(dev.members.m_regs[1], 'reg')!;
+  assert.equal(d0.get, d1.get, 'union instances share the same getter function');
+  assert.equal(d0.set, d1.set, 'union instances share the same setter function');
+  dev.members.m_regs[0]!.reg = 0x00020001;
+  dev.members.m_regs[1]!.reg = -1;
+  assert.equal(dev.members.m_regs[0]!.xy.x, 1);
+  assert.equal(dev.members.m_regs[0]!.xy.y, 2);
+  assert.equal(dev.members.m_regs[1]!.xy.x, -1);
+  assert.equal(dev.members.m_regs[1]!.xy.y, -1);
+}
+
 clearGeneratedDevices();
 console.log('generated-device.spec: registration, IR, slots, overloads, callbacks, timers, memory shares and compiled methods passed');

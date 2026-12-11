@@ -5087,6 +5087,15 @@ function copyGeneratedMemory(
     ? { bytes: scalarBytes(source, count), offset: 0 }
     : generatedMemoryView(source, bytewise);
   if (!target || !origin) return;
+  if (target.bytes instanceof Uint8Array && origin.bytes instanceof Uint8Array && target.offset >= 0 && origin.offset >= 0) {
+    const destEnd = Math.min(target.bytes.length, target.offset + count);
+    const destCount = destEnd - target.offset;
+    if (destCount <= 0) return;
+    const avail = Math.min(destCount, Math.max(0, origin.bytes.length - origin.offset));
+    if (avail > 0) target.bytes.set(origin.bytes.subarray(origin.offset, origin.offset + avail), target.offset);
+    if (avail < destCount) target.bytes.fill(0, target.offset + avail, destEnd);
+    return;
+  }
   const writable = target.bytes as unknown as { [index: number]: unknown };
   for (let index = 0; index < count; index++) {
     writable[target.offset + index] = origin.bytes[origin.offset + index] ?? 0;

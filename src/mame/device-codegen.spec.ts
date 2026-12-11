@@ -896,6 +896,24 @@ assert.equal(
   }), 1, 'the value pointed to does not determine whether a pointer is null');
 }
 
+// An element of a std::array of pointers is a pointer: ymfm's channel tests
+// `m_op[opnum] != nullptr` for each operator on every clock, and as a number
+// the test stringified the operator object.
+{
+  const arrayNullTest = generatedDeviceMethodsSource({
+    ...definition,
+    members: [{ name: 'm_op', valueType: 'std::array<fm_operator<opm_registers> *, 4>', arrayLength: 4, values: [0, 0, 0, 0] }],
+    hotMethods: ['count'], methods: [{
+      name: 'count', parameters: '', source: { file: 'fixture.cpp', line: 1 },
+      program: compileMameHandler('int n = 0; for (int i = 0; i < 4; i++) if (m_op[i] != nullptr) n++; return n;'),
+    }],
+  });
+  assert.doesNotMatch(arrayNullTest.source, /Number\(h_m_op/);
+  const built = new Function(`return ${arrayNullTest.source}`)();
+  const operator = { toString: () => { throw new Error('an operator was converted to a number'); } };
+  assert.equal(built.count({ members: { m_op: [operator, 0, operator, 0] } }), 2);
+}
+
 {
   const dispatch = compileMameHandler('auto sampler = &sample; return (*sampler)(7);');
   const pointers = generatedDeviceMethodsSource({
@@ -933,6 +951,21 @@ console.log('device-codegen.spec: IR selection, dependency closure, case scoping
   assert.equal(built.fractional({ members: {} }, 0.5), 0);
   assert.equal(built.fractional({ members: {} }, -1), 44);
   assert.match(tables.source, /const __mame_table_0/);
+}
+
+// Integer literal division folds as C++ truncates, so a static table of
+// divided literals (ymfm's s_detune2_delta) hoists instead of being rebuilt
+// with runtime divisions on every call.
+{
+  const divided = generatedDeviceMethodsSource({
+    ...definition, hotMethods: ['delta'], methods: [
+      { name: 'delta', parameters: 'int index', source: { file: 'fixture.cpp', line: 1 },
+        program: compileMameHandler('static const int16_t s_delta[4] = { 0, (600*64+50)/100, (781*64+50)/100, 23 % 7 }; return s_delta[index];') },
+    ],
+  });
+  assert.doesNotMatch(divided.source, /runtime\.divide|runtime\.modulo/);
+  const built = Function(`return ${divided.source}`)();
+  assert.deepEqual([0, 1, 2, 3].map(index => built.delta({ members: {} }, index)), [0, 384, 500, 2]);
 }
 
 // MAME's line handlers are entry points like bus handlers: a write-line takes
@@ -1266,9 +1299,14 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
   });
   assert.match(shifted.source, /\(\(v\) >> \(2\)\)/, 'a declared int32_t shifts in place');
   assert.match(shifted.source, /\(\(w\) >> \(1\)\)/, 'a declared s16 shifts in place');
-  assert.match(shifted.source, /runtime\.shiftRight\(\(\(offset\) \* \(2\)\)/, 'an undeclared operand still asks the runtime');
+  assert.match(shifted.source, /__shr_shift_r\(runtime, \(\(offset\) \* \(2\)\)/, 'an undeclared operand shifts through the method\'s helper');
   const shiftMethods = Function(`return ${shifted.source}`)() as Record<string, (runtime: unknown, ...args: unknown[]) => unknown>;
-  assert.equal(shiftMethods.shift_r!({ members: {}, shiftRight: (a: number, b: number) => a >>> b }, 6), -4 + 3 + 6);
+  // Two numbers shift in the helper, as BINARY_OPERATORS['>>'] does; anything
+  // else still asks the runtime.
+  const asked: unknown[] = [];
+  const shiftRuntime = { members: {}, shiftRight: (a: unknown, b: number) => { asked.push(a); return Number(a) >>> b; } };
+  assert.equal(shiftMethods.shift_r!(shiftRuntime, 6), -4 + 3 + 6);
+  assert.deepEqual(asked, [], 'two numbers never reach the runtime');
 }
 
 // A method that writes through its references is kept out of the map an
@@ -1425,3 +1463,202 @@ assert.ok(!branchEmitted.methods.includes('calls_reference_helper'), 'a callee w
     'base() + offset is a pointer into the region');
 }
 console.log('device-codegen.spec: an unset delegate answers isnull() in emitted code');
+
+// A method whose body is one `return` over its integer parameters, the
+// class's members and other such methods is emitted in place at its callers:
+// ymfm's register accessors over `byte()` over `bitfield()`. Each argument is
+// evaluated once and in order, narrowed as the callee's entry narrows it.
+{
+  const inlined = generatedDeviceMethodsSource({
+    ...definition,
+    members: [{ name: 'm_regdata', valueType: 'uint8_t', bits: 8, arrayLength: 4, values: [0, 0, 0, 0] }],
+    hotMethods: ['bitfield', 'byte', 'narrow', 'read'], methods: [
+      { name: 'bitfield', parameters: 'uint32_t value, int start, int length = 1', source: { file: 'fixture.cpp', line: 1 },
+        program: compileMameHandler('return (value >> start) & ((1 << length) - 1);') },
+      { name: 'byte', parameters: 'uint32_t offset, uint32_t start, uint32_t count', source: { file: 'fixture.cpp', line: 2 },
+        program: compileMameHandler('return bitfield(m_regdata[offset], start, count);') },
+      { name: 'narrow', parameters: 'uint8_t value', source: { file: 'fixture.cpp', line: 3 },
+        program: compileMameHandler('return value + 1;') },
+      { name: 'read', parameters: 'uint32_t which', source: { file: 'fixture.cpp', line: 4 },
+        program: compileMameHandler('return byte(which++, 4, 4) + bitfield(which, 1) * 16 + narrow(0x1ff) * 256;') },
+    ],
+  });
+  const read = /function method_read\([\s\S]*?\n  }/.exec(inlined.source)![0];
+  assert.doesNotMatch(read, /method_(?:byte|bitfield|narrow)\(/, 'every call in read() is emitted in place');
+  const built = new Function(`return ${inlined.source}`)();
+  // byte(1, 4, 4) of 0xa5 is 0xa; bitfield(2, 1) is (2 >> 1) & 1 = 1; narrow(0x1ff) is 0xff + 1.
+  assert.equal(built.read({ members: { m_regdata: Uint8Array.of(0, 0xa5, 0, 0) } }, 1), 0xa + 16 + 0x100 * 256);
+}
+
+// A call on an object of a plain C++ class goes straight to the method the
+// object publishes (generated-device.ts DIRECT_METHODS), with its context,
+// and through the object's own method when it publishes none.
+{
+  const direct = generatedDeviceMethodsSource({
+    ...definition,
+    members: [{ name: 'm_op', valueType: 'fm_operator *', objectType: 'fm_operator' }],
+    hotMethods: ['tick'], methods: [{
+      name: 'tick', parameters: 'int value', source: { file: 'fixture.cpp', line: 1 },
+      program: compileMameHandler('return m_op->clock(value);'),
+    }],
+  });
+  assert.match(direct.source, /\.\$d\?\.clock/);
+  const built = new Function(`return ${direct.source}`)();
+  const published = { $d: { clock: (context: { base: number }, value: number) => context.base + value }, $c: { base: 10 }, clock: () => -1 };
+  assert.equal(built.tick({ members: { m_op: published } }, 3), 13);
+  assert.equal(built.tick({ members: { m_op: { clock: (value: number) => value * 2 } } }, 3), 6);
+}
+
+// Constant folding in pure inlined calls, function-pointer dispatch hoisting,
+// field-pointer scalar replacement, direct memory_access calls, trampoline
+// switch folding, and __builtin_clz -> Math.clz32.
+{
+  const optimized = generatedDeviceMethodsSource({
+    ...definition,
+    structs: {
+      m_regs: [{ name: '', union: true, fields: [{ name: 'reg', bits: 32, signed: true }] }],
+    },
+    members: [
+      { name: 'm_regs', valueType: 'm_regs', arrayLength: 4, fields: [{ name: '', union: true, fields: [{ name: 'reg', bits: 32, signed: true }] }] },
+      { name: 'm_cache', valueType: 'memory_access<32, 1, 3, ENDIANNESS_LITTLE>::cache' },
+    ],
+    hotMethods: ['op0', 'op1', 'dispatch', 'fp_inc', 'fetch', 'trampoline', 'clz', 'walk_chain'],
+    methods: [
+      { name: 'op0', parameters: 'int x', source: { file: 'fixture.cpp', line: 1 }, program: compileMameHandler('return x + 10;') },
+      { name: 'op1', parameters: 'int x', source: { file: 'fixture.cpp', line: 2 }, program: compileMameHandler('return x + 20;') },
+      { name: 'dispatch', parameters: 'int op', source: { file: 'fixture.cpp', line: 3 },
+        program: compileMameHandler('return CALL_METHOD(TABLE(op & 1, "op0", "op1"), op);') },
+      { name: 'fp_inc', parameters: 'int i', source: { file: 'fixture.cpp', line: 4 },
+        program: compileMameHandler('int32_t *rd = &m_regs[i].reg; *rd = *rd - 32; return *rd;') },
+      { name: 'fetch', parameters: 'uint32_t pc', source: { file: 'fixture.cpp', line: 5 },
+        program: compileMameHandler('return m_cache.read_word(pc);') },
+      { name: 'trampoline', parameters: 'int state', source: { file: 'fixture.cpp', line: 6 },
+        program: compileMameHandler('while (1) { switch (state) { case 0: state = 10; continue; case 1: state = 11; continue; case 10: return 100; case 11: return 200; default: return -1; } }') },
+      { name: 'clz', parameters: 'uint32_t v', source: { file: 'fixture.cpp', line: 7 },
+        program: compileMameHandler('return __builtin_clz(v);') },
+      { name: 'walk_chain', parameters: '', source: { file: 'fixture.cpp', line: 8 },
+        program: compileMameHandler('int n = 0; for (uint8_t *p = m_regs; p; p = p->next) n++; return n;') },
+    ],
+  });
+  assert.match(optimized.source, /__mame_dispatch_/, 'CALL_METHOD(TABLE(...)) hoists a dispatch array');
+  const fpSrc = /function method_fp_inc\([\s\S]*?\n  }/.exec(optimized.source)![0];
+  assert.doesNotMatch(fpSrc, /fieldAddress|runtime\.subtract/, 'non-escaping &m_regs[i].reg uses field-pointer alias and direct integer subtraction');
+  const fetchSrc = /function method_fetch\([\s\S]*?\n  }/.exec(optimized.source)![0];
+  assert.doesNotMatch(fetchSrc, /__deref_/, 'memory_access::cache skips dereference wrapper');
+  const trampSrc = /function method_trampoline\([\s\S]*?\n  }/.exec(optimized.source)![0];
+  assert.match(trampSrc, /case 0:\s*\n\s*case 10:/, 'while(1) switch trampoline cases fold onto target cases');
+  const clzSrc = /function method_clz\([\s\S]*?\n  }/.exec(optimized.source)![0];
+  assert.match(clzSrc, /Math\.clz32/, '__builtin_clz emits Math.clz32');
+  const walkSrc = /function method_walk_chain\([\s\S]*?\n  }/.exec(optimized.source)![0];
+  assert.doesNotMatch(walkSrc, /p\$s/, 'for-header pointer locals never emit multi-statement unpacking');
+  const built = new Function(`return ${optimized.source}`)();
+  assert.equal(built.dispatch({ members: {} }, 0), 10);
+  assert.equal(built.dispatch({ members: {} }, 1), 21);
+  const regs = [{ reg: 100 }, { reg: 64 }, { reg: 0 }, { reg: 0 }];
+  assert.equal(built.fp_inc({ members: { m_regs: regs } }, 1), 32);
+  assert.equal(regs[1]!.reg, 32);
+  assert.equal(built.fetch({ members: { m_cache: { read_word: (pc: number) => pc + 7 } } }, 0x10), 0x17);
+  assert.equal(built.trampoline({ members: {} }, 0), 100);
+  assert.equal(built.trampoline({ members: {} }, 1), 200);
+  assert.equal(built.trampoline({ members: {} }, 99), -1);
+  assert.equal(built.clz({ members: {} }, 0x00100000), 11);
+
+  // Regression tests for P2 review findings:
+  // 1) Inlining an unsigned parameter called with -1 must keep logical `>>>`.
+  // 2) Switch trampoline folding must not drop observable member state writes.
+  const guarded = generatedDeviceMethodsSource({
+    ...definition,
+    members: [{ name: 'm_state', valueType: 'int', bits: 32, initial: 0 }],
+    hotMethods: ['ushr1', 'call_ushr1', 'member_switch'],
+    methods: [
+      { name: 'ushr1', parameters: 'uint32_t value', source: { file: 'fixture.cpp', line: 10 },
+        program: compileMameHandler('return value >> 1;') },
+      { name: 'call_ushr1', parameters: '', source: { file: 'fixture.cpp', line: 11 },
+        program: compileMameHandler('return ushr1(-1);') },
+      { name: 'member_switch', parameters: '', source: { file: 'fixture.cpp', line: 12 },
+        program: compileMameHandler('while (1) { switch (m_state) { case 0: m_state = 10; continue; case 10: return 100; default: return -1; } }') },
+    ],
+  });
+  const builtGuarded = new Function(`return ${guarded.source}`)();
+  assert.equal(builtGuarded.call_ushr1({ members: {} }), 2147483647, 'inlining preserves unsigned parameter shift on -1');
+  const stateMembers = { m_state: 0 };
+  assert.equal(builtGuarded.member_switch({ members: stateMembers }), 100);
+  assert.equal(stateMembers.m_state, 10, 'switch folding never drops observable member state assignments');
+
+  // 3) Adding a typed scalar return to an untyped pointer-returning getter
+  // (`spriteram() + spriteram_elements()`) must stay pointer arithmetic, never JS `+`.
+  const ptrAdd = generatedDeviceMethodsSource({
+    ...definition,
+    members: [
+      { name: 'm_spriteram', valueType: 'required_shared_ptr<uint16_t>' },
+      { name: 'm_count', valueType: 'uint32_t', bits: 32, initial: 4 },
+    ],
+    hotMethods: ['spriteram', 'spriteram_elements', 'end_ptr'],
+    methods: [
+      { name: 'spriteram', parameters: '', source: { file: 'fixture.cpp', line: 20 },
+        program: compileMameHandler('return m_spriteram;') },
+      { name: 'spriteram_elements', parameters: '', returnWidth: 32, source: { file: 'fixture.cpp', line: 21 },
+        program: compileMameHandler('return m_count;') },
+      { name: 'end_ptr', parameters: '', source: { file: 'fixture.cpp', line: 22 },
+        program: compileMameHandler('return spriteram() + spriteram_elements();') },
+    ],
+  });
+  const builtPtrAdd = new Function(`return ${ptrAdd.source}`)();
+  const ram = new Uint16Array(8);
+  const end = builtPtrAdd.end_ptr({
+    members: { m_spriteram: ram, m_count: 4 },
+    addressOf: (source: unknown, offset: number) => ({ generatedPointer: true, source, offset }),
+  });
+  assert.deepEqual(end, { generatedPointer: true, source: ram, offset: 4 }, 'pointer getter + typed u32 call stays pointer arithmetic');
+
+  // 4) Chained pointer arithmetic starting from an untyped pointer call
+  // (`m_palette->pens() + m_bank + (m_shadow ? 8192 : 0)`) must keep both
+  // additions as pointer arithmetic instead of concatenating the pointer object.
+  const chainedPtr = generatedDeviceMethodsSource({
+    ...definition,
+    members: [
+      { name: 'm_palette', valueType: 'required_device<palette_device>' },
+      { name: 'm_bank', valueType: 'uint32_t', bits: 32, initial: 4096 },
+      { name: 'm_shadow', valueType: 'bool', bits: 1, initial: 0 },
+    ],
+    hotMethods: ['pen_base'],
+    methods: [
+      { name: 'pen_base', parameters: '', source: { file: 'fixture.cpp', line: 30 },
+        program: compileMameHandler('return m_palette->pens() + m_bank + (m_shadow ? 8192 : 0);') },
+    ],
+  });
+  const builtChained = new Function(`return ${chainedPtr.source}`)();
+  const pens = new Uint32Array(16384);
+  const basePtr = builtChained.pen_base({
+    members: { m_palette: { pens: () => pens }, m_bank: 4096, m_shadow: 1 },
+    links: { 'm_palette.pens': () => pens },
+    add: generatedAdd,
+  });
+  assert.deepEqual(basePtr, { generatedPointer: true, source: pens, offset: 12288 }, 'chained untyped pointer + offset + ternary stays pointer arithmetic');
+
+  // 5) A scalar member initialized only in __construct and mutated through a
+  // mutable C++ reference parameter (`step_lfsr(m_lfsr)`) must not be hoisted
+  // as a stale constant inside the reference lvalue getter.
+  const refMember = generatedDeviceMethodsSource({
+    ...definition,
+    members: [
+      { name: 'm_lfsr', valueType: 'uint32_t', bits: 32, initial: 1 },
+    ],
+    hotMethods: ['__construct', 'step_lfsr', 'clock_lfsr'],
+    methods: [
+      { name: '__construct', parameters: '', source: { file: 'fixture.cpp', line: 40 },
+        program: compileMameHandler('m_lfsr = 1;') },
+      { name: 'step_lfsr', parameters: 'uint32_t &lfsr', source: { file: 'fixture.cpp', line: 41 },
+        program: compileMameHandler('lfsr = lfsr << 1; lfsr = lfsr | 1; return lfsr;') },
+      { name: 'clock_lfsr', parameters: '', source: { file: 'fixture.cpp', line: 42 },
+        program: compileMameHandler('return step_lfsr(m_lfsr);') },
+    ],
+  });
+  assert.doesNotMatch(refMember.source, /h_m_lfsr/, 'reference-mutated member must not be hoisted');
+  const builtRef = new Function(`return ${refMember.source}`)();
+  const lfsrState = { m_lfsr: 1 };
+  assert.equal(builtRef.clock_lfsr({ members: lfsrState }), 3);
+  assert.equal(lfsrState.m_lfsr, 3);
+  assert.equal(builtRef.clock_lfsr({ members: lfsrState }), 7);
+  assert.equal(lfsrState.m_lfsr, 7);
+}

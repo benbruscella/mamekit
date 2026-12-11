@@ -43,3 +43,5 @@ unexplained native crash.
 
 **2026-10-25 (#190):** the process-level flake (crashes, RangeError, one-off
 divergences) follows the user's Mac. See [[host-machine-faults]].
+
+**2026-12-06 (#335):** the save-state check "sound writes diverged after a save-state rewind load" flakes on main too: coleco:dkong failed 3 of 36 on main and 1 of 36 on the branch, run interleaved under the same load (upndown shows it as well). No saved container differs one frame after the load (`MAMEKIT_STATE_DIFF=1`); only the mixed `stream.pcm` samples do, from the first frame on. Before suspecting a change, compare interleaved runs: `node tools/compare/sweep-child.ts <key> <out.json>` in both trees.

@@ -326,12 +326,29 @@ export function createStreamMixer(
     outputGains?: readonly number[];
     inputs?: StreamSource['inputs'];
     lanes: Float64Array[];
+    scratchLanes: Float64Array[];
+    scratchMixed: Float64Array;
     readers: ((index: number) => number)[];
     reader: (input: number) => (index: number) => number;
     busy: boolean;
   }
+  const EMPTY_READERS: ((index: number) => number)[] = [];
+  const ZERO_READER = (): ((index: number) => number) => () => 0;
   const streamSurface = (frame: UpdateFrame): Record<string, unknown> => {
-    const lane = (channel: number): Float64Array => frame.lanes[Number(channel) || 0] ??= new Float64Array(frame.due);
+    const lane = (channel: number): Float64Array => {
+      const idx = Number(channel) || 0;
+      let existing = frame.lanes[idx];
+      if (existing) return existing;
+      let buf = frame.scratchLanes[idx];
+      if (!buf || buf.length < frame.due) {
+        buf = new Float64Array(Math.max(frame.due, 64));
+        frame.scratchLanes[idx] = buf;
+      } else {
+        buf.fill(0, 0, frame.due);
+      }
+      frame.lanes[idx] = buf;
+      return buf;
+    };
     const put = (channel: number, index: number, value: number): number => {
       const at = Number(index);
       if (at >= 0 && at < frame.due) (frame.lanes[Number(channel) || 0] ?? lane(channel))[at] = Number(value);
@@ -370,80 +387,80 @@ export function createStreamMixer(
   const update = (
     tag: string, due: number, rate: number, outputGains?: readonly number[],
     inputs?: StreamSource['inputs'], start = 0,
-  ): { mixed: Float64Array; lanes: Float64Array[] } => {
+  ): { mixed: Float64Array; lanes: Float64Array[]; count: number } => {
     // One lane per output: put() sets a sample of its own output, and the
     // speaker sums the outputs routed to it, each at its route's gain.
-    // Each input's routes, found once an update rather than on every sample.
-    const byInput: StreamInput[][] = [];
-    for (const source of inputs ?? []) (byInput[source.input] ??= []).push(source);
-    const direct = new Set((inputs ?? []).filter(source => rate > STREAM_AUDIO_RATE && sameRate(source.tag, tag) === rate).map(source => source.tag));
-    // An input's reader, resolved on its first sample: the feeders and their
-    // kept samples hold still while this device renders, so which lane each
-    // route reads, and from where, is the same for every sample of the update.
-    // Resolved per sample, Taito SJ's volume DISCRETE (1.5 million samples a
-    // second) spent more time finding its DAC than mixing it.
-    const readers: ((index: number) => number)[] = [];
-    const reader = (input: number): ((index: number) => number) => {
-      // Each route adds into the running sum, from zero in route order, so
-      // the sample is the same double it was when summed in one loop.
-      const reads: ((sum: number, index: number) => number)[] = [];
-      for (const source of byInput[input] ?? []) {
-        const feeder = byTag.get(source.tag);
-        if (!feeder) continue;
-        const gain = source.gain;
-        if (direct.has(source.tag)) {
-          const offset = start - feeder.same.base;
+    // Skip input-routing setup when the device has no routed stream inputs.
+    let direct: Set<string> | undefined;
+    let readers: ((index: number) => number)[] = EMPTY_READERS;
+    let reader: (input: number) => (index: number) => number = ZERO_READER;
+    if (inputs && inputs.length > 0) {
+      const byInput: StreamInput[][] = [];
+      for (const source of inputs) (byInput[source.input] ??= []).push(source);
+      direct = new Set(inputs.filter(source => rate > STREAM_AUDIO_RATE && sameRate(source.tag, tag) === rate).map(source => source.tag));
+      readers = [];
+      reader = (input: number): ((index: number) => number) => {
+        const reads: ((sum: number, index: number) => number)[] = [];
+        for (const source of byInput[input] ?? []) {
+          const feeder = byTag.get(source.tag);
+          if (!feeder) continue;
+          const gain = source.gain;
+          if (direct!.has(source.tag)) {
+            const offset = start - feeder.same.base;
+            if (source.output >= 0) {
+              const kept = feeder.same.lanes[source.output];
+              reads.push((sum, index) => sum + (kept?.[offset + index] ?? 0) * gain);
+            } else {
+              const all = feeder.same.lanes;
+              reads.push((sum, index) => {
+                for (const kept of all) sum += (kept?.[offset + index] ?? 0) * gain;
+                return sum;
+              });
+            }
+            continue;
+          }
+          const at = (index: number) => Math.floor((start + index) * STREAM_AUDIO_RATE / rate) - feeder.rawBase;
           if (source.output >= 0) {
-            const kept = feeder.same.lanes[source.output];
-            reads.push((sum, index) => sum + (kept?.[offset + index] ?? 0) * gain);
+            const kept = feeder.raw[source.output];
+            reads.push((sum, index) => sum + (kept?.[at(index)] ?? 0) * gain);
           } else {
-            const all = feeder.same.lanes;
+            const all = feeder.raw;
             reads.push((sum, index) => {
-              for (const kept of all) sum += (kept?.[offset + index] ?? 0) * gain;
+              const position = at(index);
+              for (const kept of all) sum += (kept?.[position] ?? 0) * gain;
               return sum;
             });
           }
-          continue;
         }
-        // The feeders' samples are kept at the speaker's rate, by output.
-        const at = (index: number) => Math.floor((start + index) * STREAM_AUDIO_RATE / rate) - feeder.rawBase;
-        if (source.output >= 0) {
-          const kept = feeder.raw[source.output];
-          reads.push((sum, index) => sum + (kept?.[at(index)] ?? 0) * gain);
-        } else {
-          const all = feeder.raw;
-          reads.push((sum, index) => {
-            const position = at(index);
-            for (const kept of all) sum += (kept?.[position] ?? 0) * gain;
-            return sum;
-          });
+        if (reads.length === 0) return () => 0;
+        if (reads.length === 1) {
+          const only = reads[0]!;
+          return index => only(0, index);
         }
-      }
-      if (reads.length === 0) return () => 0;
-      if (reads.length === 1) {
-        const only = reads[0]!;
-        return index => only(0, index);
-      }
-      return index => {
-        let sum = 0;
-        for (const read of reads) sum = read(sum, index);
-        return sum;
+        return index => {
+          let sum = 0;
+          for (const read of reads) sum = read(sum, index);
+          return sum;
+        };
       };
-    };
-    const lanes: Float64Array[] = [];
+    }
     let held = updateFrames.get(tag);
     if (!held || held.frame.busy) {
-      const frame: UpdateFrame = { tag, due, rate, lanes, readers, reader, busy: false };
+      const frame: UpdateFrame = {
+        tag, due, rate, lanes: [], scratchLanes: [], scratchMixed: new Float64Array(64),
+        readers, reader, busy: false,
+      };
       const fresh = { frame, surface: streamSurface(frame) };
       if (!held) updateFrames.set(tag, fresh);
       held = fresh;
     }
     const frame = held.frame;
+    const lanes = frame.lanes;
+    lanes.length = 0;
     frame.due = due;
     frame.rate = rate;
     frame.outputGains = outputGains;
     frame.inputs = inputs;
-    frame.lanes = lanes;
     frame.readers = readers;
     frame.reader = reader;
     frame.busy = true;
@@ -460,7 +477,8 @@ export function createStreamMixer(
     // Kept at its own rate for the readers that run at it, and dropped once
     // each has read past.
     const self = byTag.get(tag);
-    if (self && due > 0 && readersOf.get(tag)?.some(reader => sameRate(tag, reader) === rate)) {
+    const tagReaders = readersOf.get(tag);
+    if (self && due > 0 && tagReaders && tagReaders.length > 0 && tagReaders.some(r => sameRate(tag, r) === rate)) {
       const same = self.same;
       if (!same.length || same.base + same.length !== start) {
         same.base = start;
@@ -475,43 +493,57 @@ export function createStreamMixer(
       }
       same.length += due;
     }
-    for (const feederTag of direct) {
-      const same = byTag.get(feederTag)!.same;
-      same.passed.set(tag, start + due);
-      let passed = Infinity;
-      for (const reader of readersOf.get(feederTag) ?? []) {
-        if (sameRate(feederTag, reader) === rate) passed = Math.min(passed, same.passed.get(reader) ?? 0);
-      }
-      const drop = Math.min(same.length, passed - same.base);
-      // Every read is from `same.base`, so the front can wait for a batch;
-      // read to the end, the lanes are simply emptied.
-      if (drop > 0 && drop === same.length) {
-        for (const kept of same.lanes) if (kept) kept.length = 0;
-        same.base += drop;
-        same.length = 0;
-      } else if (drop >= HISTORY_TRIM_BATCH) {
-        for (const kept of same.lanes) kept?.splice(0, drop);
-        same.base += drop;
-        same.length -= drop;
+    if (direct && direct.size > 0) {
+      for (const feederTag of direct) {
+        const same = byTag.get(feederTag)!.same;
+        same.passed.set(tag, start + due);
+        let passed = Infinity;
+        for (const r of readersOf.get(feederTag) ?? []) {
+          if (sameRate(feederTag, r) === rate) passed = Math.min(passed, same.passed.get(r) ?? 0);
+        }
+        const drop = Math.min(same.length, passed - same.base);
+        // Every read is from `same.base`, so the front can wait for a batch;
+        // read to the end, the lanes are simply emptied.
+        if (drop > 0 && drop === same.length) {
+          for (const kept of same.lanes) if (kept) kept.length = 0;
+          same.base += drop;
+          same.length = 0;
+        } else if (drop >= HISTORY_TRIM_BATCH) {
+          for (const kept of same.lanes) kept?.splice(0, drop);
+          same.base += drop;
+          same.length -= drop;
+        }
       }
     }
-    if (!outputGains && lanes.length <= 1) return { mixed: lanes[0] ?? new Float64Array(due), lanes };
-    const samples = new Float64Array(due);
-    lanes.forEach((values, channel) => {
+    if (!outputGains && lanes.length <= 1) {
+      let mixed = lanes[0];
+      if (!mixed) {
+        if (frame.scratchMixed.length < due) frame.scratchMixed = new Float64Array(Math.max(due, 64));
+        else frame.scratchMixed.fill(0, 0, due);
+        mixed = frame.scratchMixed;
+      }
+      return { mixed, lanes, count: due };
+    }
+    if (frame.scratchMixed.length < due) frame.scratchMixed = new Float64Array(Math.max(due, 64));
+    else frame.scratchMixed.fill(0, 0, due);
+    const samples = frame.scratchMixed;
+    for (let channel = 0; channel < lanes.length; channel++) {
+      const values = lanes[channel];
+      if (!values) continue;
       const gain = outputGains ? outputGains[channel] ?? 0 : 1;
       if (gain) for (let index = 0; index < due; index++) samples[index]! += values[index]! * gain;
-    });
-    return { mixed: samples, lanes };
+    }
+    return { mixed: samples, lanes, count: due };
   };
   // What a feeder rendered, kept by output for the devices reading it.
   // An output the device left unwritten this time is silence there.
-  const keep = (stream: typeof streams[number], lanes: readonly Float64Array[], count: number, read: (values: Float64Array) => Iterable<number>) => {
+  const keep = (stream: typeof streams[number], lanes: readonly Float64Array[], count: number) => {
     const length = stream.rendered - stream.rawBase;
     for (let output = 0; output < Math.max(lanes.length, stream.raw.length); output++) {
       const kept = stream.raw[output] ??= [];
       while (kept.length < length) kept.push(0);
       const values = lanes[output];
-      if (values) for (const value of read(values)) kept.push(value * stream.outputGain);
+      if (values) for (let index = 0; index < count; index++) kept.push(values[index]! * stream.outputGain);
       else for (let index = 0; index < count; index++) kept.push(0);
     }
   };
@@ -627,7 +659,7 @@ export function createStreamMixer(
         channel.base += keep - RATE_CHANGE_HISTORY;
       }
     }
-    if (stream.feeds && target > stream.rendered) keep(stream, fed, target - stream.rendered, values => values);
+    if (stream.feeds && target > stream.rendered) keep(stream, fed, target - stream.rendered);
     for (let index = stream.rendered; index < target; index++) {
       let sum = 0;
       for (const channel of channels) sum += channel.pending[index - stream.rendered] ?? 0;
@@ -647,15 +679,17 @@ export function createStreamMixer(
   /** Renders a native-rate chip on to native sample `end`, kept as lead. */
   const renderNative = (stream: typeof streams[number], end: number, native: number) => {
     if (end <= stream.native) return;
-    const { mixed, lanes } = update(stream.tag, end - stream.native, native, stream.outputGains, stream.inputs, stream.native);
+    const { mixed, lanes, count } = update(stream.tag, end - stream.native, native, stream.outputGains, stream.inputs, stream.native);
     const lead = stream.lead;
     const behind = lead.mixed.length;
-    for (const sample of mixed) lead.mixed.push(sample);
-    lanes.forEach((values, output) => {
+    for (let index = 0; index < count; index++) lead.mixed.push(mixed[index]!);
+    for (let output = 0; output < lanes.length; output++) {
+      const values = lanes[output];
+      if (!values) continue;
       const kept = lead.lanes[output] ??= [];
       while (kept.length < behind) kept.push(0);
-      for (const sample of values) kept.push(sample);
-    });
+      for (let index = 0; index < count; index++) kept.push(values[index]!);
+    }
     for (const kept of lead.lanes) while (kept && kept.length < lead.mixed.length) kept.push(0);
     stream.native = end;
   };
@@ -663,7 +697,7 @@ export function createStreamMixer(
    * A native-rate chip's samples from where the speaker last took them up to
    * `end`: those a write rendered ahead first (renderAhead), then new ones.
    */
-  const takeNative = (stream: typeof streams[number], end: number, native: number): { mixed: Float64Array; lanes: Float64Array[] } => {
+  const takeNative = (stream: typeof streams[number], end: number, native: number): { mixed: ArrayLike<number>; lanes: ArrayLike<number>[]; count: number; clearLead?: () => void } => {
     const lead = stream.lead;
     if (!lead.mixed.length) {
       const fresh = update(stream.tag, Math.max(0, end - stream.native), native, stream.outputGains, stream.inputs, stream.native);
@@ -672,18 +706,25 @@ export function createStreamMixer(
     }
     renderNative(stream, end, native);
     const count = Math.max(0, end - (stream.native - lead.mixed.length));
-    // Usually all of it: copied out and cleared, rather than spliced off.
-    const take = (kept: number[] | undefined): Float64Array => {
-      if (!kept) return new Float64Array(count);
-      if (count < kept.length) return Float64Array.from(kept.splice(0, count));
-      const out = new Float64Array(kept.length);
-      for (let at = 0; at < kept.length; at++) out[at] = kept[at]!;
-      kept.length = 0;
-      return out;
-    };
-    const mixed = take(lead.mixed);
-    const lanes = lead.lanes.map(take);
-    return { mixed, lanes };
+    // Usually all of it: read straight from lead and clear once consumed,
+    // without allocating a Float64Array copy per lane.
+    if (count >= lead.mixed.length) {
+      return {
+        mixed: lead.mixed,
+        lanes: lead.lanes,
+        count: lead.mixed.length,
+        clearLead: () => {
+          lead.mixed.length = 0;
+          for (let output = 0; output < lead.lanes.length; output++) {
+            const kept = lead.lanes[output];
+            if (kept) kept.length = 0;
+          }
+        },
+      };
+    }
+    const take = (kept: number[] | undefined): Float64Array =>
+      kept ? Float64Array.from(kept.splice(0, count)) : new Float64Array(count);
+    return { mixed: take(lead.mixed), lanes: lead.lanes.map(take), count };
   };
   /**
    * `sound_stream::update()` before a register write: the chip renders
@@ -740,10 +781,10 @@ export function createStreamMixer(
       if (end - late.updated > 2 * period || end < late.updated) late.updated = end - period;
       const due = end - late.updated;
       if (due <= 0) continue;
-      const { mixed } = update(stream.tag, due, STREAM_AUDIO_RATE, stream.outputGains, undefined, late.updated);
+      const { mixed, count: dueCount } = update(stream.tag, due, STREAM_AUDIO_RATE, stream.outputGains, undefined, late.updated);
       if (!late.samples.length) late.base = Math.max(late.updated + period, stream.rendered);
       const gain = stream.gain * stream.outputGain;
-      for (const sample of mixed) late.samples.push(sample * gain);
+      for (let index = 0; index < dueCount; index++) late.samples.push(mixed[index]! * gain);
       late.updated = end;
     }
   };
@@ -792,18 +833,19 @@ export function createStreamMixer(
       const due = Math.min(MAX_SAMPLES_PER_UPDATE, target - stream.rendered);
       if (!native) {
         const gain = stream.gain * stream.outputGain;
-        const { mixed, lanes } = update(stream.tag, due, STREAM_AUDIO_RATE, stream.outputGains, stream.inputs, stream.rendered);
-        for (const sample of mixed) stream.pending.push(sample * gain);
+        const { mixed, lanes, count: dueCount } = update(stream.tag, due, STREAM_AUDIO_RATE, stream.outputGains, stream.inputs, stream.rendered);
+        for (let index = 0; index < dueCount; index++) stream.pending.push(mixed[index]! * gain);
         stream.sides?.forEach((pending, side) => {
-          for (const sample of sideMix(lanes, stream.stereo![side]!, due, stream.outputGain)) pending.push(sample);
+          const sideValues = sideMix(lanes, stream.stereo![side]!, dueCount, stream.outputGain);
+          for (let index = 0; index < dueCount; index++) pending.push(sideValues[index]!);
         });
-        if (stream.feeds) keep(stream, lanes, due, values => values);
+        if (stream.feeds) keep(stream, lanes, dueCount);
         stream.rendered += due;
         continue;
       }
       const end = Math.floor((stream.rendered + due) * native / STREAM_AUDIO_RATE);
       const start = stream.native - stream.lead.mixed.length;
-      const { mixed, lanes } = takeNative(stream, end, native);
+      const { mixed, lanes, count: nativeCount, clearLead } = takeNative(stream, end, native);
       // To the speaker through MAME's own resampler (audio_resampler_lofi,
       // its default): blocks of 1 + fs/ft native samples averaged, then cubic
       // interpolation, which rolls the top octave off. A plain mean of each
@@ -811,13 +853,13 @@ export function createStreamMixer(
       // MAME above 12 kHz (Mat Mania).
       const lofi = stream.lofi;
       if (!lofi.history.length) lofi.base = start;
-      for (const sample of mixed) lofi.history.push(sample * stream.outputGain);
-      const out: number[] = [];
-      resampleChannel({ rate: native, outputGain: 1, written: end, base: lofi.base, history: lofi.history, rendered: stream.rendered, pending: out },
-        stream.rendered, due, stream.gain, out);
-      for (const sample of out) stream.pending.push(sample);
+      const outGain = stream.outputGain;
+      for (let index = 0; index < nativeCount; index++) lofi.history.push(mixed[index]! * outGain);
+      resampleChannel({ rate: native, outputGain: 1, written: end, base: lofi.base, history: lofi.history, rendered: stream.rendered, pending: stream.pending },
+        stream.rendered, due, stream.gain, stream.pending);
       lofi.sides?.forEach((history, side) => {
-        for (const sample of sideMix(lanes, stream.stereo![side]!, mixed.length, stream.outputGain)) history.push(sample);
+        const sideValues = sideMix(lanes, stream.stereo![side]!, nativeCount, outGain);
+        for (let index = 0; index < nativeCount; index++) history.push(sideValues[index]!);
         resampleChannel({ rate: native, outputGain: 1, written: end, base: lofi.base, history, rendered: stream.rendered, pending: stream.sides![side]! },
           stream.rendered, due, 1, stream.sides![side]!);
       });
@@ -836,22 +878,23 @@ export function createStreamMixer(
         for (let output = 0; output < count; output++) {
           const history = lofi.outputs[output] ??= [];
           // An output first written late starts level with the others.
-          while (history.length < lofi.history.length - mixed.length) history.push(0);
+          while (history.length < lofi.history.length - nativeCount) history.push(0);
           const values = lanes[output];
-          for (let at = 0; at < mixed.length; at++) history.push(values?.[at] ?? 0);
+          for (let at = 0; at < nativeCount; at++) history.push(values?.[at] ?? 0);
           const resampled: number[] = [];
           resampleChannel({ rate: native, outputGain: 1, written: end, base: lofi.base, history, rendered: stream.rendered, pending: resampled },
             stream.rendered, due, 1, resampled);
           fed[output] = Float64Array.from(resampled);
         }
       }
+      clearLead?.();
       if (behind > RATE_CHANGE_HISTORY + HISTORY_TRIM_BATCH) {
         lofi.history.splice(0, behind - RATE_CHANGE_HISTORY);
         for (const side of lofi.sides ?? []) side.splice(0, behind - RATE_CHANGE_HISTORY);
         for (const output of lofi.outputs) output.splice(0, behind - RATE_CHANGE_HISTORY);
         lofi.base += behind - RATE_CHANGE_HISTORY;
       }
-      if (fed) keep(stream, fed, due, values => values);
+      if (fed) keep(stream, fed, due);
       stream.rendered += due;
     }
   };
@@ -933,15 +976,15 @@ export function createStreamMixer(
         const due = Math.max(0, last - feeder.native);
         // What a write already rendered comes first; the rest is rendered now.
         const ahead = Math.min(due, feeder.lead[0]?.length ?? 0);
-        const { lanes: rest } = due > ahead
+        const { lanes: rest, count: restCount } = due > ahead
           ? update(feeder.tag, due - ahead, rate, undefined, undefined, feeder.native + (feeder.lead[0]?.length ?? 0))
-          : { lanes: [] as Float64Array[] };
+          : { lanes: [] as Float64Array[], count: 0 };
         const lanes: Float64Array[] = [];
         for (let output = 0; output < Math.max(rest.length, feeder.lead.length); output++) {
           const lane = lanes[output] = new Float64Array(due);
           const led = feeder.lead[output];
           for (let at = 0; at < ahead; at++) lane[at] = led?.[at] ?? 0;
-          if (rest[output]) lane.set(rest[output]!, ahead);
+          if (rest[output] && restCount > 0) lane.set(rest[output]!.subarray(0, restCount), ahead);
         }
         for (const led of feeder.lead) led.splice(0, ahead);
         feeder.lanes = lanes;

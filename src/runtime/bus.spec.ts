@@ -417,3 +417,80 @@ assert.deepEqual(
 );
 
 console.log('bus.spec: byte/word ROM, RAM, mirrors/selects, byte lanes, banks, taps and open bus passed');
+
+// A ROM on a 16-bit bus answers a word in one call, in either byte order, and
+// a word that straddles the ROM's end or a high page is still its two bytes.
+// The TMS34010 fetches every opcode as a little-endian ROM word.
+{
+  const words = Uint8Array.of(0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc);
+  const ranges = [
+    { start: 0x100000, end: 0x100003, kind: 'rom' as const, bytes: words, romOffset: 0 },
+    { start: 0x100ffe, end: 0x101001, kind: 'rom' as const, bytes: words, romOffset: 0 },
+    { start: 0x100004, end: 0x100005, kind: 'ram' as const },
+  ];
+  const little = new Bus(ranges, rom, { read: {}, write: {} }, {}, 16, undefined, 'little');
+  const big = new Bus(ranges, rom, { read: {}, write: {} }, {}, 16);
+  assert.equal(little.read16le(0x100000), 0x3412);
+  assert.equal(little.read16le(0x100002), 0x7856);
+  assert.equal(big.read16be(0x100000), 0x1234);
+  assert.equal(big.read16be(0x100002), 0x5678);
+  // Half ROM, half RAM: the two bytes, each from its own range.
+  little.write(0x100004, 0xee);
+  assert.equal(little.read16le(0x100003), 0xee78);
+  // Across the 4 KB page boundary.
+  assert.equal(little.read16le(0x100fff), 0x5634);
+  assert.equal(big.read16be(0x100fff), 0x3456);
+}
+
+// A high page that is wholly one ROM or little-endian RAM range is read
+// straight from its storage by read16le, and forgotten when anything changes
+// how the page decodes: a RAM write shows at once, an install over it is
+// what a later read reaches, and a tap sees every access.
+{
+  const program = new Uint8Array(0x2000).map((_, index) => index & 0xff);
+  const handled: number[] = [];
+  const directRanges = [
+    { start: 0x200000, end: 0x201fff, kind: 'rom' as const, bytes: program, romOffset: 0 },
+    { start: 0x300000, end: 0x300fff, kind: 'ram' as const },
+  ];
+  const direct = new Bus(directRanges, rom, { read: { word: (_address, offset) => { handled.push(offset); return 0xbeef; } }, write: {} }, {}, 16, undefined, 'little');
+  assert.equal(direct.read16le(0x200010), 0x1110);
+  assert.equal(direct.read16le(0x200012), 0x1312, 'the page stays direct');
+  direct.write16le(0x300004, 0xa55a);
+  assert.equal(direct.read16le(0x300004), 0xa55a);
+  direct.write(0x300005, 0x77);
+  assert.equal(direct.read16le(0x300004), 0x775a, 'a byte written shows in the next word read');
+  // An odd word on RAM is still the aligned word the RAM's word handler answers.
+  assert.equal(direct.read16le(0x300005), 0x775a);
+  assert.equal(direct.read16le(0x200010), 0x1110);
+  direct.install([{ start: 0x200000, end: 0x200fff, kind: 'handler', read: 'word' }]);
+  assert.equal(direct.read16le(0x200010), 0xbeef, 'an install replaces the direct page');
+  assert.deepEqual(handled, [8]);
+  assert.equal(direct.read16le(0x201010), 0x1110, 'the next page is still ROM');
+  const tapped: number[] = [];
+  direct.installAccessTap(address => tapped.push(address));
+  direct.read16le(0x201012);
+  assert.deepEqual(tapped, [0x201012], 'a tap sees a read of a direct page');
+}
+
+// Direct read16le/write16le page caches also cover low 64 KB pages, hold two
+// pages concurrently (ROM + RAM) without thrashing, and forget on install/tap.
+{
+  const lowRom = new Uint8Array(0x2000).map((_, index) => (index * 3) & 0xff);
+  const lowBus = new Bus([
+    { start: 0x0000, end: 0x1fff, kind: 'ram' },
+    { start: 0x2000, end: 0x3fff, kind: 'rom', romOffset: 0 },
+    { start: 0x100000, end: 0x101fff, kind: 'ram' },
+  ], lowRom, { read: {}, write: {} }, {}, 16, undefined, 'little');
+  lowBus.write16le(0x0010, 0x1234);
+  lowBus.write16le(0x100020, 0x5678);
+  assert.equal(lowBus.read16le(0x0010), 0x1234);
+  assert.equal(lowBus.read16le(0x2004), (lowRom[4]! | (lowRom[5]! << 8)));
+  assert.equal(lowBus.read16le(0x0010), 0x1234, 'interleaved low ROM/RAM reads stay coherent');
+  assert.equal(lowBus.read16le(0x100020), 0x5678, 'high RAM direct write shows in direct read');
+  const tapped: number[] = [];
+  lowBus.installAccessTap(address => tapped.push(address));
+  lowBus.write16le(0x0012, 0xabcd);
+  assert.equal(lowBus.read16le(0x0012), 0xabcd);
+  assert.deepEqual(tapped, [0x0012, 0x0012], 'taps observe writes and reads after invalidating direct write pages');
+}
