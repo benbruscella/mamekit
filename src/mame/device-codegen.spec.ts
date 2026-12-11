@@ -1610,4 +1610,55 @@ console.log('device-codegen.spec: an unset delegate answers isnull() in emitted 
     addressOf: (source: unknown, offset: number) => ({ generatedPointer: true, source, offset }),
   });
   assert.deepEqual(end, { generatedPointer: true, source: ram, offset: 4 }, 'pointer getter + typed u32 call stays pointer arithmetic');
+
+  // 4) Chained pointer arithmetic starting from an untyped pointer call
+  // (`m_palette->pens() + m_bank + (m_shadow ? 8192 : 0)`) must keep both
+  // additions as pointer arithmetic instead of concatenating the pointer object.
+  const chainedPtr = generatedDeviceMethodsSource({
+    ...definition,
+    members: [
+      { name: 'm_palette', valueType: 'required_device<palette_device>' },
+      { name: 'm_bank', valueType: 'uint32_t', bits: 32, initial: 4096 },
+      { name: 'm_shadow', valueType: 'bool', bits: 1, initial: 0 },
+    ],
+    hotMethods: ['pen_base'],
+    methods: [
+      { name: 'pen_base', parameters: '', source: { file: 'fixture.cpp', line: 30 },
+        program: compileMameHandler('return m_palette->pens() + m_bank + (m_shadow ? 8192 : 0);') },
+    ],
+  });
+  const builtChained = new Function(`return ${chainedPtr.source}`)();
+  const pens = new Uint32Array(16384);
+  const basePtr = builtChained.pen_base({
+    members: { m_palette: { pens: () => pens }, m_bank: 4096, m_shadow: 1 },
+    links: { 'm_palette.pens': () => pens },
+    add: generatedAdd,
+  });
+  assert.deepEqual(basePtr, { generatedPointer: true, source: pens, offset: 12288 }, 'chained untyped pointer + offset + ternary stays pointer arithmetic');
+
+  // 5) A scalar member initialized only in __construct and mutated through a
+  // mutable C++ reference parameter (`step_lfsr(m_lfsr)`) must not be hoisted
+  // as a stale constant inside the reference lvalue getter.
+  const refMember = generatedDeviceMethodsSource({
+    ...definition,
+    members: [
+      { name: 'm_lfsr', valueType: 'uint32_t', bits: 32, initial: 1 },
+    ],
+    hotMethods: ['__construct', 'step_lfsr', 'clock_lfsr'],
+    methods: [
+      { name: '__construct', parameters: '', source: { file: 'fixture.cpp', line: 40 },
+        program: compileMameHandler('m_lfsr = 1;') },
+      { name: 'step_lfsr', parameters: 'uint32_t &lfsr', source: { file: 'fixture.cpp', line: 41 },
+        program: compileMameHandler('lfsr = lfsr << 1; lfsr = lfsr | 1; return lfsr;') },
+      { name: 'clock_lfsr', parameters: '', source: { file: 'fixture.cpp', line: 42 },
+        program: compileMameHandler('return step_lfsr(m_lfsr);') },
+    ],
+  });
+  assert.doesNotMatch(refMember.source, /h_m_lfsr/, 'reference-mutated member must not be hoisted');
+  const builtRef = new Function(`return ${refMember.source}`)();
+  const lfsrState = { m_lfsr: 1 };
+  assert.equal(builtRef.clock_lfsr({ members: lfsrState }), 3);
+  assert.equal(lfsrState.m_lfsr, 3);
+  assert.equal(builtRef.clock_lfsr({ members: lfsrState }), 7);
+  assert.equal(lfsrState.m_lfsr, 7);
 }

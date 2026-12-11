@@ -2020,42 +2020,87 @@ function computeStableMemberNames(definition: CodegenScope): Set<string> {
     if (indexed && fixedArrays.has(root.name)) return;
     rebound.add(root.name);
   };
+  const mutableRefParams = new Map<string, Set<number>>();
+  for (const method of definition.methods) {
+    const parameters = tryParseParameters(method.parameters) ?? [];
+    for (let index = 0; index < parameters.length; index++) {
+      if (isMutableReference(parameters[index]!.valueType)) {
+        let indices = mutableRefParams.get(method.name);
+        if (!indices) {
+          indices = new Set<number>();
+          mutableRefParams.set(method.name, indices);
+        }
+        indices.add(index);
+      }
+    }
+  }
+  const delegateNames = new Set(Object.values(definition.delegates ?? {}));
+  // Only a scalar is copied when hoisted. A struct or a fixed array is an
+  // object, and a write through its address or reference lands in that same
+  // object: the SNES PPU's `memset(&m_oam, ...)` left every `m_oam.first` of
+  // the per-line sprite scan behind a lookup.
+  const recordIndirectWrite = (operand: unknown): void => {
+    let cur = operand as { kind?: string; name?: string; object?: unknown } | undefined;
+    while (cur?.kind === 'index' || cur?.kind === 'member') {
+      cur = cur.object as typeof cur;
+    }
+    if (cur?.kind === 'identifier' && cur.name &&
+        !structs.has(cur.name) && !fixedArrays.has(cur.name)) {
+      rebound.add(cur.name);
+    }
+  };
   for (const method of definition.methods) {
     // Constructors run once at object creation; members assigned only there
     // (ymfm's m_regs, m_choffs, m_opoffs) never rebind during any later method.
     if (method.name === '__construct' || method.name.endsWith('::__construct')) continue;
     visitOperations(method.program.operations, operation => {
       if (operation.op === 'assign') recordTarget(operation.target, operation.operator);
+      if (operation.op === 'declare' && isMutableReference(operation.valueType) && operation.value) {
+        recordIndirectWrite(operation.value);
+      }
       // An assignment expression (`if (++m_sample >= m_count)`) mutates the
       // member just like an assign statement does.
       visitOperationExpressions(operation, expression => {
         if (expression.kind === 'assignment') recordTarget(expression.target, expression.operator);
       });
     });
-    // A member whose address is taken is written through the pointer:
-    // `COMBINE_DATA(&m_midtunit_control)` updates it before the same method
-    // reads bit 5 back, and a hoisted copy kept NBA Jam on the wrong VRAM bank.
+    // A member whose address is taken or passed by mutable reference is written
+    // indirectly: `COMBINE_DATA(&m_midtunit_control)` updates it before the
+    // same method reads bit 5 back, and ymfm's `opl_clock_noise_and_lfo`
+    // mutates `m_noise_lfsr` and `m_lfo_am` through reference parameters.
     const addressed = (node: unknown): void => {
       if (!node || typeof node !== 'object') return;
       if (Array.isArray(node)) { node.forEach(addressed); return; }
       const record = node as Record<string, unknown>;
       if (record.kind === 'unary' && record.operator === '&') {
-        let operand = record.operand as { kind?: string; name?: string; object?: unknown } | undefined;
-        while (operand?.kind === 'index' || operand?.kind === 'member') {
-          operand = operand.object as typeof operand;
-        }
-        // Only a scalar is copied when hoisted. A struct or a fixed array is
-        // an object, and a write through its address lands in that same
-        // object: the SNES PPU's `memset(&m_oam, ...)` left every
-        // `m_oam.first` of the per-line sprite scan behind a lookup.
-        if (operand?.kind === 'identifier' && operand.name &&
-            !structs.has(operand.name) && !fixedArrays.has(operand.name)) rebound.add(operand.name);
+        recordIndirectWrite(record.operand);
       }
-      // `m_x.resize(n)` replaces a typed-array member with a new array.
-      const callee = record.callee as { kind?: string; property?: string; object?: { kind?: string; name?: string } } | undefined;
-      if (record.kind === 'call' && callee?.kind === 'member' && callee.property === 'resize' &&
-        callee.object?.kind === 'identifier' && callee.object.name) {
-        rebound.add(callee.object.name);
+      const callee = record.callee as { kind?: string; name?: string; property?: string; object?: { kind?: string; name?: string } } | undefined;
+      if (record.kind === 'call') {
+        const args = Array.isArray(record.args) ? record.args : [];
+        // `m_x.resize(n)` replaces a typed-array member with a new array.
+        if (callee?.kind === 'member' && callee.property === 'resize' &&
+          callee.object?.kind === 'identifier' && callee.object.name) {
+          rebound.add(callee.object.name);
+        }
+        if (callee?.kind === 'member' && callee.property === 'swap') {
+          recordIndirectWrite(callee.object);
+          recordIndirectWrite(args[0]);
+        }
+        if (Array.isArray(record.references)) {
+          for (const index of record.references) {
+            if (typeof index === 'number') recordIndirectWrite(args[index]);
+          }
+        }
+        if (callee?.kind === 'identifier' && callee.name) {
+          const refIndices = mutableRefParams.get(callee.name);
+          if (refIndices) {
+            for (const index of refIndices) recordIndirectWrite(args[index]);
+          }
+          if (delegateNames.has(callee.name) || callee.name === 'std::swap' || callee.name === 'swap') {
+            for (const arg of args) recordIndirectWrite(arg);
+          }
+        }
       }
       for (const value of Object.values(record)) addressed(value);
     };
@@ -2410,13 +2455,24 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
       return `runtime.addressOf(${right}, ${left})`;
     }
     // Either side may evaluate to a pointer when its type is unknown (e.g. an
-    // untyped pointer getter `spriteram() + spriteram_elements()` or
-    // `m_palette->pens() + offset`), even when the other side is a known
-    // integer; assuming numeric `+` silently concatenates the TypedArray into a string.
-    const maybePointer = (operand: GeneratedExpression, type: string | undefined): boolean => {
+    // untyped pointer getter `spriteram() + spriteram_elements()` or chained
+    // `m_palette->pens() + m_palette_bank + (m_screen_shadow ? 8192 : 0)`),
+    // even when the other side is a known integer; assuming numeric `+`
+    // silently concatenates the TypedArray or pointer wrapper into a string.
+    const maybePointer = (operand: GeneratedExpression, type = pointerLike(expressionValueType(operand, context))): boolean => {
       if (type !== undefined) return type === 'auto' || type.includes('*') || type.includes('&');
-      return operand.kind === 'call' || operand.kind === 'identifier' || operand.kind === 'member' ||
-        operand.kind === 'index' || (operand.kind === 'unary' && (operand.operator === '*' || operand.operator === '&'));
+      if (operand.kind === 'call' || operand.kind === 'identifier' || operand.kind === 'member' || operand.kind === 'index') {
+        return true;
+      }
+      if (operand.kind === 'unary') return operand.operator === '*' || operand.operator === '&';
+      if (operand.kind === 'binary') {
+        if (operand.operator === '+') return maybePointer(operand.left) || maybePointer(operand.right);
+        if (operand.operator === '-') return maybePointer(operand.left);
+        return false;
+      }
+      if (operand.kind === 'conditional') return maybePointer(operand.whenTrue) || maybePointer(operand.whenFalse);
+      if (operand.kind === 'assignment') return maybePointer(operand.target) || maybePointer(operand.value);
+      return false;
     };
     const leftNumeric = isKnownNumericType(leftType) || literalValue(expression.left, context) !== undefined;
     const rightNumeric = isKnownNumericType(rightType) || literalValue(expression.right, context) !== undefined;
