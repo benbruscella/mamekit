@@ -30,6 +30,13 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Mortal Kombat and NBA Jam play banked OKI speech
+
+**For players:** Mortal Kombat and NBA Jam now play the right digitized announcer voices and sound effects (such as "Kano wins" and other banked OKI samples) instead of reading the wrong ROM bank.
+
+**Under the hood:** `deviceRomMap` in `src/gen/emit-machine.ts` looked up a sound chip's ROM region by its bare leaf tag (`oki`) instead of the resolved composite subdevice tag (`adpcm:oki`), dropping the Williams ADPCM board's banked/fixed OKI address map. Passing the resolved device tag restores the source-derived `romMap` windows for subdevice sound chips; the audio goldens for Mortal Kombat and NBA Jam are updated accordingly while all video and state hashes stay unchanged.
+
+## 2026-12-11 20:08 AEDT · `556ad075` · [#342](https://github.com/benbruscella/mamekit/pull/342)
 ### Mortal Kombat runs at full speed (over 2× faster)
 
 **For players:** Mortal Kombat now runs above its native 54.7 Hz speed: on the same machine, its acceptance run rose from about 28–30 to 55–68 emulated frames per second, with every picture, sound and state hash unchanged. Other games on 16-bit buses, MC6809E or TMS34010 CPUs, banked ROMs, or ymfm sound chips share the same generic speedups.

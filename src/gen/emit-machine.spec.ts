@@ -482,3 +482,45 @@ console.log('emit-machine.spec: callbacks, provenance, IR and filter rank passed
     'one beam-measured arming keeps it on the line schedule');
   assert.equal(armedOnlyNow('m_sync', [handler('m_other->adjust(attotime::zero);')]), false);
 }
+
+// A sound chip declared inside a hosted sound board (`soundbd:oki`) has its ROM
+// region under the composite tag, not its bare leaf tag (`oki`). Lowering its
+// space-0 sample map must resolve that composite region tag so banked speech
+// windows are emitted instead of silently dropped.
+{
+  const subOkiGraph: KnowledgeGraph = {
+    ...graph,
+    nodes: [
+      ...graph.nodes,
+      { id: 'device:inner-oki', label: 'Device', props: { tag: 'oki', type: 'OKIM6295', clock: 1_000_000 } },
+      { id: 'region:soundbd:oki', label: 'RomRegion', props: { tag: 'soundbd:oki', size: 0x100000 } },
+      { id: 'map:soundbd_oki_map', label: 'AddressMap', props: { name: 'soundbd_oki_map' } },
+      { id: 'range:oki:bank', label: 'AddressRange', props: { start: 0, end: 0x1ffff, bankRead: 'okibank' } },
+      { id: 'range:oki:fixed', label: 'AddressRange', props: { start: 0x20000, end: 0x3ffff, rom: true, region: 'oki', regionOffset: 0x60000 } },
+      { id: 'bank:okibank/0', label: 'MemoryBank', props: { tag: 'okibank', member: 'm_okibank', region: 'soundbd:oki', startEntry: 0, entries: 1, offset: 0x40000, stride: 0 } },
+      { id: 'bank:okibank/1', label: 'MemoryBank', props: { tag: 'okibank', member: 'm_okibank', region: 'soundbd:oki', startEntry: 1, entries: 1, offset: 0x80000, stride: 0 } },
+    ],
+    edges: [
+      ...graph.edges,
+      { from: 'machine:composite-inner', to: 'device:inner-oki', rel: 'HAS_DEVICE' },
+      { from: 'device:inner-oki', to: 'map:soundbd_oki_map', rel: 'HAS_MAP', props: { space: 0 } },
+      { from: 'map:soundbd_oki_map', to: 'range:oki:bank', rel: 'HAS_RANGE' },
+      { from: 'map:soundbd_oki_map', to: 'range:oki:fixed', rel: 'HAS_RANGE' },
+    ],
+  };
+  const lowered = lowerGeneratedMachine(subOkiGraph, 'test', 'test', board);
+  const oki = lowered.devices?.find(device => device.id === 'device:inner-oki');
+  assert.equal(oki?.tag, 'soundbd:oki');
+  assert.deepEqual(oki?.romMap, [
+    {
+      start: 0,
+      end: 0x1ffff,
+      bank: { tag: 'okibank', entryOffsets: [0x40000, 0x80000], initialEntry: 0 },
+    },
+    {
+      start: 0x20000,
+      end: 0x3ffff,
+      regionOffset: 0x60000,
+    },
+  ], 'subdevice OKIM6295 must lower its space-0 banked and fixed ROM windows');
+}

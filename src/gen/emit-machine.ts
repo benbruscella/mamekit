@@ -349,7 +349,7 @@ export function lowerGeneratedMachine(
         : {}),
       ...(node.props.imageInterface === true ? { imageInterface: true as const } : {}),
       ...(hostTag ? { hostTag } : {}),
-      ...deviceRomMap(graph, node),
+      ...deviceRomMap(graph, node, tag),
       ...(node.props.startHandler
         ? { startHandler: String(node.props.startHandler) }
         : {}),
@@ -1695,9 +1695,13 @@ function resolvedAudioRoutes(
  * banked low half and a fixed upper half. Nothing when it reads its region
  * directly.
  */
-function deviceRomMap(graph: KnowledgeGraph, node: KGNode): { romMap?: GeneratedSampleWindow[] } {
+function deviceRomMap(
+  graph: KnowledgeGraph,
+  node: KGNode,
+  tag = String(node.props.tag),
+): { romMap?: GeneratedSampleWindow[] } {
   if (!STREAM_SOUND_TYPES.includes(String(node.props.type))) return {};
-  const region = graph.nodes.find(candidate => candidate.label === 'RomRegion' && candidate.props.tag === node.props.tag);
+  const region = graph.nodes.find(candidate => candidate.label === 'RomRegion' && candidate.props.tag === tag);
   const romMap = region ? lowerSampleMap(graph, node.id, String(region.props.tag)) : undefined;
   return romMap?.length ? { romMap } : {};
 }
