@@ -75,3 +75,5 @@ wrong way to rebuild before measuring.
 (konami1.cpu.ir.json alone is 13.9MB), plus per-game graph.full.json/
 viewer.full.html and a 19.8MB app/browse/index.json. Not a speed problem --
 nothing requests them -- but it is build products published to a CDN.
+
+**ADB media moved (2026-12-06, #333).** `adb.arcadeitalia.net/media/mame.current/<kind>/<game>.png` answers 403 to everything. `tools/download-artwork.ts` now uses `media/mame/machines/<game>/<flyer|cabinet|marquee>` (the URLs its `service_scraper.php?ajax=query_mame` API returns). mdk.cab/game/<game> offers the same archive.org MAME artwork zip plus screenshots only.
