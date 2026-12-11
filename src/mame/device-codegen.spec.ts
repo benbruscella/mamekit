@@ -1562,4 +1562,26 @@ console.log('device-codegen.spec: an unset delegate answers isnull() in emitted 
   assert.equal(built.trampoline({ members: {} }, 1), 200);
   assert.equal(built.trampoline({ members: {} }, 99), -1);
   assert.equal(built.clz({ members: {} }, 0x00100000), 11);
+
+  // Regression tests for P2 review findings:
+  // 1) Inlining an unsigned parameter called with -1 must keep logical `>>>`.
+  // 2) Switch trampoline folding must not drop observable member state writes.
+  const guarded = generatedDeviceMethodsSource({
+    ...definition,
+    members: [{ name: 'm_state', valueType: 'int', bits: 32, initial: 0 }],
+    hotMethods: ['ushr1', 'call_ushr1', 'member_switch'],
+    methods: [
+      { name: 'ushr1', parameters: 'uint32_t value', source: { file: 'fixture.cpp', line: 10 },
+        program: compileMameHandler('return value >> 1;') },
+      { name: 'call_ushr1', parameters: '', source: { file: 'fixture.cpp', line: 11 },
+        program: compileMameHandler('return ushr1(-1);') },
+      { name: 'member_switch', parameters: '', source: { file: 'fixture.cpp', line: 12 },
+        program: compileMameHandler('while (1) { switch (m_state) { case 0: m_state = 10; continue; case 10: return 100; default: return -1; } }') },
+    ],
+  });
+  const builtGuarded = new Function(`return ${guarded.source}`)();
+  assert.equal(builtGuarded.call_ushr1({ members: {} }), 2147483647, 'inlining preserves unsigned parameter shift on -1');
+  const stateMembers = { m_state: 0 };
+  assert.equal(builtGuarded.member_switch({ members: stateMembers }), 100);
+  assert.equal(stateMembers.m_state, 10, 'switch folding never drops observable member state assignments');
 }

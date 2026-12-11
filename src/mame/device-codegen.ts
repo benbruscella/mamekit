@@ -1819,8 +1819,11 @@ function emitSwitchOperation(
   // eliminating an entire switch dispatch iteration on every instruction.
   const folded = new Set<number>();
   const extraValues = new Map<number, GeneratedExpression[]>();
-  if (soleInWhileTrue && operation.expression.kind === 'identifier') {
+  if (soleInWhileTrue && operation.expression.kind === 'identifier' &&
+      context.locals.has(operation.expression.name) &&
+      !context.wrappedReferences.has(operation.expression.name)) {
     const discName = operation.expression.name;
+    if (!operation.cases.some(c => readsIdentifierInOps(c.body, discName))) {
     const caseByValue = new Map<number, number>();
     const trampolineTarget = new Map<number, number>();
     for (let index = 0; index < operation.cases.length; index++) {
@@ -1842,7 +1845,6 @@ function emitSwitchOperation(
       }
     }
     if (trampolineTarget.size > 0) {
-      const targetReadsDisc = new Map<number, boolean>();
       for (const [index, firstDst] of trampolineTarget) {
         let curDst: number | undefined = firstDst;
         let resolved: number | undefined;
@@ -1859,17 +1861,12 @@ function emitSwitchOperation(
           }
         }
         if (resolved === undefined) continue;
-        let reads = targetReadsDisc.get(resolved);
-        if (reads === undefined) {
-          reads = readsIdentifierInOps(operation.cases[resolved]!.body, discName);
-          targetReadsDisc.set(resolved, reads);
-        }
-        if (reads) continue;
         folded.add(index);
         let list = extraValues.get(resolved);
         if (!list) extraValues.set(resolved, list = []);
         list.push(...operation.cases[index]!.values!);
       }
+    }
     }
   }
   // A specialised template switches on a constant (`switch (M)` becomes
@@ -4505,14 +4502,23 @@ function emitInlinedPureCall(
     if (/^-?\d+$/.test(trimmed)) {
       let num = Number(trimmed);
       if (Number.isSafeInteger(num)) {
+        const unsignedType = /^(?:uint(?:8|16|32)_t|u(?:8|16|32)|unsigned(?:\s+(?:char|short|int))?|offs_t|size_t)$/.test(type);
         if (narrow) {
           if (/^(?:uint8_t|u8|unsigned\s+char)$/.test(type)) num = num & 0xff;
           else if (/^(?:uint16_t|u16|unsigned\s+short)$/.test(type)) num = num & 0xffff;
           else if (/^(?:int8_t|s8|signed\s+char)$/.test(type)) num = (num << 24) >> 24;
           else if (/^(?:int16_t|s16|short|signed\s+short)$/.test(type)) num = (num << 16) >> 16;
         }
-        literalSubst.set(parameter.name, num);
-        continue;
+        // Only substitute literals whose signed/unsigned semantics match JS
+        // literal folding; negative or >= 2^31 literals passed to unsigned
+        // parameters keep a typed temp so shifts emit `>>>`.
+        const inRange = unsignedType
+          ? (num >= 0 && num <= 0x7fffffff)
+          : (num >= -0x80000000 && num <= 0x7fffffff);
+        if (inRange) {
+          literalSubst.set(parameter.name, num);
+          continue;
+        }
       }
     }
     if (!narrow && /^[A-Za-z_$]\w*$/.test(trimmed) && localName(trimmed) === trimmed && !names.has(trimmed) && !shared(trimmed) &&
