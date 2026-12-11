@@ -519,7 +519,7 @@ export interface Device {
   /** Gives up the exact expiries timers armed at power-on took from a board whose rounds turn out not to end at timers. */
   dropArmedExactTimes?(): void;
   /** The armed timer due soonest (IrDevice.soonestTimer): its exact expiry, and re-anchoring its countdown to it. */
-  soonestTimer?(): { exactDueAttos(): bigint | undefined; anchorTo(now: bigint): number; anchorAt(seconds: number): number } | undefined;
+  soonestTimer?(): { exactDueAttos(): bigint | undefined; exactDueParts?(): { nanos: number; attos: number } | undefined; anchorTo(now: bigint): number; anchorAt(seconds: number): number } | undefined;
   /** Host a device_execute_interface time slice in device cycles. */
   runCycles?(cycles: number): number;
   /** device_execute_interface::total_cycles(), mid-slice included. */
@@ -1337,8 +1337,27 @@ class IrTimer {
 
   /** exactExpiry in total attoseconds, converted once per expiry. */
   private exactAttos: bigint | undefined;
-  /** The exactExpiry exactAttos was converted from. */
+  /** exactExpiry split into (nanos, sub-nano attos), converted once per expiry. */
+  private exactParts: { nanos: number; attos: number } | undefined;
+  /** The exactExpiry exactAttos/exactParts were converted from. */
   private exactAttosOf: ExactAttotime | undefined;
+
+  private syncExact(due: ExactAttotime): bigint {
+    if (this.exactAttosOf !== due) {
+      const attos = exactToAttos(due);
+      this.exactAttos = attos;
+      this.exactAttosOf = due;
+      const nanos = attos / 1_000_000_000n;
+      const sub = Number(attos - nanos * 1_000_000_000n);
+      if (this.exactParts) {
+        this.exactParts.nanos = Number(nanos);
+        this.exactParts.attos = sub;
+      } else {
+        this.exactParts = { nanos: Number(nanos), attos: sub };
+      }
+    }
+    return this.exactAttos!;
+  }
 
   /**
    * exactDue() in total attoseconds. The board asks for it every round, and on
@@ -1347,12 +1366,15 @@ class IrTimer {
    */
   exactDueAttos(): bigint | undefined {
     const due = this.exactDue();
+    return due ? this.syncExact(due) : undefined;
+  }
+
+  /** exactDue() as (nanos, attos) doubles, to compare against Attotime without BigInts. */
+  exactDueParts(): { nanos: number; attos: number } | undefined {
+    const due = this.exactDue();
     if (!due) return undefined;
-    if (this.exactAttosOf !== due) {
-      this.exactAttos = exactToAttos(due);
-      this.exactAttosOf = due;
-    }
-    return this.exactAttos;
+    this.syncExact(due);
+    return this.exactParts;
   }
 
   /**
@@ -3699,7 +3721,10 @@ class IrDevice implements Device {
       // a shared dispatch closure makes those sites polymorphic instead.
       receive(compiled && methods?.length === 1 &&
         scalarArguments && !this.bindings.calls?.[name]
-        ? compiled.bind(undefined, this.executionContext) : this.prepareCall(name));
+        ? (parameters!.length === 0
+          ? () => compiled(this.executionContext)
+          : compiled.bind(undefined, this.executionContext))
+        : this.prepareCall(name));
     };
     const connections = this.callConnections.get(name) ?? [];
     connections.push(refresh);
@@ -3998,8 +4023,15 @@ class IrDevice implements Device {
     if (config && config.dataBits > 8 && config.map) {
       // The owner's map is the rest of a wide internal map's space, its words
       // reaching the owner's word access.
-      const mapped = this.deviceSpace(index) as (GeneratedDeviceSpace & { fallback?: { read(address: number): number; write(address: number, data: number): void; wide?: WideSpaceAccess } }) | undefined;
-      if (mapped) mapped.fallback = { read, write, ...(wide ? { wide } : {}) };
+      const mapped = this.deviceSpace(index) as (GeneratedDeviceSpace & {
+        fallback?: { read(address: number): number; write(address: number, data: number): void; wide?: WideSpaceAccess };
+        setFallback?: (fallback: { read(address: number): number; write(address: number, data: number): void; wide?: WideSpaceAccess }) => void;
+      }) | undefined;
+      if (mapped) {
+        const fallback = { read, write, ...(wide ? { wide } : {}) };
+        if (mapped.setFallback) mapped.setFallback(fallback);
+        else mapped.fallback = fallback;
+      }
       return;
     }
     if (config && config.dataBits > 8 && !config.map) {
@@ -5559,8 +5591,19 @@ function bindWideSpace(
 ): void {
   const shift = config.addressShift ?? 0;
   const little = config.endianness === 'little';
-  const bus = shift < 0 ? (address: number) => address * 2 ** -shift : shift > 0 ? (address: number) => Math.floor(address / 2 ** shift) : (address: number) => address;
-  const word = (address: number) => bus(address) & ~1;
+  const shiftScale = shift > 0 ? 2 ** shift : shift < 0 ? 2 ** -shift : 1;
+  const bus = shift < 0
+    ? (address: number) => address * shiftScale
+    : shift > 0 && shift < 31
+      ? (address: number) => address >= 0 && address <= 0xffffffff ? (address >>> shift) : Math.floor(address / shiftScale)
+      : shift > 0
+        ? (address: number) => Math.floor(address / shiftScale)
+        : (address: number) => address;
+  const word = shift === 0
+    ? (address: number) => address & ~1
+    : shift > 0 && shift < 31
+      ? (address: number) => (address >= 0 && address <= 0xffffffff ? (address >>> shift) : Math.floor(address / shiftScale)) & ~1
+      : (address: number) => bus(address) & ~1;
   // The byte lane a mask selects, as the bus address of that byte.
   const lane = (address: number, high: boolean) => word(address) + (high === little ? 1 : 0);
   const target = space as unknown as Record<string, unknown>;
@@ -5569,13 +5612,18 @@ function bindWideSpace(
   // A byte lane reads that lane alone, as MAME calls no handler on a lane the
   // mem_mask leaves out: the 68000 reads every byte as a masked word, and a
   // whole-word read ran the other lane's handler too.
-  target.read_word = (address: number, mask = 0xffff) => {
+  target.read_word = (address: number, mask?: number) => {
+    if (mask === undefined) return wide.read16(word(address)) & 0xffff;
     const selected = Number(mask) & 0xffff;
     if (selected === 0xff00) return (read(lane(address, true)) & 0xff) << 8;
     if (selected === 0x00ff) return read(lane(address, false)) & 0xff;
     return wide.read16(word(address)) & 0xffff & (selected || 0xffff);
   };
-  target.write_word = (address: number, data: number, mask = 0xffff) => {
+  target.write_word = (address: number, data: number, mask?: number) => {
+    if (mask === undefined) {
+      wide.write16(word(address), Number(data) & 0xffff);
+      return 0;
+    }
     const selected = Number(mask) & 0xffff;
     if (selected === 0xffff || selected === 0) wide.write16(word(address), Number(data) & 0xffff);
     else {
@@ -5907,6 +5955,19 @@ function mappedDeviceSpace(
   device.call(mapMethod, map as unknown as number);
   const readable = (entry: Entry) => Boolean(entry.read || entry.storage || entry.view);
   const writable = (entry: Entry) => Boolean(entry.write || entry.writable || entry.view);
+  let minRead = size, maxRead = -1;
+  let minWrite = size, maxWrite = -1;
+  for (let index = 0; index < entries.length; index++) {
+    const entry = entries[index]!;
+    if (readable(entry)) {
+      if (entry.start < minRead) minRead = entry.start;
+      if (entry.end > maxRead) maxRead = entry.end;
+    }
+    if (writable(entry)) {
+      if (entry.start < minWrite) minWrite = entry.start;
+      if (entry.end > maxWrite) maxWrite = entry.end;
+    }
+  }
   const readAt = sparse ? undefined : new Int32Array(size).fill(-1);
   const writeAt = sparse ? undefined : new Int32Array(size).fill(-1);
   if (readAt && writeAt) {
@@ -5975,11 +6036,12 @@ function mappedDeviceSpace(
     if (entry.afterDelay) device.accessAfterDelay(entry.afterDelay(offset));
   };
   type Fallback = { read(address: number): number; write(address: number, data: number): void; wide?: WideSpaceAccess };
-  const space: GeneratedDeviceSpace & WideSpaceAccess & { fallback?: Fallback } = {
+  const space: GeneratedDeviceSpace & WideSpaceAccess & { fallback?: Fallback; setFallback?: (fallback: Fallback) => void } = {
     memory,
     read_byte: address => {
       device.spaceReads++;
       const at = address & mask;
+      if (!readAt && at >= 0 && (at < minRead || at > maxRead)) return space.fallback ? space.fallback.read(address) : unmapped;
       const index = readIndex(at);
       const entry = index < 0 ? undefined : resolve(index, at, false);
       if (!entry) return space.fallback ? space.fallback.read(address) : unmapped;
@@ -6000,6 +6062,10 @@ function mappedDeviceSpace(
     },
     write_byte: (address, data) => {
       const at = address & mask;
+      if (!writeAt && at >= 0 && (at < minWrite || at > maxWrite)) {
+        space.fallback?.write(address, data);
+        return 0;
+      }
       const index = writeIndex(at);
       const entry = index < 0 ? undefined : resolve(index, at, true);
       if (!entry) {
@@ -6019,6 +6085,13 @@ function mappedDeviceSpace(
     // else two bytes in the space's order.
     read16: address => {
       const at = address & mask;
+      // Fast reject outside the internal map's bounding span: a sparse map
+      // (the TMS34010's internal I/O registers) covers a tiny window of its
+      // 512 MB space, so almost every word access goes straight to the board.
+      if (!readAt && at >= 0 && at !== mask && (at + 1 < minRead || at > maxRead)) {
+        const fallbackWide = space.fallback?.wide;
+        if (fallbackWide) return fallbackWide.read16(address) & 0xffff;
+      }
       // A page the map leaves empty is the owner's, both bytes of it: the
       // TMS34010 asks its internal register map before every word it reads
       // from the board, its opcode fetches included.
@@ -6040,6 +6113,10 @@ function mappedDeviceSpace(
     },
     write16: (address, data) => {
       const at = address & mask;
+      if (!writeAt && at >= 0 && at !== mask && (at + 1 < minWrite || at > maxWrite)) {
+        const fallbackWide = space.fallback?.wide;
+        if (fallbackWide) { fallbackWide.write16(address, data & 0xffff); return; }
+      }
       if (!writeAt && (at & 4095) !== 4095 && space.fallback?.wide &&
         candidates(Math.floor(at / 4096), writable, writePages).length === 0) { space.fallback.wide.write16(address, data & 0xffff); return; }
       const index = writeIndex(at);
@@ -6050,6 +6127,53 @@ function mappedDeviceSpace(
       space.write_byte(little ? address + 1 : address, (data >>> 8) & 0xff);
     },
   };
+  if (sparse && wide && shift >= 0 && shift < 31) {
+    const shiftScale = 2 ** shift;
+    let baseReadWord: ((address: number, mask?: number) => number) | undefined;
+    let baseWriteWord: ((address: number, data: number, mask?: number) => number) | undefined;
+    space.setFallback = (fallback: Fallback) => {
+      space.fallback = fallback;
+      const target = space as unknown as Record<string, unknown>;
+      if (!baseReadWord) {
+        baseReadWord = target.read_word as ((address: number, mask?: number) => number) | undefined;
+        baseWriteWord = target.write_word as ((address: number, data: number, mask?: number) => number) | undefined;
+      }
+      if (fallback.wide && baseReadWord && baseWriteWord) {
+        const fbRead16 = fallback.wide.read16;
+        const fbWrite16 = fallback.wide.write16;
+        const slowRead = baseReadWord;
+        const slowWrite = baseWriteWord;
+        target.read_word = (address: number, maskArg?: number) => {
+          if (maskArg === undefined) {
+            const w = (shift === 0
+              ? address
+              : (address >= 0 && address <= 0xffffffff ? (address >>> shift) : Math.floor(address / shiftScale))) & ~1;
+            const at = w & mask;
+            if (at >= 0 && at !== mask && (at + 1 < minRead || at > maxRead)) return fbRead16(w) & 0xffff;
+            return space.read16(w) & 0xffff;
+          }
+          return slowRead(address, maskArg);
+        };
+        target.write_word = (address: number, data: number, maskArg?: number) => {
+          if (maskArg === undefined) {
+            const w = (shift === 0
+              ? address
+              : (address >= 0 && address <= 0xffffffff ? (address >>> shift) : Math.floor(address / shiftScale))) & ~1;
+            const at = w & mask;
+            if (at >= 0 && at !== mask && (at + 1 < minWrite || at > maxWrite)) {
+              fbWrite16(w, Number(data) & 0xffff);
+              return 0;
+            }
+            space.write16(w, Number(data) & 0xffff);
+            return 0;
+          }
+          return slowWrite(address, data, maskArg);
+        };
+        space.read_interruptible = target.read_word as GeneratedDeviceSpace['read_interruptible'];
+        space.write_interruptible = target.write_word as GeneratedDeviceSpace['write_interruptible'];
+      }
+    };
+  }
   // The entry an address decodes to. A view's range is its selected entry's
   // mapping there; with no entry selected, or none covering the address, the
   // view is transparent (memory.rst): what the map had under it, and then
@@ -6317,6 +6441,54 @@ const STRUCT_RUNTIME = Symbol('struct runtime');
 const DIRECT_METHODS = '$d';
 const DIRECT_CONTEXT = '$c';
 const STRUCT_METHODS = new WeakMap<object, Record<string, Record<string, (this: Record<string, unknown>, ...args: unknown[]) => unknown>>>();
+/** Cached fast builder for flat scalar structs (no nested objects/arrays/methods). */
+const FLAT_STRUCT_FACTORIES = new WeakMap<readonly StructField[], (() => Record<string, unknown>) | null>();
+
+function flatStructFactory(
+  fields: readonly StructField[],
+  structs?: Readonly<Record<string, readonly StructField[]>>,
+  typeName?: string,
+): (() => Record<string, unknown>) | null {
+  const cached = FLAT_STRUCT_FACTORIES.get(fields);
+  if (cached !== undefined) return cached;
+  if (fields.length === 1 && !fields[0]!.name && fields[0]!.union && fields[0]!.fields) {
+    FLAT_STRUCT_FACTORIES.set(fields, null);
+    return null;
+  }
+  const table = structs && typeName ? STRUCT_METHODS.get(structs) : undefined;
+  const methods = table?.[typeName!] ?? table?.[typeName!.split('::').at(-1)!.trim()];
+  if (methods && Object.keys(methods).length) {
+    FLAT_STRUCT_FACTORIES.set(fields, null);
+    return null;
+  }
+  const entries: [string, unknown][] = [];
+  const widths: Record<string, number> = {};
+  for (const field of fields) {
+    if (field.union || field.fields || field.length) {
+      FLAT_STRUCT_FACTORIES.set(fields, null);
+      return null;
+    }
+    if (field.valueType && (/^std::vector</.test(field.valueType) || structs?.[field.valueType])) {
+      FLAT_STRUCT_FACTORIES.set(fields, null);
+      return null;
+    }
+    entries.push([field.name, field.initial ?? 0]);
+    if (field.bits && field.bits < 32) {
+      widths[field.name] = field.signed ? -field.bits : field.bits;
+    }
+  }
+  // Prototype holds only non-function metadata symbols so machine-state's
+  // isDataObject() still treats every instance as plain data.
+  const proto: Record<PropertyKey, unknown> = {};
+  Object.defineProperty(proto, GENERATED_STRUCT, { value: true, enumerable: false, configurable: true });
+  if (Object.keys(widths).length) {
+    Object.defineProperty(proto, GENERATED_FIELD_WIDTHS, { value: widths, enumerable: false, configurable: true });
+  }
+  const template = Object.fromEntries(entries);
+  const factory = (): Record<string, unknown> => Object.assign(Object.create(proto), template) as Record<string, unknown>;
+  FLAT_STRUCT_FACTORIES.set(fields, factory);
+  return factory;
+}
 
 /**
  * A struct's initial value copied into the shape structMember built, so an
@@ -6347,6 +6519,8 @@ function structMember(
   /** The struct's type, whose methods the value carries (STRUCT_METHODS). */
   typeName?: string,
 ): Record<string, unknown> {
+  const fast = flatStructFactory(fields, structs, typeName);
+  if (fast) return fast();
   // Collected, then made an object in one operation. Added one computed key
   // at a time, V8 gives up on a struct past a dozen fields and keeps it as a
   // hash table: the 64H156's 22-field live state then cost a hash probe on
@@ -6504,6 +6678,50 @@ function unionStructTypes(
   });
 }
 
+/**
+ * Shared symbols and globally cached accessor pairs for union scalar lanes.
+ * All union instances of the same layout share identical getter/setter
+ * functions instead of allocating per-instance closures, so V8 keeps field
+ * access sites (TMS34010 m_regs[i].reg, MC6809E m_pc.w) monomorphic and inlines them.
+ */
+const UNION_LANE_SYMS = {
+  i8: Symbol('mamekit.unionI8'),
+  u8: Symbol('mamekit.unionU8'),
+  i16: Symbol('mamekit.unionI16'),
+  u16: Symbol('mamekit.unionU16'),
+  i32: Symbol('mamekit.unionI32'),
+  u32: Symbol('mamekit.unionU32'),
+} as const;
+
+type UnionLaneKind = keyof typeof UNION_LANE_SYMS;
+
+const UNION_ACCESSOR_CACHE: Record<UnionLaneKind, Map<number, { get(): number; set(next: unknown): void }>> = {
+  i8: new Map(),
+  u8: new Map(),
+  i16: new Map(),
+  u16: new Map(),
+  i32: new Map(),
+  u32: new Map(),
+};
+
+function sharedUnionAccessor(kind: UnionLaneKind, index: number): { get(): number; set(next: unknown): void } {
+  const cache = UNION_ACCESSOR_CACHE[kind];
+  let pair = cache.get(index);
+  if (!pair) {
+    const sym = UNION_LANE_SYMS[kind];
+    pair = {
+      get(this: Record<symbol, { [i: number]: number }>) {
+        return this[sym]![index]!;
+      },
+      set(this: Record<symbol, { [i: number]: number }>, next: unknown) {
+        this[sym]![index] = typeof next === 'number' ? next : (Number(next) || 0);
+      },
+    };
+    cache.set(index, pair);
+  }
+  return pair;
+}
+
 function unionMember(fields: readonly StructField[]): Record<string, unknown> {
   const size = Math.max(1, ...fields.map(unionFieldBytes));
   const bytes = new Uint8Array(size);
@@ -6525,31 +6743,50 @@ function unionMember(fields: readonly StructField[]): Record<string, unknown> {
     layout(mark({}, path), inner, base, overlapping, path);
   // One typed array per lane width and signedness, over all of the union's
   // bytes, shared by every field that reads as it.
-  const lanes = new Map<Function, { [index: number]: number }>();
-  const laneOf = (View: Int8ArrayConstructor | Uint8ArrayConstructor | Int16ArrayConstructor | Uint16ArrayConstructor | Int32ArrayConstructor | Uint32ArrayConstructor, width: number) => {
-    let lane = lanes.get(View);
-    if (!lane) lanes.set(View, lane = new View(bytes.buffer, 0, Math.floor(size / width)));
+  const lanes = new Map<UnionLaneKind, { [index: number]: number }>();
+  const laneOf = (kind: UnionLaneKind, View: Int8ArrayConstructor | Uint8ArrayConstructor | Int16ArrayConstructor | Uint16ArrayConstructor | Int32ArrayConstructor | Uint32ArrayConstructor, width: number) => {
+    let lane = lanes.get(kind);
+    if (!lane) lanes.set(kind, lane = new View(bytes.buffer, 0, Math.floor(size / width)));
     return lane;
   };
-  const scalarLane = (field: StructField, at: number) => {
+  const scalarLane = (field: StructField, at: number): { kind: UnionLaneKind; lane: { [index: number]: number }; index: number } | undefined => {
     const width = Math.ceil((field.bits ?? 32) / 8);
     if (field.bits === 1 || at % width !== 0) return undefined;
-    const View = width === 1 ? (field.signed ? Int8Array : Uint8Array)
-      : width === 2 ? (field.signed ? Int16Array : Uint16Array)
-        : width === 4 ? (field.signed ? Int32Array : Uint32Array) : undefined;
-    return View ? { lane: laneOf(View, width), index: at / width } : undefined;
+    if (width === 1) {
+      const kind: UnionLaneKind = field.signed ? 'i8' : 'u8';
+      return { kind, lane: laneOf(kind, field.signed ? Int8Array : Uint8Array, 1), index: at };
+    }
+    if (width === 2) {
+      const kind: UnionLaneKind = field.signed ? 'i16' : 'u16';
+      return { kind, lane: laneOf(kind, field.signed ? Int16Array : Uint16Array, 2), index: at >>> 1 };
+    }
+    if (width === 4) {
+      const kind: UnionLaneKind = field.signed ? 'i32' : 'u32';
+      return { kind, lane: laneOf(kind, field.signed ? Int32Array : Uint32Array, 4), index: at >>> 2 };
+    }
+    return undefined;
   };
-  const scalar = (field: StructField, at: number) => {
+  const attachLane = (target: Record<string, unknown>, kind: UnionLaneKind, lane: { [index: number]: number }) => {
+    const sym = UNION_LANE_SYMS[kind];
+    if ((target as Record<symbol, unknown>)[sym] === undefined) {
+      Object.defineProperty(target, sym, { value: lane, enumerable: false, configurable: true });
+    }
+  };
+  const scalar = (field: StructField, at: number, target?: Record<string, unknown>) => {
     const width = Math.ceil((field.bits ?? 32) / 8);
     const truth = field.bits === 1;
     // An aligned field of 8, 16 or 32 bits is one element of a lane: the
     // host's little-endian layout is MAME's, as the array fields below.
     const typed = scalarLane(field, at);
     if (typed) {
+      if (target) {
+        attachLane(target, typed.kind, typed.lane);
+        return sharedUnionAccessor(typed.kind, typed.index);
+      }
       const { lane, index } = typed;
       return {
         get: () => lane[index]!,
-        set: (next: unknown) => { lane[index] = Number(next) || 0; },
+        set: (next: unknown) => { lane[index] = typeof next === 'number' ? next : (Number(next) || 0); },
       };
     }
     // A 64-bit field is exact: a number while one can hold it, else a bigint,
@@ -6621,13 +6858,13 @@ function unionMember(fields: readonly StructField[]): Record<string, unknown> {
       Object.defineProperty(elements, UNION_ELEMENTS, { value: true, enumerable: false });
       Object.defineProperty(target, field.name, { value: elements, enumerable, configurable: true });
     } else {
-      Object.defineProperty(target, field.name, { ...scalar(field, at), enumerable, configurable: true });
+      Object.defineProperty(target, field.name, { ...scalar(field, at, target), enumerable, configurable: true });
       const typed = scalarLane(field, at);
       if (typed) {
         let fieldLanes = (target as { [UNION_LANES]?: Record<string, readonly string[]> })[UNION_LANES];
         if (!fieldLanes) Object.defineProperty(target, UNION_LANES, { value: fieldLanes = {}, enumerable: false, configurable: true });
         const fieldPath = [...path, field.name];
-        Object.defineProperty(fieldPath, UNION_LANE, { value: typed, enumerable: false });
+        Object.defineProperty(fieldPath, UNION_LANE, { value: { lane: typed.lane, index: typed.index }, enumerable: false });
         fieldLanes[field.name] = fieldPath;
       }
     }

@@ -2992,8 +2992,13 @@ class IrBoard implements Board {
         calls[`${accessor.member}.write_byte`] = write;
       }
       const mask = specification.mask ?? 0xffff;
-      const busAddress = (address: number) =>
-        byteAddress(address, specification.space?.addressShift ?? 0) & mask;
+      const addressShift = specification.space?.addressShift ?? 0;
+      const shiftScale = addressShift < 0 ? 2 ** -addressShift : 2 ** addressShift;
+      const busAddress = addressShift === 0
+        ? (address: number) => address & mask
+        : addressShift < 0
+          ? (address: number) => Math.floor(address / shiftScale) & mask
+          : (address: number) => (address * shiftScale) & mask;
       const timing = this.hostModel(`${specification.tag}.timing`, { previousCycles: 0 });
       // Every read the processor makes, opcode fetches included (see
       // stoppedProcessor): a core that reads nothing over a slice fetched no
@@ -3013,27 +3018,43 @@ class IrBoard implements Board {
         boundSignals: new Set(machine.callbacks
           .filter(callback => callback.ownerTag === specification.tag)
           .map(callback => callback.signal)),
-        read: address => { activity.reads++; return bus.read(busAddress(address)); },
+        read: addressShift === 0
+          ? address => { activity.reads++; return bus.read(address & mask); }
+          : address => { activity.reads++; return bus.read(busAddress(address)); },
         // Keep native 16-bit address-map handlers atomic. In particular,
         // Neo Geo's palette RAM self-test writes complete 68000 words; losing
         // these methods here makes the CPU fall back to two byte transactions
         // and the second byte overwrites the first handler value.
-        read16be: address => { activity.reads++; return bus.read16be(busAddress(address)); },
+        read16be: addressShift === 0
+          ? address => { activity.reads++; return bus.read16be(address & mask); }
+          : address => { activity.reads++; return bus.read16be(busAddress(address)); },
         // A 68000 long access is two word accesses on the real bus, so keep
         // it that way: address-space taps must see the same two.
-        read32be: address => { activity.reads++; return bus.read32be(busAddress(address)); },
-        read16le: address => { activity.reads++; return bus.read16le(busAddress(address)); },
-        write16le: (address, data) => bus.write16le(busAddress(address), data),
+        read32be: addressShift === 0
+          ? address => { activity.reads++; return bus.read32be(address & mask); }
+          : address => { activity.reads++; return bus.read32be(busAddress(address)); },
+        read16le: addressShift === 0
+          ? address => { activity.reads++; return bus.read16le(address & mask); }
+          : address => { activity.reads++; return bus.read16le(busAddress(address)); },
+        write16le: addressShift === 0
+          ? (address, data) => bus.write16le(address & mask, data)
+          : (address, data) => bus.write16le(busAddress(address), data),
         ...(bus.readOpcode ? {
           // AS_OPCODES has its own global mask; do not inherit AS_PROGRAM's.
           readOpcode: address => { activity.reads++; return bus.readOpcode!(address); },
         } : {}),
-        write: (address, data) => bus.write(busAddress(address), data),
+        write: addressShift === 0
+          ? (address, data) => bus.write(address & mask, data)
+          : (address, data) => bus.write(busAddress(address), data),
         // The core's own memory_view: the MCS-48's internal ROM, which its
         // EA pin selects or takes away (mcs48_cpu_device::update_ea).
         selectView: (tag, entry) => bus.selectView(tag, entry),
-        write16be: (address, data) => bus.write16be(busAddress(address), data),
-        write32be: (address, data) => bus.write32be(busAddress(address), data),
+        write16be: addressShift === 0
+          ? (address, data) => bus.write16be(address & mask, data)
+          : (address, data) => bus.write16be(busAddress(address), data),
+        write32be: addressShift === 0
+          ? (address, data) => bus.write32be(address & mask, data)
+          : (address, data) => bus.write32be(busAddress(address), data),
         in: bus.in,
         ...(bus.in16be ? { in16be: (port: number) => bus.in16be!(port) } : {}),
         out: bus.out,
@@ -4100,8 +4121,11 @@ class IrBoard implements Board {
     // keeps the sound manager's timer, held on its exact grid, from firing at
     // a base that stands short of it by less than the slop: MAME's round runs
     // up to it first (frame runner, nextTimerExact).
-    const fireRoundTimers = (now: number, exactNow?: bigint): void => {
+    const fireRoundTimers = (now: number, useTarget = false): void => {
       if (this.soonestRoundEnding() > now + ROUND_TIMER_SLOP_SECONDS) return;
+      const exactNow = this.exactTimeKnown
+        ? (useTarget ? this.frameRunner!.targetExact() : this.frameRunner!.baseExact())
+        : undefined;
       for (let fired = 0; fired < 64; fired++) {
         let due: string | undefined;
         let earliest = now + ROUND_TIMER_SLOP_SECONDS;
@@ -4343,9 +4367,17 @@ class IrBoard implements Board {
             const standing = (this.beamPosition() - baseLine) * this.lineSeconds();
             if (standing < -1e-12) return;
             const timer = soonestTimerHandle();
-            const due = timer?.exactDueAttos();
-            if (!timer || due === undefined) return;
-            const baseAttos = this.frameRunner.baseExact();
+            if (!timer) return;
+            const parts = timer.exactDueParts?.();
+            let diffAttos = parts ? this.frameRunner.baseDiffAttos(parts.nanos, parts.attos) : undefined;
+            let due: bigint | undefined;
+            let baseAttos: bigint | undefined;
+            if (diffAttos === undefined) {
+              due = timer.exactDueAttos();
+              if (due === undefined) return;
+              baseAttos = this.frameRunner.baseExact();
+              diffAttos = Number(due - baseAttos);
+            }
             // Ahead of the base (the round before was pulled back to a
             // processor's whole cycles, past which the devices had already
             // run), the round still ends on the exact expiry; only the
@@ -4354,7 +4386,7 @@ class IrBoard implements Board {
             // short of the sound Z80's next whole cycle: the Z80 ran none of
             // the round and took its NMI a HALT fetch (4 cycles) before MAME's.
             if (standing > 1e-12) {
-              const ahead = Number(due - baseAttos) * 1e-18;
+              const ahead = diffAttos * 1e-18;
               // The countdown runs either from where the devices stand or from
               // the base (a timer armed between timeslices): whichever agrees
               // with the expiry better. From the base, it overshoots by the
@@ -4369,7 +4401,9 @@ class IrBoard implements Board {
               const fromDevices = Math.abs(ahead - (soonest + standing));
               const fromBase = Math.abs(ahead - soonest);
               if (Math.min(fromDevices, fromBase) <= EXACT_ANCHOR_LIMIT_SECONDS) {
-                if (fromBase < fromDevices) soonest = timer.anchorTo(baseAttos + BigInt(Math.round(standing * 1e18)));
+                if (fromBase < fromDevices) {
+                  soonest = timer.anchorTo((baseAttos ?? this.frameRunner.baseExact()) + BigInt(Math.round(standing * 1e18)));
+                }
                 exactUntil = ahead;
               }
               return;
@@ -4380,14 +4414,14 @@ class IrBoard implements Board {
             // stays with MAME. Battlezone's vector generator, started a cycle
             // before its STA ended, kept MAME's POKEY reads to frame 209 on
             // the countdown and lost them at 44 on the exact expiry.
-            const exact = Number(due - baseAttos) * 1e-18;
+            const exact = diffAttos * 1e-18;
             if (Math.abs(exact - soonest) > EXACT_ANCHOR_LIMIT_SECONDS) return;
             // Standing on the base to the attosecond, as the devices almost
             // always do, the countdown is the seconds just worked out.
             const standingAttos = Math.round(standing * 1e18);
             soonest = standingAttos === 0
               ? timer.anchorAt(exact)
-              : timer.anchorTo(baseAttos + BigInt(standingAttos));
+              : timer.anchorTo((baseAttos ?? this.frameRunner.baseExact()) + BigInt(standingAttos));
             exactUntil = exact;
           };
           boundExactly();
@@ -4461,7 +4495,7 @@ class IrBoard implements Board {
           }
           this.nextTimerExact = false;
           if (!this.pendingTimers.size) return Math.min(untilDevice, untilWork);
-          fireRoundTimers(this.roundBaseSeconds, this.exactTimeKnown ? this.frameRunner!.baseExact() : undefined);
+          fireRoundTimers(this.roundBaseSeconds, false);
           let untilDriver = soonestRoundTimer(this.roundBaseSeconds);
           // Bounded on its exact expiry where the driver armed it at a known
           // time (exactExpiry), as a device timer's is (boundExactly).
@@ -4525,7 +4559,7 @@ class IrBoard implements Board {
           // Every processor stands at the round's end: the driver's timers
           // due there fire, after the devices' own.
           this.roundTimerArmed = undefined;
-          if (this.pendingTimers.size) fireRoundTimers(roundSeconds(true), this.exactTimeKnown ? this.frameRunner!.targetExact() : undefined);
+          if (this.pendingTimers.size) fireRoundTimers(roundSeconds(true), true);
         },
       } : {}),
       processors: [...machine.execution.cpus.map(specification => {
@@ -7268,10 +7302,27 @@ class IrBoard implements Board {
         const entryRegion = entryRegionName ? regions[entryRegionName] : region;
         return entryRegion?.subarray(offset);
       };
+      let cachedEntry = -1;
+      let cachedBytes: Uint8Array | undefined;
+      let cachedBase = 0;
+      const refreshBank = (): void => {
+        const entry = selection.entry;
+        cachedEntry = entry;
+        const owned = ownedEntries?.[entry];
+        if (owned) { cachedBytes = owned; cachedBase = 0; return; }
+        if (deviceStorage) { cachedBytes = deviceStorage; cachedBase = entryOffsets[entry] ?? 0; return; }
+        const entryRegionName = entryRegions[entry] ?? bank.region;
+        const entryRegion = entryRegionName ? regions[entryRegionName] : region;
+        cachedBytes = entryRegion;
+        cachedBase = bank.dynamicShift !== undefined && entryRegion
+          ? 0x10000 + ((entry << bank.dynamicShift) & ((entryRegion.length - 0x10001) & 0x3ffff))
+          : entryOffsets[entry] ?? 0;
+      };
       // `configure_entries(first, count, base, stride)` from driver code run at
       // start: each entry is wherever its pointer points, in the region it
       // points into (gng's machine_start banks its program ROM this way).
       const placeEntry = (value: number, base: unknown): void => {
+        cachedEntry = -1;
         // Or in the storage of the device the bank is configured over: the
         // 128K's machine_start places each RAM bank at `m_ram->pointer()`.
         const stored = deviceStorage && regionOffsetOf({ storage: deviceStorage }, base);
@@ -7299,6 +7350,7 @@ class IrBoard implements Board {
         this.bindings.calls![`${alias}.base`] ??= entryBytes as never;
         // `memory_bank::set_base(ptr)`: the selected entry now points there.
         this.bindings.calls![`${alias}.set_base`] ??= ((base: unknown) => {
+          cachedEntry = -1;
           if (ownedEntries && base instanceof Uint8Array) ownedEntries[selection.entry] = base;
           else placeEntry(selection.entry, base);
           return 0;
@@ -7328,40 +7380,23 @@ class IrBoard implements Board {
                 `owned entry ${value}`,
               );
             }
+            cachedEntry = -1;
             ownedEntries[value] = storage;
             return value;
           };
         }
       }
       registry.read[`bank.${bank.tag}`] = (_address, offset) => {
-        const owned = ownedEntries?.[selection.entry];
-        if (owned) return owned[offset] ?? 0xff;
-        if (deviceStorage) return deviceStorage[(entryOffsets[selection.entry] ?? 0) + offset] ?? 0xff;
-        const entryRegionName = entryRegions[selection.entry] ?? bank.region;
-        const entryRegion = entryRegionName ? regions[entryRegionName] : region;
-        const base = bank.dynamicShift !== undefined && entryRegion
-          ? 0x10000 + ((selection.entry << bank.dynamicShift) & ((entryRegion.length - 0x10001) & 0x3ffff))
-          : entryOffsets[selection.entry] ?? 0;
-        return entryRegion?.[base + offset] ?? 0xff;
+        if (selection.entry !== cachedEntry) refreshBank();
+        if (!cachedBytes) return 0xff;
+        const index = cachedBase + offset;
+        return (index >>> 0) < cachedBytes.length ? cachedBytes[index]! : 0xff;
       };
       registry.write[`bank.${bank.tag}`] = (_address, offset, data) => {
-        const owned = ownedEntries?.[selection.entry];
-        if (owned) {
-          if (offset >= 0 && offset < owned.length) owned[offset] = data;
-          return;
-        }
-        if (deviceStorage) {
-          const index = (entryOffsets[selection.entry] ?? 0) + offset;
-          if (index >= 0 && index < deviceStorage.length) deviceStorage[index] = data;
-          return;
-        }
-        const entryRegionName = entryRegions[selection.entry] ?? bank.region;
-        const entryRegion = entryRegionName ? regions[entryRegionName] : region;
-        const base = bank.dynamicShift !== undefined && entryRegion
-          ? 0x10000 + ((selection.entry << bank.dynamicShift) & ((entryRegion.length - 0x10001) & 0x3ffff))
-          : entryOffsets[selection.entry] ?? 0;
-        const index = base + offset;
-        if (entryRegion && index >= 0 && index < entryRegion.length) entryRegion[index] = data;
+        if (selection.entry !== cachedEntry) refreshBank();
+        if (!cachedBytes) return;
+        const index = cachedBase + offset;
+        if ((index >>> 0) < cachedBytes.length) cachedBytes[index] = data;
       };
     }
   }
@@ -7431,9 +7466,10 @@ class IrBoard implements Board {
         let methods = deviceMethods.get(device);
         if (!methods) deviceMethods.set(device, methods = new Set(device.methodNames()));
         if (!methods.has(method)) return undefined;
-        // `invoke` rather than `call`: a stream-rendering chip is handed
-        // MAME's `sound_stream` surface, which is an object, not a number.
-        return Number(device.invoke(method, ...args as GeneratedCallArgument[])) || 0;
+        // `preparedCall` / `invoke` rather than `call`: a stream-rendering chip
+        // is handed MAME's `sound_stream` surface, which is an object, not a number.
+        const fn = device.preparedCall?.(method);
+        return Number(fn ? fn(...args as GeneratedCallArgument[]) : device.invoke(method, ...args as GeneratedCallArgument[])) || 0;
       },
       deviceStreamRate: tag => deviceFor(tag)?.streamRate?.(),
       deviceStreamOnUpdate: tag => this.roundTimers && machine.execution.streamsUpdateFrequency !== undefined &&

@@ -41,6 +41,7 @@ export class DeviceCpu implements Cpu {
   private readonly device: Device;
   private readonly bus: CpuBus;
   private readonly host: DeviceCpuHost;
+  private readonly icountName: string;
   /** What the board gave with the line: set_input_line_and_vector's vector. */
   private irqVector: number | (() => number) | undefined;
   /** The piece of the slice in progress: its budget, as execute_run started it. */
@@ -52,6 +53,7 @@ export class DeviceCpu implements Cpu {
     this.device = device;
     this.bus = bus;
     this.host = host;
+    this.icountName = device.icountMember ?? 'm_icount';
     const read = (address: number) => bus.read(address);
     const write = (address: number, data: number) => bus.write(address, data);
     // A 16-bit space reaches the bus's own word access, in its own byte order
@@ -61,18 +63,21 @@ export class DeviceCpu implements Cpu {
       const config = device.spaceConfig?.(index);
       if (!config || config.dataBits <= 8) return undefined;
       const little = config.endianness === 'little';
-      return {
-        read16: address => little
-          ? bus.read16le?.(address) ?? (read(address) | (read(address + 1) << 8))
-          : bus.read16be?.(address) ?? ((read(address) << 8) | read(address + 1)),
-        write16: (address, data) => {
-          if (little) {
-            if (bus.write16le) bus.write16le(address, data);
-            else { write(address, data & 0xff); write(address + 1, data >>> 8); }
-          } else if (bus.write16be) bus.write16be(address, data);
-          else { write(address, data >>> 8); write(address + 1, data & 0xff); }
-        },
-      };
+      const read16 = little
+        ? (bus.read16le
+            ? (bus.read16le.prototype === undefined ? bus.read16le : (address: number) => bus.read16le!(address))
+            : (address: number) => read(address) | (read(address + 1) << 8))
+        : (bus.read16be
+            ? (bus.read16be.prototype === undefined ? bus.read16be : (address: number) => bus.read16be!(address))
+            : (address: number) => (read(address) << 8) | read(address + 1));
+      const write16 = little
+        ? (bus.write16le
+            ? (bus.write16le.prototype === undefined ? bus.write16le : (address: number, data: number) => bus.write16le!(address, data))
+            : (address: number, data: number) => { write(address, data & 0xff); write(address + 1, data >>> 8); })
+        : (bus.write16be
+            ? (bus.write16be.prototype === undefined ? bus.write16be : (address: number, data: number) => bus.write16be!(address, data))
+            : (address: number, data: number) => { write(address, data >>> 8); write(address + 1, data & 0xff); });
+      return { read16, write16 };
     };
     for (const space of device.spaceIndices?.() ?? []) {
       if (space === AS_PROGRAM) device.bindAddressSpace?.(space, read, write, wide(space));
@@ -191,7 +196,7 @@ export class DeviceCpu implements Cpu {
     // chip then stamped its busy flag from that clock: 2.6 ms ahead in a
     // round of 240 lines, so the 6502 waited that long on a chip that was idle.
     if (this.target !== undefined) {
-      const left = this.device.get(this.device.icountMember ?? 'm_icount');
+      const left = this.device.get(this.icountName);
       if (left > 0) this.target -= left;
     }
     this.device.abortTimeslice?.();
@@ -203,7 +208,7 @@ export class DeviceCpu implements Cpu {
   }
 
   elapsedCycles(): number {
-    return this.target === undefined ? 0 : this.target - this.device.get(this.device.icountMember ?? 'm_icount');
+    return this.target === undefined ? 0 : this.target - this.device.get(this.icountName);
   }
 
   /**
@@ -216,7 +221,7 @@ export class DeviceCpu implements Cpu {
 
   set stallCycles(cycles: number) {
     if (cycles > 0 && this.target !== undefined) {
-      this.device.set(this.device.icountMember ?? 'm_icount', this.device.get(this.device.icountMember ?? 'm_icount') - cycles);
+      this.device.set(this.icountName, this.device.get(this.icountName) - cycles);
     }
   }
 

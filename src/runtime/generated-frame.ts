@@ -1443,6 +1443,16 @@ export class GeneratedFrameRunner {
     return this.base.exact;
   }
 
+  /**
+   * `(nanos, attos) - this.base` in exact whole attoseconds when it fits in a
+   * safe integer (within ~9 ms), avoiding BigInt allocation on every round.
+   */
+  baseDiffAttos(nanos: number, attos: number): number | undefined {
+    const deltaNanos = nanos - this.base.nanos;
+    if (deltaNanos > 9_000_000 || deltaNanos < -9_000_000) return undefined;
+    return deltaNanos * 1e9 + (attos - this.base.attos);
+  }
+
   /** Where the round in progress ends, exactly: the base once it is over. */
   targetExact(): bigint {
     return this.target.exact;

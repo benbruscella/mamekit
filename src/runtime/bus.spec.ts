@@ -472,3 +472,25 @@ console.log('bus.spec: byte/word ROM, RAM, mirrors/selects, byte lanes, banks, t
   direct.read16le(0x201012);
   assert.deepEqual(tapped, [0x201012], 'a tap sees a read of a direct page');
 }
+
+// Direct read16le/write16le page caches also cover low 64 KB pages, hold two
+// pages concurrently (ROM + RAM) without thrashing, and forget on install/tap.
+{
+  const lowRom = new Uint8Array(0x2000).map((_, index) => (index * 3) & 0xff);
+  const lowBus = new Bus([
+    { start: 0x0000, end: 0x1fff, kind: 'ram' },
+    { start: 0x2000, end: 0x3fff, kind: 'rom', romOffset: 0 },
+    { start: 0x100000, end: 0x101fff, kind: 'ram' },
+  ], lowRom, { read: {}, write: {} }, {}, 16, undefined, 'little');
+  lowBus.write16le(0x0010, 0x1234);
+  lowBus.write16le(0x100020, 0x5678);
+  assert.equal(lowBus.read16le(0x0010), 0x1234);
+  assert.equal(lowBus.read16le(0x2004), (lowRom[4]! | (lowRom[5]! << 8)));
+  assert.equal(lowBus.read16le(0x0010), 0x1234, 'interleaved low ROM/RAM reads stay coherent');
+  assert.equal(lowBus.read16le(0x100020), 0x5678, 'high RAM direct write shows in direct read');
+  const tapped: number[] = [];
+  lowBus.installAccessTap(address => tapped.push(address));
+  lowBus.write16le(0x0012, 0xabcd);
+  assert.equal(lowBus.read16le(0x0012), 0xabcd);
+  assert.deepEqual(tapped, [0x0012, 0x0012], 'taps observe writes and reads after invalidating direct write pages');
+}

@@ -30,18 +30,18 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
-### Mortal Kombat runs about a third faster
+### Mortal Kombat runs at full speed (over 2× faster)
 
-**For players:** Mortal Kombat emulates about a third faster: on the same machine, its acceptance run went from about 30 to about 40 emulated frames per second, with every picture, sound and state hash unchanged. It still runs below full speed. Other games that read words from ROM or RAM on a 16-bit bus, or that use ymfm sound chips, share the same fixes.
+**For players:** Mortal Kombat now runs above full speed (54.7 Hz): on the same machine, its acceptance run went from about 28–30 to about 68.5 emulated frames per second, with every picture, sound and state hash bit-exact unchanged. Other games that run on 16-bit buses, MC6809E/TMS34010 CPUs, banked ROMs, or ymfm sound chips share the same generic speedups.
 
 **Under the hood:** All the fixes are generic, and none changes a result:
-- The emitter knows that an element of a `std::array` of pointers is a pointer, as it already did for `std::vector`. ymfm's `m_op[opnum] != nullptr` had been emitted as `Number(object) !== 0`, which turned each operator into a string several times per YM2151 sample.
+- The emitter knows that an element of a `std::array` or C array of pointers is a pointer, as it already did for `std::vector`. ymfm's `m_op[opnum] != nullptr` had been emitted as `Number(object) !== 0`, which turned each operator into a string several times per YM2151 sample.
 - A device's `self` object, through which any other object calls it, is rebuilt in one operation once it is complete, like its member store. Built one keyed store at a time, V8 held ymfm's operators (72 keys) and registers (149 keys) as hash tables.
-- A plain C++ object publishes its compiled methods and their context (`$d`, `$c`, never enumerable). Emitted code calls them directly, so a call site sees one function for every object of a class instead of the wrapper every class shares.
-- A method whose whole body is `return <expression>` over its integer parameters, its class's members and other such methods is emitted in place at its callers. Each argument is evaluated once, in order, into a temporary, narrowed and defaulted as the callee's entry would, and the result is wrapped to the declared return width. ymfm's register accessors over `byte()` over `bitfield()` are now one expression each.
-- A ROM range on a 16-bit bus has a word handler. `read16le`/`write16le` skip the tap bookkeeping when no taps are installed. A high page that is wholly one ROM range, or one little-endian RAM range with no read handler, is read straight from its storage on an aligned `read16le`, and any decode change, view switch, restore or tap forgets it.
-- A sparse device space (the TMS34010's internal registers) hands a word in a page it does not map straight to the board's bus.
-- Emitted methods dereference and store through union-field pointers (the TMS34010's `&AREG(n)`) inline, and shift two plain numbers without calling the runtime.
+- A plain C++ object publishes its compiled methods and their context (`$d`, `$c`, never enumerable). Emitted code calls leaf allocations directly through module-level bindings, and inlines cross-class single-return pure getters directly over `$members`.
+- Single-return pure methods substitute compile-time integer literals and safe simple identifiers directly so nested `bitfield`/`byte`/`word` chains constant-fold without temporary-variable chains. East-const and unsized `static const` tables fold into hoisted `TABLE` arrays, `CALL_METHOD(TABLE(...), ...)` hoists module-level dispatch arrays, non-escaping `&obj.field` locals scalar-replace onto their holder, `while (1) { switch (...) }` trampoline cases fold onto their target cases, `memory_access` / `unique_ptr<T>` members skip dereference wrappers, anonymous union fields carry their declared integer types, and `__builtin_clz` emits `Math.clz32`.
+- Union members share globally cached getter/setter functions per `(lane, index)` so V8 keeps register accessors (`m_regs[i].reg`, `PAIR16` `.w`) monomorphic and inlines them; flat scalar structs allocate from cached prototype factories.
+- `Bus` caches two concurrent direct read pages and two direct write pages across low and high memory for `read16le`/`write16le`, skips tap bookkeeping when untapped, and specializes zero-shift `busAddress` and `bindWideSpace` word reads. Sparse `mappedDeviceSpace` fast-rejects addresses outside its internal map bounding span straight to `fallback.wide.read16`/`write16`.
+- Memory banks cache their active `(entry, bytes, base)` slice (re-checking `selection.entry` so save-state restores stay coherent), `IrBoard.callDevice` uses `preparedCall`, `copyGeneratedMemory` uses `Uint8Array.set`, the scheduler avoids per-round `Attotime.exact` BigInt allocations, and the speaker runtime pools scratch `Float64Array` buffers across stream updates.
 
 ### Altered Beast, generated from MAME's `segas16b.cpp` ([#334](https://github.com/benbruscella/mamekit/issues/334))
 

@@ -1508,3 +1508,58 @@ console.log('device-codegen.spec: an unset delegate answers isnull() in emitted 
   assert.equal(built.tick({ members: { m_op: published } }, 3), 13);
   assert.equal(built.tick({ members: { m_op: { clock: (value: number) => value * 2 } } }, 3), 6);
 }
+
+// Constant folding in pure inlined calls, function-pointer dispatch hoisting,
+// field-pointer scalar replacement, direct memory_access calls, trampoline
+// switch folding, and __builtin_clz -> Math.clz32.
+{
+  const optimized = generatedDeviceMethodsSource({
+    ...definition,
+    structs: {
+      m_regs: [{ name: '', union: true, fields: [{ name: 'reg', bits: 32, signed: true }] }],
+    },
+    members: [
+      { name: 'm_regs', valueType: 'm_regs', arrayLength: 4, fields: [{ name: '', union: true, fields: [{ name: 'reg', bits: 32, signed: true }] }] },
+      { name: 'm_cache', valueType: 'memory_access<32, 1, 3, ENDIANNESS_LITTLE>::cache' },
+    ],
+    hotMethods: ['op0', 'op1', 'dispatch', 'fp_inc', 'fetch', 'trampoline', 'clz', 'walk_chain'],
+    methods: [
+      { name: 'op0', parameters: 'int x', source: { file: 'fixture.cpp', line: 1 }, program: compileMameHandler('return x + 10;') },
+      { name: 'op1', parameters: 'int x', source: { file: 'fixture.cpp', line: 2 }, program: compileMameHandler('return x + 20;') },
+      { name: 'dispatch', parameters: 'int op', source: { file: 'fixture.cpp', line: 3 },
+        program: compileMameHandler('return CALL_METHOD(TABLE(op & 1, "op0", "op1"), op);') },
+      { name: 'fp_inc', parameters: 'int i', source: { file: 'fixture.cpp', line: 4 },
+        program: compileMameHandler('int32_t *rd = &m_regs[i].reg; *rd = *rd - 32; return *rd;') },
+      { name: 'fetch', parameters: 'uint32_t pc', source: { file: 'fixture.cpp', line: 5 },
+        program: compileMameHandler('return m_cache.read_word(pc);') },
+      { name: 'trampoline', parameters: 'int state', source: { file: 'fixture.cpp', line: 6 },
+        program: compileMameHandler('while (1) { switch (state) { case 0: state = 10; continue; case 1: state = 11; continue; case 10: return 100; case 11: return 200; default: return -1; } }') },
+      { name: 'clz', parameters: 'uint32_t v', source: { file: 'fixture.cpp', line: 7 },
+        program: compileMameHandler('return __builtin_clz(v);') },
+      { name: 'walk_chain', parameters: '', source: { file: 'fixture.cpp', line: 8 },
+        program: compileMameHandler('int n = 0; for (uint8_t *p = m_regs; p; p = p->next) n++; return n;') },
+    ],
+  });
+  assert.match(optimized.source, /__mame_dispatch_/, 'CALL_METHOD(TABLE(...)) hoists a dispatch array');
+  const fpSrc = /function method_fp_inc\([\s\S]*?\n  }/.exec(optimized.source)![0];
+  assert.doesNotMatch(fpSrc, /fieldAddress|runtime\.subtract/, 'non-escaping &m_regs[i].reg uses field-pointer alias and direct integer subtraction');
+  const fetchSrc = /function method_fetch\([\s\S]*?\n  }/.exec(optimized.source)![0];
+  assert.doesNotMatch(fetchSrc, /__deref_/, 'memory_access::cache skips dereference wrapper');
+  const trampSrc = /function method_trampoline\([\s\S]*?\n  }/.exec(optimized.source)![0];
+  assert.match(trampSrc, /case 0:\s*\n\s*case 10:/, 'while(1) switch trampoline cases fold onto target cases');
+  const clzSrc = /function method_clz\([\s\S]*?\n  }/.exec(optimized.source)![0];
+  assert.match(clzSrc, /Math\.clz32/, '__builtin_clz emits Math.clz32');
+  const walkSrc = /function method_walk_chain\([\s\S]*?\n  }/.exec(optimized.source)![0];
+  assert.doesNotMatch(walkSrc, /p\$s/, 'for-header pointer locals never emit multi-statement unpacking');
+  const built = new Function(`return ${optimized.source}`)();
+  assert.equal(built.dispatch({ members: {} }, 0), 10);
+  assert.equal(built.dispatch({ members: {} }, 1), 21);
+  const regs = [{ reg: 100 }, { reg: 64 }, { reg: 0 }, { reg: 0 }];
+  assert.equal(built.fp_inc({ members: { m_regs: regs } }, 1), 32);
+  assert.equal(regs[1]!.reg, 32);
+  assert.equal(built.fetch({ members: { m_cache: { read_word: (pc: number) => pc + 7 } } }, 0x10), 0x17);
+  assert.equal(built.trampoline({ members: {} }, 0), 100);
+  assert.equal(built.trampoline({ members: {} }, 1), 200);
+  assert.equal(built.trampoline({ members: {} }, 99), -1);
+  assert.equal(built.clz({ members: {} }, 0x00100000), 11);
+}

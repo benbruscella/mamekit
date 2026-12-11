@@ -180,12 +180,12 @@ export function normalizeMameExecutionSource(source: string): string {
   // name: the 68040 MMU's two transparent-translation blocks each declare
   // fcmask and fcmatch, and folding the first through the second's
   // declaration left `static int TABLE(...)`.
-  for (const match of normalized.matchAll(/\bstatic\s+(?:(?:const|constexpr)\s+)?\w+\s+(\w+)\s*\[/g)) {
+  for (const match of normalized.matchAll(/\bstatic\s+(?:(?:const|constexpr)\s+)?\w+(?:\s+(?:const|constexpr))?\s+(\w+)\s*\[/g)) {
     redeclared.set(match[1]!, (redeclared.get(match[1]!) ?? 0) + 1);
   }
   for (const [name, count] of redeclared) {
     if (count < 2) continue;
-    const declaration = new RegExp(String.raw`\bstatic\s+(?:(?:const|constexpr)\s+)?\w+\s+${name}\s*\[`, 'g');
+    const declaration = new RegExp(String.raw`\bstatic\s+(?:(?:const|constexpr)\s+)?\w+(?:\s+(?:const|constexpr))?\s+${name}\s*\[`, 'g');
     const starts = [...normalized.matchAll(declaration)].map(match => match.index!);
     let rebuilt = normalized.slice(0, starts[1]);
     starts.slice(1).forEach((start, index) => {
@@ -195,17 +195,19 @@ export function normalizeMameExecutionSource(source: string): string {
     normalized = rebuilt;
   }
   for (const match of normalized.matchAll(
-    /\bstatic\s+(?:const|constexpr)\s+\w+\s+(\w+)\s*\[\s*(\d+)\s*\]\s*\[\s*(\d+)\s*\]\s*=\s*\{([\s\S]*?)\}\s*;/g,
+    /\bstatic\s+(?:(?:const|constexpr)\s+(\w+)|(\w+)\s+(?:const|constexpr))\s+(\w+)\s*\[\s*(\d+)\s*\]\s*\[\s*(\d+)\s*\]\s*=\s*\{([\s\S]*?)\}\s*;/g,
   )) {
-    const name = match[1]!;
-    const columns = Number(match[3]);
-    const values = [...match[4]!.matchAll(/\{([^{}]*)\}/g)]
+    const type = match[1] ?? match[2]!;
+    if (type === 'struct' || type === 'union' || type === 'enum') continue;
+    const name = match[3]!;
+    const columns = Number(match[5]);
+    const values = [...match[6]!.matchAll(/\{([^{}]*)\}/g)]
       .flatMap(row => row[1]!
         .replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '')
         .split(',')
         .map(value => value.trim())
         .filter(Boolean));
-    if (values.length !== Number(match[2]) * columns) continue;
+    if (values.length !== Number(match[4]) * columns) continue;
     // Folded only where every use indexes it twice. Handed on whole or by
     // row it stays the array it is, as the one-dimensional folder below keeps
     // one: each Sega Z80 decryptor passes its `convtable[32][4]` to
@@ -226,9 +228,11 @@ export function normalizeMameExecutionSource(source: string): string {
     normalized = folded;
   }
   for (const match of normalized.matchAll(
-    /\bstatic\s+(?:const|constexpr)\s+\w+\s+(\w+)\s*\[[^\]]+\]\s*=\s*\{([^}]+)\}\s*;/g,
+    /\bstatic\s+(?:(?:const|constexpr)\s+(\w+)|(\w+)\s+(?:const|constexpr))\s+(\w+)\s*\[[^\]]*\]\s*=\s*\{([^}]+)\}\s*;/g,
   )) {
-    const name = match[1]!;
+    const type = match[1] ?? match[2]!;
+    if (type === 'struct' || type === 'union' || type === 'enum') continue;
+    const name = match[3]!;
     // A table handed on stays the array it is: as a whole, or by an element's
     // address, as pacman_palette hands compute_resistor_weights
     // `&resistances[1]`. Folded, that pointed at a number.
@@ -238,11 +242,12 @@ export function normalizeMameExecutionSource(source: string): string {
     // does. MAME annotates hand-aligned tables per entry -- TIA's write-delay
     // table names the register on every line -- and folding the comment into
     // the value made the rest of the emitted TABLE(...) call one comment.
-    const values = match[2]!
+    const values = match[4]!
       .replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '')
       .split(',')
       .map(value => value.trim())
       .filter(Boolean);
+    if (values.some(value => value.includes('{'))) continue;
     normalized = normalized
       .replace(match[0], '')
       .replace(

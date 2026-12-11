@@ -69,11 +69,28 @@ interface EmitContext {
   /** The emitted method's name, for naming what is kept for it. */
   methodName?: string;
   /**
-   * Pointer locals set once and never moved (fixedPointerLocals): each one's
-   * source and offset unpacked at its declaration, so an index reads the
-   * memory behind it directly.
+   * Pointer locals declared once as `&obj.field` on a known struct/union object,
+   * never reassigned, and only ever dereferenced (`*p`): the TMS34010's
+   * `int32_t *rd = &AREG(op & 15)` holds the register object directly instead
+   * of allocating a field-address wrapper per instruction.
+   */
+  fieldPointers?: Map<string, { holder: string; property: string; objectType: string; fieldType?: string }>;
+  /**
+   * Pointer locals set once or only by plain `=` (fixedPointerLocals): each one's
+   * source and offset unpacked at declaration/assignment, so an index or
+   * packed-word read accesses the memory behind it directly.
    */
   fixedPointers?: ReadonlySet<string>;
+  /** Emitted methods directly callable via `__methodTable` (no wrapped reference ABI). */
+  directMethods?: ReadonlySet<string>;
+  /** Module-level function-pointer dispatch tables for `CALL_METHOD(TABLE(...))`. */
+  dispatchTables?: Map<string, string>;
+  /** Object expression holding members (defaults to `'members'`; overridden when inlining cross-class). */
+  membersExpr?: string;
+  /** Set when a nested callee could not be inlined inside a cross-class inline body. */
+  crossInlineFailed?: boolean;
+  /** Sibling/nested plain C++ allocations in the same module, keyed by normalized C++ type. */
+  moduleAllocations?: ReadonlyMap<string, ModuleAllocation>;
   /**
    * The links a method reads, each held in a local read once at its entry.
    * Undefined inside a lambda, which runs after the method has returned and
@@ -104,7 +121,7 @@ interface EmitContext {
   temps?: { count: number };
   definition: CodegenScope;
   boardScope: boolean;
-  compiled: Set<string>;
+  compiled: ReadonlySet<string>;
   locals: Map<string, string | undefined>;
   /**
    * Locals declared as an array (`int clock_triggered[3] = {1,0,0}`), which
@@ -152,6 +169,12 @@ interface EmitContext {
   links?: Set<string>;
 }
 
+interface ModuleAllocation {
+  definition: GeneratedDeviceDefinition;
+  varName: string;
+  directMethods: ReadonlySet<string>;
+}
+
 interface Target {
   code: string;
   valueType?: string;
@@ -183,18 +206,21 @@ const JAVASCRIPT_RESERVED_WORDS = new Set([
  * IR shape rather than device identity: methods containing nested loops are
  * compiled together with the source-defined methods they call.
  */
-export function generatedDeviceMethodsSource(
-  definition: CodegenScope,
-  typescript = false,
-): { source: string; methods: string[]; links: string[] } {
+function selectSupportedMethods(scope: CodegenScope): {
+  definition: CodegenScope;
+  supported: GeneratedDeviceMethod[];
+  supportedNames: Set<string>;
+  directMethods: Set<string>;
+  methodCounts: Map<string, number>;
+} {
   // Each self-contained lambda a device method writes, as a method of its own
   // (deviceLambdaMethods), numbered on the program as written, as the device
   // runtime numbers it.
-  const lambdaMethods = definition.boardScope ? [] : deviceLambdaMethods(definition.methods);
-  definition = {
-    ...definition,
-    hotMethods: [...definition.hotMethods ?? [], ...lambdaMethods.map(method => method.name)],
-    methods: [...definition.methods, ...lambdaMethods].map(method => ({
+  const lambdaMethods = scope.boardScope ? [] : deviceLambdaMethods(scope.methods);
+  const definition: CodegenScope = {
+    ...scope,
+    hotMethods: [...scope.hotMethods ?? [], ...lambdaMethods.map(method => method.name)],
+    methods: [...scope.methods, ...lambdaMethods].map(method => ({
       ...method,
       program: { ...method.program, operations: withoutDeadBranches(method.program.operations) },
     })),
@@ -304,15 +330,30 @@ export function generatedDeviceMethodsSource(
     }
   }
   const supported = selected.filter(method => supportedNames.has(method.name));
+  const directMethods = new Set(
+    supported
+      .filter(method => codegenWrappedParameters(method).length === 0)
+      .map(method => method.name),
+  );
+  return { definition, supported, supportedNames, directMethods, methodCounts };
+}
+
+export function generatedDeviceMethodsSource(
+  scope: CodegenScope,
+  typescript = false,
+  moduleAllocations?: ReadonlyMap<string, ModuleAllocation>,
+): { source: string; methods: string[]; links: string[] } {
+  const { definition, supported, supportedNames, directMethods, methodCounts } = selectSupportedMethods(scope);
 
   // A root may only call another compiled method directly when that dependency
   // also passed validation. Other calls retain the interpreter fallback.
   const constantTables = new Map<string, string>();
+  const dispatchTables = new Map<string, string>();
   const links = new Set<string>();
   const structCopiers = new Map<string, string>();
   const functions = supported.map(method => {
     try {
-      return emitMethod(definition, method, supportedNames, typescript, constantTables, links, structCopiers);
+      return emitMethod(definition, method, supportedNames, typescript, constantTables, links, structCopiers, directMethods, dispatchTables, moduleAllocations);
     } catch (error) {
       throw new Error(`${(definition as { type?: string }).type ?? "device"}.${method.name}: ${(error as Error).message}`, { cause: error });
     }
@@ -383,6 +424,7 @@ export function generatedDeviceMethodsSource(
   // A union field's pointer carries its lane on its path (execute.ts
   // UNION_LANE): the TMS34010's \`int32_t *rd = &AREG(n)\`, once an instruction.
   const cppUnionLane = Symbol.for('mamekit.unionLane');
+  const cppBigEndianWords = Symbol.for('mamekit.bigEndianWords');
   const cppStructKeys = new WeakMap${typescript ? '<object, string[]>' : ''}();
   const cppClearStruct = (target${typescript ? ': any' : ''}, value${operand})${typescript ? ': void' : ''} => {
     let keys = cppStructKeys.get(target);
@@ -441,6 +483,7 @@ export function generatedDeviceMethodsSource(
 ${[...constantTables].map(([values, name]) => `  const ${name} = [${values}];`).join('\n')}
 ${[...structCopiers.values()].join('\n')}
 ${functions}
+${[...dispatchTables].map(([values, name]) => `  const ${name}${typescript ? ': any[]' : ''} = [${values}];`).join('\n')}
   // CALL_METHOD's direct targets: each emitted method by its name.
   const __methodTable${typescript ? ': Record<string, any>' : ''} = {
     ${entries}
@@ -644,16 +687,82 @@ export default device;
 `;
 }
 
+/**
+ * Plain C++ allocations inside one device module, indexed by their normalized
+ * C++ type (`fm_operator<opm_registers>`), so sibling classes (e.g. ymfm's
+ * engine/channel/operator/registers) can call each other directly and inline
+ * one-line pure getters across class boundaries. Base classes inherited by
+ * another allocation in the module are excluded so virtual dispatch stays dynamic.
+ */
+function collectModuleAllocations(
+  root: GeneratedDeviceDefinition,
+  prefix = '__alloc',
+): { map: Map<string, ModuleAllocation>; byDefinition: Map<GeneratedDeviceDefinition, ModuleAllocation> } {
+  const all: GeneratedDeviceDefinition[] = [];
+  const walk = (definition: GeneratedDeviceDefinition): void => {
+    for (const allocated of Object.values(definition.allocations ?? {})) {
+      if (allocated.construct) all.push(allocated);
+      walk(allocated);
+    }
+  };
+  walk(root);
+  const subclassed = new Set<string>();
+  for (const allocated of all) {
+    for (const base of allocated.hierarchy ?? []) {
+      if (base !== allocated.className) subclassed.add(base);
+    }
+  }
+  const counts = new Map<string, number>();
+  for (const allocated of all) {
+    const key = allocated.type.replace(/\s+/g, '');
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const map = new Map<string, ModuleAllocation>();
+  const byDefinition = new Map<GeneratedDeviceDefinition, ModuleAllocation>();
+  let index = 0;
+  for (const allocated of all) {
+    const key = allocated.type.replace(/\s+/g, '');
+    if (counts.get(key) !== 1 || subclassed.has(allocated.className)) continue;
+    const hot: GeneratedDeviceDefinition = { ...allocated, hotMethods: allocated.methods.map(method => method.name) };
+    const { directMethods } = selectSupportedMethods(hot);
+    const entry: ModuleAllocation = { definition: hot, varName: `${prefix}_${index++}`, directMethods };
+    map.set(key, entry);
+    byDefinition.set(allocated, entry);
+  }
+  return { map, byDefinition };
+}
+
 function generatedDeviceAssignments(
   definition: GeneratedDeviceDefinition,
   target: string,
   precomputed?: ReturnType<typeof generatedDeviceMethodsSource>,
+  moduleAllocations?: ReadonlyMap<string, ModuleAllocation>,
+  allocByDefinition?: ReadonlyMap<GeneratedDeviceDefinition, ModuleAllocation>,
+  allocPrefix = '__alloc',
 ): string[] {
-  const emitted = precomputed ?? generatedDeviceMethodsSource(definition, true);
+  const ownAllocations = !moduleAllocations && Object.keys(definition.allocations ?? {}).length
+    ? collectModuleAllocations(definition, allocPrefix)
+    : undefined;
+  const activeMap = moduleAllocations ?? ownAllocations?.map;
+  const activeByDef = allocByDefinition ?? ownAllocations?.byDefinition;
+  const header = ownAllocations && ownAllocations.map.size
+    ? [`let ${[...ownAllocations.map.values()].map(entry => `${entry.varName}: any`).join(', ')};`]
+    : [];
+  const ownEntry = activeByDef?.get(definition);
+  const emitted = precomputed ?? generatedDeviceMethodsSource(
+    ownEntry ? ownEntry.definition : definition,
+    true,
+    activeMap,
+  );
   const compiled = emitted.methods.length
     ? `${emitted.source} as GeneratedDeviceMethodMap`
     : '{} as GeneratedDeviceMethodMap';
-  const assignments = [`${target}.compiledMethods = ${compiled};`];
+  const assignments = [
+    ...header,
+    ownEntry
+      ? `${ownEntry.varName} = ${target}.compiledMethods = ${compiled};`
+      : `${target}.compiledMethods = ${compiled};`,
+  ];
   if (emitted.links.length) {
     assignments.push(`${target}.compiledMethodLinks = ${JSON.stringify(emitted.links)};`);
   }
@@ -668,6 +777,7 @@ function generatedDeviceAssignments(
     assignments.push(...generatedDeviceAssignments(
       child,
       `${target}.slot!.options[${JSON.stringify(option)}]!`,
+      undefined, undefined, undefined, `${allocPrefix}_opt_${safeName(option)}`,
     ));
   }
   // A device's embedded children need compiled methods as much as it does.
@@ -677,20 +787,24 @@ function generatedDeviceAssignments(
     assignments.push(...generatedDeviceAssignments(
       child.definition,
       `${target}.children![${index}]!.definition`,
+      undefined, undefined, undefined, `${allocPrefix}_ch${index}`,
     ));
   }
   for (const [index, format] of (definition.imageFormats ?? []).entries()) {
     assignments.push(...generatedDeviceAssignments(format.definition,
-      `${target}.imageFormats![${index}]!.definition`));
+      `${target}.imageFormats![${index}]!.definition`,
+      undefined, undefined, undefined, `${allocPrefix}_if${index}`));
   }
   // A floppy drive's formats build a whole disk's flux at mount; interpreted,
   // a D64 took seven seconds.
   for (const [index, format] of (definition.floppyFormats ?? []).entries()) {
     assignments.push(...generatedDeviceAssignments(format.definition,
-      `${target}.floppyFormats![${index}]!.definition`));
+      `${target}.floppyFormats![${index}]!.definition`,
+      undefined, undefined, undefined, `${allocPrefix}_ff${index}`));
   }
   if (definition.floppyImage) {
-    assignments.push(...generatedDeviceAssignments(definition.floppyImage, `${target}.floppyImage!`));
+    assignments.push(...generatedDeviceAssignments(definition.floppyImage, `${target}.floppyImage!`,
+      undefined, undefined, undefined, `${allocPrefix}_fi`));
   }
   // An object the device allocates (`new daisy_entry(device)`) is a small
   // helper whose methods the device's own loops call: the IEC bus steps its
@@ -698,8 +812,12 @@ function generatedDeviceAssignments(
   // a frame while a 1541 loads. Every method of it is an entry point.
   for (const [name, allocated] of Object.entries(definition.allocations ?? {})) {
     assignments.push(...generatedDeviceAssignments(
-      { ...allocated, hotMethods: allocated.methods.map(method => method.name) },
+      activeByDef?.has(allocated) ? allocated : { ...allocated, hotMethods: allocated.methods.map(method => method.name) },
       `${target}.allocations![${JSON.stringify(name)}]!`,
+      undefined,
+      activeMap,
+      activeByDef,
+      allocPrefix,
     ));
   }
   const structs = generatedStructMethodsSources(definition);
@@ -1211,12 +1329,19 @@ function emitMethod(
   constantTables: Map<string, string>,
   links: Set<string>,
   structCopiers?: Map<string, string>,
+  directMethods?: ReadonlySet<string>,
+  dispatchTables?: Map<string, string>,
+  moduleAllocations?: ReadonlyMap<string, ModuleAllocation>,
 ): string {
   const parameters = parseParameters(method.parameters);
   const returnedReference = singleReturnedReference(method);
+  const isConstructor = method.name === '__construct' || method.name.endsWith('::__construct');
   const context: EmitContext = {
     definition,
     compiled,
+    directMethods,
+    dispatchTables,
+    moduleAllocations,
     locals: new Map(parameters.map(parameter => [parameter.name, parameter.valueType])),
     wrappedReferences: new Set(
       parameters
@@ -1231,7 +1356,7 @@ function emitMethod(
     // rather than the memory behind it.
     pointerSafeIndex: Boolean(definition.hotMethods?.length) ||
       Boolean(definition.boardScope),
-    stableMembers: stableMemberNames(definition),
+    stableMembers: isConstructor ? undefined : stableMemberNames(definition),
     hoisted: new Set<string>(),
     boardScope: Boolean(definition.boardScope),
     typescript,
@@ -1256,6 +1381,7 @@ function emitMethod(
     Boolean(definition.structs?.[valueType!.replace(/\bconst\b/g, '').replace(/[&*]/g, '').trim()]) &&
     plainlyAssigned(method.program.operations, name))
     .map(([name]) => [name, `__pointee_${safeName(name)}`]));
+  context.fieldPointers = fieldPointerAliases(method.program.operations, context, parameters);
   context.fixedPointers = fixedPointerLocals(method.program.operations, context);
   const annotation = typescript ? ': any' : '';
   // A C++ default argument stands in when an emitted caller leaves it out,
@@ -1395,17 +1521,23 @@ function emitOperation(
   indentation: number,
 ): string {
   const pad = ' '.repeat(indentation);
-  if (operation.op === 'declare' && context.fixedPointers?.has(operation.name) && operation.value) {
+  if (operation.op === 'declare' && context.fieldPointers?.has(operation.name) &&
+      operation.value?.kind === 'unary' && operation.value.operator === '&' &&
+      operation.value.operand.kind === 'member') {
+    const alias = context.fieldPointers.get(operation.name)!;
+    const annotation = context.typescript ? ': any' : '';
+    return `${pad}const ${alias.holder}${annotation} = ${emitExpression(operation.value.operand.object, context)};`;
+  }
+  if (operation.op === 'declare' && context.fixedPointers?.has(operation.name)) {
     const name = localName(operation.name);
     const annotation = context.typescript ? ': any' : '';
     // What readIndex answers for the pointer: an array or typed array it is,
     // or the plain pointer wrapper over one (no union path, no lvalue target),
     // read at source[offset + index]. Anything else keeps readIndex.
-    return `${pad}let ${name}${annotation} = ${emitExpression(operation.value, context)};` +
+    const initial = operation.value ? emitExpression(operation.value, context) : '0';
+    return `${pad}let ${name}${annotation} = ${initial};` +
       ` let ${name}$s${annotation} = undefined, ${name}$o${annotation} = 0;` +
-      ` if (ArrayBuffer.isView(${name}) || Array.isArray(${name})) ${name}$s = ${name};` +
-      ` else if (${name} !== null && typeof ${name} === 'object' && ${name}.generatedPointer === true && ${name}.path === undefined &&` +
-      ` ${name}.target === undefined && (ArrayBuffer.isView(${name}.source) || Array.isArray(${name}.source))) { ${name}$s = ${name}.source; ${name}$o = ${name}.offset; }`;
+      (operation.value ? ` ${emitUnpackFixedPointer(name)}` : '');
   }
   if (operation.op === 'declare' && context.splitLocals?.has(operation.name)) {
     context.locals.set(operation.name, operation.valueType);
@@ -1523,8 +1655,12 @@ function emitOperation(
       return `${pad}{\n${pad}  const __base = ${value};\n${fields.join('\n')}\n${pad}}`;
     }
     const pointee = operation.target.kind === 'identifier' ? context.dereferencedLocals?.get(operation.target.name) : undefined;
+    const fixedName = operation.operator === '=' && operation.target.kind === 'identifier' && context.fixedPointers?.has(operation.target.name)
+      ? localName(operation.target.name)
+      : undefined;
     return `${pad}${emitAssignment(operation.target, operation.operator, operation.value, context)};` +
-      (pointee ? ` ${pointee} = runtime.dereference(${localName((operation.target as { name: string }).name)});` : '');
+      (pointee ? ` ${pointee} = runtime.dereference(${localName((operation.target as { name: string }).name)});` : '') +
+      (fixedName ? ` ${fixedName}$s = undefined; ${fixedName}$o = 0; ${emitUnpackFixedPointer(fixedName)}` : '');
   }
   if (operation.op === 'call') {
     const callee = operation.expression.kind === 'call' && operation.expression.callee.kind === 'identifier'
@@ -1577,6 +1713,13 @@ function emitOperation(
     }
   }
   if (operation.op === 'while') {
+    if (literalValue(operation.condition, context) === 1 && operation.body.length === 1 && operation.body[0]!.op === 'switch') {
+      return [
+        `${pad}while (1) {`,
+        emitSwitchOperation(operation.body[0]!, context, indentation + 2, true),
+        `${pad}}`,
+      ].filter(Boolean).join('\n');
+    }
     return [
       `${pad}while (${emitExpression(operation.condition, context)}) {`,
       emitOperations(operation.body, context, indentation + 2),
@@ -1619,12 +1762,130 @@ function emitOperation(
     }
     return lines.filter(Boolean).join('\n');
   }
+  return emitSwitchOperation(operation, context, indentation, false);
+}
+
+function endsCaseControlFlow(operations: readonly GeneratedHandlerOperation[]): boolean {
+  const last = operations[operations.length - 1];
+  return last !== undefined && (last.op === 'break' || last.op === 'continue' || last.op === 'return');
+}
+
+function readsIdentifierInOps(operations: readonly GeneratedHandlerOperation[], name: string): boolean {
+  const inExpr = (expr: GeneratedExpression | undefined): boolean => {
+    if (!expr) return false;
+    switch (expr.kind) {
+      case 'identifier': return expr.name === name;
+      case 'unary': return inExpr(expr.operand);
+      case 'binary': return inExpr(expr.left) || inExpr(expr.right);
+      case 'conditional': return inExpr(expr.condition) || inExpr(expr.whenTrue) || inExpr(expr.whenFalse);
+      case 'cast': return inExpr(expr.operand);
+      case 'member': return inExpr(expr.object);
+      case 'index': return inExpr(expr.object) || inExpr(expr.index);
+      case 'call': return inExpr(expr.callee) || expr.args.some(inExpr);
+      case 'assignment': return inExpr(expr.target) || inExpr(expr.value);
+      case 'lambda': return readsIdentifierInOps(expr.body, name) || (expr.captures ?? []).some(c => inExpr(c.value));
+      default: return false;
+    }
+  };
+  for (const op of operations) {
+    if (op.op === 'declare' && inExpr(op.value)) return true;
+    if (op.op === 'assign') {
+      if (op.operator !== '=' && inExpr(op.target)) return true;
+      if (op.target.kind !== 'identifier' && inExpr(op.target)) return true;
+      if (inExpr(op.value)) return true;
+    }
+    if (op.op === 'call' && inExpr(op.expression)) return true;
+    if (op.op === 'return' && inExpr(op.value)) return true;
+    if (op.op === 'if' && (inExpr(op.condition) || readsIdentifierInOps(op.then, name) || (op.else ? readsIdentifierInOps(op.else, name) : false))) return true;
+    if (op.op === 'while' && (inExpr(op.condition) || readsIdentifierInOps(op.body, name))) return true;
+    if (op.op === 'do-while' && (inExpr(op.condition) || readsIdentifierInOps(op.body, name))) return true;
+    if (op.op === 'for' && (inExpr(op.condition) || readsIdentifierInOps(op.initialize, name) || readsIdentifierInOps(op.iterate, name) || readsIdentifierInOps(op.body, name))) return true;
+    if (op.op === 'switch' && (inExpr(op.expression) || op.cases.some(c => readsIdentifierInOps(c.body, name)))) return true;
+    if (op.op === 'try' && (readsIdentifierInOps(op.body, name) || op.catches.some(c => readsIdentifierInOps(c.body, name)) || (op.finally ? readsIdentifierInOps(op.finally, name) : false))) return true;
+  }
+  return false;
+}
+
+function emitSwitchOperation(
+  operation: Extract<GeneratedHandlerOperation, { op: 'switch' }>,
+  context: EmitContext,
+  indentation: number,
+  soleInWhileTrue: boolean,
+): string {
+  const pad = ' '.repeat(indentation);
+  // Fold pure trampoline cases inside `while (1) { switch (state) { ... } }`
+  // (e.g. MAME's generated 6809 state machine: `case 0: state = 248; continue;`)
+  // by attaching the trampoline's case labels directly onto its target case,
+  // eliminating an entire switch dispatch iteration on every instruction.
+  const folded = new Set<number>();
+  const extraValues = new Map<number, GeneratedExpression[]>();
+  if (soleInWhileTrue && operation.expression.kind === 'identifier') {
+    const discName = operation.expression.name;
+    const caseByValue = new Map<number, number>();
+    const trampolineTarget = new Map<number, number>();
+    for (let index = 0; index < operation.cases.length; index++) {
+      const entry = operation.cases[index]!;
+      if (!entry.values) continue;
+      for (const value of entry.values) {
+        const lit = literalValue(value, context);
+        if (lit !== undefined && !caseByValue.has(lit)) caseByValue.set(lit, index);
+      }
+      if ((index === 0 || endsCaseControlFlow(operation.cases[index - 1]!.body)) &&
+          entry.body.length === 2 &&
+          entry.body[0]!.op === 'assign' &&
+          entry.body[0]!.operator === '=' &&
+          entry.body[0]!.target.kind === 'identifier' &&
+          entry.body[0]!.target.name === discName &&
+          entry.body[1]!.op === 'continue') {
+        const dst = literalValue(entry.body[0]!.value, context);
+        if (dst !== undefined) trampolineTarget.set(index, dst);
+      }
+    }
+    if (trampolineTarget.size > 0) {
+      const targetReadsDisc = new Map<number, boolean>();
+      for (const [index, firstDst] of trampolineTarget) {
+        let curDst: number | undefined = firstDst;
+        let resolved: number | undefined;
+        const seen = new Set<number>([index]);
+        while (curDst !== undefined) {
+          const targetIdx = caseByValue.get(curDst);
+          if (targetIdx === undefined || seen.has(targetIdx)) { resolved = undefined; break; }
+          seen.add(targetIdx);
+          if (trampolineTarget.has(targetIdx)) {
+            curDst = trampolineTarget.get(targetIdx);
+          } else {
+            resolved = targetIdx;
+            break;
+          }
+        }
+        if (resolved === undefined) continue;
+        let reads = targetReadsDisc.get(resolved);
+        if (reads === undefined) {
+          reads = readsIdentifierInOps(operation.cases[resolved]!.body, discName);
+          targetReadsDisc.set(resolved, reads);
+        }
+        if (reads) continue;
+        folded.add(index);
+        let list = extraValues.get(resolved);
+        if (!list) extraValues.set(resolved, list = []);
+        list.push(...operation.cases[index]!.values!);
+      }
+    }
+  }
   // A specialised template switches on a constant (`switch (M)` becomes
   // `switch (1)` for addr_mode::DI), which C++ allows and TypeScript rejects
   // case by case; the discriminant is a number either way.
   const discriminant = emitExpression(operation.expression, context);
   const lines = [`${pad}switch (${context.typescript ? `(${discriminant} as number)` : discriminant}) {`];
-  for (const entry of operation.cases) {
+  for (let index = 0; index < operation.cases.length; index++) {
+    if (folded.has(index)) continue;
+    const entry = operation.cases[index]!;
+    const prepended = extraValues.get(index);
+    if (prepended) {
+      for (const value of prepended) {
+        lines.push(`${pad}  case ${emitExpression(value, context)}:`);
+      }
+    }
     if (entry.values) {
       for (const value of entry.values) {
         lines.push(`${pad}  case ${emitExpression(value, context)}:`);
@@ -1670,10 +1931,14 @@ function emitOperation(
 function constMemberValue(name: string, context: EmitContext): number | undefined {
   if (!context.stableMembers?.has(name) || context.boardScope) return undefined;
   const member = context.definition.members.find(candidate => candidate.name === name);
-  return member?.bits && member.initial !== undefined && /\bconst\b/.test(member.valueType) &&
-    !member.valueType.includes('*')
-    ? member.initial
-    : undefined;
+  if (!(member?.bits && member.initial !== undefined && /\bconst\b/.test(member.valueType) &&
+      !member.valueType.includes('*'))) return undefined;
+  // A const member initialized per-instance in __construct (e.g. m_choffs)
+  // is stable after construction, not a single compile-time constant.
+  if (context.definition.methods.some(method =>
+      (method.name === '__construct' || method.name.endsWith('::__construct')) &&
+      assignsIdentifier(method.program.operations, name))) return undefined;
+  return member.initial;
 }
 
 function memberValue(name: string, context?: EmitContext): string {
@@ -1689,14 +1954,15 @@ function memberValue(name: string, context?: EmitContext): string {
   // quoted key: emitted bare it was a syntax error that failed the whole
   // build rather than one lookup.
   const key = /^[A-Za-z_$][\w$]*$/.test(name) ? `.${name}` : `[${JSON.stringify(name)}]`;
+  const base = context?.membersExpr ?? 'members';
   // A device declares every member up front, and its runtime answers an
   // absent one with 0 (generated-device.ts), so the fallback is that constant
   // rather than a call spelled at every read. The difference is bytecode, and
   // bytecode is what decides whether V8 inlines a method: the CIA's
   // update_pb, sixteen member reads long, was 515 bytes against a limit of
   // 460.
-  if (context && !context.boardScope) return `(members${key} ?? 0)`;
-  return `(members${key} ?? runtime.member(${JSON.stringify(name)}))`;
+  if (context && !context.boardScope) return context.membersExpr ? `${base}${key}` : `(${base}${key} ?? 0)`;
+  return `(${base}${key} ?? runtime.member(${JSON.stringify(name)}))`;
 }
 
 /** The per-call local a stable member read is hoisted into. */
@@ -1748,21 +2014,26 @@ function computeStableMemberNames(definition: CodegenScope): Set<string> {
   const fixedArrays = new Set(definition.boardScope ? [] : definition.members
     .filter(member => member.arrayLength !== undefined)
     .map(member => member.name));
+  const recordTarget = (target: GeneratedExpression, operator: string): void => {
+    if (operator === '=' && target.kind === 'identifier' && structs.has(target.name)) return;
+    const indexed = target.kind === 'index';
+    let root = target;
+    while (root.kind === 'index') root = root.object;
+    if (root.kind !== 'identifier') return;
+    if (indexed && fixedArrays.has(root.name)) return;
+    rebound.add(root.name);
+  };
   for (const method of definition.methods) {
+    // Constructors run once at object creation; members assigned only there
+    // (ymfm's m_regs, m_choffs, m_opoffs) never rebind during any later method.
+    if (method.name === '__construct' || method.name.endsWith('::__construct')) continue;
     visitOperations(method.program.operations, operation => {
-      if (operation.op !== 'assign') return;
-      if (operation.operator === '=' && operation.target.kind === 'identifier' && structs.has(operation.target.name)) return;
-      // Assigning the name itself replaces the binding. So can an indexed
-      // write, because `runtime.writableMember` materialises a fresh array for
-      // a member that holds nothing yet. Writing a FIELD of the object a
-      // member points at leaves the binding alone -- which is what the Game
-      // Boy PPU does to `m_line` on every dot.
-      let target = operation.target;
-      const indexed = target.kind === 'index';
-      while (target.kind === 'index') target = target.object;
-      if (target.kind !== 'identifier') return;
-      if (indexed && fixedArrays.has(target.name)) return;
-      rebound.add(target.name);
+      if (operation.op === 'assign') recordTarget(operation.target, operation.operator);
+      // An assignment expression (`if (++m_sample >= m_count)`) mutates the
+      // member just like an assign statement does.
+      visitOperationExpressions(operation, expression => {
+        if (expression.kind === 'assignment') recordTarget(expression.target, expression.operator);
+      });
     });
     // A member whose address is taken is written through the pointer:
     // `COMBINE_DATA(&m_midtunit_control)` updates it before the same method
@@ -1830,6 +2101,27 @@ function isObjectReceiver(expression: GeneratedExpression, context: EmitContext)
     !member.valueType.includes('*') && Boolean(context.definition.allocations?.[member.valueType.trim()]));
 }
 
+function allocationTypeOfMember(member: GeneratedDeviceMember): string {
+  let type = member.valueType.replace(/\bconst\b/g, '').trim();
+  const wrapped = /^std::(?:unique_ptr|shared_ptr)\s*<\s*([\s\S]+?)\s*>$/.exec(type);
+  if (wrapped) type = wrapped[1]!.trim();
+  const arr = /^std::array\s*<\s*([\s\S]+?)\s*,\s*[^,<>]+>$/.exec(type);
+  if (arr) type = arr[1]!.trim();
+  return type.replace(/[*&]/g, '').replace(/\s+/g, '');
+}
+
+function resolveObjectReceiverAllocation(
+  expression: GeneratedExpression,
+  context: EmitContext,
+): ModuleAllocation | undefined {
+  if (!context.moduleAllocations?.size) return undefined;
+  const holder = expression.kind === 'index' ? expression.object : expression;
+  if (holder.kind !== 'identifier' || context.locals.has(holder.name)) return undefined;
+  const member = context.definition.members.find(candidate => candidate.name === holder.name);
+  if (!member?.objectType) return undefined;
+  return context.moduleAllocations.get(allocationTypeOfMember(member));
+}
+
 function emitCallObject(
   expression: GeneratedExpression,
   context: EmitContext,
@@ -1841,7 +2133,11 @@ function emitCallObject(
     context.methodConstants?.[expression.name] === undefined &&
     context.definition.constants[expression.name] === undefined
   ) {
-    return `members.${expression.name}`;
+    if (!context.boardScope && context.stableMembers?.has(expression.name)) {
+      context.hoisted?.add(expression.name);
+      return hoistedName(expression.name);
+    }
+    return `${context.membersExpr ?? 'members'}.${expression.name}`;
   }
   return emitExpression(expression, context);
 }
@@ -2032,11 +2328,29 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
       // `*this` is the device's own object, never a pointer or an array:
       // POKEY hands it to a channel's inc_chan on every clock.
       if (expression.operand.kind === 'identifier' && expression.operand.name === 'this' && !context.boardScope) return operand;
+      if (expression.operand.kind === 'identifier') {
+        const alias = context.fieldPointers?.get(expression.operand.name);
+        if (alias) return `${alias.holder}.${alias.property}`;
+      }
       // `*(uint16_t *)p`: the word at p, read straight from the bytes.
       if (expression.operand.kind === 'cast' && expression.operand.pointer) {
         const view = packedPointerView(expression.operand.valueType);
         if (view === 'false' || view === 'true') {
-          return `runtime.packedWord(${emitExpression(expression.operand.operand, context)}, ${view})`;
+          const inner = expression.operand.operand;
+          // `*(uint16_t *)&base[idx]` where `base` is an unpacked pointer local:
+          // read the two bytes directly from `base$s` without building a pointer
+          // wrapper (the T-Unit DMA blitter does this on every pixel).
+          if (inner.kind === 'unary' && inner.operator === '&' && inner.operand.kind === 'index' &&
+              inner.operand.object.kind === 'identifier' && context.fixedPointers?.has(inner.operand.object.name)) {
+            const base = localName(inner.operand.object.name);
+            const at = methodTemp(context);
+            const index = emitExpression(inner.operand.index, context);
+            const raw = `((${base}$s[${at}] ?? 0) | ((${base}$s[${at} + 1] ?? 0) << 8))`;
+            const word = view === 'true' ? `((${raw} << 16) >> 16)` : raw;
+            const flag = context.typescript ? `(${base}$s as any)[cppBigEndianWords]` : `${base}$s[cppBigEndianWords]`;
+            return `(${base}$s instanceof Uint8Array && !${flag} ? (${at} = ${base}$o + (${index}), ${word}) : runtime.packedWord(${emitExpression(inner, context)}, ${view}))`;
+          }
+          return `runtime.packedWord(${emitExpression(inner, context)}, ${view})`;
         }
       }
       return `runtime.dereference(${operand})`;
@@ -2177,6 +2491,7 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
       // false. Not 64-bit: a wide value is an object Number() reads.
       const integral = (value: GeneratedExpression, type: string | undefined) =>
         (value.kind === 'number' && Number.isFinite(value.value)) ||
+        literalValue(value, context) !== undefined ||
         (type !== undefined && !/\bbool\b|64/.test(type) && integerBitsForType(type));
       if (integral(expression.left, leftType) && integral(expression.right, rightType)) {
         return `(((${left}) ${operator} (${right})) ? 1 : 0)`;
@@ -2330,6 +2645,11 @@ function emitExpression(expression: GeneratedExpression, context: EmitContext): 
       const view = context.typescript ? `(${held} as any)` : held;
       return `(${held} = ${object}, ArrayBuffer.isView(${held}) ? (${view}[${index}] ?? 0) : runtime.readIndex(${held}, ${index}))`;
     }
+    if (context.pointerSafeIndex && expression.object.kind === 'member' && !isDirectArray(expression.object, context)) {
+      const held = methodTemp(context);
+      const view = context.typescript ? `(${held} as any)` : held;
+      return `(${held} = ${object}, ${held} !== null && typeof ${held} === 'object' && ${view}.generatedPointer === true && ${view}.path === undefined && ${view}.target === undefined && (ArrayBuffer.isView(${view}.source) || Array.isArray(${view}.source)) ? (${view}.source[${view}.offset + (${index})] ?? 0) : ArrayBuffer.isView(${held}) ? (${view}[${index}] ?? 0) : runtime.readIndex(${held}, ${index}))`;
+    }
     return context.pointerSafeIndex && !isDirectArray(expression.object, context)
       ? `runtime.readIndex(${object}, ${index})`
       : `${object}[${index}]`;
@@ -2448,15 +2768,21 @@ function expressionValueType(
     if (expression.object.kind === 'identifier' && context.locals.get(expression.object.name) === 'rectangle') {
       return 'rectangle';
     }
+    if (expression.object.kind === 'identifier' && (context.arrayLocals?.has(expression.object.name) || context.plainArrayLocals?.has(expression.object.name))) {
+      const localType = context.locals.get(expression.object.name)?.replace(/\bconst\b/g, '').replace(/\[[^\]]*\]/g, '').trim();
+      if (localType) return localType;
+    }
     const field = expression.object.kind === 'member'
       ? structFieldOf(expression.object, context)
       : undefined;
+    if (field?.length && field.valueType?.includes('*')) return field.valueType;
     if (field?.bits && field.length && !field.fields) {
       return field.signed ? `s${field.bits}` : `u${field.bits}`;
     }
     const member = expression.object.kind === 'identifier' && !context.locals.has(expression.object.name)
       ? context.definition.members.find(candidate => candidate.name === (expression.object as { name: string }).name)
       : undefined;
+    if (member && member.arrayLength !== undefined && member.valueType.includes('*')) return member.valueType;
     if (member?.bits && (member.arrayLength !== undefined || member.values !== undefined) && !member.fields) {
       return member.signed ? `s${member.bits}` : `u${member.bits}`;
     }
@@ -2479,6 +2805,52 @@ function expressionValueType(
   if (expression.kind === 'unary' && expression.operator === '&') {
     return `${expressionValueType(expression.operand, context) ?? ''}*`;
   }
+  if (expression.kind === 'unary' && expression.operator === '*') {
+    if (expression.operand.kind === 'identifier') {
+      const alias = context.fieldPointers?.get(expression.operand.name);
+      if (alias?.fieldType) return alias.fieldType;
+    }
+    if (expression.operand.kind === 'cast' && expression.operand.pointer) {
+      const view = packedPointerView(expression.operand.valueType);
+      if (view === 'false') return 'u16';
+      if (view === 'true') return 's16';
+    }
+  }
+  if (expression.kind === 'call' && expression.callee.kind === 'identifier') {
+    const calleeName = expression.callee.name;
+    if (calleeName === 'BIT') return 'u32';
+    if (calleeName === 'TABLE' && expression.args.length >= 2) {
+      const nums = expression.args.slice(1).map(entry => literalValue(entry, context));
+      if (nums.every(value => value !== undefined)) {
+        if (nums.every(value => value! >= 0 && value! <= 0xffffffff)) return 'u32';
+        if (nums.every(value => value! >= -0x80000000 && value! <= 0x7fffffff)) return 's32';
+      }
+    }
+    if (context.compiled.has(calleeName)) {
+      const matches = context.definition.methods.filter(method => method.name === calleeName);
+      if (matches.length === 1) {
+        const width = matches[0]!.returnWidth;
+        if (width === 8 || width === 16 || width === 32) return 'u32';
+        if (width === -8 || width === -16 || width === -32) return 's32';
+        // Single-return bitwise helpers (e.g. ymfm's bitfield) return an integer.
+        const ops = matches[0]!.program.operations;
+        if (ops.length === 1 && ops[0]!.op === 'return' && ops[0]!.value?.kind === 'binary' &&
+            ['&', '|', '^', '<<', '>>'].includes(ops[0]!.value.operator)) {
+          return ops[0]!.value.operator === '&' ? 'u32' : 's32';
+        }
+      }
+    }
+    if (calleeName === '__builtin_clz' || calleeName === 'std::bit_width') return 'u32';
+  }
+  if (expression.kind === 'call' && expression.callee.kind === 'member' && !context.boardScope) {
+    const targetAlloc = resolveObjectReceiverAllocation(expression.callee.object, context);
+    if (targetAlloc) {
+      const matches = targetAlloc.definition.methods.filter(method => method.name === (expression.callee as { property: string }).property);
+      const width = matches.length === 1 ? matches[0]!.returnWidth : undefined;
+      if (width === 8 || width === 16 || width === 32) return 'u32';
+      if (width === -8 || width === -16 || width === -32) return 's32';
+    }
+  }
   // A container's begin() and end() are iterators, so `track.begin() + si` is
   // pointer arithmetic: as a number it concatenated the array into a string.
   // Whatever the receiver's declared type -- `auto &ws = wspans[i]` has none.
@@ -2494,10 +2866,54 @@ function expressionValueType(
       /^(?:required|optional)_memory_region$/.test(expressionValueType(expression.callee.object, context)?.trim() ?? '')) {
     return 'u8*';
   }
-  if (expression.kind === 'binary' && ['+', '-'].includes(expression.operator)) {
+  if (expression.kind === 'binary' && ['+', '-', '*'].includes(expression.operator)) {
     const left = expressionValueType(expression.left, context);
     const right = expressionValueType(expression.right, context);
-    return left?.includes('*') ? left : right?.includes('*') ? right : undefined;
+    if (expression.operator !== '*') {
+      if (left?.includes('*')) return left;
+      if (right?.includes('*')) return right;
+    }
+    const narrowWidth = (t: string | undefined): number | undefined => {
+      if (!t || t.includes('*') || t.includes('&')) return undefined;
+      const clean = t.replace(/\bconst\b/g, '').trim();
+      if (/^(?:int8_t|s8|signed\s+char)$/.test(clean)) return -8;
+      if (/^(?:int16_t|s16|short|signed\s+short)$/.test(clean)) return -16;
+      if (/^(?:uint8_t|u8|unsigned\s+char)$/.test(clean)) return 8;
+      if (/^(?:uint16_t|u16|unsigned\s+short)$/.test(clean)) return 16;
+      return undefined;
+    };
+    const leftInt = Boolean(left && !left.includes('*') && !left.includes('&') && integerBitsForType(left));
+    const rightInt = Boolean(right && !right.includes('*') && !right.includes('&') && integerBitsForType(right));
+    const leftNum = leftInt || literalValue(expression.left, context) !== undefined;
+    const rightNum = rightInt || literalValue(expression.right, context) !== undefined;
+    if (leftNum && rightNum) {
+      if (expression.operator !== '*') {
+        const lw = narrowWidth(left);
+        const rw = narrowWidth(right);
+        if (lw !== undefined && rw !== undefined) {
+          if (lw < 0 && rw < 0) return 's32';
+          if (expression.operator === '+' && lw > 0 && rw > 0) return 'u32';
+        }
+      }
+      return 'double';
+    }
+    return undefined;
+  }
+  if (expression.kind === 'binary' && !expression.precision && !expression.attotime) {
+    if (expression.operator === '>>') {
+      const left = expressionValueType(expression.left, context);
+      if (/^(?:const\s+)?(?:uint(?:8|16|32)_t|u(?:8|16|32)|unsigned(?:\s+int)?|offs_t)$/.test(left ?? '')) return 'u32';
+      if (/^(?:const\s+)?(?:int(?:8|16|32)_t|s(?:8|16|32)|int)$/.test(left ?? '')) return 's32';
+    }
+    if (expression.operator === '&') {
+      const left = expressionValueType(expression.left, context);
+      const right = expressionValueType(expression.right, context);
+      if (left !== 'rectangle' && right !== 'rectangle') {
+        const rightLit = expression.right.kind === 'number' && !expression.right.floating && !expression.right.wide &&
+          Number.isInteger(expression.right.value) && expression.right.value >= 0 && expression.right.value <= 0x7fffffff;
+        if (rightLit) return 'u32';
+      }
+    }
   }
   return undefined;
 }
@@ -2575,6 +2991,7 @@ function emitCall(
       const inlined = !context.boardScope && target && !returnedReference
         ? emitInlinedPureCall(target, args, context) : undefined;
       if (inlined !== undefined) return inlined;
+      if (context.membersExpr) context.crossInlineFailed = true;
       const call = `method_${safeName(name)}(runtime${args.length ? `, ${args.join(', ')}` : ''})`;
       if (returnedReference) {
         const index = parameters.findIndex(parameter => parameter.name === returnedReference);
@@ -2685,7 +3102,9 @@ function emitCall(
       const values = args.slice(1);
       const contents = values.join(', ');
       let table = `[${contents}]`;
-      if (context.constantTables && values.every(value => value.trim() !== '' && Number.isFinite(Number(value)))) {
+      const numericLiterals = values.every(value => value.trim() !== '' && Number.isFinite(Number(value)));
+      const stringLiterals = expression.args.slice(1).every(argument => argument.kind === 'string');
+      if (context.constantTables && (numericLiterals || stringLiterals)) {
         table = context.constantTables.get(contents) ?? `__mame_table_${context.constantTables.size}`;
         context.constantTables.set(contents, table);
       }
@@ -2693,10 +3112,11 @@ function emitCall(
       const indexType = indexExpression && expressionValueType(indexExpression, context)?.replace(/\bconst\b/g, '').trim();
       const integralIndex = indexExpression?.kind === 'number' && Number.isInteger(indexExpression.value) ||
         /^(?:bool|char|[us](?:8|16|32)|u?int(?:8|16|32)_t|int|unsigned|offs_t)$/.test(indexType ?? '');
-      const wrapped = integralIndex && values.length > 0 && (values.length & (values.length - 1)) === 0
+      const masked = integralIndex && values.length > 0 && (values.length & (values.length - 1)) === 0;
+      const wrapped = masked
         ? `((${index}) & ${values.length - 1})`
         : `(((${index}) % ${values.length}) + ${values.length}) % ${values.length}`;
-      return `(${table}[${wrapped}] ?? 0)`;
+      return masked && numericLiterals ? `${table}[${wrapped}]` : `(${table}[${wrapped}] ?? 0)`;
     }
     if (name.startsWith('new::')) return `runtime.invoke(${JSON.stringify(name)}${args.length ? ', ' + args.join(', ') : ''})`;
     if (name === 'bool') return `((${args[0] ?? '0'}) ? 1 : 0)`;
@@ -2833,11 +3253,47 @@ function emitCall(
     // shared path below.
     if (name === 'CALL_METHOD' && args.length >= 1) {
       const rest = args.slice(1);
+      const pointer = expression.args[0];
+      // A compile-time dispatch table (`CALL_METHOD(TABLE(op >> 4, "op0", ...), op)`):
+      // hoist the resolved function-pointer table once at module scope instead of
+      // allocating a string-name table and probing `__methodTable` every instruction.
+      if (pointer?.kind === 'call' && pointer.callee.kind === 'identifier' && pointer.callee.name === 'TABLE' &&
+          pointer.args.length >= 2 && context.dispatchTables && context.directMethods &&
+          pointer.args.slice(1).every(argument => argument.kind === 'string')) {
+        const names = pointer.args.slice(1).map(argument => (argument as { value: string }).value);
+        const indexExpr = pointer.args[0]!;
+        const index = emitExpression(indexExpr, context);
+        const indexType = expressionValueType(indexExpr, context)?.replace(/\bconst\b/g, '').trim();
+        const integralIndex = indexExpr.kind === 'number' && Number.isInteger(indexExpr.value) ||
+          /^(?:bool|char|[us](?:8|16|32)|u?int(?:8|16|32)_t|int|unsigned|offs_t)$/.test(indexType ?? '');
+        const wrapped = integralIndex && (names.length & (names.length - 1)) === 0
+          ? `((${index}) & ${names.length - 1})`
+          : `((((${index}) % ${names.length}) + ${names.length}) % ${names.length})`;
+        const entries = names.map(target => context.directMethods!.has(target) ? `method_${safeName(target)}` : 'undefined').join(', ');
+        let dispatch = context.dispatchTables.get(entries);
+        if (!dispatch) {
+          dispatch = `__mame_dispatch_${context.dispatchTables.size}`;
+          context.dispatchTables.set(entries, dispatch);
+        }
+        if (names.every(target => context.directMethods!.has(target))) {
+          return `${dispatch}[${wrapped}](runtime${rest.length ? `, ${rest.join(', ')}` : ''})`;
+        }
+        const nameContents = names.map(target => JSON.stringify(target)).join(', ');
+        let nameTable = `[${nameContents}]`;
+        if (context.constantTables) {
+          nameTable = context.constantTables.get(nameContents) ?? `__mame_table_${context.constantTables.size}`;
+          context.constantTables.set(nameContents, nameTable);
+        }
+        const idxTemp = methodTemp(context);
+        const fnTemp = methodTemp(context);
+        return `(${idxTemp} = ${wrapped}, ${fnTemp} = ${dispatch}[${idxTemp}], ${fnTemp} ? ${fnTemp}(runtime${rest.length ? `, ${rest.join(', ')}` : ''}) : ` +
+          `(${callLink(context, name)} ? ${callLink(context, name)}(${nameTable}[${idxTemp}]${rest.length ? `, ${rest.join(', ')}` : ''}) : ` +
+          `runtime.macro("CALL_METHOD", ${nameTable}[${idxTemp}]${rest.length ? `, ${rest.join(', ')}` : ''})))`;
+      }
       // A dispatch table indexed by a plain value (`m_opcodes[m_ir]`) resolves
       // each entry's method once: a core's method table past ~1000 entries is
       // a dictionary-mode object, and the 65C816 hashed a name every
       // instruction. The name lookup stays the fallback.
-      const pointer = expression.args[0];
       const pure = (candidate: GeneratedExpression): boolean => candidate.kind === 'number' ||
         candidate.kind === 'identifier' || (candidate.kind === 'member' && pure(candidate.object));
       const lookup = pointer?.kind === 'index' && pure(pointer.object) && pure(pointer.index)
@@ -2853,6 +3309,12 @@ function emitCall(
     const math = PURE_MATH[name];
     if (math && args.length === math.arity) {
       return `${math.call}(${args.map(argument => `Number(${argument})`).join(', ')})`;
+    }
+    if (name === '__builtin_clz' && args.length === 1) {
+      return `Math.clz32((${args[0]}) >>> 0)`;
+    }
+    if (name === 'std::bit_width' && args.length === 1) {
+      return `(32 - Math.clz32((${args[0]}) >>> 0))`;
     }
     // Board/host bindings first — the interpreter's own precedence — then the
     // shared framework-macro table, so rgb_t/TILE_FLIPYX/assert and friends
@@ -2964,6 +3426,22 @@ function emitCall(
     // never inlined. ymfm's channel calls each operator so every sample.
     if (!context.boardScope && isObjectReceiver(expression.callee.object, context)) {
       const property = expression.callee.property;
+      const targetAlloc = !expression.references?.length
+        ? resolveObjectReceiverAllocation(expression.callee.object, context)
+        : undefined;
+      if (targetAlloc) {
+        const targetMethod = targetAlloc.definition.methods.find(method => method.name === property);
+        if (targetMethod) {
+          const inlined = emitInlinedObjectCall(targetAlloc, targetMethod, object, args, context);
+          if (inlined !== undefined) return inlined;
+        }
+        if (targetAlloc.directMethods.has(property)) {
+          const held = methodTemp(context);
+          const passed = args.length ? `, ${args.join(', ')}` : '';
+          const numeric = targetMethod?.returnWidth !== undefined;
+          return `(${held} = ${object}, ${targetAlloc.varName}.${property}(${held}.$c${passed})${numeric ? '' : ' ?? 0'})`;
+        }
+      }
       const held = methodTemp(context);
       const direct = methodTemp(context);
       const passed = args.length ? `, ${args.join(', ')}` : '';
@@ -3125,6 +3603,10 @@ function valueMemberCallCode(
   const directObject = finder || /^bitmap_(?:rgb32|ind16|ind8)$/.test(member?.valueType ?? '') ||
     // A std::vector member is the container, never a pointer to its first element.
     /^std::vector\s*</.test(member?.valueType ?? '') ||
+    // MAME memory_access cache/specific and non-array unique_ptr<T> members hold
+    // their target object directly, never a generatedPointer wrapper.
+    /^memory_access\s*<[\s\S]*>::(?:cache|specific)$/.test(member?.valueType ?? '') ||
+    /^std::unique_ptr\s*<\s*[^[\]]+\s*>$/.test(member?.valueType ?? '') ||
     (receiver.kind === 'call' && receiver.callee.kind === 'identifier' &&
       receiver.callee.name === 'space' && Boolean(context.definition.spaces?.length));
   const accessed = directObject ? `(${object})` : `runtime.dereference(${object})`;
@@ -3420,6 +3902,16 @@ function emitAssignment(
   // pointer wrapper -- so the emitted form has to do both. Assuming the wrapper
   // made qix's display_enable_changed throw on the CRTC's first line.
   if (expression.kind === 'unary' && expression.operator === '*') {
+    if (expression.operand.kind === 'identifier') {
+      const alias = context.fieldPointers?.get(expression.operand.name);
+      if (alias) {
+        const inner: EmitContext = { ...context, locals: new Map([...context.locals, [alias.holder, alias.objectType]]) };
+        return emitAssignment(
+          { kind: 'member', object: { kind: 'identifier', name: alias.holder }, property: alias.property },
+          operator, value, inner, right,
+        );
+      }
+    }
     const pointer = emitExpression(expression.operand, context);
     const current = `runtime.readIndex(${pointer}, 0)`;
     const next = operator === '&='
@@ -3904,6 +4396,34 @@ function inlinablePure(method: GeneratedDeviceMethod | undefined): boolean {
   return Boolean(operations && operations.length === 1 && operations[0]!.op === 'return' && operations[0]!.value);
 }
 
+function emitInlinedObjectCall(
+  targetAlloc: ModuleAllocation,
+  targetMethod: GeneratedDeviceMethod,
+  receiverCode: string,
+  args: string[],
+  context: EmitContext,
+): string | undefined {
+  if ((context.inlineDepth ?? 0) >= 3) return undefined;
+  const recvMembers = methodTemp(context);
+  const childContext: EmitContext = {
+    definition: targetAlloc.definition,
+    compiled: targetAlloc.directMethods,
+    directMethods: targetAlloc.directMethods,
+    locals: new Map(),
+    wrappedReferences: new Set(),
+    pointerSafeIndex: context.pointerSafeIndex,
+    boardScope: false,
+    typescript: context.typescript,
+    constantTables: context.constantTables,
+    temps: context.temps,
+    membersExpr: recvMembers,
+    inlineDepth: context.inlineDepth,
+  };
+  const inlined = emitInlinedPureCall(targetMethod, args, childContext);
+  if (inlined === undefined || childContext.crossInlineFailed) return undefined;
+  return `(${recvMembers} = (${receiverCode}).$members, ${inlined})`;
+}
+
 function emitInlinedPureCall(
   target: GeneratedDeviceMethod,
   args: string[],
@@ -3935,10 +4455,15 @@ function emitInlinedPureCall(
       case 'number': return !expression.floating && !expression.wide;
       case 'identifier': return !expression.floating && (names.has(expression.name) || shared(expression.name));
       case 'index': return expression.object.kind === 'identifier' && shared(expression.object.name) && pure(expression.index);
-      // Another method of the same kind, itself inlined (or called) in turn.
-      case 'call': return depth < 3 && expression.callee.kind === 'identifier' && expression.callee.name !== target.name &&
+      // Another method of the same kind, itself inlined (or called) in turn, or a constant TABLE.
+      case 'call': return (expression.callee.kind === 'identifier' && (expression.callee.name === '__builtin_clz' || expression.callee.name === 'std::bit_width') &&
+          expression.args.length === 1 && pure(expression.args[0]!)) ||
+        (expression.callee.kind === 'identifier' && expression.callee.name === 'TABLE' &&
+          expression.args.length >= 2 && pure(expression.args[0]!) &&
+          expression.args.slice(1).every(argument => literalValue(argument, context) !== undefined)) ||
+        (depth < 4 && expression.callee.kind === 'identifier' && expression.callee.name !== target.name &&
         context.compiled.has(expression.callee.name) && expression.args.every(pure) &&
-        inlinablePure(context.definition.methods.find(method => method.name === (expression.callee as { name: string }).name));
+        inlinablePure(context.definition.methods.find(method => method.name === (expression.callee as { name: string }).name)));
       case 'unary': return ['-', '~', '!', '+'].includes(expression.operator) && pure(expression.operand);
       case 'cast': return !expression.pointer && integer(expression.valueType) && pure(expression.operand);
       case 'binary': return !expression.precision && !expression.attotime && !expression.identity &&
@@ -3948,8 +4473,13 @@ function emitInlinedPureCall(
     }
   };
   if (!pure(body)) return undefined;
-  // The arguments, in order, each into a temporary of its parameter's type.
+  // Substitute compile-time integer literals and safe simple identifiers
+  // directly so nested pure calls (e.g. ymfm's bitfield/byte/word) constant-
+  // fold `(1 << count) - 1` and `offset + 0` without temporary-variable chains.
   const temps = new Map<string, string>();
+  const literalSubst = new Map<string, number>();
+  const savedLocals = new Map<string, string | undefined>();
+  const addedLocals: string[] = [];
   const bound: string[] = [];
   for (const [index, parameter] of parameters.entries()) {
     let value = args[index];
@@ -3958,14 +4488,53 @@ function emitInlinedPureCall(
       if (fallback === undefined) return undefined;
       value = String(fallback);
     }
+    const type = parameter.valueType.replace(/\bconst\b/g, '').trim();
+    const narrow = NARROW_PARAMETER.test(type);
+    let trimmed = value.trim();
+    while (trimmed.startsWith('(') && trimmed.endsWith(')')) {
+      let depthParen = 0;
+      let wraps = true;
+      for (let pos = 0; pos < trimmed.length - 1; pos++) {
+        const ch = trimmed[pos];
+        if (ch === '(') depthParen++;
+        else if (ch === ')') { depthParen--; if (depthParen === 0) { wraps = false; break; } }
+      }
+      if (!wraps) break;
+      trimmed = trimmed.slice(1, -1).trim();
+    }
+    if (/^-?\d+$/.test(trimmed)) {
+      let num = Number(trimmed);
+      if (Number.isSafeInteger(num)) {
+        if (narrow) {
+          if (/^(?:uint8_t|u8|unsigned\s+char)$/.test(type)) num = num & 0xff;
+          else if (/^(?:uint16_t|u16|unsigned\s+short)$/.test(type)) num = num & 0xffff;
+          else if (/^(?:int8_t|s8|signed\s+char)$/.test(type)) num = (num << 24) >> 24;
+          else if (/^(?:int16_t|s16|short|signed\s+short)$/.test(type)) num = (num << 16) >> 16;
+        }
+        literalSubst.set(parameter.name, num);
+        continue;
+      }
+    }
+    if (!narrow && /^[A-Za-z_$]\w*$/.test(trimmed) && localName(trimmed) === trimmed && !names.has(trimmed) && !shared(trimmed) &&
+        trimmed !== 'runtime' && trimmed !== 'members' && trimmed !== 'true' && trimmed !== 'false' && trimmed !== 'nullptr' &&
+        trimmed !== 'NaN' && trimmed !== 'Infinity' && trimmed !== 'undefined') {
+      temps.set(parameter.name, trimmed);
+      if (!savedLocals.has(trimmed)) savedLocals.set(trimmed, context.locals.has(trimmed) ? context.locals.get(trimmed) : undefined);
+      if (!context.locals.has(trimmed)) addedLocals.push(trimmed);
+      context.locals.set(trimmed, parameter.valueType);
+      continue;
+    }
     const held = methodTemp(context);
     temps.set(parameter.name, held);
-    const type = parameter.valueType.replace(/\bconst\b/g, '').trim();
-    bound.push(`${held} = ${NARROW_PARAMETER.test(type) ? wrapType(value, parameter.valueType) : value}`);
+    addedLocals.push(held);
+    context.locals.set(held, parameter.valueType);
+    bound.push(`${held} = ${narrow ? wrapType(value, parameter.valueType) : value}`);
   }
   const renamed = (expression: GeneratedExpression): GeneratedExpression => {
     switch (expression.kind) {
-      case 'identifier': return temps.has(expression.name) ? { ...expression, name: temps.get(expression.name)! } : expression;
+      case 'identifier':
+        if (literalSubst.has(expression.name)) return { kind: 'number', value: literalSubst.get(expression.name)! };
+        return temps.has(expression.name) ? { ...expression, name: temps.get(expression.name)! } : expression;
       case 'index': return { ...expression, index: renamed(expression.index) };
       case 'call': return { ...expression, args: expression.args.map(renamed) };
       case 'unary': return { ...expression, operand: renamed(expression.operand) };
@@ -3978,16 +4547,16 @@ function emitInlinedPureCall(
       default: return expression;
     }
   };
-  // Typed as the callee declares its parameters, so the expression emits as
-  // it does in the callee (`>>>` on an unsigned, a plain integer compare).
-  for (const parameter of parameters) context.locals.set(temps.get(parameter.name)!, parameter.valueType);
   let value: string;
   context.inlineDepth = depth + 1;
   try {
     value = emitExpression(renamed(body), context);
   } finally {
     context.inlineDepth = depth;
-    for (const held of temps.values()) context.locals.delete(held);
+    for (const key of addedLocals) context.locals.delete(key);
+    for (const [key, prev] of savedLocals) {
+      if (prev !== undefined) context.locals.set(key, prev);
+    }
   }
   const width = target.returnWidth;
   const result = width === 8 ? `((${value}) & 0xff)`
@@ -4116,12 +4685,26 @@ function isStructFieldArray(expression: GeneratedExpression, context: EmitContex
   return Boolean(field?.length) && !field?.fields;
 }
 
+function findStructField(
+  fields: readonly GeneratedStructField[] | undefined,
+  name: string,
+): GeneratedStructField | undefined {
+  if (!fields) return undefined;
+  for (const candidate of fields) {
+    if (candidate.name === name) return candidate;
+    if (!candidate.name && candidate.fields) {
+      const nested = findStructField(candidate.fields, name);
+      if (nested) return nested;
+    }
+  }
+  return undefined;
+}
+
 function structFieldOf(
   expression: GeneratedExpression & { kind: 'member' },
   context: EmitContext,
 ): GeneratedStructField | undefined {
-  const fields = structFieldsOf(expression.object, context);
-  return fields?.find(candidate => candidate.name === expression.property);
+  return findStructField(structFieldsOf(expression.object, context), expression.property);
 }
 
 function structFieldsOf(
@@ -4190,6 +4773,16 @@ function targetInfo(expression: GeneratedExpression, context: EmitContext): Targ
     };
   }
   if (expression.kind === 'unary' && expression.operator === '*') {
+    if (expression.operand.kind === 'identifier') {
+      const alias = context.fieldPointers?.get(expression.operand.name);
+      if (alias) {
+        const inner: EmitContext = { ...context, locals: new Map([...context.locals, [alias.holder, alias.objectType]]) };
+        return targetInfo(
+          { kind: 'member', object: { kind: 'identifier', name: alias.holder }, property: alias.property },
+          inner,
+        );
+      }
+    }
     const pointer = emitExpression(expression.operand, context);
     return {
       code: `(${pointer}).source[(${pointer}).offset]`,
@@ -4623,23 +5216,120 @@ function scratchArrayLocals(method: GeneratedDeviceMethod, definition: CodegenSc
   return found;
 }
 
+function emitUnpackFixedPointer(name: string): string {
+  return `if (ArrayBuffer.isView(${name}) || Array.isArray(${name})) ${name}$s = ${name};` +
+    ` else if (${name} !== null && typeof ${name} === 'object' && ${name}.generatedPointer === true && ${name}.path === undefined &&` +
+    ` ${name}.target === undefined && (ArrayBuffer.isView(${name}.source) || Array.isArray(${name}.source))) { ${name}$s = ${name}.source; ${name}$o = ${name}.offset; }`;
+}
+
+/**
+ * Scalar replacement for non-escaping `&obj.field` pointer locals:
+ * `int32_t *rd = &AREG(op & 15)` declared once, never reassigned, and only ever
+ * dereferenced (`*rd`). Holds `obj` directly and reads/writes `obj.field`.
+ */
+function fieldPointerAliases(
+  operations: GeneratedHandlerOperation[],
+  context: EmitContext,
+  parameters: readonly { name: string }[],
+): Map<string, { holder: string; property: string; objectType: string; fieldType?: string }> {
+  const parameterNames = new Set(parameters.map(parameter => parameter.name));
+  const declared = new Map<string, number>();
+  const candidates = new Map<string, { object: GeneratedExpression; property: string; valueType: string }>();
+  const inLambda = new Set<string>();
+  const recordLambda = (expression: GeneratedExpression, inside: boolean): void => {
+    if (expression.kind === 'lambda') {
+      visitOperations(expression.body, operation =>
+        visitOperationExpressions(operation, inner => recordLambda(inner, true)));
+      return;
+    }
+    if (inside && expression.kind === 'identifier') inLambda.add(expression.name);
+  };
+  visitOperations(operations, operation => {
+    if (operation.op === 'declare') {
+      declared.set(operation.name, (declared.get(operation.name) ?? 0) + 1);
+      if (!parameterNames.has(operation.name) &&
+          /\*\s*$/.test(operation.valueType ?? '') &&
+          operation.value?.kind === 'unary' && operation.value.operator === '&' &&
+          operation.value.operand.kind === 'member' &&
+          !structFieldIsStruct(operation.value.operand, context.definition)) {
+        candidates.set(operation.name, {
+          object: operation.value.operand.object,
+          property: operation.value.operand.property,
+          valueType: operation.valueType!,
+        });
+      }
+    }
+    visitOperationExpressions(operation, expression => recordLambda(expression, false));
+  });
+  const totalUses = new Map<string, number>();
+  const derefUses = new Map<string, number>();
+  const countExpr = (expression: GeneratedExpression): void => {
+    if (expression.kind === 'identifier' && candidates.has(expression.name)) {
+      totalUses.set(expression.name, (totalUses.get(expression.name) ?? 0) + 1);
+    }
+    if (expression.kind === 'unary' && expression.operator === '*' &&
+        expression.operand.kind === 'identifier' && candidates.has(expression.operand.name)) {
+      derefUses.set(expression.operand.name, (derefUses.get(expression.operand.name) ?? 0) + 1);
+    }
+  };
+  visitOperations(operations, operation => {
+    if (operation.op === 'assign') visitExpression(operation.target, countExpr);
+    visitOperationExpressions(operation, countExpr);
+  });
+  const found = new Map<string, { holder: string; property: string; objectType: string; fieldType?: string }>();
+  for (const [name, info] of candidates) {
+    if (declared.get(name) !== 1 || inLambda.has(name) || assignsIdentifier(operations, name)) continue;
+    const uses = totalUses.get(name) ?? 0;
+    if (uses === 0 || uses !== (derefUses.get(name) ?? 0)) continue;
+    const objectType = expressionValueType(info.object, context)?.replace(/\bconst\b/g, '').trim();
+    if (!objectType || /[*&]/.test(objectType) || !context.definition.structs?.[objectType]) continue;
+    const fieldType = info.valueType.replace(/\bconst\b/g, '').replace(/\*\s*$/, '').trim();
+    found.set(name, {
+      holder: `__fp_${safeName(name)}`,
+      property: info.property,
+      objectType,
+      ...(fieldType ? { fieldType } : {}),
+    });
+  }
+  return found;
+}
+
  /**
- * Pointer locals declared once with a value, never assigned again, moved or
+ * Pointer locals declared once (or only reassigned with plain `=`), never moved or
  * addressed, and not read through as a struct (dereferencedLocals): the SNES
- * PPU's `const uint16_t *luma = &m_light_table[brightness][0]`, indexed once
- * per pixel.
+ * PPU's `const uint16_t *luma = &m_light_table[brightness][0]` and the T-Unit
+ * DMA's `uint16_t *d = &m_local_videoram[sy * 512]`, indexed once per pixel.
  */
 function fixedPointerLocals(operations: GeneratedHandlerOperation[], context: EmitContext): Set<string> {
   const declared = new Map<string, number>();
   const candidates = new Set<string>();
+  const inForHeader = new Set<string>();
+  const indexed = new Set<string>();
   walkOperations(operations, operation => {
-    if (operation.op !== 'declare') return;
-    declared.set(operation.name, (declared.get(operation.name) ?? 0) + 1);
-    if (operation.value && /\*\s*$/.test(operation.valueType ?? '') && !allocatesAggregate(operation.value)) candidates.add(operation.name);
+    if (operation.op === 'for') {
+      for (const init of operation.initialize) {
+        if (init.op === 'declare') inForHeader.add(init.name);
+        if (init.op === 'assign' && init.target.kind === 'identifier') inForHeader.add(init.target.name);
+      }
+      for (const iter of operation.iterate) {
+        if (iter.op === 'assign' && iter.target.kind === 'identifier') inForHeader.add(iter.target.name);
+      }
+    }
+    if (operation.op === 'declare') {
+      declared.set(operation.name, (declared.get(operation.name) ?? 0) + 1);
+      if (/\*\s*$/.test(operation.valueType ?? '') && (!operation.value || !allocatesAggregate(operation.value))) candidates.add(operation.name);
+    }
+    visitOperationExpressions(operation, expression => {
+      if (expression.kind === 'index' && expression.object.kind === 'identifier') indexed.add(expression.object.name);
+    });
+    if (operation.op === 'assign' && operation.target.kind === 'index' && operation.target.object.kind === 'identifier') {
+      indexed.add(operation.target.object.name);
+    }
   });
   for (const name of [...candidates]) {
-    if (declared.get(name) !== 1 || context.dereferencedLocals?.has(name) || context.arrayLocals?.has(name) ||
-        assignsIdentifier(operations, name)) candidates.delete(name);
+    if (declared.get(name) !== 1 || inForHeader.has(name) || !indexed.has(name) ||
+        context.dereferencedLocals?.has(name) || context.arrayLocals?.has(name) ||
+        context.fieldPointers?.has(name) || !plainlyAssigned(operations, name)) candidates.delete(name);
   }
   return candidates;
 }
@@ -4939,7 +5629,7 @@ function namesStructMember(name: string, context: EmitContext): boolean {
 
 /** Whether a declared type is one of MAME's fixed-width integer spellings. */
 function integerBitsForType(valueType: string): boolean {
-  return /^(?:const\s+)?(?:u|s|uint|int)(?:8|16|32|64)(?:_t)?$|^(?:bool|char|int|unsigned|float|double|offs_t|pen_t)$/
+  return /^(?:const\s+)?(?:(?:u|s|uint|int)(?:8|16|32|64)(?:_t)?|bool|char|int|unsigned|float|double|offs_t|pen_t)(?:\s+const)?$/
     .test(valueType.trim());
 }
 
