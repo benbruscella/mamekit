@@ -63,9 +63,9 @@ export const nbajam = sourceTarget({
     audio: {
       writes: 2105769,
       nonzeroWrites: 2105767,
-      writeHash: 'c02342f4',
-      pcmHash: '72074c31',
-      rms: 0.094879,
+      writeHash: '0354eb76',
+      pcmHash: 'e658f7f2',
+      rms: 0.094999,
     },
   },
 });

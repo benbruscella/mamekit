@@ -461,7 +461,7 @@
       "palette": "ram:palette:-:native:8:2"
     },
     "mk": {
-      "sha256": "364f3c500ff55b73b74f49d5bb6b21057a0d7a361ae24b5681fd199cfff173b8",
+      "sha256": "d528d12f5c2404518949db3201141e8f74bacfcca18d0fefb5e0a4843ff27fb4",
       "callbacks": 7,
       "frameEvents": 0,
       "devices": 14,
@@ -515,7 +515,7 @@
       "palette": "none"
     },
     "nbajam": {
-      "sha256": "d2a0b0cb0da91fa24df9dffab471629e4651fc799b355115a302077ef2bb3012",
+      "sha256": "8c92f52eb0e1a0b52ab9980b8d3b1ccfd20804254af9de2ab2978533a6ea04e4",
       "callbacks": 7,
       "frameEvents": 0,
       "devices": 14,

@@ -16,4 +16,6 @@ On 2026-12-07 (PR #342 branch t3/fix-mk2-fps), a hand-written scratchpad port of
 
 **Why:** the user asked whether we need to re-architect for mk speed ("don't cheat, if we can't get 100% then we cant"). The spike was the agreed proof before any wider change.
 
+**Not a port:** the hand-written YM2151 lived only in the scratchpad, as a speed benchmark. It must never land in `src`. A typed backend is an emitter change: every device's typed code is generated from MAME's source, as today's is (CLAUDE.md HARD RULES).
+
 **How to apply:** a typed backend must keep host features (save states can snapshot the heap via a name→offset layout table) and the compare tools (`diverge --state` reads members by name) working. Convert one device at a time, gated by sweep/hash equality. Related: [[speed-310]], [[interpreter-share-is-the-budget]], [[runtime-cost-of-declared-types]].
