@@ -221,9 +221,10 @@ export function lowerInputs(g: Graph, inputs: KGNode, graph: KnowledgeGraph, opt
         const value = Number(f.props.defaultValue ?? mask); // unused dips default to off (active low)
         init = (init & ~mask) | (value & mask);
         const named = f.props.name ? String(f.props.name) : undefined;
-        // A configuration switch carries MAME's own settings, which is what
-        // the shell's Machine settings offers ("Joystick in swapped port").
-        const settings = f.props.config && Array.isArray(f.props.settings)
+        // Carry MAME's own PORT_DIPSETTING / PORT_CONFSETTING labels so the
+        // browser's physical DIP switch bank and Machine settings show MAME's
+        // exact option names ("3 Lives", "Free Play", "Swap joystick ports").
+        const settings = Array.isArray(f.props.settings)
           ? (f.props.settings as string[]).flatMap(setting => {
               const parsed = /^(-?\d+)=(.*?)(?: \[if .*\])?$/.exec(String(setting));
               return parsed ? [{ value: Number(parsed[1]), name: parsed[2]! }] : [];
@@ -231,7 +232,8 @@ export function lowerInputs(g: Graph, inputs: KGNode, graph: KnowledgeGraph, opt
           : [];
         dipDefaults.push({
           port: tag, mask, value, name: named ?? '',
-          ...(f.props.config ? { config: true, settings } : {}),
+          ...(f.props.config ? { config: true } : {}),
+          ...(settings.length ? { settings } : {}),
         });
         // A configuration switch MAME gives a key to is one a player is meant
         // to operate, not a cabinet setting: the Atari 2600's TV Type, and its

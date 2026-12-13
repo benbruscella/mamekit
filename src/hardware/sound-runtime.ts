@@ -87,6 +87,66 @@ export interface SoundRuntimeContext {
   streamDescendants?(): readonly { tag: string; gain: number }[];
 }
 
+/** Live telemetry and host-side mixing controls for one sound stream or netlist. */
+export interface MixerChannelInfo {
+  readonly id: string;
+  readonly label: string;
+  readonly kind: 'stream' | 'netlist' | 'feeder';
+  readonly rate: number;
+  readonly routedGain: number;
+  muted: boolean;
+  solo: boolean;
+  /** Host-side volume multiplier (0..2, default 1). */
+  gain: number;
+  /** Recent peak amplitude (0..1+) when metering is enabled. */
+  peak: number;
+  /** Recent RMS amplitude (0..1+) when metering is enabled. */
+  rms: number;
+  /** Latest oscilloscope waveform slice (128 samples, -1..1). */
+  readonly scope: Float32Array;
+}
+
+/** One tunable passive component (resistor or capacitor) in a compiled netlist. */
+export interface NetlistComponentInfo {
+  readonly id: string;
+  readonly kind: 'R' | 'C';
+  readonly label: string;
+  readonly nodeA: string;
+  readonly nodeB: string;
+  readonly defaultValue: number;
+  readonly currentValue: number;
+  readonly scale: number;
+  readonly unit: 'Ω' | 'F';
+}
+
+/** Live snapshot of a compiled analog netlist's nodes and passive parts. */
+export interface NetlistInspection {
+  readonly nodes: readonly { index: number; name: string; volts: number; isOutput: boolean; isRail: boolean }[];
+  readonly components: readonly NetlistComponentInfo[];
+  readonly outputVolts: number;
+  readonly groupCount: number;
+  readonly logicNetCount: number;
+}
+
+/** Host-side circuit-bending and voltage inspection on a live NETLIST_SOUND solver. */
+export interface NetlistWorkbenchControl {
+  inspect(): NetlistInspection;
+  setComponentScale(id: string, scale: number): void;
+  resetComponents(): void;
+}
+
+/** Host-side studio mixer over every generated sound chip and netlist on a board. */
+export interface SoundMixerControl {
+  channels(): readonly MixerChannelInfo[];
+  setMuted(id: string, muted: boolean): void;
+  setSolo(id: string, solo: boolean): void;
+  setGain(id: string, gain: number): void;
+  resetMixer(): void;
+  /** Enable/disable per-frame oscilloscope & VU metering (zero cost when closed). */
+  setMetering(active: boolean): void;
+  readonly netlist?: NetlistWorkbenchControl;
+}
+
 export interface SoundRuntimeHooks {
   /** Advance an integrated sound device by CPU cycles actually elapsed. */
   tickCpu?(cpuTag: string, cycles: number): void;
@@ -106,6 +166,8 @@ export interface SoundRuntimeHooks {
   reset?(): void;
   /** What the hooks carry between calls, so a save state can take it (machine-state.ts). */
   state?: Record<string, unknown>;
+  /** Host-side studio mixer and optional netlist circuit workbench (never saved). */
+  readonly mixer?: SoundMixerControl;
 }
 
 export type SoundRuntimeInstaller =

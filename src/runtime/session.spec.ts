@@ -305,4 +305,107 @@ function keyEvent(type: 'keydown' | 'keyup', code: string): Event {
     'while start, which this cabinet does have two of, still reaches their own');
 }
 
-console.log('session.spec: the frame gate, player mapping, lockstep between two browsers and desync reporting passed');
+// --- GGPO-style rollback converges two peers across packet latency ---------
+{
+  // Two deterministic peers with 3 frames of one-way wire latency and delay=1.
+  // Both predict speculatively while packets are in flight, roll back when a
+  // remote button press arrives late, and finish with identical state!
+  interface PeerSim {
+    input: KeyboardInput;
+    session: Session;
+    p1Score: number;
+    p2Score: number;
+    desyncs: number[];
+    wire: { deliverAt: number; message: SessionMessage }[];
+  }
+  const makePeer = (player: number): PeerSim => {
+    const input = new KeyboardInput(bindings, [], ports);
+    const desyncs: number[] = [];
+    const wire: { deliverAt: number; message: SessionMessage }[] = [];
+    const peer: PeerSim = {
+      input,
+      p1Score: 0,
+      p2Score: 0,
+      desyncs,
+      wire,
+      session: null as unknown as Session,
+    };
+    peer.session = new Session({
+      input,
+      bindings,
+      player,
+      players: [1, 2],
+      delay: 1,
+      maxRollback: 8,
+      checkEvery: 10,
+      send: message => wire.push({ deliverAt: tick + 3, message }),
+      onDesync: frame => desyncs.push(frame),
+    });
+    return peer;
+  };
+  let tick = 0;
+  const p1 = makePeer(1);
+  const p2 = makePeer(2);
+  const capture = (p: PeerSim) => ({
+    p1Score: p.p1Score,
+    p2Score: p.p2Score,
+    in0: p.input.read('IN0'),
+  });
+  const restore = (p: PeerSim, snap: unknown) => {
+    const s = snap as { p1Score: number; p2Score: number; in0: number };
+    p.p1Score = s.p1Score;
+    p.p2Score = s.p2Score;
+    p.input.reset();
+    // Restore held bits cleanly via edge replay from init state for the toy test
+    if ((s.in0 & 0x02) === 0) p.input.advance([{ kind: 'edge', binding: 1, down: true, source: 'p1:k' }]);
+    if ((s.in0 & 0x20) === 0) p.input.advance([{ kind: 'edge', binding: 3, down: true, source: 'p2:k' }]);
+  };
+  const stepOne = (p: PeerSim, events: ReturnType<Session['take']>) => {
+    p.input.advance(events);
+    if ((p.input.read('IN0') & 0x02) === 0) p.p1Score += 7;
+    if ((p.input.read('IN0') & 0x20) === 0) p.p2Score += 13;
+  };
+  const fp = (p: PeerSim) => `${p.p1Score}:${p.p2Score}`;
+
+  for (tick = 0; tick < 35; tick++) {
+    // Deliver packets due on this tick
+    for (const [src, dst] of [[p1, p2], [p2, p1]] as const) {
+      for (let i = src.wire.length - 1; i >= 0; i--) {
+        if (src.wire[i]!.deliverAt <= tick) {
+          dst.session.receive(src.wire[i]!.message);
+          src.wire.splice(i, 1);
+        }
+      }
+    }
+    // Player 1 presses Fire at tick 4..10; Player 2 presses Fire at tick 6..14
+    if (tick === 4) p1.input.press(bindings[1]!, true, 'k');
+    if (tick === 10) p1.input.press(bindings[1]!, false, 'k');
+    if (tick === 6) p2.input.press(bindings[1]!, true, 'k');
+    if (tick === 14) p2.input.press(bindings[1]!, false, 'k');
+
+    for (const p of [p1, p2]) {
+      if (p.session.needsRollback) {
+        p.session.applyRollback(
+          snap => restore(p, snap),
+          ev => stepOne(p, ev),
+          () => capture(p),
+          () => fp(p),
+        );
+      }
+      p.session.publish();
+      if (p.session.ready()) {
+        if (p.session.frame > p.session.confirmed) p.session.saveRollbackSnapshot(capture(p));
+        stepOne(p, p.session.take());
+        p.session.completed(() => fp(p));
+      }
+    }
+  }
+  assert.ok(p1.session.rollbacks > 0 && p2.session.rollbacks > 0, 'both peers performed rollback corrections');
+  assert.equal(p1.p1Score, p2.p1Score, 'player 1 score matches after rollback convergence');
+  assert.equal(p1.p2Score, p2.p2Score, 'player 2 score matches after rollback convergence');
+  assert.ok(p1.p1Score > 0 && p1.p2Score > 0, 'both players scored');
+  assert.deepEqual(p1.desyncs, [], 'no false desyncs on player 1');
+  assert.deepEqual(p2.desyncs, [], 'no false desyncs on player 2');
+}
+
+console.log('session.spec: the frame gate, player mapping, lockstep & rollback between two browsers and desync reporting passed');

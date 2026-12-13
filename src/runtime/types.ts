@@ -42,7 +42,9 @@ export interface InputPorts {
 // ---------------------------------------------------------------------------
 
 import type { BoardConfig } from '../ir/host-config.ts';
+import type { SoundMixerControl } from '../hardware/sound-runtime.ts';
 export type { BoardConfig, CpuSpec } from '../ir/host-config.ts';
+export type { SoundMixerControl } from '../hardware/sound-runtime.ts';
 
 
 export interface BoardSinks {
@@ -194,6 +196,61 @@ export interface Board {
    * Read back at the next boot through BoardImage.battery.
    */
   batteries(): BatteryImage[];
+  /** Host-side studio mixer and optional netlist circuit workbench for this board. */
+  soundMixer?(): SoundMixerControl | undefined;
+  /** Read-only live hardware telemetry & MAME source provenance for the Glass Cabinet. */
+  inspect?(): BoardInspection;
+}
+
+/** Read-only live snapshot of a running board's silicon, memory, and MAME provenance. */
+export interface BoardInspection {
+  readonly frame: number;
+  readonly seconds: number;
+  readonly driverFile?: string;
+  readonly cpus: readonly {
+    readonly tag: string;
+    readonly type: string;
+    readonly clock: number;
+    readonly pc: number;
+    readonly sp: number;
+    readonly halted: boolean;
+    readonly held: boolean;
+    readonly cycles: number;
+  }[];
+  readonly devices: readonly {
+    readonly tag: string;
+    readonly type: string;
+    readonly clock?: number;
+    readonly source?: { readonly file: string; readonly line: number };
+  }[];
+  readonly addressMaps: readonly {
+    readonly cpu: string;
+    readonly ranges: readonly {
+      readonly start: number;
+      readonly end: number;
+      readonly kind: string;
+      readonly share?: string;
+      readonly read?: string;
+      readonly write?: string;
+    }[];
+  }[];
+  readonly shares: readonly {
+    readonly tag: string;
+    readonly bytes: Uint8Array;
+  }[];
+  readonly handlers: readonly {
+    readonly id: string;
+    readonly ownerClass: string;
+    readonly method: string;
+    readonly source?: { readonly file: string; readonly line: number };
+  }[];
+  readonly video: {
+    readonly width: number;
+    readonly height: number;
+    readonly refresh: number;
+    readonly vector?: boolean;
+    readonly source?: { readonly file: string; readonly line: number };
+  };
 }
 
 /** One image's battery: the device that holds it, the image's name, the bytes battery_save was handed. */

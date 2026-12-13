@@ -102,7 +102,7 @@ export interface DipDefault {
   name: string;
   /** PORT_CONFNAME: the machine's own setup, as MAME's Machine Configuration menu lists it */
   config?: boolean;
-  /** a configuration switch's settings, as MAME names them */
+  /** a switch's settings, as MAME names them (PORT_DIPSETTING or PORT_CONFSETTING) */
   settings?: { value: number; name: string }[];
 }
 

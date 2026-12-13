@@ -86,11 +86,12 @@ import {
 } from './generated-effects.ts';
 import { portHandlers } from './input.ts';
 import { installSoundRuntime } from '../hardware/sound-runtime-registry.ts';
-import type { SoundRuntimeHooks } from '../hardware/sound-runtime.ts';
+import type { SoundMixerControl, SoundRuntimeHooks } from '../hardware/sound-runtime.ts';
 import type { GeneratedSampleWindow } from '../ir/audio-protocol.ts';
 import type {
   Board,
   BoardConfig,
+  BoardInspection,
   BoardSinks,
   BoardSnapshot,
   MachineState,
@@ -910,6 +911,7 @@ class IrBoard implements Board {
   /** Delegates devices registered with `screen_device::register_vblank_callback`. */
   private readonly vblankCallbacks = new Map<string, (screen: unknown, state: number) => unknown>();
   private readonly inputs: InputPorts;
+  private readonly boardConfig: BoardConfig;
   /** A spec's processor stand-in (BoardProcessorFixture); never set in production. */
   private readonly processorFixture: BoardProcessorFixture | undefined;
   private readonly inputLatchPrevious = new Map<string, boolean>();
@@ -950,6 +952,7 @@ class IrBoard implements Board {
     this.hostState['cpu-clocks'] = this.cpuClocks;
     this.hostState['vector-display'] = this.vectorPoints;
     this.inputs = inputs;
+    this.boardConfig = config;
     this.regions = regions;
     // The file-scope constant tables the handlers name, where every handler
     // resolves a name it does not declare: dkong's palette callback hands
@@ -6036,6 +6039,63 @@ class IrBoard implements Board {
       generatedDevices: Object.fromEntries(
         [...this.devices].map(([tag, device]) => [tag, device.get('m_q')]),
       ),
+    };
+  }
+
+  soundMixer(): SoundMixerControl | undefined {
+    return this.soundRuntime?.mixer;
+  }
+
+  inspect(): BoardInspection {
+    const videoHandler = this.machine.handlers?.find(h => /screen_update/i.test(h.method));
+    return {
+      frame: this.frameRunner.frameCount,
+      seconds: this.machineSeconds(),
+      driverFile: this.machine.driverFile,
+      cpus: this.machine.execution.cpus.map(specification => {
+        const cpu = this.cpus.get(specification.tag)!;
+        return {
+          tag: specification.tag,
+          type: specification.type ?? specification.tag,
+          clock: specification.cycleClock ?? specification.clock,
+          pc: cpu.get('PC') || cpu.get('m_PC') || cpu.get('m_pc'),
+          sp: cpu.get('SP') || cpu.get('m_SP') || cpu.get('m_s'),
+          halted: Boolean(cpu.get('m_halt')),
+          held: (this.cpuHeld.get(specification.tag) ?? 0) !== 0,
+          cycles: this.cpuCycles.get(specification.tag) ?? 0,
+        };
+      }),
+      devices: (this.machine.devices ?? []).map(dev => ({
+        tag: dev.tag,
+        type: dev.type,
+        ...(dev.clock !== undefined ? { clock: dev.clock } : {}),
+        ...(dev.source ? { source: { file: dev.source.file, line: dev.source.line } } : {}),
+      })),
+      addressMaps: this.boardConfig.cpus.map(cpu => ({
+        cpu: cpu.tag,
+        ranges: (cpu.ranges ?? []).map(r => ({
+          start: r.start,
+          end: r.end,
+          kind: r.kind,
+          ...(r.share ? { share: r.share } : {}),
+          ...(r.read ? { read: r.read } : {}),
+          ...(r.write ? { write: r.write } : {}),
+        })),
+      })),
+      shares: Object.entries(this.shares).map(([tag, bytes]) => ({ tag, bytes })),
+      handlers: (this.machine.handlers ?? []).map(h => ({
+        id: h.id,
+        ownerClass: h.ownerClass,
+        method: h.method,
+        ...(h.source ? { source: { file: h.source.file, line: h.source.line } } : {}),
+      })),
+      video: {
+        width: this.fbWidth,
+        height: this.fbHeight,
+        refresh: this.machine.execution.screen.refresh,
+        ...(this.machine.execution.screen.vector ? { vector: true } : {}),
+        ...(videoHandler?.source ? { source: { file: videoHandler.source.file, line: videoHandler.source.line } } : {}),
+      },
     };
   }
 

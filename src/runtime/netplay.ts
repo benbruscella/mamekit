@@ -41,7 +41,20 @@ import {
 } from './netlink.ts';
 
 /** What the two browsers say to each other beyond the session's own traffic. */
-type RoomMessage = SessionMessage | { kind: 'begin'; delay: number };
+type RoomMessage = SessionMessage | { kind: 'begin'; delay: number; rollback?: number };
+
+export interface NetplayRollbackHooks {
+  /** Maximum speculative frames ahead of the peer (default 8). */
+  maxFrames?: number;
+  /** Capture both board and input state before stepping a speculative frame. */
+  capture: () => unknown;
+  /** Restore a captured snapshot when a late peer input disagrees with prediction. */
+  restore: (snapshot: unknown) => void;
+  /** Re-simulate one frame silently (muting audio) during rollback catch-up. */
+  stepSilent: (events: InputEvent[]) => void;
+  /** Machine fingerprint for confirmed-frame desync checks after rollback. */
+  fingerprint: () => string;
+}
 
 export interface NetplayOptions {
   input: KeyboardInput;
@@ -64,6 +77,8 @@ export interface NetplayOptions {
   inviteUrl: (code: string) => string;
   /** The offer this page was opened with, when it was opened from an invite. */
   joinCode?: string;
+  /** Optional GGPO-style rollback hooks (capture/restore/stepSilent). */
+  rollback?: NetplayRollbackHooks;
   /**
    * How a link to the other browser is made. WebRTC by default; a test hands
    * in a pair wired straight to each other, and a room service would be
@@ -92,8 +107,13 @@ export interface Netplay {
 }
 
 /** Frames of input delay for a round trip, kept inside what feels playable. */
-export function delayForRtt(rtt: number | undefined, refresh: number): number {
+export function delayForRtt(rtt: number | undefined, refresh: number, rollback = false): number {
   const frameMs = 1000 / Math.max(1, refresh);
+  if (rollback) {
+    // Rollback absorbs network jitter speculatively, so local controls stay crisp.
+    const halfFrames = Math.ceil((rtt ?? 60) / 2 / frameMs);
+    return Math.min(3, Math.max(1, Math.floor(halfFrames / 2)));
+  }
   // Half a round trip is when a message actually lands; a frame either side
   // absorbs the jitter that would otherwise stall the room every few seconds.
   return Math.min(10, Math.max(2, Math.ceil((rtt ?? 100) / 2 / frameMs) + 1));
@@ -358,7 +378,7 @@ export function createNetplay(options: NetplayOptions): Netplay {
    * survives: that is the only way two browsers can agree without one of
    * them shipping its whole memory to the other.
    */
-  const startRoom = (delay: number, local: number): void => {
+  const startRoom = (delay: number, local: number, maxRollback = 0): void => {
     if (session.room) return; // both hellos crossed, or a `begin` arrived twice
     player = local;
     desync = undefined;
@@ -381,12 +401,14 @@ export function createNetplay(options: NetplayOptions): Netplay {
       link?.close();
       return;
     }
+    const effectiveRollback = options.rollback ? Math.max(0, maxRollback) : 0;
     session = new Session({
       input,
       bindings,
       player: local,
       players: [1, 2],
       delay,
+      maxRollback: effectiveRollback,
       send: message => post(message),
       onDesync: frame => {
         desync = `the two machines stopped matching at frame ${frame}`;
@@ -396,8 +418,9 @@ export function createNetplay(options: NetplayOptions): Netplay {
     });
     stage({ name: 'live' });
     setPanel(false);
-    toast(local === 1 ? 'Player two joined — the machine restarted for both of you'
-      : 'Joined as player two — the machine restarted for both of you');
+    const modeLabel = effectiveRollback > 0 ? ' (rollback netplay)' : '';
+    toast(local === 1 ? `Player two joined${modeLabel} — the machine restarted for both of you`
+      : `Joined as player two${modeLabel} — the machine restarted for both of you`);
   };
 
   const endRoom = (reason: string): void => {
@@ -417,16 +440,16 @@ export function createNetplay(options: NetplayOptions): Netplay {
     peer.onClose = reason => endRoom(reason);
     peer.onMessage = message => {
       const room = message as RoomMessage;
-      if (room.kind === 'begin') { startRoom(room.delay, 2); return; }
+      if (room.kind === 'begin') { startRoom(room.delay, 2, room.rollback ?? 0); return; }
       session.receive(room);
     };
     peer.onReady = () => {
       if (!host) { stage({ name: 'joining' }); return; }
-      // The host picks the delay so both sides pick the same one, and it is
-      // fixed for the room: changing it mid-game is a desync.
-      const delay = delayForRtt(peer.rtt, options.refresh);
-      post({ kind: 'begin', delay });
-      startRoom(delay, 1);
+      // The host picks the delay and rollback budget so both sides agree.
+      const rollback = options.rollback ? (options.rollback.maxFrames ?? 8) : 0;
+      const delay = delayForRtt(peer.rtt, options.refresh, rollback > 0);
+      post({ kind: 'begin', delay, ...(rollback > 0 ? { rollback } : {}) });
+      startRoom(delay, 1, rollback);
     };
   };
 
@@ -614,6 +637,7 @@ export function createNetplay(options: NetplayOptions): Netplay {
         const parts = [`You are player ${player}`];
         if (link?.rtt !== undefined) parts.push(`${link.rtt}ms away`);
         parts.push(`${session.delay} frames of input delay`);
+        if (session.maxRollback > 0) parts.push(`GGPO rollback (${session.rollbacks} corrections)`);
         say(desync ? `⚠ ${desync}. The two machines are no longer showing the same game.` : `In a two-player game. ${parts.join(' · ')}.`);
         const leave = primary('Leave the game', 'Leave the game', () => { link?.close(); }, 'leave');
         show(leave, hint(desync
@@ -687,9 +711,16 @@ export function createNetplay(options: NetplayOptions): Netplay {
     control,
     get live(): boolean { return session.room; },
     begin(): boolean {
+      if (session.needsRollback && options.rollback) {
+        const rb = options.rollback;
+        session.applyRollback(rb.restore, rb.stepSilent, rb.capture, rb.fingerprint);
+      }
       session.publish();
       const ready = session.ready();
       stalled = ready ? 0 : stalled + 1;
+      if (ready && session.maxRollback > 0 && options.rollback && session.frame > session.confirmed) {
+        session.saveRollbackSnapshot(options.rollback.capture());
+      }
       return ready;
     },
     take: () => session.take(),
@@ -699,9 +730,10 @@ export function createNetplay(options: NetplayOptions): Netplay {
     status(): string | undefined {
       if (!session.room) return undefined;
       if (desync) return `⚠ ${desync}`;
-      const parts = [`2P · you are player ${player}`];
+      const parts = [session.maxRollback > 0 ? `2P rollback · P${player}` : `2P · you are player ${player}`];
       if (link?.rtt !== undefined) parts.push(`${link.rtt}ms`);
       parts.push(`delay ${session.delay}f`);
+      if (session.maxRollback > 0 && session.rollbacks > 0) parts.push(`${session.rollbacks} rb`);
       // A room that cannot run is not a room that has crashed; the other
       // browser is behind. Saying so beats a picture that has stopped moving.
       if (stalled > STALL_FRAMES) parts.push('⏳ waiting for player two');
