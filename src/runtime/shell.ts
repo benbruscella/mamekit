@@ -1292,8 +1292,17 @@ export async function runShell(
         debug: input.debug,
       },
       // Every board plays through the one stream worklet; the mix carries
-      // MAME's route gains already.
-      `${cfg.runtimeUrl}stream-worklet.js`,
+      // MAME's route gains already. Resolve through the page's import map so
+      // AudioWorklet loads the content-hashed URL for the current deploy too.
+      (() => {
+        const raw = `${cfg.runtimeUrl}stream-worklet.js`;
+        try {
+          const abs = typeof document !== 'undefined' ? new URL(raw, document.baseURI).href : raw;
+          return typeof import.meta.resolve === 'function' ? import.meta.resolve(abs) : raw;
+        } catch {
+          return raw;
+        }
+      })(),
       'stream',
     ).catch(err => console.warn('audio unavailable:', err));
     const resumeAudio = () => audio.resume();

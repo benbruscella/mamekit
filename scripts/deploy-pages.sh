@@ -22,6 +22,24 @@ cd "$(dirname "$0")/.."
 
 npm run gen:all
 
+# Verify the shipped app HTML embeds a content-hashed import map covering
+# transitive runtime modules and the audio worklet, so GitHub Pages' 10-minute
+# CDN/browser cache can never mix modules across deploys.
+node -e '
+  const fs = require("fs");
+  const html = fs.readFileSync("dist/app/index.html", "utf8");
+  const m = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html);
+  if (!m) { console.error("DEPLOY FAILED: dist/app/index.html has no importmap"); process.exit(1); }
+  const { imports } = JSON.parse(m[1]);
+  for (const key of ["./main.js", "../runtime/core/generated-board.js", "../runtime/core/generated-frame.js", "../runtime/generated/audio/stream-worklet.js"]) {
+    const mapped = imports?.[key];
+    if (typeof mapped !== "string" || !mapped.startsWith(key + "?v=")) {
+      console.error("DEPLOY FAILED: importmap missing versioned entry for", key, "got", mapped);
+      process.exit(1);
+    }
+  }
+'
+
 # This used to prune the tree to '*.webp' before pushing, on the theory that a
 # stale dist/ might still hold the full archival scans. It cannot: gen:all
 # above starts with `npm run clean`, and shipWebArtwork rm -rf's dist/artwork

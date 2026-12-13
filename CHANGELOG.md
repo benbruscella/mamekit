@@ -30,6 +30,14 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Cache-bust every shipped ES module and JSON asset via content-hashed import map
+
+**For players:** Returning visitors no longer hit JavaScript errors right after a site deploy when the browser or CDN mixes a freshly fetched runtime module with a cached older one.
+
+**Under the hood:** `src/gen/app-build.ts` previously stamped only `./main.js?v=...`, leaving every transitive ES module and imported JSON asset unversioned under GitHub Pages' 10-minute cache (`max-age=600`). Every app entry page now embeds a per-file SHA-256 content-hashed `<script type="importmap">` covering `app/*.js`, `runtime/**/*.js`, `runtime/**/*.device.ir.json`, `games/**/generated/board.js`, and `games/**/generated/board.json` (while keeping unchanged files such as large CPU cores cached). `shell.ts` resolves `stream-worklet.js` through the import map, `mamekit build` refreshes the import maps after runtime-only rebuilds, and `scripts/deploy-pages.sh` verifies the map before publishing.
+
+## 2026-12-13 13:39 AEDT · `e57b9d95` · [#350](https://github.com/benbruscella/mamekit/pull/350)
+
 ### Exact Mario Bros. netlist and OKIM6295 audio, solve comparison, and CLI/compare fixes
 
 **For players:** Mario Bros. netlist audio now matches MAME sample for sample across its contract run, and attenuated OKIM6295 voices (such as in NBA Jam, Street Fighter II, and Final Fight) now match MAME's exact integer sample levels.

@@ -121,8 +121,14 @@ if (positional[0] === 'build') {
   // When the runtime was last brought up to date with src, even if no module
   // changed: `--no-build` serving compares src against this as well as the
   // app shell (staleAppSources), so a runtime-only rebuild is not reported as
-  // stale.
-  if (!check) writeFileSync(join(root, RUNTIME_BUILT_STAMP), `${new Date().toISOString()}\n`);
+  // stale. Also refresh the app HTML import maps when any runtime module moved.
+  if (!check) {
+    writeFileSync(join(root, RUNTIME_BUILT_STAMP), `${new Date().toISOString()}\n`);
+    if (built.changed.length || built.removed.length) {
+      const { refreshAppImportMaps } = await import('./gen/app-importmap.ts');
+      refreshAppImportMaps(root);
+    }
+  }
   const listed = [...built.changed.map(path => `  ${check ? 'differs' : 'written'} ${path}`),
     ...built.removed.map(path => `  ${check ? 'stale  ' : 'removed'} ${path}`)];
   if (listed.length) console.log(listed.join('\n'));
