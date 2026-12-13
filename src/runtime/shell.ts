@@ -792,6 +792,19 @@ export interface ShellHost {
   attach?: (slot: string) => void;
 }
 
+/**
+ * A URL as the page's import map versions it. Only imports go through the map;
+ * a module handed to something else by URL (the audio worklet) would otherwise
+ * be the one file a deploy leaves unversioned.
+ */
+function versionedUrl(url: string): string {
+  try {
+    return import.meta.resolve(new URL(url, document.baseURI).href);
+  } catch {
+    return url;
+  }
+}
+
 export async function runShell(
   cfg: ShellConfig,
   preloaded?: Regions,
@@ -1294,15 +1307,7 @@ export async function runShell(
       // Every board plays through the one stream worklet; the mix carries
       // MAME's route gains already. Resolve through the page's import map so
       // AudioWorklet loads the content-hashed URL for the current deploy too.
-      (() => {
-        const raw = `${cfg.runtimeUrl}stream-worklet.js`;
-        try {
-          const abs = typeof document !== 'undefined' ? new URL(raw, document.baseURI).href : raw;
-          return typeof import.meta.resolve === 'function' ? import.meta.resolve(abs) : raw;
-        } catch {
-          return raw;
-        }
-      })(),
+      versionedUrl(`${cfg.runtimeUrl}stream-worklet.js`),
       'stream',
     ).catch(err => console.warn('audio unavailable:', err));
     const resumeAudio = () => audio.resume();

@@ -576,13 +576,13 @@ export function cartSvg(o: {
 async function fetchCatalog(cfg: ShellConfig): Promise<SoftCatalog | null> {
   // catalogUrl is relative to the canonical generated machine directory.
   try {
-    const r = await fetch(`../${cfg.dataPath}/${cfg.cart?.catalogUrl ?? 'softlist.json'}`);
+    const r = await fetch(`../${cfg.dataPath}/${cfg.cart?.catalogUrl ?? 'softlist.json'}`, { cache: 'no-cache' });
     return r.ok ? await r.json() as SoftCatalog : null;
   } catch { return null; }
 }
 
 async function fetchManifest(): Promise<MenuEntry[]> {
-  try { return await fetch('../games.json').then(r => r.json()) as MenuEntry[]; }
+  try { return await fetch('../games.json', { cache: 'no-cache' }).then(r => r.json()) as MenuEntry[]; }
   catch { return []; }
 }
 

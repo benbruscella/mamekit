@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildAppImportMap, refreshAppImportMaps, renderImportMapTag } from './app-importmap.ts';
+import { auditAppImportMap, buildAppImportMap, refreshAppImportMaps, renderImportMapTag } from './app-importmap.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'mamekit-importmap-'));
 try {
@@ -76,7 +76,44 @@ try {
   }
   assert.equal(readFileSync(join(root, 'app/g/mk/index.html'), 'utf8'), redirectStub);
   assert.equal(refreshAppImportMaps(root), 0, 'second refresh with no changes is a no-op');
+
+  // Each page names the build, app/build.json names the same one, and the id
+  // moves with any module.
+  const pageBuild = /<meta name="mamekit-build" content="([0-9a-f]{12})">/.exec(readFileSync(join(root, 'app/index.html'), 'utf8'))?.[1];
+  assert.equal(pageBuild, second.build);
+  assert.equal(JSON.parse(readFileSync(join(root, 'app/build.json'), 'utf8')).build, second.build);
+  assert.notEqual(second.build, first.build);
+
+  // The audit: a consistent tree passes.
+  assert.deepEqual(auditAppImportMap(root), []);
+
+  // A machine whose worklet the map does not version.
+  writeFileSync(join(root, 'games/arcade/mk/config.json'), '{"game":"mk","runtimeUrl":"../runtime/elsewhere/"}');
+  assert.deepEqual(auditAppImportMap(root), ['the audio worklet ../runtime/elsewhere/stream-worklet.js is not in the import map']);
+  writeFileSync(join(root, 'games/arcade/mk/config.json'), '{"game":"mk","runtimeUrl":"../runtime/generated/audio/"}');
+  assert.deepEqual(auditAppImportMap(root), []);
+
+  // A module changed after the pages were written: every page is behind.
+  writeFileSync(join(root, 'runtime/core/generated-frame.js'), 'export class GeneratedFrameRunner {}\n');
+  const behind = auditAppImportMap(root);
+  assert.equal(behind.filter(failure => failure.includes('not the ones the shipped files hash to')).length, 3);
+  assert.ok(behind.some(failure => failure.startsWith('app/build.json names build')));
+  refreshAppImportMaps(root);
+  assert.deepEqual(auditAppImportMap(root), []);
+
+  // A module importing a shipped file the map does not version, statically or
+  // on demand, is the hole coming back.
+  writeFileSync(join(root, 'runtime/core/loader.js'),
+    'import raw from "../generated/devices/raw.ir.json" with { type: "json" };\n' +
+    'export const later = () => import("../../games/arcade/mk/config.json");\n' +
+    'export { GeneratedFrameRunner } from "./generated-frame.js";\n' +
+    'const text = "import x from \'../generated/devices/raw.ir.json\'";\n');
+  refreshAppImportMaps(root);
+  assert.deepEqual(auditAppImportMap(root), [
+    'runtime/core/loader.js imports ../generated/devices/raw.ir.json, which the import map does not version (../runtime/generated/devices/raw.ir.json)',
+    'runtime/core/loader.js imports ../../games/arcade/mk/config.json, which the import map does not version (../games/arcade/mk/config.json)',
+  ]);
 } finally {
   rmSync(root, { recursive: true, force: true });
 }
-console.log('app-importmap.spec: content-hashed importmap, selective rotation, and HTML refresh passed');
+console.log('app-importmap.spec: content-hashed importmap, selective rotation, HTML refresh, build id and audit passed');

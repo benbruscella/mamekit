@@ -10,7 +10,7 @@ import { readBuildManifest } from './build-manifest.ts';
 import { stageGeneratedBoards } from './app-targets.ts';
 import { inputKeys, sixButtonKeys } from './input-bindings.ts';
 import { compileStaged, stageRuntimeTrees, writeStagedTsconfig } from './runtime-build.ts';
-import { buildAppImportMap, renderImportMapTag } from './app-importmap.ts';
+import { buildAppImportMap, renderBuildHead, writeBuildId } from './app-importmap.ts';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -202,17 +202,27 @@ import { runSoftwareRoom } from '../runtime/core/software.ts';
 import { runMenu } from '../runtime/core/menu.ts';
 import { startApp } from '../runtime/core/router.ts';
 import { registerGeneratedBoardLoader } from '../runtime/core/generated-board.ts';
+import { ensureCurrentBuild } from '../runtime/core/build-check.ts';
 import { generatedGamePath, loadGeneratedMachine } from './registry.ts';
 
 // A machine is loaded when something is about to run it: this page's own,
 // another regional version picked in a room, a menu tile's cover shot.
-registerGeneratedBoardLoader(loadGeneratedMachine);
+// A page from before a deploy would pair the machine's new modules with the
+// old ones it already holds, so such a page is loaded again first
+// (runtime/core/build-check.ts).
+const loadMachine = (game: string): Promise<void> =>
+  ensureCurrentBuild().then(() => loadGeneratedMachine(game));
+registerGeneratedBoardLoader(loadMachine);
 
 // force https on real domains: AudioWorklet (all sound) needs a secure
 // context, and github's own enforcement only kicks in after cert issuance
 if (location.protocol === 'http:' && !/^(localhost|127\\.|192\\.168\\.|10\\.)/.test(location.hostname)) {
   location.replace(location.href.replace(/^http:/, 'https:'));
 }
+
+// A page served from a cache after a deploy: found out beside the boot, not
+// ahead of it, so a current page waits for nothing.
+void ensureCurrentBuild();
 
 const fail = (err: unknown) => {
   console.error(err);
@@ -227,10 +237,10 @@ function mount(game: string | null): Promise<void> {
   const dataPath = generatedGamePath(game);
   if (!dataPath) return Promise.resolve(fail(new Error(\`no generated board for "\${game}"\`)));
   return Promise.all([
-    fetch(\`../\${dataPath}/config.json\`)
+    fetch(\`../\${dataPath}/config.json\`, { cache: 'no-cache' })
       .then(r => { if (!r.ok) throw new Error(\`no generated config for "\${game}" — run: mamekit \${game}\`); return r.json(); }),
     // a room reads its slot device (which boards a cartridge can sit on) before anything boots
-    loadGeneratedMachine(game),
+    loadMachine(game),
   ])
     .then(async ([cfg]) => {
       const config = cfg as ShellConfig;
@@ -312,8 +322,12 @@ startApp(mount);
   // stamping only main.js left transitive imports (e.g. generated-board.js ->
   // generated-frame.js) unversioned under GitHub Pages' 10-minute CDN/browser
   // cache, so a deploy could pair a fresh caller with a cached older callee.
-  const { imports, mainUrl } = buildAppImportMap(outRoot);
-  const importMapTag = renderImportMapTag(imports);
+  // The build id beside it lets a page that outlives a deploy notice
+  // (runtime/core/build-check.ts): the map only helps a page that is current.
+  const appImportMap = buildAppImportMap(outRoot);
+  const { mainUrl } = appImportMap;
+  const importMapTag = renderBuildHead(appImportMap);
+  writeBuildId(outRoot, appImportMap);
   writeFileSync(join(appDir, 'index.html'), `<!doctype html>
 <html lang="en">
 <head>

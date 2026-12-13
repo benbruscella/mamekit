@@ -109,6 +109,20 @@ all supported targets. Source locations are excluded from the semantic digest;
 callbacks, frame events, devices, handlers, maps, palette configuration and
 the rest of executable BoardIR are not.
 
+`audit:generated` also fails when a deploy could leave a browser running two
+builds at once. The site is static and cached for ten minutes, so a browser
+can hold one module from before a deploy and fetch its neighbour after it;
+every other check starts from an empty cache and cannot see that. Each app
+page therefore carries an import map that gives every shipped module a URL
+with its content hash (`src/gen/app-importmap.ts`), and the audit fails when a
+page's map is not the one the shipped files hash to, when `app/build.json`
+names another build, or when any shipped module imports, statically or on
+demand, a file the map does not version. `scripts/deploy-pages.sh` runs the
+same check before it publishes. In a browser,
+`e2e/specs/deploy-cache.spec.ts` (no ROMs) checks that every module actually
+loaded carries its hash, and that a page behind the site's build reloads once
+before it loads a machine (`src/runtime/build-check.ts`).
+
 `audit:generated` also fails on a machine configuration call that nothing
 takes (#311). The runtime applies a device's configuration calls before
 `device_start`: a method the generated device carries is invoked, the host

@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { BoardIr } from '../ir/board.ts';
 import { decodeBoardIr } from '../ir/decode.ts';
 import { validateBoardIr } from '../ir/validate.ts';
+import { auditAppImportMap } from './app-importmap.ts';
 import { buildClosureFailures, readBuildManifest } from './build-manifest.ts';
 import { configurationFailures, droppedConfigurationIn } from './configuration-calls.ts';
 import { gameDataPath, generatedGameOutputs, machineRoute } from './output-layout.ts';
@@ -539,6 +540,9 @@ function recursiveFiles(root: string): string[] {
 function main(): void {
   const outRoot = process.argv[2] ?? 'dist';
   const audit = auditGenerated(outRoot);
+  // A browser must never pair one shipped module from its cache with another
+  // fetched after a deploy: every one is versioned by the pages' import map.
+  if (existsSync(join(outRoot, 'app/index.html'))) audit.failures.push(...auditAppImportMap(outRoot));
   if (audit.failures.length) {
     console.error(`generated audit failed (${audit.failures.length})`);
     for (const failure of audit.failures) console.error(`- ${failure}`);

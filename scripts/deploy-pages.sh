@@ -22,22 +22,20 @@ cd "$(dirname "$0")/.."
 
 npm run gen:all
 
-# Verify the shipped app HTML embeds a content-hashed import map covering
-# transitive runtime modules and the audio worklet, so GitHub Pages' 10-minute
-# CDN/browser cache can never mix modules across deploys.
-node -e '
-  const fs = require("fs");
-  const html = fs.readFileSync("dist/app/index.html", "utf8");
-  const m = /<script type="importmap">([\s\S]*?)<\/script>/.exec(html);
-  if (!m) { console.error("DEPLOY FAILED: dist/app/index.html has no importmap"); process.exit(1); }
-  const { imports } = JSON.parse(m[1]);
-  for (const key of ["./main.js", "../runtime/core/generated-board.js", "../runtime/core/generated-frame.js", "../runtime/generated/audio/stream-worklet.js"]) {
-    const mapped = imports?.[key];
-    if (typeof mapped !== "string" || !mapped.startsWith(key + "?v=")) {
-      console.error("DEPLOY FAILED: importmap missing versioned entry for", key, "got", mapped);
-      process.exit(1);
-    }
+# A returning visitor's browser must never pair a module it cached before this
+# deploy with one fetched after it (the `baseDiffAttos is not a function`
+# outage). Every shipped module is versioned by the import map in each app
+# page; this fails the deploy when a page's map is not the one the files hash
+# to, or when any module imports a file the map does not version.
+node --input-type=module -e '
+  import { auditAppImportMap } from "./src/gen/app-importmap.ts";
+  const failures = auditAppImportMap("dist");
+  if (failures.length) {
+    console.error("DEPLOY FAILED: shipped modules are not all versioned:");
+    for (const failure of failures.slice(0, 20)) console.error("- " + failure);
+    process.exit(1);
   }
+  console.log("import map: every shipped module is versioned");
 '
 
 # This used to prune the tree to '*.webp' before pushing, on the theory that a

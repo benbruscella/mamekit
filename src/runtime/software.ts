@@ -435,7 +435,7 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
       for (const [game, own] of shelfOf.get(shelf.list) ?? []) {
         const version = versions.find(candidate => candidate.game === game)!;
         try {
-          const r = await fetch(`../${version.cfg.dataPath}/${own.catalogUrl}`);
+          const r = await fetch(`../${version.cfg.dataPath}/${own.catalogUrl}`, { cache: 'no-cache' });
           if (!r.ok) continue;
           const catalog = await r.json() as SoftCatalog;
           sources.push(catalog);
@@ -1050,7 +1050,7 @@ export async function runSoftwareRoom(cfg: ShellConfig): Promise<void> {
 }
 
 async function fetchManifest(): Promise<MenuEntry[]> {
-  try { return await fetch('../games.json').then(r => r.json()) as MenuEntry[]; }
+  try { return await fetch('../games.json', { cache: 'no-cache' }).then(r => r.json()) as MenuEntry[]; }
   catch { return []; }
 }
 
@@ -1085,7 +1085,7 @@ async function loadVersions(cfg: ShellConfig, entry: MenuEntry | null, manifest:
   const versions = (await Promise.all(listed.map(async other => {
     if (other.game === cfg.game) return versionOf(cfg, other);
     try {
-      const r = await fetch(`../${other.dataPath}/config.json`);
+      const r = await fetch(`../${other.dataPath}/config.json`, { cache: 'no-cache' });
       return r.ok ? versionOf(await r.json() as ShellConfig, other) : undefined;
     } catch { return undefined; }
   }))).filter((version): version is Version => Boolean(version));
