@@ -50,8 +50,30 @@ export interface SessionOptions {
   send?: (message: SessionMessage) => void;
   /** Frames between state comparisons with the peers; 0 disables them. */
   checkEvery?: number;
+  /**
+   * Maximum frames this session may predict ahead of the peer before waiting
+   * (GGPO-style rollback). 0 (the default) runs strict lockstep.
+   */
+  maxRollback?: number;
   /** A peer's machine no longer matches ours at this frame. */
   onDesync?: (frame: number, player: number) => void;
+}
+
+function eventsEqual(a: readonly InputEvent[], b: readonly InputEvent[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i]!;
+    const y = b[i]!;
+    if (x.kind !== y.kind) return false;
+    if (x.kind === 'edge' && y.kind === 'edge') {
+      if (x.binding !== y.binding || x.down !== y.down || x.source !== y.source) return false;
+    } else if (x.kind === 'travel' && y.kind === 'travel') {
+      if (x.binding !== y.binding || x.units !== y.units) return false;
+    } else if (x.kind === 'aim' && y.kind === 'aim') {
+      if (x.binding !== y.binding || x.value !== y.value) return false;
+    }
+  }
+  return true;
 }
 
 /**
@@ -67,8 +89,13 @@ export class Session {
   readonly players: readonly number[];
   readonly player: number;
   readonly delay: number;
+  readonly maxRollback: number;
   /** The frame the machine is about to run. */
   frame = 0;
+  /** Highest frame for which every player's real input has arrived (-1 at start). */
+  confirmed = -1;
+  /** Count of rollback re-simulations performed during this session. */
+  rollbacks = 0;
   /** Every frame of input this session has seen, for replay and export. */
   readonly log: FrameInput[] = [];
 
@@ -89,8 +116,16 @@ export class Session {
   private collected: InputEvent[] = [];
   /** frame -> player -> that player's events, until the frame runs. */
   private readonly inbox = new Map<number, Map<number, InputEvent[]>>();
+  /** Rollback only: what was predicted for a player on a speculative frame. */
+  private readonly predicted = new Map<number, Map<number, InputEvent[]>>();
+  /** Rollback only: captured machine+input state right before running `frame`. */
+  private readonly snapshots = new Map<number, unknown>();
+  /** Earliest mispredicted frame awaiting rollback re-simulation. */
+  private rollbackTo: number | undefined;
   /** Our own machine's fingerprint per frame, until a peer's check arrives. */
   private readonly hashes = new Map<number, string>();
+  /** Peer hashes that arrived before this browser confirmed that frame. */
+  private readonly peerHashes = new Map<number, { player: number; hash: string }>();
   /** The last frame this browser has already told everybody about. */
   private published = -1;
   private desynced = false;
@@ -100,6 +135,7 @@ export class Session {
     this.player = options.player ?? 1;
     this.players = [...(options.players ?? [this.player])].sort((a, b) => a - b);
     this.delay = Math.max(0, Math.trunc(options.delay ?? 0));
+    this.maxRollback = Math.max(0, Math.trunc(options.maxRollback ?? 0));
     this.send = options.send ?? (() => {});
     this.checkEvery = options.checkEvery ?? 60;
     this.onDesync = options.onDesync;
@@ -199,7 +235,13 @@ export class Session {
       return;
     }
     const ours = this.hashes.get(message.frame);
-    if (ours === undefined || this.desynced) return;
+    if (ours === undefined) {
+      if (this.maxRollback > 0 && !this.desynced) {
+        this.peerHashes.set(message.frame, { player: message.player, hash: message.hash });
+      }
+      return;
+    }
+    if (this.desynced) return;
     this.hashes.delete(message.frame);
     if (ours === message.hash) return;
     this.desynced = true;
@@ -212,6 +254,33 @@ export class Session {
     if (byPlayer.has(player)) return; // a resend of a frame already in hand
     byPlayer.set(player, events);
     if (events.length) this.log.push({ player, frame, events });
+    if (this.maxRollback > 0) {
+      // If we already ran `frame` speculatively with a different prediction, schedule rollback!
+      if (frame < this.frame) {
+        const prev = this.predicted.get(frame)?.get(player);
+        if (prev !== undefined && !eventsEqual(events, prev)) {
+          this.rollbackTo = this.rollbackTo === undefined ? frame : Math.min(this.rollbackTo, frame);
+        }
+      }
+      this.advanceConfirmed();
+    }
+  }
+
+  private advanceConfirmed(): void {
+    while (this.complete(this.confirmed + 1)) {
+      this.confirmed++;
+    }
+    // Prune snapshots strictly older than the confirmed frontier (unless a rollback still needs them).
+    const keepFrom = this.rollbackTo !== undefined ? Math.min(this.confirmed, this.rollbackTo) : this.confirmed;
+    for (const f of [...this.snapshots.keys()]) {
+      if (f < keepFrom) this.snapshots.delete(f);
+    }
+    for (const f of [...this.predicted.keys()]) {
+      if (f <= this.confirmed) this.predicted.delete(f);
+    }
+    for (const f of [...this.inbox.keys()]) {
+      if (f < keepFrom && f < this.frame) this.inbox.delete(f);
+    }
   }
 
   /** Whether every player's input for one frame is in hand. */
@@ -222,7 +291,74 @@ export class Session {
 
   /** Whether the current frame can run. */
   ready(): boolean {
-    return this.complete(this.frame);
+    if (this.maxRollback === 0 || !this.room) return this.complete(this.frame);
+    const localReady = this.inbox.get(this.frame)?.has(this.player) ?? false;
+    return localReady && (this.frame - this.confirmed) <= this.maxRollback;
+  }
+
+  /** True when a remote input arrived late and disagreed with our prediction. */
+  get needsRollback(): boolean {
+    return this.rollbackTo !== undefined && this.snapshots.has(this.rollbackTo);
+  }
+
+  /** Save a snapshot right before stepping a speculative frame. */
+  saveRollbackSnapshot(state: unknown, frame = this.frame): void {
+    if (this.maxRollback === 0 || !this.room) return;
+    if (frame > this.confirmed) this.snapshots.set(frame, state);
+  }
+
+  /**
+   * Rewind to the earliest mispredicted frame and deterministically re-simulate
+   * forward to `this.frame` using the corrected inputs. Returns how many frames
+   * were re-simulated (0 when no rollback was needed).
+   */
+  applyRollback(
+    restore: (snapshot: unknown) => void,
+    stepSilent: (events: InputEvent[]) => void,
+    capture: () => unknown,
+    fingerprint?: () => string,
+  ): number {
+    if (this.rollbackTo === undefined) return 0;
+    const target = this.rollbackTo;
+    this.rollbackTo = undefined;
+    const snap = this.snapshots.get(target);
+    if (!snap) return 0;
+    restore(snap);
+    const endFrame = this.frame;
+    let resimulated = 0;
+    for (let f = target; f < endFrame; f++) {
+      if (f > this.confirmed) this.snapshots.set(f, capture());
+      const events = this.eventsForFrame(f, true);
+      stepSilent(events);
+      resimulated++;
+      if (fingerprint && this.checkEvery && f % this.checkEvery === 0 && f <= this.confirmed) {
+        this.recordHash(f, fingerprint());
+      }
+    }
+    this.rollbacks++;
+    this.advanceConfirmed();
+    return resimulated;
+  }
+
+  private eventsForFrame(frame: number, recordPrediction: boolean): InputEvent[] {
+    const byPlayer = this.inbox.get(frame);
+    const events: InputEvent[] = [];
+    for (const player of this.players) {
+      const actual = byPlayer?.get(player);
+      if (actual !== undefined) {
+        events.push(...actual);
+      } else if (this.maxRollback > 0) {
+        // Edge-based input prediction: no new edges means held switches stay held!
+        const guess: InputEvent[] = [];
+        if (recordPrediction) {
+          let pred = this.predicted.get(frame);
+          if (!pred) { pred = new Map(); this.predicted.set(frame, pred); }
+          pred.set(player, guess);
+        }
+        events.push(...guess);
+      }
+    }
+    return events;
   }
 
   /**
@@ -233,12 +369,29 @@ export class Session {
    * sequence, which is the whole of what keeps two machines identical.
    */
   take(): InputEvent[] {
-    const byPlayer = this.inbox.get(this.frame);
-    this.inbox.delete(this.frame);
-    if (!byPlayer) return [];
-    const events: InputEvent[] = [];
-    for (const player of this.players) events.push(...byPlayer.get(player) ?? []);
-    return events;
+    if (this.maxRollback === 0 || !this.room) {
+      const byPlayer = this.inbox.get(this.frame);
+      this.inbox.delete(this.frame);
+      if (!byPlayer) return [];
+      const events: InputEvent[] = [];
+      for (const player of this.players) events.push(...byPlayer.get(player) ?? []);
+      return events;
+    }
+    return this.eventsForFrame(this.frame, true);
+  }
+
+  private recordHash(frame: number, hash: string): void {
+    const peer = this.peerHashes.get(frame);
+    if (peer) {
+      this.peerHashes.delete(frame);
+      if (peer.hash !== hash && !this.desynced) {
+        this.desynced = true;
+        this.onDesync?.(frame, peer.player);
+      }
+    } else {
+      this.hashes.set(frame, hash);
+    }
+    this.send({ kind: 'check', player: this.player, frame, hash });
   }
 
   /**
@@ -253,9 +406,9 @@ export class Session {
     const frame = this.frame;
     this.frame = frame + 1;
     if (!this.room || !this.checkEvery || frame % this.checkEvery) return;
-    const hash = fingerprint();
-    this.hashes.set(frame, hash);
-    this.send({ kind: 'check', player: this.player, frame, hash });
+    // In rollback mode, only fingerprint confirmed frames so speculative predictions never false-alarm.
+    if (this.maxRollback > 0 && frame > this.confirmed) return;
+    this.recordHash(frame, fingerprint());
   }
 
   /**

@@ -1,4 +1,12 @@
-import { deviceAliases, soundTags, type SoundRuntimeContext, type SoundRuntimeHooks, type SoundStreamSurface } from '../sound-runtime.ts';
+import {
+  deviceAliases,
+  soundTags,
+  type MixerChannelInfo,
+  type SoundMixerControl,
+  type SoundRuntimeContext,
+  type SoundRuntimeHooks,
+  type SoundStreamSurface,
+} from '../sound-runtime.ts';
 import { STREAM_AUDIO_RATE, streamRouteGains } from './definition.ts';
 import { LOFI_INTERPOLATION } from './lofi-interpolation.ts';
 import { GeneratedNetlistSolver } from './netlist-solver.ts';
@@ -931,6 +939,157 @@ export function createStreamMixer(
   // its samples, and the onsets of its notes with them (#309).
   const netlistRate = netlist?.rate && netlist.rate > 0 ? netlist.rate : STREAM_AUDIO_RATE;
   const netlistGain = netlist?.solver.outputGain ?? 1;
+  // Host-side per-chip studio mixer (never saved; zero cost unless opened or tweaked).
+  const SCOPE_LEN = 128;
+  const deviceLabel = (tag: string, fallbackKind?: string): string => {
+    const dev = context.board.devices?.find(candidate => candidate.tag === tag);
+    return dev?.type ? `${tag} (${dev.type})` : fallbackKind ? `${tag} (${fallbackKind})` : tag;
+  };
+  interface InternalMixerChannel extends MixerChannelInfo {
+    scopePos: number;
+    sumSq: number;
+    sampleCount: number;
+  }
+  const makeChannel = (id: string, kind: 'stream' | 'netlist' | 'feeder', rate: number, routedGain: number): InternalMixerChannel => ({
+    id,
+    label: deviceLabel(id, kind === 'netlist' ? 'NETLIST' : undefined),
+    kind,
+    rate,
+    routedGain,
+    muted: false,
+    solo: false,
+    gain: 1,
+    peak: 0,
+    rms: 0,
+    scope: new Float32Array(SCOPE_LEN),
+    scopePos: 0,
+    sumSq: 0,
+    sampleCount: 0,
+  });
+  const streamChannels = streams.map(stream => makeChannel(
+    stream.tag,
+    'stream',
+    context.deviceStreamRate?.(stream.tag) || STREAM_AUDIO_RATE,
+    stream.gain,
+  ));
+  const netlistChannel = netlist ? makeChannel(
+    netlist.tag ?? 'netlist',
+    'netlist',
+    netlistRate,
+    netlistGain,
+  ) : undefined;
+  const feederChannels = new Map<string, InternalMixerChannel>();
+  for (const tag of netlistFeeders) {
+    const routeGain = netlist?.feeds.filter(f => f.tag === tag).reduce((sum, f) => sum + f.gain, 0) ?? 1;
+    feederChannels.set(tag, makeChannel(tag, 'feeder', context.deviceStreamRate?.(tag) || STREAM_AUDIO_RATE, routeGain));
+  }
+  const allChannels: InternalMixerChannel[] = [
+    ...streamChannels,
+    ...(netlistChannel ? [netlistChannel] : []),
+    ...feederChannels.values(),
+  ];
+  let mixerActive = false;
+  let meteringActive = false;
+  let anySolo = false;
+  const refreshMixerFlags = (): void => {
+    anySolo = allChannels.some(ch => ch.solo);
+    mixerActive = anySolo || allChannels.some(ch => ch.muted || ch.gain !== 1);
+  };
+  const channelGain = (ch: InternalMixerChannel | undefined): number => {
+    if (!ch) return 1;
+    if (ch.muted) return 0;
+    if (anySolo && !ch.solo) {
+      // Soloing a feeder into the netlist still needs the netlist output open so the feeder is heard.
+      if (ch.kind === 'netlist' && [...feederChannels.values()].some(f => f.solo)) return ch.gain;
+      return 0;
+    }
+    return ch.gain;
+  };
+  const pushChannelSample = (ch: InternalMixerChannel | undefined, value: number): void => {
+    if (!ch) return;
+    const abs = Math.abs(value);
+    if (abs > ch.peak) ch.peak = abs;
+    ch.sumSq += value * value;
+    ch.sampleCount++;
+    ch.scope[ch.scopePos] = value;
+    ch.scopePos = (ch.scopePos + 1) & (SCOPE_LEN - 1);
+  };
+  const updateChannelMeters = (ch: InternalMixerChannel, pending: readonly number[], count: number): void => {
+    let peak = 0;
+    let sumSq = 0;
+    const step = Math.max(1, Math.floor(count / SCOPE_LEN));
+    for (let i = 0; i < count; i++) {
+      const s = pending[i] ?? 0;
+      const a = Math.abs(s);
+      if (a > peak) peak = a;
+      sumSq += s * s;
+      if (i % step === 0) {
+        ch.scope[ch.scopePos] = s;
+        ch.scopePos = (ch.scopePos + 1) & (SCOPE_LEN - 1);
+      }
+    }
+    ch.peak = Math.max(peak, ch.peak * 0.72);
+    ch.rms = count > 0 ? Math.sqrt(sumSq / count) : ch.rms * 0.72;
+  };
+  const flushFeederMeters = (): void => {
+    for (const ch of feederChannels.values()) {
+      if (ch.sampleCount > 0) {
+        ch.rms = Math.sqrt(ch.sumSq / ch.sampleCount);
+        ch.sumSq = 0;
+        ch.sampleCount = 0;
+      } else {
+        ch.peak *= 0.72;
+        ch.rms *= 0.72;
+      }
+    }
+  };
+  const mixerControl: SoundMixerControl = {
+    channels: () => allChannels,
+    setMuted: (id, muted) => {
+      const ch = allChannels.find(c => c.id === id);
+      if (!ch) return;
+      ch.muted = muted;
+      refreshMixerFlags();
+    },
+    setSolo: (id, solo) => {
+      const ch = allChannels.find(c => c.id === id);
+      if (!ch) return;
+      ch.solo = solo;
+      refreshMixerFlags();
+    },
+    setGain: (id, gain) => {
+      const ch = allChannels.find(c => c.id === id);
+      if (!ch) return;
+      ch.gain = Math.max(0, Math.min(2, Number.isFinite(gain) ? gain : 1));
+      refreshMixerFlags();
+    },
+    resetMixer: () => {
+      for (const ch of allChannels) {
+        ch.muted = false;
+        ch.solo = false;
+        ch.gain = 1;
+      }
+      refreshMixerFlags();
+    },
+    setMetering: active => {
+      meteringActive = active;
+      if (!active) {
+        for (const ch of allChannels) {
+          ch.peak = 0;
+          ch.rms = 0;
+          ch.sumSq = 0;
+          ch.sampleCount = 0;
+        }
+      }
+    },
+    ...(netlist ? {
+      netlist: {
+        inspect: () => netlist.solver.inspect(),
+        setComponentScale: (id, scale) => netlist.solver.setComponentScale(id, scale),
+        resetComponents: () => netlist.solver.resetComponents(),
+      },
+    } : {}),
+  };
   const netlistNode = netlist ? {
     pending: [] as number[],
     rendered: 0,
@@ -1065,12 +1224,18 @@ export function createStreamMixer(
               let value = 0;
               if (route.output >= 0) value = earliest.lanes[route.output]?.[offset] ?? 0;
               else for (const lane of earliest.lanes) value += lane?.[offset] ?? 0;
-              netlist.solver.set(route.input, value * route.gain, when);
+              const feederGain = mixerActive ? channelGain(feederChannels.get(earliest.tag)) : 1;
+              netlist.solver.set(route.input, value * route.gain * feederGain, when);
             }
             if (earliest.observed) {
               let value = 0;
               for (const lane of earliest.lanes) value += lane?.[offset] ?? 0;
               earliest.level = value;
+            }
+            if (meteringActive) {
+              let value = 0;
+              for (const lane of earliest.lanes) value += lane?.[offset] ?? 0;
+              pushChannelSample(feederChannels.get(earliest.tag), value);
             }
           }
           earliest.pos++;
@@ -1376,41 +1541,88 @@ export function createStreamMixer(
         context.soundWrite(0, stream.pending[index] ?? 0, frac, `${stream.tag}.stream`);
       }
     }
-    for (let index = 0; index < target - state.emitted; index++) {
-      let sum = 0;
-      for (const stream of streams) sum += stream.pending[index] ?? 0;
-      const centre = netlistNode ? netlistNode.pending[index] ?? 0 : 0;
-      sum += centre;
-      // MAME's speaker stage clamps the summed mix to 16 bits (sound.cpp), on
-      // the raw sum, DC and all: boards that sum past full scale clip as
-      // MAME's do (bankp's three SN76489As).
-      if (!stereo) {
-        emit(muted ? 0 : Math.max(-1, Math.min(1, sum)), frac);
-        continue;
-      }
-      // A netlist's one output, and a device on no side, are in the centre.
-      let left = centre;
-      let right = centre;
-      for (const stream of streams) {
-        if (stream.ratio) {
-          const mono = stream.pending[index] ?? 0;
-          left += mono * stream.ratio[0];
-          right += mono * stream.ratio[1];
-        } else if (stream.sides) {
-          left += stream.sides[0]![index] ?? 0;
-          right += stream.sides[1]![index] ?? 0;
-        } else {
-          left += stream.pending[index] ?? 0;
-          right += stream.pending[index] ?? 0;
+    const count = target - state.emitted;
+    if (meteringActive) {
+      for (let i = 0; i < streams.length; i++) updateChannelMeters(streamChannels[i]!, streams[i]!.pending, count);
+      if (netlistNode && netlistChannel) updateChannelMeters(netlistChannel, netlistNode.pending, count);
+      flushFeederMeters();
+    }
+    if (!mixerActive) {
+      for (let index = 0; index < count; index++) {
+        let sum = 0;
+        for (const stream of streams) sum += stream.pending[index] ?? 0;
+        const centre = netlistNode ? netlistNode.pending[index] ?? 0 : 0;
+        sum += centre;
+        // MAME's speaker stage clamps the summed mix to 16 bits (sound.cpp), on
+        // the raw sum, DC and all: boards that sum past full scale clip as
+        // MAME's do (bankp's three SN76489As).
+        if (!stereo) {
+          emit(muted ? 0 : Math.max(-1, Math.min(1, sum)), frac);
+          continue;
         }
+        // A netlist's one output, and a device on no side, are in the centre.
+        let left = centre;
+        let right = centre;
+        for (const stream of streams) {
+          if (stream.ratio) {
+            const mono = stream.pending[index] ?? 0;
+            left += mono * stream.ratio[0];
+            right += mono * stream.ratio[1];
+          } else if (stream.sides) {
+            left += stream.sides[0]![index] ?? 0;
+            right += stream.sides[1]![index] ?? 0;
+          } else {
+            left += stream.pending[index] ?? 0;
+            right += stream.pending[index] ?? 0;
+          }
+        }
+        // Each side clips on its own, as MAME's host mix adds every speaker
+        // channel into its host channel with a clamp (sound.cpp); the mono is
+        // what those two sides play, not a third mix clipped where neither is.
+        const playedLeft = Math.max(-1, Math.min(1, left));
+        const playedRight = Math.max(-1, Math.min(1, right));
+        if (muted) emit(0, frac, 0, 0);
+        else emit((playedLeft + playedRight) / 2, frac, playedLeft, playedRight);
       }
-      // Each side clips on its own, as MAME's host mix adds every speaker
-      // channel into its host channel with a clamp (sound.cpp); the mono is
-      // what those two sides play, not a third mix clipped where neither is.
-      const playedLeft = Math.max(-1, Math.min(1, left));
-      const playedRight = Math.max(-1, Math.min(1, right));
-      if (muted) emit(0, frac, 0, 0);
-      else emit((playedLeft + playedRight) / 2, frac, playedLeft, playedRight);
+    } else {
+      const streamGains = streamChannels.map(ch => channelGain(ch));
+      const nlGain = channelGain(netlistChannel);
+      for (let index = 0; index < count; index++) {
+        let sum = 0;
+        for (let s = 0; s < streams.length; s++) {
+          const g = streamGains[s]!;
+          if (g !== 0) sum += (streams[s]!.pending[index] ?? 0) * g;
+        }
+        const centre = netlistNode && nlGain !== 0 ? (netlistNode.pending[index] ?? 0) * nlGain : 0;
+        sum += centre;
+        if (!stereo) {
+          emit(muted ? 0 : Math.max(-1, Math.min(1, sum)), frac);
+          continue;
+        }
+        let left = centre;
+        let right = centre;
+        for (let s = 0; s < streams.length; s++) {
+          const g = streamGains[s]!;
+          if (g === 0) continue;
+          const stream = streams[s]!;
+          if (stream.ratio) {
+            const mono = (stream.pending[index] ?? 0) * g;
+            left += mono * stream.ratio[0];
+            right += mono * stream.ratio[1];
+          } else if (stream.sides) {
+            left += (stream.sides[0]![index] ?? 0) * g;
+            right += (stream.sides[1]![index] ?? 0) * g;
+          } else {
+            const mono = (stream.pending[index] ?? 0) * g;
+            left += mono;
+            right += mono;
+          }
+        }
+        const playedLeft = Math.max(-1, Math.min(1, left));
+        const playedRight = Math.max(-1, Math.min(1, right));
+        if (muted) emit(0, frac, 0, 0);
+        else emit((playedLeft + playedRight) / 2, frac, playedLeft, playedRight);
+      }
     }
     for (const stream of streams) {
       stream.pending.splice(0, target - state.emitted);
@@ -1470,6 +1682,7 @@ export function createStreamMixer(
     endFrame: mix,
     streamsUpdate,
     renderTo: netlistWrite,
+    mixer: mixerControl,
   };
 }
 

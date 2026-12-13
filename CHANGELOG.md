@@ -30,6 +30,23 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Living hardware museum & cabinet feel: Glass Cabinet X-Ray, Sound Mixer & Netlist Workbench, Time Machine, Rollback Netplay, DIP Switches, and Phosphor Glow
+
+**For players:** Every machine on the site gains six interactive cabinet and museum features in its control deck:
+- **Glass Cabinet (`X-Ray`)**: open the live board while a game runs to inspect CPU cycle activity, PC/SP registers, device provenance (linked straight to MAME C++ lines), address maps, a 9×9 **Pixel X-Ray** loupe over the screen, and a **RAM Lab** (snapshot/diff memory hunter, live byte poker, and freeze toggles).
+- **Sound Mixer & Netlist Workbench (`Mixer`)**: solo, mute, and adjust gain on every individual sound chip and feeder with live oscilloscopes and VU meters. On netlist machines (such as Mario Bros., Altered Beast, Kung-Fu Master, 1942, Popeye, Frogger, Scramble, and Super Cobra), inspect live circuit node voltages and tune resistors and capacitors in real time before resetting back to MAME's schematic values.
+- **Time Machine (`Time`)**: rewind and scrub backward through gameplay, pause and step frame-by-frame (`−1f` / `+1f`), adjust speed (`0.25×`–`2×`), and share compact ROM-free replay links (`#replay=...`) or `.mamekit-replay.json` files where anyone can watch a run deterministically and click **Take over controls** at any frame.
+- **GGPO-style Rollback Netplay**: two-player rooms predict speculative frames ahead of the peer (with lower input delay) and silently roll back and re-simulate via the generic state engine when a late peer input differs, keeping controls crisp without false desyncs.
+- **Physical DIP Switch Bank & Service Mode (`DIPs`)**: flip tactile red-and-white 8-bit DIP rockers or MAME's named settings, toggle Cabinet Service / Test Mode, persist custom switches per game, and reset the board to apply power-on settings.
+- **Phosphor Glow (`Glow`)**: authentic XY vector phosphor decay trails and dual-stage additive bloom on vector displays (such as Asteroids and Battlezone), plus subtle phosphor halation and curved-glass vignette on raster CRTs.
+
+**Under the hood:**
+- All six features are hardware-neutral MAMEKIT host features (`ARCHITECTURE.md` §8) built on the generic execution model with zero per-machine code and zero changes to `SAVED_BOARD_FIELDS`, `HOST_MODELS`, or deterministic emulation when untouched.
+- Added `src/runtime/screen-glow.ts`, `src/runtime/mixer-panel.ts`, `src/runtime/dip-panel.ts`, `src/runtime/time-machine.ts`, and `src/runtime/glass-cabinet.ts` with adjacent unit specs.
+- Extended `SoundRuntimeHooks` (`src/hardware/sound-runtime.ts`), `createStreamMixer` (`src/hardware/speaker/runtime.ts`), and `GeneratedNetlistSolver` (`src/hardware/speaker/netlist-solver.ts`) with zero-overhead-when-idle per-chip mixing/metering and passive component tuning.
+- Extended `Session` (`src/runtime/session.ts`) and `createNetplay` (`src/runtime/netplay.ts`) with edge-prediction rollback, confirmed-frame state checks, and lower rollback RTT delay curves.
+- `lowerInputs` (`src/gen/lower-inputs.ts`) now preserves `PORT_DIPSETTING` labels on regular DIP switches as well as `PORT_CONFNAME` configuration switches.
+
 ### A deploy can no longer leave a visitor running two builds at once
 
 **For players:** Visiting right after the site is updated no longer breaks a game with a JavaScript error. A page that was opened before an update reloads itself once when a game is next started.
@@ -37,7 +54,6 @@ MAMEDEV's release notes (see the README).
 **Under the hood:** `src/gen/app-build.ts` versioned only `./main.js`, so under GitHub Pages' 10-minute cache a browser could pair a module it held from before a deploy with one fetched after it (`this.frameRunner.baseDiffAttos is not a function`). No check could see this, because every one starts from an empty cache. Each app page now embeds an import map giving every shipped module and imported JSON file a URL with its own content hash (`src/gen/app-importmap.ts`), so an unchanged file such as a large CPU core stays cached; the audio worklet's URL is resolved through the same map. Each page also names its build, and `src/runtime/build-check.ts` compares that with `app/build.json`, read uncached, before a machine's modules are imported: a page behind the site reloads once. The machine config, games list and software catalogue fetches revalidate. `audit:generated` and `scripts/deploy-pages.sh` fail when a page's map is not the one the shipped files hash to, or when any shipped module imports a file the map does not version, and `e2e/specs/deploy-cache.spec.ts` checks in a browser that every loaded module carries its hash and that a stale page reloads once.
 
 ## 2026-12-13 13:39 AEDT · `e57b9d95` · [#350](https://github.com/benbruscella/mamekit/pull/350)
-
 ### Exact Mario Bros. netlist and OKIM6295 audio, solve comparison, and CLI/compare fixes
 
 **For players:** Mario Bros. netlist audio now matches MAME sample for sample across its contract run, and attenuated OKIM6295 voices (such as in NBA Jam, Street Fighter II, and Final Fight) now match MAME's exact integer sample levels.

@@ -22,6 +22,12 @@ import type { GeneratedSpeakerFilterPlan, GeneratedSpeakerLayout } from '../ir/a
 import { cartridgeShelfDir, fetchRomBytes, fetchSampleSetBytes, machineSetKeys } from './rom-source.ts';
 import { machineIdentity, openSaveStore, saveId, type SaveRecord } from './savestore.ts';
 import { createNetplay, type Netplay } from './netplay.ts';
+import { ScreenGlow, type GlowContext2D } from './screen-glow.ts';
+import { createMixerPanel, type MixerPanel } from './mixer-panel.ts';
+import { createDipPanel, type DipPanel } from './dip-panel.ts';
+import { createTimeMachinePanel, decodeReplay, encodeReplay, TimeMachine, type ReplayPayload } from './time-machine.ts';
+import { createGlassCabinetPanel, type GlassCabinetPanel } from './glass-cabinet.ts';
+import { captureState, restoreState } from './machine-state.ts';
 import {
   DECK_GOLD, deckButton, deckPanel, deckVent, paintTitleButton, setDeckButtonState,
   setTitleButtonText, titleButton, toolbarDivider,
@@ -1193,16 +1199,42 @@ export async function runShell(
     ui.lamp(paused ? 'paused' : 'running');
   };
 
-  // --- two players, one machine each (issue #128) ----------------------------
+  // --- two players, one machine each (issue #128) + GGPO rollback ------------
+  const machineId = machineIdentity(cfg.game, bootBoard, regions);
+  const timeMachine = new TimeMachine();
+  let dipPanel: DipPanel | undefined;
+  let mixerPanel: MixerPanel | undefined;
+  let glassCabinet: GlassCabinetPanel | undefined;
+
   const netplay: Netplay = createNetplay({
     input,
     bindings: cfg.bindings,
-    identity: { game: cfg.game, identity: machineIdentity(cfg.game, bootBoard, regions) },
+    identity: { game: cfg.game, identity: machineId },
     refresh: cfg.board.screen.refresh,
-    coldBoot: () => board.load(coldState()),
+    coldBoot: () => {
+      board.load(coldState());
+      timeMachine.reset();
+      ui.clearGlow();
+    },
     freezeMemory: () => memory.disable(),
     machine: cfg.title,
     toast: ui.toast,
+    rollback: {
+      maxFrames: 8,
+      capture: () => ({ board: board.save(), input: captureState(input) }),
+      restore: snap => {
+        const saved = snap as { board: MachineState; input: unknown };
+        board.load(saved.board);
+        restoreState(input, saved.input);
+      },
+      stepSilent: events => {
+        input.advance(events);
+        fitFramebuffer();
+        board.frame(fb);
+        audio.discard();
+      },
+      fingerprint: () => machineFingerprint(board),
+    },
     // Over the screen, not under it: the lobby used to join the page column,
     // so opening it shrank the machine you were playing (issue #140).
     showPanel: panel => {
@@ -1214,16 +1246,204 @@ export async function runShell(
     joinCode,
   });
   ui.addTitleControls(netplay.control);
-  // An invite pasted into a tab that is already playing changes the fragment
-  // and nothing else — the page does not reload — so the join has to be
-  // picked up here or the link would appear to do nothing at all.
+
+  // --- living hardware museum: Time Machine, Sound Mixer, DIPs & Glass Cabinet
+  const museumGroup = document.createElement('span');
+  museumGroup.dataset.museumControls = '';
+  museumGroup.setAttribute('role', 'group');
+  museumGroup.setAttribute('aria-label', 'Hardware museum & cabinet tools');
+  museumGroup.style.cssText = 'display:inline-flex;align-items:center;gap:6px';
+  for (const type of ['keydown', 'keyup']) museumGroup.addEventListener(type, event => event.stopPropagation());
+
+  const applyReplay = (payload: ReplayPayload): void => {
+    if (payload.game !== cfg.game) {
+      ui.toast(`That replay is for ${payload.game}, not ${cfg.game}`);
+      return;
+    }
+    if (payload.identity !== machineId) {
+      ui.toast('That replay was recorded with a different ROM revision');
+      return;
+    }
+    if (netplay.live) {
+      ui.toast('Leave the two-player room before playing a replay');
+      return;
+    }
+    input.reset();
+    board.load(coldState());
+    if (dipPanel) dipPanel.applyOverrides(payload.dips ?? []);
+    else if (payload.dips) {
+      for (const ov of payload.dips) input.setDip(ov.port, ov.mask, ov.value);
+    }
+    timeMachine.loadReplay(payload);
+    ui.clearGlow();
+    setPaused(false);
+    ui.toast('Playing shared replay · open Time to scrub or take over controls');
+  };
+
+  const loadReplayFromHash = (): void => {
+    const token = replayToken();
+    if (!token) return;
+    forgetInvite();
+    void decodeReplay(token)
+      .then(applyReplay)
+      .catch((error: unknown) => ui.toast(`Could not load replay link: ${(error as Error).message}`));
+  };
+
+  const timeButton = titleButton('Time', 'Time Machine', 'Rewind, frame-step, speed control, and ROM-free shareable replays', 'quiet', 'rewind');
+  timeButton.dataset.timeToggle = '';
+  const timePanel = createTimeMachinePanel({
+    machine: timeMachine,
+    refreshHz: cfg.board.screen.refresh,
+    isPaused: () => paused,
+    setPaused,
+    onSeek: targetFrame => {
+      if (netplay.live) { ui.toast('Rewind is disabled during two-player netplay'); return; }
+      const ok = timeMachine.seek(
+        targetFrame,
+        state => { input.releaseAll(); board.load(state); },
+        events => {
+          input.advance(events);
+          fitFramebuffer();
+          board.frame(fb);
+          audio.discard();
+        },
+        () => board.save(),
+      );
+      if (ok) {
+        ui.clearGlow();
+        ui.blit(image);
+      }
+    },
+    onStepOne: () => {
+      if (runFrame()) ui.blit(image);
+    },
+    onShareReplay: async () => {
+      const payload = timeMachine.exportReplay(cfg.game, machineId, dipPanel?.overrides());
+      const token = await encodeReplay(payload);
+      const url = `${location.href.split('#')[0]}#replay=${token}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        ui.toast(`Replay link copied (${payload.frames} frames, ROM-free)`);
+      } catch {
+        ui.toast('Replay ready — use Export file if clipboard is unavailable');
+      }
+    },
+    onDownloadReplay: () => {
+      const payload = timeMachine.exportReplay(cfg.game, machineId, dipPanel?.overrides());
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${cfg.game}-replay-${payload.frames}f.mamekit-replay.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      ui.toast('Replay file downloaded (ROM-free)');
+    },
+    onImportReplayFile: async file => {
+      try {
+        const text = await file.text();
+        const payload = JSON.parse(text) as ReplayPayload;
+        if (payload.v !== 1 || !Array.isArray(payload.log)) throw new Error('not a MAMEKIT replay file');
+        applyReplay(payload);
+      } catch (error) {
+        ui.toast(`Could not load replay: ${(error as Error).message}`);
+      }
+    },
+    onTakeOver: () => {
+      timeMachine.takeOver();
+      ui.toast('You have controls! Play on from this exact frame');
+    },
+  });
+  timeButton.onclick = () => {
+    if (ui.popoverFor(timeButton)) { ui.closePopover(); return; }
+    timePanel.refresh();
+    ui.showPopover(timeButton, timePanel.element);
+  };
+  museumGroup.append(timeButton);
+
+  const boardMixer = board.soundMixer?.();
+  if (boardMixer && boardMixer.channels().length > 0) {
+    const mixerButton = titleButton('Mixer', 'Sound mixer', 'Solo/mute individual sound chips, watch live oscilloscopes, and tune netlists', 'quiet', 'mixer');
+    mixerButton.dataset.mixerToggle = '';
+    mixerPanel = createMixerPanel(boardMixer, ui.toast);
+    mixerButton.onclick = () => {
+      if (ui.popoverFor(mixerButton)) { ui.closePopover(); return; }
+      mixerPanel!.setVisible(true);
+      paintTitleButton(mixerButton, true);
+      ui.showPopover(mixerButton, mixerPanel!.element, () => {
+        mixerPanel!.setVisible(false);
+        paintTitleButton(mixerButton, false);
+      });
+    };
+    museumGroup.append(mixerButton);
+  }
+
+  const hasNamedDips = cfg.dipDefaults.some(d => d.name.trim().length > 0);
+  if (hasNamedDips) {
+    const dipButton = titleButton('DIPs', 'DIP switches', 'Physical board DIP switches and cabinet Service Mode', 'quiet', 'switches');
+    dipButton.dataset.dipToggle = '';
+    dipPanel = createDipPanel({
+      game: cfg.game,
+      entries: cfg.dipDefaults,
+      ports: cfg.ports,
+      input,
+      onResetMachine: () => {
+        if (netplay.live) { ui.toast('Cannot reset board during two-player netplay'); return; }
+        board.reset();
+        timeMachine.reset();
+        ui.clearGlow();
+      },
+      toast: ui.toast,
+    });
+    const paintDipBtn = (): void => paintTitleButton(dipButton, ui.popoverFor(dipButton) || dipPanel!.modifiedCount() > 0);
+    paintDipBtn();
+    dipButton.onclick = () => {
+      if (ui.popoverFor(dipButton)) { ui.closePopover(); return; }
+      ui.showPopover(dipButton, dipPanel!.element, paintDipBtn);
+      paintDipBtn();
+    };
+    museumGroup.append(dipButton);
+  }
+
+  if (board.inspect) {
+    const xrayButton = titleButton('X-Ray', 'Glass Cabinet X-Ray', 'Live hardware inspector: CPUs, MAME provenance, pixel loupe, and RAM Lab', 'quiet', 'xray');
+    xrayButton.dataset.xrayToggle = '';
+    const viewerUrl = cfg.dataPath ? `../../../${cfg.dataPath}/viewer.html` : undefined;
+    glassCabinet = createGlassCabinetPanel({
+      inspect: () => board.inspect!(),
+      framebuffer: () => ({ pixels: fb, width: board.fbWidth, height: board.fbHeight }),
+      screenCanvas: ui.canvas,
+      rotate: cfg.board.screen.rotate,
+      viewerUrl,
+      toast: ui.toast,
+    });
+    xrayButton.onclick = () => {
+      if (ui.popoverFor(xrayButton)) { ui.closePopover(); return; }
+      glassCabinet!.setVisible(true);
+      paintTitleButton(xrayButton, true);
+      ui.showPopover(xrayButton, glassCabinet!.element, () => {
+        glassCabinet!.setVisible(false);
+        paintTitleButton(xrayButton, false);
+      });
+    };
+    museumGroup.append(xrayButton);
+  }
+
+  ui.addTitleControls(museumGroup);
+
+  // An invite or replay pasted into a tab that is already playing changes the
+  // fragment and nothing else — the page does not reload — so pick both up here.
   addEventListener('hashchange', () => {
     const code = inviteCode();
-    if (!code) return;
-    forgetInvite();
-    netplay.join(code);
+    if (code) {
+      forgetInvite();
+      netplay.join(code);
+      return;
+    }
+    loadReplayFromHash();
   });
   if (joinCode) forgetInvite();
+  loadReplayFromHash();
 
   /** One emulated frame, without presenting it. False when it could not run. */
   const runFrame = (): boolean => {
@@ -1238,9 +1458,20 @@ export async function runShell(
     // Typed keys are paced in emulated time, so the source only moves on a
     // frame that runs; what it presses lands in the next one.
     typing?.tick(1 / cfg.board.screen.refresh);
-    input.advance(netplay.take());
+    const localEvents = netplay.take();
+    const events = (!netplay.live && !qaDrive && timeMachine.mode === 'replay')
+      ? timeMachine.replayInputsForFrame()
+      : localEvents;
+    if (!netplay.live && !qaDrive) {
+      timeMachine.beforeFrame(events, () => board.save());
+    }
+    input.advance(events);
+    glassCabinet?.applyFreezes();
     fitFramebuffer();
     board.frame(fb);
+    if (!netplay.live && !qaDrive) {
+      timeMachine.afterFrame();
+    }
     start?.advance();
     memory.tick();
     if (!hiscoreRestoreAnnounced && memory.hiscoreArmed()) {
@@ -1278,9 +1509,10 @@ export async function runShell(
     return ran;
   };
 
-  // debug/testing handle (also the hook for the future live KG-viewer overlay)
+  // debug/testing handle (also the hook for the live Glass Cabinet & QA)
   (window as unknown as Record<string, unknown>).mamekit = {
     board, input, pads, pointer, config: cfg, audio, regions, memory, netplay, samplePath,
+    timeMachine, dipPanel, mixerPanel, glassCabinet,
     framebuffer: fb,
     // The presented frame at native size (rotated, tinted): what browser QA
     // compares, whatever the screen canvas enlarges it to.
@@ -1652,7 +1884,8 @@ export async function runShell(
     // Whether a transport is loading, read once a tick: it decides the pace
     // of the frames this tick runs.
     updateWarp();
-    acc += now - last;
+    const speedScale = (!netplay.live && !fastForward && !warping && !qaDrive) ? timeMachine.speed : 1;
+    acc += (now - last) * speedScale;
     last = now;
     // Two frames of backlog absorb a late display tick. More only batches: a
     // machine slower than real time is always that far behind, so every tick
@@ -1682,6 +1915,11 @@ export async function runShell(
       // spending it on extra frames instead — the input delay always leaves
       // a few in hand — would run the game faster than the board's refresh.
       acc += (due - stepFrames(due)) * frameMs;
+    }
+    if (ui.popoverOpen()) {
+      mixerPanel?.refresh();
+      glassCabinet?.refresh();
+      if (ui.popoverFor(timeButton)) timePanel.refresh();
     }
     if (now - fpsWindowStart >= 1000) {
       const snap = board.snapshot();
@@ -1715,6 +1953,11 @@ function hex4(v: number): string { return v.toString(16).padStart(4, '0'); }
 /** The offer in this page's address, when it was opened from an invite. */
 function inviteCode(): string | undefined {
   return /[#&]join=([A-Za-z0-9_-]+)/.exec(location.hash)?.[1];
+}
+
+/** A ROM-free replay token in this page's address (`#replay=...`). */
+function replayToken(): string | undefined {
+  return /[#&]replay=([A-Za-z0-9_-]+)/.exec(location.hash)?.[1];
 }
 
 /**
@@ -2227,9 +2470,15 @@ function buildDom(cfg: ShellConfig) {
   // has neither dots to keep hard nor raster lines to put gaps between, so
   // its picture would be the same in both modes. Neither gets the choice.
   const crtKey = 'mamekit:scanlines';
+  const glowKey = 'mamekit:glow';
   const rasterScreen = cfg.board.screen.physicalAspect !== undefined && !cfg.board.screen.vector;
+  const vectorScreen = cfg.board.screen.vector === true;
+  const canGlow = rasterScreen || vectorScreen;
   let crtOn = false;
+  let glowOn = false;
   try { crtOn = localStorage.getItem(crtKey) === '1'; } catch { /* not kept */ }
+  try { glowOn = localStorage.getItem(glowKey) === '1'; } catch { /* not kept */ }
+  const screenGlow = new ScreenGlow();
   // The frame as the monitor shows it, at its native size: rotated, and
   // tinted by the cabinet's overlays. Save-state thumbnails read this, so
   // they do not change with how the picture is enlarged.
@@ -2239,13 +2488,20 @@ function buildDom(cfg: ShellConfig) {
   const ctx = canvas.getContext('2d')!;
   let gapFill: CanvasPattern | null = null;
   let framePainted = false;
-  /** Enlarge the frame into the screen canvas (screen-presentation.ts). */
+  /** Enlarge the frame into the screen canvas (screen-presentation.ts + screen-glow.ts). */
   const present = (): void => {
+    if (vectorScreen && glowOn) {
+      screenGlow.presentVector(ctx as unknown as GlowContext2D, frame, canvas.width, canvas.height);
+      return;
+    }
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
     if (gapFill) {
       ctx.fillStyle = gapFill;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    if (rasterScreen && glowOn) {
+      screenGlow.applyRasterGlow(ctx as unknown as GlowContext2D, frame, canvas.width, canvas.height);
     }
   };
   /** Size the screen canvas for the box the page gave it, and how it is shown. */
@@ -2437,9 +2693,27 @@ function buildDom(cfg: ShellConfig) {
     planScreen();
     crtButton.blur();
   };
-  // No raster CRT, no button: an LCD never looked like one, and a vector
-  // monitor's picture has no lines for it to change.
-  keysCell.append(toolbarDivider(), ...(rasterScreen ? [crtButton] : []), keysButton);
+  const glowButton = titleButton('Glow', 'Phosphor glow',
+    vectorScreen
+      ? 'Authentic XY vector phosphor bloom and persistence trails'
+      : 'Subtle CRT phosphor halation and curved-glass vignette',
+    'quiet', 'glow');
+  glowButton.dataset.glowToggle = '';
+  const paintGlow = (): void => {
+    glowButton.setAttribute('aria-pressed', String(glowOn));
+    paintTitleButton(glowButton, glowOn);
+  };
+  paintGlow();
+  glowButton.onclick = () => {
+    glowOn = !glowOn;
+    try { localStorage.setItem(glowKey, glowOn ? '1' : '0'); } catch { /* not kept */ }
+    screenGlow.clear();
+    paintGlow();
+    planScreen();
+    glowButton.blur();
+  };
+  // No raster CRT, no CRT button; no CRT or vector monitor (e.g. LCD), no Glow button.
+  keysCell.append(toolbarDivider(), ...(rasterScreen ? [crtButton] : []), ...(canGlow ? [glowButton] : []), keysButton);
   keysButton.onclick = () => {
     if (popoverFor(keysButton)) { closePopover(); return; }
     showPopover(keysButton, help, () => legendHost.appendChild(help));
@@ -2523,6 +2797,8 @@ function buildDom(cfg: ShellConfig) {
       showPopover(button, content, onClose),
     closePopover: () => closePopover(),
     popoverOpen: () => popAnchor !== undefined,
+    popoverFor: (button: HTMLElement) => popoverFor(button),
+    clearGlow: () => screenGlow.clear(),
     /** the popover's content changed size: put it back where it belongs */
     placePopover: () => placePopover(),
     /** close whatever dialog is up, telling it so */

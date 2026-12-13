@@ -7,6 +7,7 @@
 // and models no circuit of its own.
 
 import type { GeneratedNetlistElementData, GeneratedNetlistLogicData, GeneratedNetlistPlanData } from '../../ir/netlist-plan.ts';
+import type { NetlistComponentInfo, NetlistInspection } from '../sound-runtime.ts';
 
 const NETLIST_T0_VT = 300 * 1.38064852e-23 / 1.6021765314e-19;
 const NETLIST_DIODE_MIN_CUTOFF = -5;
@@ -435,13 +436,18 @@ export class GeneratedNetlistSolver {
   /** A diagnostic run's sink for every solve (`mamekit levels --solves`), and the groups it has named. */
   private readonly solves?: { from?: number; until: number; write(line: string): void };
   private readonly nodeNames?: readonly string[];
+  private readonly railMask: Uint8Array;
+  private readonly tunableParts: (
+    | { id: string; kind: 'R'; label: string; a: number; b: number; group: number; slotA: number; slotB: number; defaultValue: number; scale: number }
+    | { id: string; kind: 'C'; label: string; a: number; b: number; cap: GeneratedNetlistCapacitor; defaultValue: number; scale: number }
+  )[] = [];
   private named?: Uint8Array;
 
   constructor(plan: GeneratedNetlistPlanData, rate: number, solves?: { from?: number; until: number; write(line: string): void }) {
     this.rate = rate;
+    if (plan.nodeNames) this.nodeNames = plan.nodeNames;
     if (solves) {
       this.solves = solves;
-      if (plan.nodeNames) this.nodeNames = plan.nodeNames;
     }
     // netlist_time::from_fp(1 / m_freq): whole quanta, cut short.
     this.maxStepTicks = netlistTicks(1 / (plan.frequency ?? 48000));
@@ -470,6 +476,7 @@ export class GeneratedNetlistSolver {
     this.listeners = Array.from({ length: logicNets }, () => []);
     this.logicStates = this.logic.map(() => ({ a: 0, b: 0, c: 0, seen: new Float64Array(2).fill(NaN) }));
     const rail = new Uint8Array(plan.nodes);
+    this.railMask = rail;
     for (const entry of plan.rails) {
       this.v[entry.node] = entry.volts;
       rail[entry.node] = 1;
@@ -557,9 +564,23 @@ export class GeneratedNetlistSolver {
     };
     const place = (home: number, a: number, b: number): GeneratedNetlistTwoTerminal =>
       bindTwoTerm(home, { a, b, slotA: -1, slotB: -1 });
-    const resistor = (home: number, a: number, b: number, g: number): void => {
-      addTerm(home, a, b, g, -g, 0);
-      addTerm(home, b, a, g, -g, 0);
+    const resistor = (home: number, a: number, b: number, g: number, record?: boolean): void => {
+      if (!record) {
+        addTerm(home, a, b, g, -g, 0);
+        addTerm(home, b, a, g, -g, 0);
+        return;
+      }
+      const part: { id: string; kind: 'R'; label: string; a: number; b: number; group: number; slotA: number; slotB: number; defaultValue: number; scale: number } = {
+        id: `R${this.tunableParts.length + 1}`,
+        kind: 'R',
+        label: `R${this.tunableParts.filter(p => p.kind === 'R').length + 1}`,
+        a, b, group: home, slotA: -1, slotB: -1,
+        defaultValue: g > 0 ? 1 / g : 1e9,
+        scale: 1,
+      };
+      addTerm(home, a, b, g, -g, 0, slot => { part.slotA = slot; });
+      addTerm(home, b, a, g, -g, 0, slot => { part.slotB = slot; });
+      this.tunableParts.push(part);
     };
     const drive = (element: { output: number; rLow: number; rHigh: number; vLow: number; vHigh: number; state: number }, home: number, state: GeneratedNetlistGroupState, vcc: number, gnd: number): GeneratedNetlistDrive => {
       const made = {
@@ -580,13 +601,23 @@ export class GeneratedNetlistSolver {
       }
       const state = this.groups[home]!;
       switch (element.kind) {
-        case 'r': resistor(home, element.a, element.b, element.g); resistive.add(home); break;
+        case 'r': resistor(home, element.a, element.b, element.g, true); resistive.add(home); break;
         case 'streamR': state.streams.push(bindTwoTerm(home, { a: element.a, b: element.b, slotA: -1, slotB: -1, input: element.input })); resistive.add(home); break;
         // generic_capacitor_const: G = C * (1 / h) + gmin, stamped each solve because
         // h is the time since the group last solved.
-        case 'c':
-          state.capacitors.push(bindTwoTerm(home, { a: element.a, b: element.b, slotA: -1, slotB: -1, c: element.c, g: 0, h: 0, ieq: 0 }));
+        case 'c': {
+          const cap = bindTwoTerm(home, { a: element.a, b: element.b, slotA: -1, slotB: -1, c: element.c, g: 0, h: 0, ieq: 0 });
+          state.capacitors.push(cap);
+          this.tunableParts.push({
+            id: `C${this.tunableParts.length + 1}`,
+            kind: 'C',
+            label: `C${this.tunableParts.filter(p => p.kind === 'C').length + 1}`,
+            a: element.a, b: element.b, cap,
+            defaultValue: element.c,
+            scale: 1,
+          });
           break;
+        }
         case 'vccs': {
           // nld_VCCS and nld_VCVS::reset: 1/RI across the input, the output
           // current m_G * gfac from the input's difference, and 1/RO on a VCVS.
@@ -1463,6 +1494,70 @@ export class GeneratedNetlistSolver {
       for (let i = start; i < end; i++) rhsK += idr[i]!;
       for (let i = rStart; i < end; i++) rhsK += (-go[i]!) * v[termCol[i]!]!;
       rhs[k] = rhsK;
+    }
+  }
+
+  /** Host-side read-only snapshot of live node voltages and tunable passive parts. */
+  inspect(): NetlistInspection {
+    const nodeLabel = (index: number): string => this.nodeNames?.[index] ?? `N${index}`;
+    const nodes = Array.from({ length: this.v.length }, (_unused, index) => ({
+      index,
+      name: nodeLabel(index),
+      volts: this.v[index] ?? 0,
+      isOutput: index === this.output.node,
+      isRail: Boolean(this.railMask[index]),
+    }));
+    const components: NetlistComponentInfo[] = this.tunableParts.map(part => ({
+      id: part.id,
+      kind: part.kind,
+      label: part.label,
+      nodeA: nodeLabel(part.a),
+      nodeB: nodeLabel(part.b),
+      defaultValue: part.defaultValue,
+      currentValue: part.defaultValue * part.scale,
+      scale: part.scale,
+      unit: part.kind === 'R' ? 'Ω' : 'F',
+    }));
+    return {
+      nodes,
+      components,
+      outputVolts: this.v[this.output.node] ?? 0,
+      groupCount: this.groups.length,
+      logicNetCount: this.curQ.length,
+    };
+  }
+
+  /**
+   * Circuit-bend one passive component (resistor or capacitor) by a multiplier
+   * around its MAME schematic value (clamped to 0.1×..10× so the matrix stays
+   * well-conditioned). Zero effect on deterministic behavior until called.
+   */
+  setComponentScale(id: string, rawScale: number): void {
+    const part = this.tunableParts.find(candidate => candidate.id === id);
+    if (!part) return;
+    const scale = Math.max(0.1, Math.min(10, Number.isFinite(rawScale) ? rawScale : 1));
+    part.scale = scale;
+    if (part.kind === 'C') {
+      part.cap.c = part.defaultValue * scale;
+      return;
+    }
+    const group = this.groups[part.group];
+    if (!group) return;
+    const g = 1 / Math.max(part.defaultValue * scale, this.gmin);
+    if (part.slotA >= 0) {
+      group.gt[part.slotA] = g;
+      group.go[part.slotA] = -g;
+    }
+    if (part.slotB >= 0) {
+      group.gt[part.slotB] = g;
+      group.go[part.slotB] = -g;
+    }
+  }
+
+  /** Restore every passive component to its exact MAME schematic value. */
+  resetComponents(): void {
+    for (const part of this.tunableParts) {
+      if (part.scale !== 1) this.setComponentScale(part.id, 1);
     }
   }
 }

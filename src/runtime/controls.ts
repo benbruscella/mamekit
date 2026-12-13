@@ -38,7 +38,8 @@ const TONES: Record<Tone, { body: string; border: string; color: string }> = {
  * and its accessible name regardless.
  */
 export type Glyph = 'twoPlayer' | 'save' | 'load' | 'shelf' | 'eject' | 'broom' | 'keys' | 'back'
-  | 'tape' | 'disk' | 'play' | 'stop' | 'rewind' | 'fastForward' | 'power' | 'paste' | 'joystick' | 'flip' | 'scanlines';
+  | 'tape' | 'disk' | 'play' | 'stop' | 'rewind' | 'fastForward' | 'power' | 'paste' | 'joystick' | 'flip' | 'scanlines'
+  | 'glow' | 'mixer' | 'switches' | 'xray';
 
 const GLYPHS: Record<Glyph, string> = {
   // two arrows passing: one machine, two players
@@ -76,6 +77,14 @@ const GLYPHS: Record<Glyph, string> = {
   flip: '<path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 20v-4h4"/>',
   // a screen crossed by its raster lines
   scanlines: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 9h12M6 12h12M6 15h12"/>',
+  // phosphor bloom: a bright beam star
+  glow: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.6"/>',
+  // studio console faders: per-chip sound mixer
+  mixer: '<path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="18" cy="10" r="2"/>',
+  // a DIP switch bank: miniature board toggles
+  switches: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9v6M12 9v6M16 9v6"/><path d="M7 10h2M11 14h2M15 10h2"/>',
+  // live hardware X-Ray: silicon die with pins
+  xray: '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>',
 };
 
 /** One glyph, sized for a pill button and coloured by whatever holds it. */
