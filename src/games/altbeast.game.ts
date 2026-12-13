@@ -78,8 +78,8 @@ export const altbeast = {
         audio: {
           writes: 1918081,
           nonzeroWrites: 1918081,
-          writeHash: 'e56645d5',
-          pcmHash: 'fbe6b44d',
+          writeHash: 'fc3aa584',
+          pcmHash: 'c2eb9d52',
           rms: 0.061125,
         },
       }

@@ -43,9 +43,9 @@ export const ffight = sourceTarget({
     audio: {
       writes: 2897510,
       nonzeroWrites: 1607174,
-      writeHash: '8e3166e6',
-      pcmHash: 'd2ca7d78',
-      rms: 0.079526,
+      writeHash: '3f299975',
+      pcmHash: '58e9c94f',
+      rms: 0.079515,
     },
   },
 });

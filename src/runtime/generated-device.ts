@@ -1242,18 +1242,23 @@ export class IrSoundStream {
 
   // The rest of sound_stream's write surface, through `put`, which the mixer
   // binds for the span it asks for: an OKIM6295 renders with put_int.
+  // sound.h takes `s32 sample, s32 max`: a float argument is truncated on the
+  // way in. The OKIM6295 passes `clock(nibble) * m_volume`, and kept whole,
+  // every volume below 0 dB played a fraction louder (#349).
   put_int(channel: number, index: number, value: number, max: number): number {
-    return this.put(channel, index, Number(max) ? Number(value) / Number(max) : 0);
+    const limit = Number(max) | 0;
+    return this.put(channel, index, limit ? (Number(value) | 0) / limit : 0);
   }
   put_clamp(channel: number, index: number, value: number, clamp = 1): number {
     return this.put(channel, index, Math.max(-Number(clamp), Math.min(Number(clamp), Number(value))));
   }
   add_int(channel: number, index: number, value: number, max: number): number {
-    return this.add(channel, index, Number(max) ? Number(value) / Number(max) : 0);
+    const limit = Number(max) | 0;
+    return this.add(channel, index, limit ? (Number(value) | 0) / limit : 0);
   }
   put_int_clamp(channel: number, index: number, value: number, max: number): number {
-    const limit = Number(max);
-    return this.put(channel, index, limit ? Math.max(-limit, Math.min(limit - 1, Number(value))) / limit : 0);
+    const limit = Number(max) | 0;
+    return this.put(channel, index, limit ? Math.max(-limit, Math.min(limit - 1, Number(value) | 0)) / limit : 0);
   }
   fill(channel: number, value: number, start = 0, count = this.samples() - Number(start)): number {
     for (let index = Number(start); index < Number(start) + Number(count); index++) this.put(channel, index, Number(value));

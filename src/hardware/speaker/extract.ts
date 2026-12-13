@@ -10,6 +10,12 @@ import {
 export function extractSpeaker(input: CapabilityInput): CapabilityExtraction | undefined {
   const speaker = extractStreamDevice(input, SPEAKER_MAME_TYPES);
   const variants = extractStreamVariants(input);
+  // A board whose only sound is its netlist (Mario) plays the netlist through
+  // the same stream worklet. Built alone, its tree had none, and nothing could
+  // run it; in a whole dist another board had always written the file.
+  if (!speaker && !variants && input.entries.some(entry => entry.type === 'NETLIST_SOUND')) {
+    return { executableTypes: [], executable: {}, artifacts: [streamWorkletArtifact()] };
+  }
   if (!variants) return speaker;
   return speaker
     ? { ...speaker, artifacts: [...speaker.artifacts, ...variants.artifacts], streamVariants: variants.streamVariants }

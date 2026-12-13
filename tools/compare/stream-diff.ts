@@ -7,12 +7,37 @@
 // later; the first that is not is where a sound difference starts.
 
 /** `_timeplt_audio_filter.0.0.3.0.f32`: the device's tag as a file name, MAME's stream id, the output. */
-export function parseMameStreamFile(file: string): { device: string; output: number } | undefined {
+export function parseMameStreamFile(file: string): { device: string; stream: number; output: number } | undefined {
   const match = /^_?(.+)\.([^.]+)\.(\d+)\.f32$/.exec(file);
-  return match ? { device: match[1]!, output: Number(match[3]) } : undefined;
+  return match ? { device: match[1]!, stream: Number(match[2]), output: Number(match[3]) } : undefined;
 }
 
-/** `timeplt_audio_filter.0.0.0.f32`: ours has no stream id. */
+/**
+ * The name each of MAME's stream files goes by in ours, `<device>.<output>`.
+ * MAME's stream id counts every stream the machine allocated. Ours names a
+ * device's lone stream by the device alone, and each stream of a device
+ * with several `<device>~<n>`, n its place in the device's allocation order.
+ * A device's streams have ids in that same order, so n is the id's rank
+ * among the device's own.
+ */
+export function ourStreamKeys(mameFiles: readonly string[]): Map<string, string> {
+  const ids = new Map<string, Set<number>>();
+  for (const file of mameFiles) {
+    const parsed = parseMameStreamFile(file);
+    if (parsed) ids.set(parsed.device, (ids.get(parsed.device) ?? new Set()).add(parsed.stream));
+  }
+  const keys = new Map<string, string>();
+  for (const file of mameFiles) {
+    const parsed = parseMameStreamFile(file);
+    if (!parsed) continue;
+    const own = [...ids.get(parsed.device)!].sort((a, b) => a - b);
+    const device = own.length > 1 ? `${parsed.device}~${own.indexOf(parsed.stream)}` : parsed.device;
+    keys.set(file, `${device}.${parsed.output}`);
+  }
+  return keys;
+}
+
+/** `timeplt_audio_filter.0.0.0.f32`, or `<device>~<n>.<output>.f32` for one of a device's several streams: ours has no stream id. */
 export function parseOurStreamFile(file: string): { device: string; output: number } | undefined {
   const match = /^(.+)\.(\d+)\.f32$/.exec(file);
   return match ? { device: match[1]!, output: Number(match[2]) } : undefined;

@@ -9,6 +9,7 @@ import {
   generatedDeviceDefinition,
   generatedInstanceFactories,
   hasGeneratedDevice,
+  IrSoundStream,
   registerGeneratedDevice,
   setGeneratedTimerPreFire,
   type GeneratedDeviceDefinition,
@@ -845,6 +846,20 @@ assert.equal(mameSubtag('a:b:c', '^^x'), 'a:x');
   assert.equal(dev.members.m_regs[0]!.xy.y, 2);
   assert.equal(dev.members.m_regs[1]!.xy.x, -1);
   assert.equal(dev.members.m_regs[1]!.xy.y, -1);
+}
+
+// sound_stream's add_int/put_int take `s32 sample`: a float argument is
+// truncated toward zero, as the OKIM6295's `clock(nibble) * m_volume` is (#349).
+{
+  const stream = new IrSoundStream(7575, {});
+  const out: number[] = [0, 0, 0, 0];
+  stream.put = (_channel, index, value) => { out[index] = value; return 0; };
+  stream.add = (_channel, index, value) => { out[index]! += value; return 0; };
+  stream.put_int(0, 0, 9 * 0.6875, 2048);
+  stream.put_int(0, 1, -9 * 0.6875, 2048);
+  stream.add_int(0, 1, 3.9, 2048);
+  stream.put_int_clamp(0, 2, 5000.5, 2048);
+  assert.deepEqual(out.slice(0, 3), [6 / 2048, -6 / 2048 + 3 / 2048, 2047 / 2048]);
 }
 
 clearGeneratedDevices();

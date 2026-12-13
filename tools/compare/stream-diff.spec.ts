@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
-import { compareStreams, parseMameStreamFile, parseOurStreamFile } from './stream-diff.ts';
+import { compareStreams, ourStreamKeys, parseMameStreamFile, parseOurStreamFile } from './stream-diff.ts';
 
 // A device's tag may hold dots (Time Pilot's `filter.0.0`); MAME's file has its stream id before the output.
-assert.deepEqual(parseMameStreamFile('_timeplt_audio_filter.0.0.3.0.f32'), { device: 'timeplt_audio_filter.0.0', output: 0 });
-assert.deepEqual(parseMameStreamFile('_u18.1.0.f32'), { device: 'u18', output: 0 });
+assert.deepEqual(parseMameStreamFile('_timeplt_audio_filter.0.0.3.0.f32'), { device: 'timeplt_audio_filter.0.0', stream: 3, output: 0 });
+assert.deepEqual(parseMameStreamFile('_u18.1.0.f32'), { device: 'u18', stream: 1, output: 0 });
 assert.deepEqual(parseOurStreamFile('timeplt_audio_filter.0.0.0.f32'), { device: 'timeplt_audio_filter.0.0', output: 0 });
 assert.deepEqual(parseOurStreamFile('timeplt_audio_ay1.2.f32'), { device: 'timeplt_audio_ay1', output: 2 });
 assert.equal(parseOurStreamFile('notes.txt'), undefined);
+assert.deepEqual(parseOurStreamFile('ym~1.0.f32'), { device: 'ym~1', output: 0 });
+// A lone stream goes by its device; one of several by its rank among the device's own ids.
+assert.deepEqual([...ourStreamKeys(['_oki.4.0.f32', '_ym.7.1.f32', '_ym.2.0.f32', '_ym.7.0.f32', 'notes.txt'])], [
+  ['_oki.4.0.f32', 'oki.0'], ['_ym.7.1.f32', 'ym~1.1'], ['_ym.2.0.f32', 'ym~0.0'], ['_ym.7.0.f32', 'ym~1.0'],
+]);
 
 const wave = (length: number, scale: number, shift = 0) =>
   Float32Array.from({ length }, (_, index) => scale * Math.sin((index + shift) / 7));
