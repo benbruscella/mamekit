@@ -57,10 +57,10 @@ export const sf2ce = sourceTarget({
     },
     audio: {
       writes: 2897510,
-      nonzeroWrites: 2178013,
-      writeHash: '31e5ccbc',
-      pcmHash: '5e385848',
-      rms: 0.080377,
+      nonzeroWrites: 2173594,
+      writeHash: 'a3667efc',
+      pcmHash: '72fbe1fe',
+      rms: 0.080344,
     },
   },
 });

@@ -44,9 +44,9 @@ export const mario = {
     },
     audio: {
       writes: 1492252,
-      nonzeroWrites: 1492236,
-      writeHash: 'f7bc4079',
-      pcmHash: '0a410a95',
+      nonzeroWrites: 1492231,
+      writeHash: '18223cf0',
+      pcmHash: 'c749d27a',
       rms: 0.062165,
     },
   },

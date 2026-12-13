@@ -58,10 +58,8 @@ class GeneratedNetlistDiode {
   }
 }
 
-/** matrix_solver_params_t's MIN_TS_TS: a changed input is solved this long after it lands. */
-const NETLIST_MIN_TS_TS = 1e-9;
-/** Below a netlist_time quantum a group is already up to date (matrix_solver_t::solve). */
-const NETLIST_QUANTUM = 1e-15;
+/** matrix_solver_params_t's MIN_TS_TS: a changed input is solved this long after it lands (1 ns = 10 ticks). */
+const NETLIST_MIN_TS_TICKS = 10;
 
 /** One group's matrix, its elimination fixed once from its sparsity. */
 class GeneratedNetlistGroup {
@@ -70,7 +68,6 @@ class GeneratedNetlistGroup {
   readonly nodes: Int32Array;
   readonly local: Map<number, number>;
   readonly a: Float64Array;
-  readonly base: Float64Array;
   readonly rhs: Float64Array;
   readonly x: Float64Array;
   // For column k: the rows below it to eliminate and the columns right of it.
@@ -80,7 +77,7 @@ class GeneratedNetlistGroup {
   private readonly upper: Int32Array;
 
   /** Save-state roots: the stamped matrix and its last solve; the elimination order is fixed. */
-  stateKeys(): readonly string[] { return ['a', 'base', 'rhs', 'x']; }
+  stateKeys(): readonly string[] { return ['a', 'rhs', 'x']; }
 
   constructor(nodes: readonly number[], pairs: readonly (readonly [number, number])[]) {
     const size = nodes.length;
@@ -119,7 +116,6 @@ class GeneratedNetlistGroup {
     this.nodes = Int32Array.from(order.map(position => nodes[position]!));
     this.local = new Map(order.map((position, row) => [nodes[position]!, row]));
     this.a = new Float64Array(size * size);
-    this.base = new Float64Array(size * size);
     this.rhs = new Float64Array(size);
     this.x = new Float64Array(size);
     // Symbolic elimination in the chosen order.
@@ -159,7 +155,25 @@ class GeneratedNetlistGroup {
 
   /** LU in place, then the two substitutions, into x. */
   solve(): void {
-    const { size, a, rhs, x, lower, upper, lowerStart, upperStart } = this;
+    const { size, a, rhs, x } = this;
+    // matrix_solver_direct1_t / matrix_solver_direct2_t (nld_ms_direct1.h, nld_ms_direct2.h).
+    if (size === 1) {
+      x[0] = rhs[0]! / a[0]!;
+      return;
+    }
+    if (size === 2) {
+      const a00 = a[0]!;
+      const a01 = a[1]!;
+      const a10 = a[2]!;
+      const a11 = a[3]!;
+      const rhs0 = rhs[0]!;
+      const v1 = (a00 * rhs[1]! - a10 * rhs0) / (a00 * a11 - a01 * a10);
+      const v0 = (rhs0 - a01 * v1) / a00;
+      x[0] = v0;
+      x[1] = v1;
+      return;
+    }
+    const { lower, upper, lowerStart, upperStart } = this;
     for (let k = 0; k < size; k++) {
       const pivotRow = k * size;
       const pivot = a[pivotRow + k]!;
@@ -180,12 +194,12 @@ class GeneratedNetlistGroup {
     }
     for (let k = size - 1; k >= 0; k--) {
       const pivotRow = k * size;
-      let sum = rhs[k]!;
+      let sum = 0;
       for (let u = upperStart[k]!, end = upperStart[k + 1]!; u < end; u++) {
         const column = upper[u]!;
-        sum -= a[pivotRow + column]! * x[column]!;
+        sum += a[pivotRow + column]! * x[column]!;
       }
-      x[k] = sum / a[pivotRow + k]!;
+      x[k] = (rhs[k]! - sum) / a[pivotRow + k]!;
     }
   }
 }
@@ -206,16 +220,12 @@ function netlistElementTerminals(element: GeneratedNetlistElementData): number[]
   return netlistElementPins(element);
 }
 
-/** A two-terminal element's places in its group's matrix; -1 for a rail's side. */
+/** A two-terminal element's terminal slots in its group's row tables; -1 for a rail's side. */
 interface GeneratedNetlistTwoTerminal {
   a: number;
   b: number;
-  la: number;
-  lb: number;
-  aa: number;
-  ab: number;
-  ba: number;
-  bb: number;
+  slotA: number;
+  slotB: number;
 }
 
 interface GeneratedNetlistCapacitor extends GeneratedNetlistTwoTerminal { c: number; g: number; h: number; ieq: number }
@@ -223,9 +233,8 @@ interface GeneratedNetlistStreamR extends GeneratedNetlistTwoTerminal { input: n
 interface GeneratedNetlistDiodeStamp extends GeneratedNetlistTwoTerminal { diode: GeneratedNetlistDiode }
 interface GeneratedNetlistBjtStamp {
   nodes: number[];
-  rows: number[];
-  /** Row by column into the matrix, -1 where the column or the row is a rail. */
-  cells: number[];
+  /** Terminal slots for (e->c, e->b, c->e, c->b, b->e, b->c), -1 where that pin is a rail. */
+  slots: number[];
   polarity: number;
   be: GeneratedNetlistDiode;
   bc: GeneratedNetlistDiode;
@@ -298,14 +307,14 @@ function netlistTicks(seconds: number): number {
  * solve they belong after, and the System 16B mixer netlist drifted 22 dB
  * below MAME's signal.
  */
-export function fromMachineTime(seconds: number): number {
+/** nltime_from_attotime as whole netlist ticks (10^10 ticks/s). */
+function fromMachineTicks(seconds: number): number {
   const ticks = seconds / NETLIST_TIME_QUANTUM;
-  return Math.floor(ticks + Math.max(1e-6, Math.abs(ticks) * 1e-14)) * NETLIST_TIME_QUANTUM;
+  return Math.floor(ticks + Math.max(1e-6, Math.abs(ticks) * 1e-14));
 }
 
-/** A time on netlist time's 100 ps grid, as seconds. */
-function onTicks(seconds: number): number {
-  return Math.round(seconds / NETLIST_TIME_QUANTUM) * NETLIST_TIME_QUANTUM;
+export function fromMachineTime(seconds: number): number {
+  return fromMachineTicks(seconds) * NETLIST_TIME_QUANTUM;
 }
 /** fp_constants<double>: the LTE estimate's clamps. */
 const NETLIST_TIMESTEP_MAXDIFF = 1e100;
@@ -313,8 +322,14 @@ const NETLIST_TIMESTEP_MINDIV = 1e-60;
 
 interface GeneratedNetlistGroupState {
   matrix: GeneratedNetlistGroup;
-  /** Everything that holds its value from step to step. */
-  railTerms: { row: number; node: number; coef: number }[];
+  /** Per-row terminal arrays laid out as MAME's fill_matrix_and_rhs: non-rail terminals first, rail terminals second. */
+  termStart: Int32Array;
+  railStart: Int32Array;
+  /** Matrix cell offset `row * size + col` for non-rail terminals, or rail node index for rail terminals. */
+  termCol: Int32Array;
+  gt: Float64Array;
+  go: Float64Array;
+  idr: Float64Array;
   capacitors: GeneratedNetlistCapacitor[];
   streams: GeneratedNetlistStreamR[];
   switches: GeneratedNetlistSwitch[];
@@ -349,13 +364,14 @@ export class GeneratedNetlistSolver {
   private readonly vntol: number;
   private readonly nrLoops: number;
   private readonly maxStep: number;
+  private readonly maxStepTicks: number;
   private readonly rate: number;
   /** Each input's groups: the ones `change_state` solves when it moves. */
   private readonly inputGroups: number[][];
   private readonly inputValues: Float64Array;
   /** Seconds: the time the last read was taken at. */
   private now = 0;
-  private readonly dynamic?: { lte: number; minStep: number };
+  private readonly dynamic?: { lte: number; minStep: number; minStepTicks: number };
   /** `NETLIST_INT_INPUT`s, in the plan's `paramInputs` order. */
   private readonly params: (GeneratedNetlistDac | undefined)[] = [];
   /** The current source each `current` stream input sets, by input. */
@@ -428,14 +444,17 @@ export class GeneratedNetlistSolver {
       if (plan.nodeNames) this.nodeNames = plan.nodeNames;
     }
     // netlist_time::from_fp(1 / m_freq): whole quanta, cut short.
-    this.maxStep = netlistTicks(1 / (plan.frequency ?? 48000)) * NETLIST_TIME_QUANTUM;
+    this.maxStepTicks = netlistTicks(1 / (plan.frequency ?? 48000));
+    this.maxStep = this.maxStepTicks * NETLIST_TIME_QUANTUM;
     this.inputs = plan.inputs;
     this.output = plan.output;
     this.gmin = plan.gmin;
     this.reltol = plan.reltol;
     this.vntol = plan.vntol;
     this.nrLoops = plan.nrLoops;
-    if (plan.dynamic) this.dynamic = plan.dynamic;
+    if (plan.dynamic) {
+      this.dynamic = { ...plan.dynamic, minStepTicks: netlistTicks(plan.dynamic.minStep) };
+    }
     this.v = new Float64Array(plan.nodes);
     this.watchAt = new Float64Array(plan.groups.length).fill(Infinity);
     this.nowAt = new Float64Array(plan.groups.length).fill(Infinity);
@@ -475,9 +494,20 @@ export class GeneratedNetlistSolver {
       if (home === undefined) continue;
       for (const row of pins) for (const column of pins) pairs[home]!.push([row, column]);
     }
+    const pending = plan.groups.map(nodes => ({
+      nonRail: Array.from({ length: nodes.length }, () => [] as { col: number; gt: number; go: number; idr: number; bind?: (slot: number) => void }[]),
+      rail: Array.from({ length: nodes.length }, () => [] as { railNode: number; gt: number; go: number; idr: number; bind?: (slot: number) => void }[]),
+    }));
+    const emptyInt32 = new Int32Array(0);
+    const emptyFloat64 = new Float64Array(0);
     this.groups = plan.groups.map((nodes, index) => ({
       matrix: new GeneratedNetlistGroup(nodes, pairs[index]!),
-      railTerms: [],
+      termStart: emptyInt32,
+      railStart: emptyInt32,
+      termCol: emptyInt32,
+      gt: emptyFloat64,
+      go: emptyFloat64,
+      idr: emptyFloat64,
       capacitors: [],
       streams: [],
       switches: [],
@@ -496,7 +526,7 @@ export class GeneratedNetlistSolver {
         ddPrev: new Float64Array(nodes.length),
       } : {}),
       lastStep: 0,
-      next: this.maxStep,
+      next: this.maxStepTicks,
     }));
     const homes = plan.elements.map(element =>
       netlistElementPins(element).map(pin => groupOf.get(pin)).find(group => group !== undefined));
@@ -508,38 +538,36 @@ export class GeneratedNetlistSolver {
       });
       return [...touched];
     });
-    const place = (state: GeneratedNetlistGroupState, a: number, b: number): GeneratedNetlistTwoTerminal => {
-      const { local, size } = state.matrix;
-      const la = rail[a] ? -1 : local.get(a) ?? -1;
-      const lb = rail[b] ? -1 : local.get(b) ?? -1;
-      return {
-        a, b, la, lb,
-        aa: la >= 0 ? la * size + la : -1,
-        ab: la >= 0 && lb >= 0 ? la * size + lb : -1,
-        ba: la >= 0 && lb >= 0 ? lb * size + la : -1,
-        bb: lb >= 0 ? lb * size + lb : -1,
-      };
+    const addTerm = (home: number, rowNode: number, otherNode: number, gt: number, go: number, idr: number, bind?: (slot: number) => void): void => {
+      if (rail[rowNode]) return;
+      const { local, size } = this.groups[home]!.matrix;
+      const r = local.get(rowNode);
+      if (r === undefined) return;
+      if (rail[otherNode]) {
+        pending[home]!.rail[r]!.push({ railNode: otherNode, gt, go, idr, ...(bind ? { bind } : {}) });
+      } else {
+        const c = local.get(otherNode)!;
+        pending[home]!.nonRail[r]!.push({ col: r * size + c, gt, go, idr, ...(bind ? { bind } : {}) });
+      }
     };
-    const constant = (state: GeneratedNetlistGroupState, row: number, column: number, value: number): void => {
-      if (rail[row]) return;
-      const { local, size, base } = state.matrix;
-      const r = local.get(row)!;
-      if (rail[column]) state.railTerms.push({ row: r, node: column, coef: -value });
-      else base[r * size + local.get(column)!]! += value;
+    const bindTwoTerm = <T extends GeneratedNetlistTwoTerminal>(home: number, placed: T): T => {
+      addTerm(home, placed.a, placed.b, 0, 0, 0, slot => { placed.slotA = slot; });
+      addTerm(home, placed.b, placed.a, 0, 0, 0, slot => { placed.slotB = slot; });
+      return placed;
     };
-    const resistor = (state: GeneratedNetlistGroupState, a: number, b: number, g: number): void => {
-      constant(state, a, a, g);
-      constant(state, a, b, -g);
-      constant(state, b, b, g);
-      constant(state, b, a, -g);
+    const place = (home: number, a: number, b: number): GeneratedNetlistTwoTerminal =>
+      bindTwoTerm(home, { a, b, slotA: -1, slotB: -1 });
+    const resistor = (home: number, a: number, b: number, g: number): void => {
+      addTerm(home, a, b, g, -g, 0);
+      addTerm(home, b, a, g, -g, 0);
     };
-    const drive = (element: { output: number; rLow: number; rHigh: number; vLow: number; vHigh: number; state: number }, state: GeneratedNetlistGroupState, vcc: number, gnd: number): GeneratedNetlistDrive => {
+    const drive = (element: { output: number; rLow: number; rHigh: number; vLow: number; vHigh: number; state: number }, home: number, state: GeneratedNetlistGroupState, vcc: number, gnd: number): GeneratedNetlistDrive => {
       const made = {
-        rn: place(state, element.output, gnd),
-        rp: place(state, vcc, element.output),
+        rn: place(home, element.output, gnd),
+        rp: place(home, vcc, element.output),
         rLow: element.rLow, rHigh: element.rHigh, vLow: element.vLow, vHigh: element.vHigh,
         state: element.state,
-        group: this.groups.indexOf(state),
+        group: home,
       };
       state.drives.push(made);
       return made;
@@ -552,45 +580,49 @@ export class GeneratedNetlistSolver {
       }
       const state = this.groups[home]!;
       switch (element.kind) {
-        case 'r': resistor(state, element.a, element.b, element.g); resistive.add(home); break;
-        case 'streamR': state.streams.push({ ...place(state, element.a, element.b), input: element.input }); resistive.add(home); break;
-        // generic_capacitor_const: G = C / h + gmin, stamped each solve because
+        case 'r': resistor(home, element.a, element.b, element.g); resistive.add(home); break;
+        case 'streamR': state.streams.push(bindTwoTerm(home, { a: element.a, b: element.b, slotA: -1, slotB: -1, input: element.input })); resistive.add(home); break;
+        // generic_capacitor_const: G = C * (1 / h) + gmin, stamped each solve because
         // h is the time since the group last solved.
         case 'c':
-          state.capacitors.push({ ...place(state, element.a, element.b), c: element.c, g: 0, h: 0, ieq: 0 });
+          state.capacitors.push(bindTwoTerm(home, { a: element.a, b: element.b, slotA: -1, slotB: -1, c: element.c, g: 0, h: 0, ieq: 0 }));
           break;
         case 'vccs': {
           // nld_VCCS and nld_VCVS::reset: 1/RI across the input, the output
           // current m_G * gfac from the input's difference, and 1/RO on a VCVS.
           const gfac = element.gfac ?? (element.ro !== undefined ? 1 / element.ro : 1);
           const mult = element.g * gfac;
-          resistor(state, element.ip, element.in, 1 / element.ri);
-          constant(state, element.op, element.ip, -mult);
-          constant(state, element.op, element.in, mult);
-          constant(state, element.on, element.ip, mult);
-          constant(state, element.on, element.in, -mult);
-          if (element.ro !== undefined) resistor(state, element.op, element.on, gfac);
+          resistor(home, element.ip, element.in, 1 / element.ri);
+          addTerm(home, element.op, element.ip, 0, -mult, 0);
+          addTerm(home, element.op, element.in, 0, mult, 0);
+          addTerm(home, element.on, element.ip, 0, mult, 0);
+          addTerm(home, element.on, element.in, 0, -mult, 0);
+          if (element.ro !== undefined) resistor(home, element.op, element.on, gfac);
           break;
         }
         case 'switch': {
-          const made = { ...place(state, element.a, element.b), ctl: element.ctl, vdd: element.vdd, vss: element.vss, baseR: element.baseR, closed: false, group: home };
+          const made = bindTwoTerm(home, { a: element.a, b: element.b, slotA: -1, slotB: -1, ctl: element.ctl, vdd: element.vdd, vss: element.vss, baseR: element.baseR, closed: false, group: home });
           state.switches.push(made);
           this.switches.push(made);
           break;
         }
         case 'd':
-          state.diodes.push({ ...place(state, element.a, element.k), diode: new GeneratedNetlistDiode(element.is, element.n, plan.gmin) });
+          state.diodes.push(bindTwoTerm(home, { a: element.a, b: element.k, slotA: -1, slotB: -1, diode: new GeneratedNetlistDiode(element.is, element.n, plan.gmin) }));
           break;
         case 'q': {
           const alphaF = element.bf / (1 + element.bf);
           const alphaR = element.br / (1 + element.br);
           const nodes = [element.e, element.c, element.b];
-          const { local, size } = state.matrix;
+          const slots = [-1, -1, -1, -1, -1, -1];
+          addTerm(home, element.e, element.c, 0, 0, 0, slot => { slots[0] = slot; });
+          addTerm(home, element.e, element.b, 0, 0, 0, slot => { slots[1] = slot; });
+          addTerm(home, element.c, element.e, 0, 0, 0, slot => { slots[2] = slot; });
+          addTerm(home, element.c, element.b, 0, 0, 0, slot => { slots[3] = slot; });
+          addTerm(home, element.b, element.e, 0, 0, 0, slot => { slots[4] = slot; });
+          addTerm(home, element.b, element.c, 0, 0, 0, slot => { slots[5] = slot; });
           state.bjts.push({
             nodes,
-            rows: nodes.map(node => rail[node] ? -1 : local.get(node)!),
-            cells: nodes.flatMap(row => nodes.map(column =>
-              rail[row] || rail[column] ? -1 : local.get(row)! * size + local.get(column)!)),
+            slots,
             polarity: element.polarity,
             be: new GeneratedNetlistDiode(element.is / alphaF, element.nf, plan.gmin),
             bc: new GeneratedNetlistDiode(element.is / alphaR, element.nr, plan.gmin),
@@ -600,30 +632,73 @@ export class GeneratedNetlistSolver {
           break;
         }
         case 'logic': {
-          const made = drive(element, state, element.vcc, element.gnd);
+          const made = drive(element, home, state, element.vcc, element.gnd);
           this.listeners[element.net]!.push({ kind: 'drive', drive: made });
           break;
         }
         case 'dsw': {
           // nld_sys_dsw1::reset: off.
-          const made = { ...place(state, element.a, element.b), ron: element.ron, roff: element.roff, state: 0, group: home };
+          const made = bindTwoTerm(home, { a: element.a, b: element.b, slotA: -1, slotB: -1, ron: element.ron, roff: element.roff, state: 0, group: home });
           state.dsws.push(made);
           this.listeners[element.net]!.push({ kind: 'dsw', dsw: made });
           break;
         }
         case 'cs': {
-          const made = { ...place(state, element.a, element.b), i: element.i };
+          const made = bindTwoTerm(home, { a: element.a, b: element.b, slotA: -1, slotB: -1, i: element.i });
           state.currents.push(made);
           if (element.input !== undefined) this.inputCurrents[element.input] = made;
           break;
         }
         case 'dac': {
-          const made = { ...place(state, element.a, element.b), g: element.g, vin: element.vin, bits: element.bits, value: element.value, group: home };
+          const made = bindTwoTerm(home, { a: element.a, b: element.b, slotA: -1, slotB: -1, g: element.g, vin: element.vin, bits: element.bits, value: element.value, group: home });
           state.dacs.push(made);
           if (element.param !== undefined) this.params[(plan.paramInputs ?? []).indexOf(element.param)] = made;
           break;
         }
       }
+    }
+    // Pack each group's per-row terminal arrays in MAME's fill_matrix_and_rhs layout:
+    // non-rail terminals first (0..railStart), then rail terminals (railStart..termEnd).
+    for (let g = 0; g < this.groups.length; g++) {
+      const state = this.groups[g]!;
+      const size = state.matrix.size;
+      const groupPending = pending[g]!;
+      let total = 0;
+      for (let r = 0; r < size; r++) total += groupPending.nonRail[r]!.length + groupPending.rail[r]!.length;
+      const termStart = new Int32Array(size + 1);
+      const railStart = new Int32Array(size);
+      const termCol = new Int32Array(total);
+      const gt = new Float64Array(total);
+      const go = new Float64Array(total);
+      const idr = new Float64Array(total);
+      let cursor = 0;
+      for (let r = 0; r < size; r++) {
+        termStart[r] = cursor;
+        for (const t of groupPending.nonRail[r]!) {
+          termCol[cursor] = t.col;
+          gt[cursor] = t.gt;
+          go[cursor] = t.go;
+          idr[cursor] = t.idr;
+          t.bind?.(cursor);
+          cursor++;
+        }
+        railStart[r] = cursor;
+        for (const t of groupPending.rail[r]!) {
+          termCol[cursor] = t.railNode;
+          gt[cursor] = t.gt;
+          go[cursor] = t.go;
+          idr[cursor] = t.idr;
+          t.bind?.(cursor);
+          cursor++;
+        }
+      }
+      termStart[size] = cursor;
+      state.termStart = termStart;
+      state.railStart = railStart;
+      state.termCol = termCol;
+      state.gt = gt;
+      state.go = go;
+      state.idr = idr;
     }
     // A netlist's reset calls update_param on every device, and a resistor's
     // is a change_state (nlid_twoterm.h): so each group with one is solved
@@ -633,7 +708,7 @@ export class GeneratedNetlistSolver {
     // real step then starts from.
     for (const group of resistive) {
       const state = this.groups[group]!;
-      state.next = state.capacitors.length ? NETLIST_MIN_TS_TS : NETLIST_TIME_QUANTUM;
+      state.next = state.capacitors.length ? NETLIST_MIN_TS_TICKS : 1;
     }
     // Then the startup pass runs every terminal's handler once
     // (netlist_state_t::reset, strategy 0): a two-terminal's is solve_now,
@@ -644,11 +719,11 @@ export class GeneratedNetlistSolver {
     // rescheduled the same way. MAME's Mario solved every group at 100 ps;
     // ours waited for MIN_TS_TS, and the capacitors' first step was ten times
     // as long (#309).
-    for (const state of this.groups) if (state.capacitors.length) state.next = this.solveNowStep();
+    for (const state of this.groups) if (state.capacitors.length) state.next = this.solveNowStepTicks();
     const pushed = new Set(plan.pushedRails ?? []);
     plan.elements.forEach((element, index) => {
       const home = homes[index];
-      if (home !== undefined && netlistElementTerminals(element).some(pin => pushed.has(pin))) this.nowAt[home] = NETLIST_TIME_QUANTUM;
+      if (home !== undefined && netlistElementTerminals(element).some(pin => pushed.has(pin))) this.nowAt[home] = 1;
     });
     // A stream's ANALOG_INPUT (`volts`) is a pushed rail too, at each sample:
     // its groups are the ones with a device on it.
@@ -698,7 +773,7 @@ export class GeneratedNetlistSolver {
 
   /** A `NETLIST_LOGIC_INPUT`'s value (`m_filter_ctl[n]->write(bit)`), from `at` seconds. */
   writeLogic(index: number, value: number, seconds = this.now): void {
-    const at = fromMachineTime(seconds);
+    const at = fromMachineTicks(seconds);
     const state = value ? 1 : 0;
     const source = this.sources[index];
     if (source === undefined) return;
@@ -707,7 +782,7 @@ export class GeneratedNetlistSolver {
     this.sourceParams[index] = state;
     this.advance(at);
     this.time = at;
-    this.push(device.net, state, device.delay);
+    this.push(device.net, state, netlistTicks(device.delay));
   }
 
   /**
@@ -729,7 +804,7 @@ export class GeneratedNetlistSolver {
 
   /** A `NETLIST_INT_INPUT`'s value (`m_audio_dac->write(data)`), from `at` seconds. */
   writeParam(index: number, value: number, seconds = this.now): void {
-    const at = fromMachineTime(seconds);
+    const at = fromMachineTicks(seconds);
     const dac = this.params[index];
     if (!dac || dac.value === value) return;
     this.advance(at);
@@ -750,14 +825,15 @@ export class GeneratedNetlistSolver {
       const value = sample * input.mult + input.offset;
       if (value === inputValues[index]) continue;
       inputValues[index] = value;
-      this.advance(at);
+      const atTicks = fromMachineTicks(at);
+      this.advance(atTicks);
       if (input.kind === 'volts') {
         // nld_analog_input::update_param: the rail takes its value now, and
         // the devices on it hear of it a quantum later (analog_output_t::push),
         // each group solving then. As a change_state, Kung-Fu Master's MSM5205
         // input solved its group at the sample itself, a tick early (#309).
         this.v[input.node!] = value;
-        const at1 = onTicks(fromMachineTime(at) + NETLIST_TIME_QUANTUM);
+        const at1 = atTicks + 1;
         for (const group of this.voltsGroups[index]!) if (this.nowAt[group]! > at1) this.nowAt[group] = at1;
         continue;
       }
@@ -768,7 +844,7 @@ export class GeneratedNetlistSolver {
         : () => { this.inputG[index] = 1 / Math.max(value, this.gmin); };
       const groups = this.inputGroups[index]!;
       if (!groups.length) apply();
-      for (let g = 0; g < groups.length; g++) this.changeState(groups[g]!, at, g === 0 ? apply : () => {});
+      for (let g = 0; g < groups.length; g++) this.changeState(groups[g]!, atTicks, g === 0 ? apply : () => {});
     }
   }
 
@@ -779,7 +855,7 @@ export class GeneratedNetlistSolver {
   }
 
   read(at: number): number {
-    this.advance(at);
+    this.advance(fromMachineTicks(at));
     this.now = at;
     return this.v[this.output.node]! * this.output.mult + this.output.offset;
   }
@@ -794,26 +870,25 @@ export class GeneratedNetlistSolver {
   }
 
   /**
-   * Each group's time-stepped solves and each logic change due by `at`,
-   * earliest first: MAME keeps both on one queue.
+   * Each group's time-stepped solves and each logic change due by `limit` ticks,
+   * earliest first: MAME keeps both on one integer-tick queue.
    */
-  private advance(at: number): void {
+  private advance(limit: number): void {
     if (!this.started) this.startup();
     const groups = this.groups;
-    const limit = at + NETLIST_QUANTUM;
     for (;;) {
       let due = -1;
       for (let index = 0; index < groups.length; index++) {
         if (groups[index]!.next <= limit && (due < 0 || groups[index]!.next < groups[due]!.next)) due = index;
       }
       const event = this.heapSize ? this.heapTime[0]! : Infinity;
-      // A group's watchers, due a quantum after its solve, go before a solve
-      // due at the same time: update_inputs queued them first.
+      // A group's watchers, due a quantum after its solve, go before a solve or
+      // older event due at the same tick (timed_queue_linear is LIFO on ties).
       let watch = -1;
       for (let index = 0; index < groups.length; index++) {
         if (this.watchAt[index]! <= limit && (watch < 0 || this.watchAt[index]! < this.watchAt[watch]!)) watch = index;
       }
-      if (watch >= 0 && this.watchAt[watch]! <= event && (due < 0 || this.watchAt[watch]! <= groups[due]!.next + NETLIST_QUANTUM)) {
+      if (watch >= 0 && this.watchAt[watch]! <= event && (due < 0 || this.watchAt[watch]! <= groups[due]!.next)) {
         this.runWatchers(watch);
         continue;
       }
@@ -822,7 +897,7 @@ export class GeneratedNetlistSolver {
       for (let index = 0; index < groups.length; index++) {
         if (this.nowAt[index]! <= limit && (now < 0 || this.nowAt[index]! < this.nowAt[now]!)) now = index;
       }
-      if (now >= 0 && this.nowAt[now]! <= event + NETLIST_QUANTUM && (due < 0 || this.nowAt[now]! <= groups[due]!.next + NETLIST_QUANTUM)) {
+      if (now >= 0 && this.nowAt[now]! <= event && (due < 0 || this.nowAt[now]! <= groups[due]!.next)) {
         this.solveNow(now);
         continue;
       }
@@ -835,13 +910,12 @@ export class GeneratedNetlistSolver {
       // group back sooner (change_state).
       const state = groups[due]!;
       const time = state.next;
-      const planned = time + this.maxStep;
+      const planned = time + this.maxStepTicks;
       state.next = planned;
       const step = this.solve(due, time);
       // With DYNAMIC_TS the step is what the solve's error estimate allows,
       // and a group with no capacitor waits for a change (time_step_device_count).
-      // The next solve is a whole number of ticks on, on netlist time's grid.
-      if (this.dynamic && state.next === planned) state.next = state.capacitors.length ? onTicks(time + step) : Infinity;
+      if (this.dynamic && state.next === planned) state.next = state.capacitors.length ? time + step : Infinity;
     }
   }
 
@@ -856,8 +930,8 @@ export class GeneratedNetlistSolver {
   }
 
   /** What solve_now reschedules a group that steps in time to: the least step under DYNAMIC_TS, else a whole one. */
-  private solveNowStep(): number {
-    return this.dynamic ? this.dynamic.minStep : this.maxStep;
+  private solveNowStepTicks(): number {
+    return this.dynamic ? this.dynamic.minStepTicks : this.maxStepTicks;
   }
 
   /**
@@ -870,11 +944,11 @@ export class GeneratedNetlistSolver {
     this.nowAt[group] = Infinity;
     const state = this.groups[group]!;
     this.solve(group, at);
-    if (state.capacitors.length) state.next = onTicks(at + this.solveNowStep());
+    if (state.capacitors.length) state.next = at + this.solveNowStepTicks();
   }
 
   /**
-   * matrix_solver_t::change_state: bring the group up to `at` on the old
+   * matrix_solver_t::change_state: bring the group up to `at` ticks on the old
    * value, apply the change, and solve again MIN_TS_TS later.
    */
   private changeState(group: number, at: number, apply: () => void): void {
@@ -884,14 +958,14 @@ export class GeneratedNetlistSolver {
     const stepping = state.capacitors.length > 0;
     if (stepping) this.solve(group, at);
     apply();
-    state.next = at + (stepping ? NETLIST_MIN_TS_TS : NETLIST_TIME_QUANTUM);
+    state.next = at + (stepping ? NETLIST_MIN_TS_TICKS : 1);
   }
 
   /** netlist_state_t::reset: inputs push their values, then every handler runs once. */
   private startup(): void {
     this.started = true;
     this.time = 0;
-    for (const device of this.logic) if (device.kind === 'source') this.push(device.net, device.state, device.delay);
+    for (const device of this.logic) if (device.kind === 'source') this.push(device.net, device.state, netlistTicks(device.delay));
     this.logic.forEach((device, index) => {
       switch (device.kind) {
         case 'source': break;
@@ -905,11 +979,11 @@ export class GeneratedNetlistSolver {
   }
 
   /** net_t::set_Q_and_push: a new value replaces whatever the net had pending. */
-  private push(net: number, value: number, delay: number): void {
+  private push(net: number, value: number, delayTicks: number): void {
     if (value === this.newQ[net]) return;
     this.newQ[net] = value;
     const version = ++this.version[net]!;
-    this.heapPush(this.time + delay, net, version);
+    this.heapPush(this.time + delayTicks, net, version);
   }
 
   /** net_t::update_devs: the earliest pending change lands and its listeners run. */
@@ -952,7 +1026,7 @@ export class GeneratedNetlistSolver {
         for (let i = 0; i < device.inputs.length; i++) bits |= q[device.inputs[i]!]! << i;
         const out = device.table[bits]!;
         const count = device.outputs.length;
-        for (let o = 0; o < count; o++) this.push(device.outputs[o]!, (out >> o) & 1, device.delays[bits * count + o]!);
+        for (let o = 0; o < count; o++) this.push(device.outputs[o]!, (out >> o) & 1, netlistTicks(device.delays[bits * count + o]!));
         break;
       }
       case 'monostable': {
@@ -961,23 +1035,25 @@ export class GeneratedNetlistSolver {
         for (let i = 0; i < device.inputs.length; i++) bits |= q[device.inputs[i]!]! << i;
         const trig = device.trigger[bits]!;
         if (!device.clear[bits]) {
-          this.push(device.q, 0, device.tC);
-          this.push(device.qq, 1, device.tC);
-          this.push(device.rp, 1, device.tC);
-          this.push(device.rn, 0, device.tC);
+          const tC = netlistTicks(device.tC);
+          this.push(device.q, 0, tC);
+          this.push(device.qq, 1, tC);
+          this.push(device.rp, 1, tC);
+          this.push(device.rn, 0, tC);
           state.b = 2;
         } else if (!state.a && trig) {
-          this.push(device.q, 1, device.tAB);
-          this.push(device.qq, 0, device.tAB);
-          this.push(device.rn, 1, device.tAB);
-          this.push(device.rp, 0, device.tAB);
+          const tAB = netlistTicks(device.tAB);
+          this.push(device.q, 1, tAB);
+          this.push(device.qq, 0, tAB);
+          this.push(device.rn, 1, tAB);
+          this.push(device.rp, 0, tAB);
           state.b = 1;
         }
         state.a = trig;
         break;
       }
       case 'vco': {
-        // a = m_enableq, b = m_out, c = m_inc.
+        // a = m_enableq, b = m_out, c = m_inc (ticks).
         if (handler === 1) {
           // SN74LS629clk::fb
           if (!state.a) {
@@ -997,12 +1073,13 @@ export class GeneratedNetlistSolver {
           if (state.b) break;
           state.a++;
           for (let bit = 0; bit < device.outputs.length; bit++) {
-            if (device.outputs[bit]! >= 0) this.push(device.outputs[bit]!, (state.a >> bit) & 1, device.delays[bit]!);
+            if (device.outputs[bit]! >= 0) this.push(device.outputs[bit]!, (state.a >> bit) & 1, netlistTicks(device.delays[bit]!));
           }
         } else if (q[device.reset]) {
           state.a = 0;
           state.b = 1;
-          for (const net of device.outputs) if (net >= 0) this.push(net, 0, device.resetDelay);
+          const resetDelay = netlistTicks(device.resetDelay);
+          for (const net of device.outputs) if (net >= 0) this.push(net, 0, resetDelay);
         } else {
           state.b = 0;
         }
@@ -1018,16 +1095,22 @@ export class GeneratedNetlistSolver {
     const state = this.logicStates[index]!;
     const vFreq = this.v[device.fc]!;
     const vRng = this.v[device.rng]!;
+    // Follow nld_74ls629.cpp: repeated multiplication for powers and (k * v_rng) * v_freq^n.
+    const fPow = [1, vFreq, vFreq * vFreq, vFreq * vFreq * vFreq, vFreq * vFreq * vFreq * vFreq];
     let freq = 0;
-    for (const term of device.terms) freq += term.k * vFreq ** term.f * vRng ** term.r;
+    for (const term of device.terms) {
+      const f = term.f < fPow.length ? fPow[term.f]! : vFreq ** term.f;
+      const base = term.r === 0 ? term.k : term.r === 1 ? term.k * vRng : term.k * (vRng ** term.r);
+      freq += term.f === 0 ? base : base * f;
+    }
     freq *= device.scale;
-    // netlist_time::from_fp rounds to the quantum.
-    state.c = Math.round(0.5 / freq / NETLIST_TIME_QUANTUM) * NETLIST_TIME_QUANTUM;
+    // netlist_time::from_fp rounds to whole ticks.
+    state.c = netlistTicks(0.5 / freq);
     const enq = this.curQ[device.enq]!;
     if ((!state.a && enq) || (state.a && !enq)) {
       state.a = enq;
       state.b ^= 1;
-      this.push(device.y, state.b, 1e-9);
+      this.push(device.y, state.b, NETLIST_MIN_TS_TICKS);
     }
   }
 
@@ -1047,8 +1130,8 @@ export class GeneratedNetlistSolver {
         // nld_a_to_d_proxy::input against the family's thresholds.
         const vn = v[device.vn]!;
         const span = v[device.vp]! - vn;
-        if (value > vn + span * device.ivh) this.push(device.net, 1, NETLIST_TIME_QUANTUM);
-        else if (value < vn + span * device.ivl) this.push(device.net, 0, NETLIST_TIME_QUANTUM);
+        if (value > vn + span * device.ivh) this.push(device.net, 1, 1);
+        else if (value < vn + span * device.ivl) this.push(device.net, 0, 1);
         return;
       }
       case 'monostable': {
@@ -1057,14 +1140,15 @@ export class GeneratedNetlistSolver {
         state.seen[0] = value;
         // nld_74123_base::cv
         const vcc = v[device.vcc]!;
+        const tCv = netlistTicks(device.tCv);
         if (state.b === 1 && value < device.kp * vcc) {
-          this.push(device.rn, 0, device.tCv);
+          this.push(device.rn, 0, tCv);
           state.b = 2;
         }
         if (state.b === 2 && value > (1 - device.kp) * vcc) {
-          this.push(device.rp, 0, device.tCv);
-          this.push(device.q, 0, device.tCv);
-          this.push(device.qq, 1, device.tCv);
+          this.push(device.rp, 0, tCv);
+          this.push(device.q, 0, tCv);
+          this.push(device.qq, 1, tCv);
           state.b = 0;
         }
         return;
@@ -1139,9 +1223,10 @@ export class GeneratedNetlistSolver {
     heapSeq[at] = seq;
   }
 
-  /** matrix_solver_t::solve at `at`: one backward Euler step since the group's last. */
+  /** matrix_solver_t::solve at `at` ticks: one backward Euler step since the group's last. */
   private solve(group: number, at: number): number {
-    if (!this.solves || at >= this.solves.until || at < (this.solves.from ?? 0)) return this.solveGroup(group, at);
+    const atSeconds = at * NETLIST_TIME_QUANTUM;
+    if (!this.solves || atSeconds >= this.solves.until || atSeconds < (this.solves.from ?? 0)) return this.solveGroup(group, at);
     const before = this.groups[group]!.lastStep;
     const next = this.solveGroup(group, at);
     this.traceSolve(group, before === this.groups[group]!.lastStep ? undefined : at, next);
@@ -1156,7 +1241,7 @@ export class GeneratedNetlistSolver {
       this.named[group] = 1;
       nodes.forEach((node, k) => this.solves!.write(`N g${group} ${k} ${this.nodeNames?.[node] ?? node}`));
     }
-    let line = `S ${at === undefined ? '-' : Math.round(at / NETLIST_TIME_QUANTUM)} g${group} - ${Math.round(next / NETLIST_TIME_QUANTUM)}`;
+    let line = `S ${at === undefined ? '-' : at} g${group} - ${next}`;
     for (let k = 0; k < nodes.length; k++) line += ` ${this.v[nodes[k]!]}`;
     this.solves!.write(line);
   }
@@ -1164,17 +1249,18 @@ export class GeneratedNetlistSolver {
   private solveGroup(group: number, at: number): number {
     const state = this.groups[group]!;
     // The step as MAME takes it: whole ticks since the last solve, times the
-    // tick (ptime::as_fp). The difference of the two times in seconds is a
-    // few ulps off it, and at Mario's 22.8 ms that moved a dynamic step's
-    // rounding by a tick (#309).
-    const h = Math.round((at - state.lastStep) / NETLIST_TIME_QUANTUM) * NETLIST_TIME_QUANTUM;
-    if (h < NETLIST_QUANTUM) return this.dynamic ? this.dynamic.minStep : this.maxStep;
+    // tick (ptime::as_fp).
+    const hTicks = at - state.lastStep;
+    if (hTicks <= 0) return this.dynamic ? this.dynamic.minStepTicks : this.maxStepTicks;
+    const h = hTicks * NETLIST_TIME_QUANTUM;
     state.lastStep = at;
     const v = this.v;
-    // Every frontier output that has landed by now.
+    // Every frontier output that has landed before now: nld_solver.cpp pushes
+    // m_Q_step after update_inputs(), so on a tied tick (t + 1) the next
+    // solver step pops before the frontier's input handler (LIFO queue).
     const frontierAt = this.frontierAt;
     for (let f = 0; f < frontierAt.length; f++) {
-      if (frontierAt[f]! <= at + NETLIST_QUANTUM) {
+      if (frontierAt[f]! < at) {
         v[this.frontierTo[f]!] = this.frontierValue[f]!;
         frontierAt[f] = Infinity;
       }
@@ -1191,13 +1277,15 @@ export class GeneratedNetlistSolver {
       const capacitor = capacitors[c]!;
       if (capacitor.h !== h) {
         capacitor.h = h;
-        capacitor.g = capacitor.c / h + gmin;
+        // generic_capacitor_const::time_step: h = reciprocal(step); G = cap * h + gmin.
+        capacitor.g = capacitor.c * (1 / h) + gmin;
       }
       capacitor.ieq = capacitor.g * (v[capacitor.a]! - v[capacitor.b]!);
     }
+    this.updateLinearTerms(state);
     for (let loop = 0; loop < loops; loop++) {
+      if (nonlinear) this.updateNonlinearTerms(state);
       this.fill(state);
-      if (nonlinear) this.stampNonlinear(state);
       matrix.solve();
       let moved = false;
       for (let row = 0; row < size; row++) {
@@ -1220,7 +1308,7 @@ export class GeneratedNetlistSolver {
       const frontier = frontiers[f]!;
       if (this.frontierAt[frontier.index]! <= at) v[this.frontierTo[frontier.index]!] = this.frontierValue[frontier.index]!;
       this.frontierValue[frontier.index] = v[frontier.from]!;
-      this.frontierAt[frontier.index] = at + NETLIST_TIME_QUANTUM;
+      this.frontierAt[frontier.index] = at + 1;
     }
     // Controls read the nets as they now stand (nld_4066's handler). A change
     // is the switched group's own change_state, at this time.
@@ -1235,11 +1323,11 @@ export class GeneratedNetlistSolver {
     // matrix_solver_t::update_inputs pushes each analog input's proxy, and a
     // push lands a quantum later (analog_output_t::push). Run at the solve,
     // Mario's 74123 ended its discharge at 210 ticks where MAME's did at 211.
-    if (state.watchers.length) this.watchAt[group] = at + NETLIST_TIME_QUANTUM;
-    return this.dynamic && state.capacitors.length ? this.nextStep(state, h) : this.maxStep;
+    if (state.watchers.length) this.watchAt[group] = at + 1;
+    return this.dynamic && state.capacitors.length ? this.nextStep(state, h) : this.maxStepTicks;
   }
 
-  /** matrix_solver_ext_t::compute_next_time_step: the step each net's second difference allows. */
+  /** matrix_solver_ext_t::compute_next_time_step: the step each net's second difference allows (ticks). */
   private nextStep(state: GeneratedNetlistGroupState, h: number): number {
     const { lte, minStep } = this.dynamic!;
     const { nodes, size } = state.matrix;
@@ -1256,92 +1344,81 @@ export class GeneratedNetlistSolver {
       if (Math.abs(dd2) > NETLIST_TIMESTEP_MINDIV) best = Math.min(best, lte / Math.abs(0.5 * dd2));
     }
     // netlist_time::from_fp rounds to a whole tick, then at least two ticks.
-    return Math.max(netlistTicks(Math.max(Math.sqrt(best), minStep)), 2) * NETLIST_TIME_QUANTUM;
+    return Math.max(netlistTicks(Math.max(Math.sqrt(best), minStep)), 2);
   }
 
-  // set_G_V_I(g, 0, i), the rail's side of g moving to the right.
-  private stamp(a: Float64Array, rhs: Float64Array, t: GeneratedNetlistTwoTerminal, g: number, i: number): void {
-    const v = this.v;
-    if (t.la >= 0) {
-      a[t.aa]! += g;
-      if (t.lb >= 0) a[t.ab]! -= g;
-      else rhs[t.la]! += g * v[t.b]!;
-      rhs[t.la]! -= i;
+  // set_G_V_I(g, 0, i) onto a two-terminal element's row slots.
+  private setTwoTerm(gt: Float64Array, go: Float64Array, idr: Float64Array, t: GeneratedNetlistTwoTerminal, g: number, i: number): void {
+    const slotA = t.slotA;
+    if (slotA >= 0) {
+      gt[slotA] = g;
+      go[slotA] = -g;
+      idr[slotA] = -i;
     }
-    if (t.lb >= 0) {
-      a[t.bb]! += g;
-      if (t.la >= 0) a[t.ba]! -= g;
-      else rhs[t.lb]! += g * v[t.a]!;
-      rhs[t.lb]! += i;
+    const slotB = t.slotB;
+    if (slotB >= 0) {
+      gt[slotB] = g;
+      go[slotB] = -g;
+      idr[slotB] = i;
     }
   }
 
-  private fill(state: GeneratedNetlistGroupState): void {
-    const { matrix, railTerms, capacitors, streams, switches, drives } = state;
-    const a = matrix.a;
-    const rhs = matrix.rhs;
+  private updateLinearTerms(state: GeneratedNetlistGroupState): void {
+    const { gt, go, idr, capacitors, streams, switches, drives } = state;
     const v = this.v;
-    a.set(matrix.base);
-    rhs.fill(0);
-    for (let index = 0; index < railTerms.length; index++) {
-      const term = railTerms[index]!;
-      rhs[term.row]! += term.coef * v[term.node]!;
-    }
     // time_step fixed each capacitor's G and Ieq for this step.
     for (let index = 0; index < capacitors.length; index++) {
       const c = capacitors[index]!;
-      this.stamp(a, rhs, c, c.g, -c.ieq);
+      this.setTwoTerm(gt, go, idr, c, c.g, -c.ieq);
     }
     for (let index = 0; index < streams.length; index++) {
       const stream = streams[index]!;
-      this.stamp(a, rhs, stream, this.inputG[stream.input]!, 0);
+      this.setTwoTerm(gt, go, idr, stream, this.inputG[stream.input]!, 0);
     }
     for (let index = 0; index < switches.length; index++) {
       const s = switches[index]!;
       const g = s.closed ? (v[s.vdd]! - v[s.vss]!) / (s.baseR * 5) : this.gmin;
-      this.stamp(a, rhs, s, g, 0);
+      this.setTwoTerm(gt, go, idr, s, g, 0);
     }
     for (let index = 0; index < state.dsws.length; index++) {
       const dsw = state.dsws[index]!;
       // R_base::set_R
-      this.stamp(a, rhs, dsw, 1 / Math.max(dsw.state ? dsw.ron : dsw.roff, this.gmin), 0);
+      this.setTwoTerm(gt, go, idr, dsw, 1 / Math.max(dsw.state ? dsw.ron : dsw.roff, this.gmin), 0);
     }
     for (let index = 0; index < state.currents.length; index++) {
       const source = state.currents[index]!;
       // set_mat(0, 0, -I, 0, 0, I)
-      this.stamp(a, rhs, source, 0, source.i);
+      this.setTwoTerm(gt, go, idr, source, 0, source.i);
     }
     for (let index = 0; index < state.dacs.length; index++) {
       const dac = state.dacs[index]!;
       // set_G_V_I(1/R, VIN / 2^N * VAL, 0)
       const volts = dac.vin / 2 ** dac.bits * dac.value;
-      this.stamp(a, rhs, dac, dac.g, -dac.g * volts);
+      this.setTwoTerm(gt, go, idr, dac, dac.g, -dac.g * volts);
     }
     for (let index = 0; index < drives.length; index++) {
       const d = drives[index]!;
       // set_G_V_I(G, V, 0) on RN and RP: whichever is off is G_OFF.
       const gn = d.state ? this.gmin : 1 / d.rLow;
       const gp = d.state ? 1 / d.rHigh : this.gmin;
-      this.stamp(a, rhs, d.rn, gn, d.state ? 0 : -gn * d.vLow);
-      this.stamp(a, rhs, d.rp, gp, d.state ? -gp * d.vHigh : 0);
+      this.setTwoTerm(gt, go, idr, d.rn, gn, d.state ? 0 : -gn * d.vLow);
+      this.setTwoTerm(gt, go, idr, d.rp, gp, d.state ? -gp * d.vHigh : 0);
     }
   }
 
-  private stampNonlinear(state: GeneratedNetlistGroupState): void {
-    const a = state.matrix.a;
-    const rhs = state.matrix.rhs;
+  private updateNonlinearTerms(state: GeneratedNetlistGroupState): void {
+    const { gt, go, idr, diodes, bjts } = state;
     const v = this.v;
-    const { diodes, bjts } = state;
     for (let index = 0; index < diodes.length; index++) {
       const d = diodes[index]!;
       d.diode.update(v[d.a]! - v[d.b]!);
       // set_mat(G, -G, -I, -G, G, I) with I = Id - Vd G
-      this.stamp(a, rhs, d, d.diode.g, d.diode.id - d.diode.vd * d.diode.g);
+      this.setTwoTerm(gt, go, idr, d, d.diode.g, d.diode.id - d.diode.vd * d.diode.g);
     }
     for (let index = 0; index < bjts.length; index++) {
       // nld_QBJT_EB::update_terminals ("Circuit Design", page 174)
       const q = bjts[index]!;
-      const { nodes, rows, cells, polarity, be, bc } = q;
+      const { nodes, slots, polarity, be, bc } = q;
       const ve = v[nodes[0]!]!;
       const vc = v[nodes[1]!]!;
       const vb = v[nodes[2]!]!;
@@ -1353,23 +1430,39 @@ export class GeneratedNetlistSolver {
       const gce = q.alphaF * gee;
       const ie = (-be.id + q.alphaR * bc.id + gee * be.vd - gec * bc.vd) * polarity;
       const ic = (q.alphaF * be.id - bc.id - gce * be.vd + gcc * bc.vd) * polarity;
-      const m0 = gee; const m1 = -gec; const m2 = gec - gee;
-      const m3 = -gce; const m4 = gcc; const m5 = gce - gcc;
-      const m6 = gce - gee; const m7 = gec - gcc; const m8 = gcc + gee - gce - gec;
-      const r0 = -ie; const r1 = -ic; const r2 = ie + ic;
-      for (let row = 0; row < 3; row++) {
-        const local = rows[row]!;
-        if (local < 0) continue;
-        let sum = row === 0 ? r0 : row === 1 ? r1 : r2;
-        for (let column = 0; column < 3; column++) {
-          const place = row * 3 + column;
-          const value = place === 0 ? m0 : place === 1 ? m1 : place === 2 ? m2 : place === 3 ? m3 : place === 4 ? m4 : place === 5 ? m5 : place === 6 ? m6 : place === 7 ? m7 : m8;
-          const cell = cells[place]!;
-          if (cell >= 0) a[cell]! += value;
-          else sum -= value * v[nodes[column]!]!;
-        }
-        rhs[local]! += sum;
-      }
+      const s0 = slots[0]!;
+      if (s0 >= 0) { gt[s0] = gee; go[s0] = -gec; idr[s0] = -ie; }
+      const s1 = slots[1]!;
+      if (s1 >= 0) { gt[s1] = 0; go[s1] = gec - gee; idr[s1] = 0; }
+      const s2 = slots[2]!;
+      if (s2 >= 0) { gt[s2] = gcc; go[s2] = -gce; idr[s2] = -ic; }
+      const s3 = slots[3]!;
+      if (s3 >= 0) { gt[s3] = 0; go[s3] = gce - gcc; idr[s3] = 0; }
+      const s4 = slots[4]!;
+      if (s4 >= 0) { gt[s4] = gcc + gee - gce - gec; go[s4] = gce - gee; idr[s4] = ie + ic; }
+      const s5 = slots[5]!;
+      if (s5 >= 0) { gt[s5] = 0; go[s5] = gec - gcc; idr[s5] = 0; }
+    }
+  }
+
+  /** matrix_solver_ext_t::fill_matrix_and_rhs (nld_matrix_solver_ext.h:237-271). */
+  private fill(state: GeneratedNetlistGroupState): void {
+    const { matrix, termStart, railStart, termCol, gt, go, idr } = state;
+    const { a, rhs, size } = matrix;
+    const v = this.v;
+    a.fill(0);
+    for (let k = 0; k < size; k++) {
+      const start = termStart[k]!;
+      const rStart = railStart[k]!;
+      const end = termStart[k + 1]!;
+      let gtot = 0;
+      for (let i = start; i < end; i++) gtot += gt[i]!;
+      a[k * size + k] = gtot;
+      for (let i = start; i < rStart; i++) a[termCol[i]!]! += go[i]!;
+      let rhsK = 0;
+      for (let i = start; i < end; i++) rhsK += idr[i]!;
+      for (let i = rStart; i < end; i++) rhsK += (-go[i]!) * v[termCol[i]!]!;
+      rhs[k] = rhsK;
     }
   }
 }

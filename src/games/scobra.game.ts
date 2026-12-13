@@ -65,9 +65,9 @@ export const scobra = {
         audio: {
           writes: 949441,
           nonzeroWrites: 949441,
-          writeHash: '8287e522',
-          pcmHash: 'd5f2b3cc',
-          rms: 0.121205,
+          writeHash: '606afd50',
+          pcmHash: 'b1a78527',
+          rms: 0.121199,
         },
       }
     }

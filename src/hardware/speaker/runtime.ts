@@ -1085,32 +1085,35 @@ export function createStreamMixer(
         const periodic = Math.floor((netlistNode.blocks + 1) * netlistRate / STREAMS_UPDATE_FREQUENCY);
         return netlistNode.cut !== undefined ? Math.min(netlistNode.cut, periodic) : periodic;
       };
+      const closeBlock = (last: number): void => {
+        const periodic = Math.floor((netlistNode.blocks + 1) * netlistRate / STREAMS_UPDATE_FREQUENCY);
+        netlistNode.since = netlistSampleTick(last, netlistRate);
+        netlistNode.first = last + 1;
+        // The next block's inputs start where the update that ended this
+        // one left each input stream: at a 50 Hz update, counted in whole
+        // periods (in doubles, `blocks / 50 * rate` can fall a hair under
+        // the sample it is and floor one short); at a write, its time.
+        const periodicEnd = last === periodic;
+        const cutTime = netlistNode.cutTime;
+        if (periodicEnd) {
+          netlistNode.blocks++;
+          if (netlistNode.cut === last) netlistNode.cut = undefined;
+        } else {
+          netlistNode.cut = undefined;
+        }
+        for (const feeder of netlistNode.feeders) {
+          const rate = context.deviceStreamRate?.(feeder.tag) || STREAM_AUDIO_RATE;
+          feeder.from = (periodicEnd
+            ? Math.floor(netlistNode.blocks * rate / STREAMS_UPDATE_FREQUENCY)
+            : Math.floor(cutTime * rate)) + 1;
+          feeder.pos = 0;
+        }
+      };
       for (let index = 0; index < nativeDue; index++) {
         const sample = netlistNode.native + index;
         let last = blockLast();
         while (sample > last) {
-          const periodic = Math.floor((netlistNode.blocks + 1) * netlistRate / STREAMS_UPDATE_FREQUENCY);
-          netlistNode.since = netlistSampleTick(last, netlistRate);
-          netlistNode.first = last + 1;
-          // The next block's inputs start where the update that ended this
-          // one left each input stream: at a 50 Hz update, counted in whole
-          // periods (in doubles, `blocks / 50 * rate` can fall a hair under
-          // the sample it is and floor one short); at a write, its time.
-          const periodicEnd = last === periodic;
-          const cutTime = netlistNode.cutTime;
-          if (periodicEnd) {
-            netlistNode.blocks++;
-            if (netlistNode.cut === last) netlistNode.cut = undefined;
-          } else {
-            netlistNode.cut = undefined;
-          }
-          for (const feeder of netlistNode.feeders) {
-            const rate = context.deviceStreamRate?.(feeder.tag) || STREAM_AUDIO_RATE;
-            feeder.from = (periodicEnd
-              ? Math.floor(netlistNode.blocks * rate / STREAMS_UPDATE_FREQUENCY)
-              : Math.floor(cutTime * rate)) + 1;
-            feeder.pos = 0;
-          }
+          closeBlock(last);
           last = blockLast();
         }
         const closing = sample === last;
@@ -1136,6 +1139,10 @@ export function createStreamMixer(
         for (const feeder of netlistNode.feeders) {
           if (feeder.observed) context.soundWrite(0, feeder.level, context.fraction(), `${feeder.tag}.stream`);
         }
+        // Reset the output buffer immediately at the end of the block
+        // (netlist_mame_stream_output_device::buffer_reset), before any
+        // subsequent driver write can overwrite netlistNode.cut.
+        if (closing) closeBlock(last);
       }
       // A block's last ticks run past what it was handed (they set nothing),
       // but the next block starts again from just after its own start: what

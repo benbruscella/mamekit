@@ -345,4 +345,42 @@ let write = (_at: number): void => undefined;
   }
   assert.deepEqual(late, [], 'each block\'s first tick takes its first sample');
 }
-console.log('speaker/runtime.spec: netlist input ticks: whole blocks, queue order, nothing before the first block, a cut, a block\'s first input');
+// Consecutive driver writes inside the same 50 Hz block each close their cut
+// block immediately (netlist_mame_stream_output_device::buffer_reset) instead
+// of letting the next write overwrite `cut` before `since` resets (#348).
+{
+  const readTimes: number[] = [];
+  const context = {
+    calls: {} as Record<string, (...args: number[]) => number>,
+    state: {} as Record<string, unknown>,
+    board: { execution: { cpus: [] } },
+    soundWrite: () => {},
+    bindDeviceCall: () => {},
+    time: () => 0,
+    fraction: () => 0,
+  };
+  const solver = {
+    outputGain: 1,
+    set: () => {},
+    read: (at: number) => { readTimes.push(Math.round(at * 1e10)); return 0; },
+    writeLogic: () => {},
+    writeParam: () => {},
+    writeUnchanged: () => false,
+  } as never;
+  const mixer = createStreamMixer(context as never, [], () => {}, {
+    solver,
+    rate: 48000,
+    feeds: [],
+  });
+  // First 50 Hz block ends at sample 960 (0.02 s). Two writes inside the next
+  // block (at 570 samples and 574 samples in): after the first write at sample
+  // 1530 closes its block, sample 1532 must measure from sample 1530's exact
+  // tick (not from sample 960, which would have lost 572/3 = 190 ticks).
+  mixer.renderTo!(1530.25 / 48000);
+  readTimes.length = 0;
+  mixer.renderTo!(1534.25 / 48000);
+  const sample1530Tick = Math.floor((1530 * 1e10) / 48000);
+  // Sample 1532 is 2 samples after sample 1530: limit = sample1530Tick + 2 * 208333, read at limit - 1.5.
+  assert.equal(readTimes[1], sample1530Tick + 2 * 208333 - 1, 'second cut block measures sample limits from first cut\'s end');
+}
+console.log('speaker/runtime.spec: netlist input ticks: whole blocks, queue order, nothing before the first block, a cut, a block\'s first input, consecutive cuts');
