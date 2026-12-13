@@ -244,7 +244,7 @@ const COVER_KEY = (game: string) => `mamekit:cover:${game}:f${COVER_FRAMES}`;
 
 export async function runMenu(): Promise<void> {
   document.title = 'MAME History — retro gaming, transpiled';
-  const games: GameEntry[] = await fetch('../games.json').then(r => r.json());
+  const games: GameEntry[] = await fetch('../games.json', { cache: 'no-cache' }).then(r => r.json());
   games.sort((a, b) => a.year.localeCompare(b.year) || a.game.localeCompare(b.game));
   // Purge what older builds may have stored: the legacy `mame2js-roms` DB
   // plus mamekit:/mame2js:-prefixed web-storage keys ONLY. Everything the
@@ -662,7 +662,7 @@ export async function runMenu(): Promise<void> {
     // The machine — real facts from the generated config (the knowledge graph)
     const hw = section('The machine (extracted from the MAME driver)', colA);
     try {
-      const cfg = await fetch(`../${entry.dataPath}/config.json`).then(r => r.json());
+      const cfg = await fetch(`../${entry.dataPath}/config.json`, { cache: 'no-cache' }).then(r => r.json());
       for (const cpu of cfg.board.cpus) {
         const cpuFamily = (cpu.type ?? 'z80').toUpperCase();
         row(hw, cpu === cfg.board.cpus[0] ? 'Processors' : '',
@@ -905,7 +905,7 @@ export async function runMenu(): Promise<void> {
     if (cached) return imageFrom(cached);
     if (!entry.hasRom) return null;
     try {
-      const cfg = await fetch(`../${entry.dataPath}/config.json`).then(r => r.json()) as ShellCfg;
+      const cfg = await fetch(`../${entry.dataPath}/config.json`, { cache: 'no-cache' }).then(r => r.json()) as ShellCfg;
       const regions = await loadRegions(entry.game, cfg);
       if (!regions) return null;
       const ports = Object.fromEntries(cfg.ports.map(p => [p.tag, p.init]));

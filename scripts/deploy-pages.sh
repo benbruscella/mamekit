@@ -22,6 +22,22 @@ cd "$(dirname "$0")/.."
 
 npm run gen:all
 
+# A returning visitor's browser must never pair a module it cached before this
+# deploy with one fetched after it (the `baseDiffAttos is not a function`
+# outage). Every shipped module is versioned by the import map in each app
+# page; this fails the deploy when a page's map is not the one the files hash
+# to, or when any module imports a file the map does not version.
+node --input-type=module -e '
+  import { auditAppImportMap } from "./src/gen/app-importmap.ts";
+  const failures = auditAppImportMap("dist");
+  if (failures.length) {
+    console.error("DEPLOY FAILED: shipped modules are not all versioned:");
+    for (const failure of failures.slice(0, 20)) console.error("- " + failure);
+    process.exit(1);
+  }
+  console.log("import map: every shipped module is versioned");
+'
+
 # This used to prune the tree to '*.webp' before pushing, on the theory that a
 # stale dist/ might still hold the full archival scans. It cannot: gen:all
 # above starts with `npm run clean`, and shipWebArtwork rm -rf's dist/artwork

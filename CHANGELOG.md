@@ -30,6 +30,14 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### A deploy can no longer leave a visitor running two builds at once
+
+**For players:** Visiting right after the site is updated no longer breaks a game with a JavaScript error. A page that was opened before an update reloads itself once when a game is next started.
+
+**Under the hood:** `src/gen/app-build.ts` versioned only `./main.js`, so under GitHub Pages' 10-minute cache a browser could pair a module it held from before a deploy with one fetched after it (`this.frameRunner.baseDiffAttos is not a function`). No check could see this, because every one starts from an empty cache. Each app page now embeds an import map giving every shipped module and imported JSON file a URL with its own content hash (`src/gen/app-importmap.ts`), so an unchanged file such as a large CPU core stays cached; the audio worklet's URL is resolved through the same map. Each page also names its build, and `src/runtime/build-check.ts` compares that with `app/build.json`, read uncached, before a machine's modules are imported: a page behind the site reloads once. The machine config, games list and software catalogue fetches revalidate. `audit:generated` and `scripts/deploy-pages.sh` fail when a page's map is not the one the shipped files hash to, or when any shipped module imports a file the map does not version, and `e2e/specs/deploy-cache.spec.ts` checks in a browser that every loaded module carries its hash and that a stale page reloads once.
+
+## 2026-12-13 13:39 AEDT · `e57b9d95` · [#350](https://github.com/benbruscella/mamekit/pull/350)
+
 ### Exact Mario Bros. netlist and OKIM6295 audio, solve comparison, and CLI/compare fixes
 
 **For players:** Mario Bros. netlist audio now matches MAME sample for sample across its contract run, and attenuated OKIM6295 voices (such as in NBA Jam, Street Fighter II, and Final Fight) now match MAME's exact integer sample levels.

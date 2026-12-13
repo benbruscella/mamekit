@@ -10,6 +10,7 @@ import { readBuildManifest } from './build-manifest.ts';
 import { stageGeneratedBoards } from './app-targets.ts';
 import { inputKeys, sixButtonKeys } from './input-bindings.ts';
 import { compileStaged, stageRuntimeTrees, writeStagedTsconfig } from './runtime-build.ts';
+import { buildAppImportMap, renderBuildHead, writeBuildId } from './app-importmap.ts';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -201,17 +202,27 @@ import { runSoftwareRoom } from '../runtime/core/software.ts';
 import { runMenu } from '../runtime/core/menu.ts';
 import { startApp } from '../runtime/core/router.ts';
 import { registerGeneratedBoardLoader } from '../runtime/core/generated-board.ts';
+import { ensureCurrentBuild } from '../runtime/core/build-check.ts';
 import { generatedGamePath, loadGeneratedMachine } from './registry.ts';
 
 // A machine is loaded when something is about to run it: this page's own,
 // another regional version picked in a room, a menu tile's cover shot.
-registerGeneratedBoardLoader(loadGeneratedMachine);
+// A page from before a deploy would pair the machine's new modules with the
+// old ones it already holds, so such a page is loaded again first
+// (runtime/core/build-check.ts).
+const loadMachine = (game: string): Promise<void> =>
+  ensureCurrentBuild().then(() => loadGeneratedMachine(game));
+registerGeneratedBoardLoader(loadMachine);
 
 // force https on real domains: AudioWorklet (all sound) needs a secure
 // context, and github's own enforcement only kicks in after cert issuance
 if (location.protocol === 'http:' && !/^(localhost|127\\.|192\\.168\\.|10\\.)/.test(location.hostname)) {
   location.replace(location.href.replace(/^http:/, 'https:'));
 }
+
+// A page served from a cache after a deploy: found out beside the boot, not
+// ahead of it, so a current page waits for nothing.
+void ensureCurrentBuild();
 
 const fail = (err: unknown) => {
   console.error(err);
@@ -226,10 +237,10 @@ function mount(game: string | null): Promise<void> {
   const dataPath = generatedGamePath(game);
   if (!dataPath) return Promise.resolve(fail(new Error(\`no generated board for "\${game}"\`)));
   return Promise.all([
-    fetch(\`../\${dataPath}/config.json\`)
+    fetch(\`../\${dataPath}/config.json\`, { cache: 'no-cache' })
       .then(r => { if (!r.ok) throw new Error(\`no generated config for "\${game}" — run: mamekit \${game}\`); return r.json(); }),
     // a room reads its slot device (which boards a cartridge can sit on) before anything boots
-    loadGeneratedMachine(game),
+    loadMachine(game),
   ])
     .then(async ([cfg]) => {
       const config = cfg as ShellConfig;
@@ -255,100 +266,6 @@ startApp(mount);
 }
 `);
   writeStagedTsconfig(buildDir);
-
-  // per-build stamp on the module URL: browsers cache module scripts hard,
-  // and pages' CDN adds 10 min — the query flips both on every deploy
-  const stamp = Date.now().toString(36);
-  writeFileSync(join(appDir, 'index.html'), `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MAME History</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>👾</text></svg>">
-${PAGE_BACKDROP}
-</head>
-<body>
-<script type="module" src="./main.js?v=${stamp}"></script>
-<noscript>mamekit needs JavaScript.</noscript>
-</body>
-</html>
-`);
-
-  // The menu's sections are routes of their own: /app/arcade/, /app/consoles/
-  // and /app/computers/, real directories for the same reason a game's is.
-  // The menu reads its section from the path (sectionFromPath); /app/ itself
-  // opens the section the visitor left, else the first, and takes its address.
-  for (const section of ['arcade', 'consoles', 'computers']) {
-    mkdirSync(join(appDir, section), { recursive: true });
-    writeFileSync(join(appDir, section, 'index.html'), `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<base href="../">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MAME History</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>👾</text></svg>">
-${PAGE_BACKDROP}
-</head>
-<body>
-<script type="module" src="./main.js?v=${stamp}"></script>
-<noscript>mamekit needs JavaScript.</noscript>
-</body>
-</html>
-`);
-  }
-
-  // A machine's route is under its section, /app/<section>/<game>/, as a REAL
-  // directory (static hosts have no rewrites). <base href="../../"> makes every
-  // relative URL resolve exactly as it does on /app/, so the one compiled
-  // bundle serves all routes. The address from before the sections,
-  // /app/g/<game>/, forwards to it with its query and fragment, so a link
-  // already shared still opens the machine.
-  for (const category of GAME_CATEGORIES) {
-    const categoryDir = join(outRoot, 'games', category);
-    if (!existsSync(categoryDir)) continue;
-    for (const entry of readdirSync(categoryDir)) {
-      if (included && !included.has(entry)) continue;
-      const gameDir = gameOutputDir(outRoot, category, entry);
-      if (!existsSync(join(gameDir, 'meta.json'))) continue;
-      let title = entry;
-      try { title = JSON.parse(readFileSync(join(gameDir, 'meta.json'), 'utf8')).title ?? entry; } catch { /* keep slug */ }
-      const dir = join(appDir, machineRoute(category, entry));
-      mkdirSync(dir, { recursive: true });
-      const former = join(appDir, 'g', entry);
-      const moved = `../../${machineRoute(category, encodeURIComponent(entry))}/`;
-      mkdirSync(former, { recursive: true });
-      writeFileSync(join(former, 'index.html'), `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Moved</title>
-<link rel="canonical" href="${moved}">
-<script>location.replace(${JSON.stringify(moved)} + location.search + location.hash);</script>
-<noscript><meta http-equiv="refresh" content="0;url=${moved}"></noscript>
-</head>
-<body><a href="${moved}">This machine has moved.</a></body>
-</html>
-`);
-      writeFileSync(join(dir, 'index.html'), `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<base href="../../">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>👾</text></svg>">
-${PAGE_BACKDROP}
-</head>
-<body>
-<script type="module" src="./main.js?v=${stamp}"></script>
-<noscript>mamekit needs JavaScript.</noscript>
-</body>
-</html>
-`);
-    }
-  }
 
   // The staged tree is tsc's complete input, so its content hash keys the
   // compiled output; the shared identity tag keeps entries answerable to the
@@ -399,6 +316,110 @@ ${PAGE_BACKDROP}
       // not overwrite the modules tsc just emitted into the output tree.
       filter: source => !source.endsWith('.js') && !source.endsWith('.js.map'),
     });
+  }
+
+  // Content-hashed import map across every shipped ES module and imported JSON:
+  // stamping only main.js left transitive imports (e.g. generated-board.js ->
+  // generated-frame.js) unversioned under GitHub Pages' 10-minute CDN/browser
+  // cache, so a deploy could pair a fresh caller with a cached older callee.
+  // The build id beside it lets a page that outlives a deploy notice
+  // (runtime/core/build-check.ts): the map only helps a page that is current.
+  const appImportMap = buildAppImportMap(outRoot);
+  const { mainUrl } = appImportMap;
+  const importMapTag = renderBuildHead(appImportMap);
+  writeBuildId(outRoot, appImportMap);
+  writeFileSync(join(appDir, 'index.html'), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAME History</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>👾</text></svg>">
+${PAGE_BACKDROP}
+${importMapTag}
+</head>
+<body>
+<script type="module" src="${mainUrl}"></script>
+<noscript>mamekit needs JavaScript.</noscript>
+</body>
+</html>
+`);
+
+  // The menu's sections are routes of their own: /app/arcade/, /app/consoles/
+  // and /app/computers/, real directories for the same reason a game's is.
+  // The menu reads its section from the path (sectionFromPath); /app/ itself
+  // opens the section the visitor left, else the first, and takes its address.
+  for (const section of ['arcade', 'consoles', 'computers']) {
+    mkdirSync(join(appDir, section), { recursive: true });
+    writeFileSync(join(appDir, section, 'index.html'), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAME History</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>👾</text></svg>">
+${PAGE_BACKDROP}
+${importMapTag}
+</head>
+<body>
+<script type="module" src="${mainUrl}"></script>
+<noscript>mamekit needs JavaScript.</noscript>
+</body>
+</html>
+`);
+  }
+
+  // A machine's route is under its section, /app/<section>/<game>/, as a REAL
+  // directory (static hosts have no rewrites). <base href="../../"> makes every
+  // relative URL resolve exactly as it does on /app/, so the one compiled
+  // bundle serves all routes. The address from before the sections,
+  // /app/g/<game>/, forwards to it with its query and fragment, so a link
+  // already shared still opens the machine.
+  for (const category of GAME_CATEGORIES) {
+    const categoryDir = join(outRoot, 'games', category);
+    if (!existsSync(categoryDir)) continue;
+    for (const entry of readdirSync(categoryDir)) {
+      if (included && !included.has(entry)) continue;
+      const gameDir = gameOutputDir(outRoot, category, entry);
+      if (!existsSync(join(gameDir, 'meta.json'))) continue;
+      let title = entry;
+      try { title = JSON.parse(readFileSync(join(gameDir, 'meta.json'), 'utf8')).title ?? entry; } catch { /* keep slug */ }
+      const dir = join(appDir, machineRoute(category, entry));
+      mkdirSync(dir, { recursive: true });
+      const former = join(appDir, 'g', entry);
+      const moved = `../../${machineRoute(category, encodeURIComponent(entry))}/`;
+      mkdirSync(former, { recursive: true });
+      writeFileSync(join(former, 'index.html'), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moved</title>
+<link rel="canonical" href="${moved}">
+<script>location.replace(${JSON.stringify(moved)} + location.search + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0;url=${moved}"></noscript>
+</head>
+<body><a href="${moved}">This machine has moved.</a></body>
+</html>
+`);
+      writeFileSync(join(dir, 'index.html'), `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>👾</text></svg>">
+${PAGE_BACKDROP}
+${importMapTag}
+</head>
+<body>
+<script type="module" src="${mainUrl}"></script>
+<noscript>mamekit needs JavaScript.</noscript>
+</body>
+</html>
+`);
+    }
   }
   const archive = emitArchiveRoutes(outRoot, appDir, included);
   await shipWebArtwork(outRoot);
