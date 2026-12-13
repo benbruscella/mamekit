@@ -5,7 +5,8 @@
 //   mamekit from-graph <game> rebuild from a graph snapshot (no MAME required)
 // options:
 //   --mame-src <path>   MAME source root (default: auto-detect / $MAME_SRC)
-//   --out <dir>         output root (default: <mamekit>/out)
+//   --out <dir>         output root (default: $MAMEKIT_OUT_ROOT, else <mamekit>/dist;
+//                       init-game and dev-game: .cache/dev/<game>)
 //   --targets <games>   comma-separated runtime closure targets
 
 import './local-env.ts';
@@ -106,7 +107,7 @@ for (let i = 0; i < argv.length; i++) {
 // writes nothing and lists the modules that differ from dist's.
 if (positional[0] === 'build') {
   const { buildRuntime } = await import('./gen/runtime-build.ts');
-  const root = resolve(opts.out ?? join(projectRoot, 'dist'));
+  const root = resolve(opts.out ?? (process.env.MAMEKIT_OUT_ROOT || join(projectRoot, 'dist')));
   if (!existsSync(join(root, 'runtime/core'))) {
     console.error(`error: no runtime in ${root}; generate it first (npm run gen:all)`);
     process.exit(1);
@@ -149,9 +150,12 @@ const generateAll = !game && 'all' in opts;
 if (!game && !serveOnly && !buildAppOnly && !buildRuntimeOnly && !generateAll) usage();
 
 const isolatedCommand = command === 'init-game' || command === 'dev-game';
+// MAMEKIT_OUT_ROOT names the generated tree for every reader (the harness,
+// the package audit, the semantic baseline), so a build writes there too:
+// writing dist instead left a stray target in the served tree (#346).
 const outRoot = resolve(opts.out ?? (isolatedCommand && game
   ? join(projectRoot, '.cache/dev', game)
-  : join(projectRoot, 'dist')));
+  : process.env.MAMEKIT_OUT_ROOT || join(projectRoot, 'dist')));
 const explicitMameSrc = opts['mame-src'] ?? process.env.MAME_SRC;
 const sourceRequired = command === 'run' || command === 'graph' ||
   command === 'init-game' || command === 'dev-game' || generateAll;

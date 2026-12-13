@@ -80,7 +80,7 @@
 
 import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { gameOutputDir } from '../../src/gen/output-layout.ts';
 import type { ShellConfig } from '../../src/runtime/shell.ts';
 import { readAccesses, type IoAccess } from './compare.ts';
@@ -112,7 +112,7 @@ if (!target) {
   process.exit(2);
 }
 
-const dist = join(projectRoot, option('--dist') ?? 'dist');
+const dist = resolve(projectRoot, option('--dist') ?? 'dist');
 function loadConfig(): ShellConfig {
   for (const category of ['arcade', 'consoles', 'computers']) {
     const path = join(gameOutputDir(dist, category as never, target!), 'config.json');

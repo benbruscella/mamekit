@@ -30,6 +30,17 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Exact OKIM6295 sample truncation, netlist solve comparison, and CLI/compare fixes
+
+**For players:** Attenuated OKIM6295 voices (such as in NBA Jam) now match MAME's exact integer sample levels.
+
+**Under the hood:**
+- `add_int`, `put_int` and `put_int_clamp` truncate their arguments to 32-bit integers as MAME's `sound_stream` does, matching all 332,317 OKIM6295 samples on both Mortal Kombat and NBA Jam (#349).
+- `levels --chips` now records below-rate and multi-stream chips (writing leading silence and indexing multi-stream chips `<tag>~<n>`) so chips like the OKIM6295 can be compared sample by sample against MAME (#344).
+- `levels --solves` parses both solve logs, matches each group to MAME's solver through terminal names, and reports the first solve whose time, step or voltages differ (#347).
+- `levels` and `diverge` resolve absolute `--dist` paths instead of joining them onto the project root (#345), `bin/mamekit.js` honours `MAMEKIT_OUT_ROOT` when `--out` is absent (#346), and single-target netlist-only builds (Mario) emit the stream worklet artifact.
+
+## 2026-12-12 15:08 AEDT · `6dd587f8` · [#343](https://github.com/benbruscella/mamekit/pull/343)
 ### Mortal Kombat and NBA Jam play banked OKI speech
 
 **For players:** Mortal Kombat and NBA Jam now play the right digitized announcer voices and sound effects (such as "Kano wins" and other banked OKI samples) instead of reading the wrong ROM bank.

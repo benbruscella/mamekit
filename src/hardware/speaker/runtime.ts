@@ -142,6 +142,8 @@ interface StreamChannel {
   /** How far this channel has reached the speaker, and what it gave it. */
   rendered: number;
   pending: number[];
+  /** Whether `streamSamples` has had this channel's samples before (`mamekit levels --chips`). */
+  recorded?: boolean;
   /** On a stereo board, `history` and `pending` for the left and the right. */
   sides?: { history: number[]; pending: number[] }[];
 }
@@ -373,12 +375,17 @@ export function createStreamMixer(
       put_clamp: (channel: number, index: number, value: number, clamp = 1) =>
         put(channel, index, Math.max(-Number(clamp), Math.min(Number(clamp), Number(value)))),
       add,
+      // sound.h takes `s32 sample, s32 max`: a float argument is truncated on
+      // the way in. The OKIM6295 passes `clock(nibble) * m_volume`, and kept
+      // whole, every volume below 0 dB played a fraction louder (#349).
       add_int: (channel: number, index: number, value: number, max: number) =>
-        add(channel, index, Number(max) ? Number(value) / Number(max) : 0),
+        add(channel, index, (Number(max) | 0) ? (Number(value) | 0) / (Number(max) | 0) : 0),
       put_int: (channel: number, index: number, value: number, max: number) =>
-        put(channel, index, Number(max) ? Number(value) / Number(max) : 0),
-      put_int_clamp: (channel: number, index: number, value: number, max: number) =>
-        put(channel, index, Number(max) ? Math.max(-Number(max), Math.min(Number(max) - 1, Number(value))) / Number(max) : 0),
+        put(channel, index, (Number(max) | 0) ? (Number(value) | 0) / (Number(max) | 0) : 0),
+      put_int_clamp: (channel: number, index: number, value: number, max: number) => {
+        const limit = Number(max) | 0;
+        return put(channel, index, limit ? Math.max(-limit, Math.min(limit - 1, Number(value) | 0)) / limit : 0);
+      },
       fill: (channel: number, value: number, start = 0, count = frame.due - Number(start)) =>
         void lane(channel).fill(Number(value), Number(start), Number(start) + Number(count)),
     };
@@ -607,9 +614,19 @@ export function createStreamMixer(
     context.callDevice(stream.tag, 'sound_stream_update', surface);
     // Its own samples at its own rate, as the speaker-rate path hands them on
     // (`mamekit levels --chips`): an OKIM6295 at clock/132 renders only here.
-    // Our stream files carry no stream id, so a device with several streams
-    // would interleave them in one file; only a lone stream is written.
-    if (context.streamSamples && surfaces(stream.tag).length === 1) context.streamSamples(stream.tag, channel.rate, lanes, due);
+    // One of a device's several streams is `<tag>~<n>`, n its place in the
+    // device's allocation order, as `ourStreamKeys` pairs it with MAME's.
+    // MAME's file begins at sample 0. This channel began at `written` (one
+    // past the sample of its first update), so what lies before is silence,
+    // written first: without it every sample sat that far early in the file.
+    if (context.streamSamples) {
+      const name = surfaces(stream.tag).length > 1 ? `${stream.tag}~${index}` : stream.tag;
+      if (!channel.recorded) {
+        channel.recorded = true;
+        if (channel.written > 0) context.streamSamples(name, channel.rate, [], channel.written);
+      }
+      context.streamSamples(name, channel.rate, lanes, due);
+    }
     lanes.forEach((values, output) => {
       const weight = (stream.outputGains ? stream.outputGains[output] ?? 0 : 1) * channel.outputGain;
       if (weight) for (let at = 0; at < due; at++) channel.history[from + at]! += values[at]! * weight;

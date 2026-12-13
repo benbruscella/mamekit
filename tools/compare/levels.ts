@@ -43,7 +43,7 @@
 
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { gameOutputDir } from '../../src/gen/output-layout.ts';
 import type { ShellConfig } from '../../src/runtime/shell.ts';
 import { levelsTable, readPcm16Wav, windowRms, type LevelSeries } from './levels-plan.ts';
@@ -52,7 +52,8 @@ import { projectRoot } from './mame-side.ts';
 import { loadGenerationGameContracts } from '../../src/games/contracts.ts';
 import { mameSourceDir } from '../../src/paths.ts';
 import { sourceVersion, traceBinary } from './mame-trace.ts';
-import { compareStreams, parseMameStreamFile, parseOurStreamFile } from './stream-diff.ts';
+import { compareStreams, ourStreamKeys, parseMameStreamFile, parseOurStreamFile } from './stream-diff.ts';
+import { solveReport } from './solve-diff.ts';
 import { baselineRoot, cliEntry, reportRoot } from './paths.ts';
 import type { RunReport } from './report.ts';
 
@@ -78,7 +79,7 @@ const frames = Number(options.get('--frames') ?? 1800);
 
 function loadConfig(): ShellConfig {
   for (const category of ['arcade', 'consoles', 'computers']) {
-    const path = join(gameOutputDir(join(projectRoot, options.get('--dist') ?? 'dist'), category as never, target!), 'config.json');
+    const path = join(gameOutputDir(resolve(projectRoot, options.get('--dist') ?? 'dist'), category as never, target!), 'config.json');
     if (existsSync(path)) return JSON.parse(readFileSync(path, 'utf8')) as ShellConfig;
   }
   throw new Error(`${target} is not generated in dist`);
@@ -237,10 +238,12 @@ if (chipsMame) {
   }
   console.log('\neach stream, MAME\'s against ours, sample by sample (its own rate, before any mixing):');
   let unmatched = 0;
-  for (const file of readdirSync(streamsDir).filter(name => name.endsWith('.f32')).sort()) {
+  const mameFiles = readdirSync(streamsDir).filter(name => name.endsWith('.f32')).sort();
+  const keys = ourStreamKeys(mameFiles);
+  for (const file of mameFiles) {
     const parsed = parseMameStreamFile(file);
     if (!parsed) continue;
-    const ours = mine.get(`${parsed.device}.${parsed.output}`);
+    const ours = mine.get(keys.get(file)!);
     const name = `${parsed.device} output ${parsed.output}`;
     if (!ours) { unmatched++; console.log(`  ${name.padEnd(40)} ours writes no such stream`); continue; }
     const rate = Number(readFileSync(join(streamsDir, file.replace(/\.\d+\.f32$/, '.rate')), 'utf8'));
@@ -253,5 +256,10 @@ if (chipsMame) {
     console.log(`  ${name.padEnd(40)} ${String(rate).padStart(6)} Hz  ${String(result.compared).padStart(9)} samples  gain ${result.gain.toFixed(4)}  ${verdict}`);
   }
   if (unmatched) console.log(`  ${unmatched} of MAME's streams have no stream of ours by that name`);
+}
+if (options.has('--solves')) {
+  console.log(`\nthe netlist, solve by solve from ${solvesFrom} to ${solvesUntil} s (our group, MAME's solver, nets matched):`);
+  if (!existsSync(ourSolves) || !existsSync(mameSolves)) console.log('  no solve log: the board has no netlist, or a side wrote none');
+  else for (const line of solveReport(readFileSync(ourSolves, 'utf8'), readFileSync(mameSolves, 'utf8'))) console.log(line);
 }
 console.log(`\nruns in ${relative(projectRoot, scratch)}`);
