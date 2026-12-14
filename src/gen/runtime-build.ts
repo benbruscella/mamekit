@@ -23,6 +23,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isHashedAsset } from './app-importmap.ts';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -104,7 +105,7 @@ function compiledFiles(dir: string): string[] {
   for (const entry of readdirSync(dir).sort()) {
     const path = join(dir, entry);
     if (statSync(path).isDirectory()) found.push(...compiledFiles(path));
-    else if (entry.endsWith('.js')) found.push(path);
+    else if (entry.endsWith('.js') && !isHashedAsset(entry)) found.push(path);
   }
   return found;
 }

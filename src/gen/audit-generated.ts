@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { BoardIr } from '../ir/board.ts';
 import { decodeBoardIr } from '../ir/decode.ts';
 import { validateBoardIr } from '../ir/validate.ts';
-import { auditAppImportMap } from './app-importmap.ts';
+import { auditAppImportMap, isHashedAsset } from './app-importmap.ts';
 import { buildClosureFailures, readBuildManifest } from './build-manifest.ts';
 import { configurationFailures, droppedConfigurationIn } from './configuration-calls.ts';
 import { gameDataPath, generatedGameOutputs, machineRoute } from './output-layout.ts';
@@ -490,7 +490,7 @@ export function auditGenerated(outRoot: string): GeneratedAudit {
   }
   for (const root of [appDir, join(outRoot, 'runtime'), join(outRoot, 'games')]) {
     if (existsSync(root)) {
-      for (const file of recursiveFiles(root).filter(path => path.endsWith('.js'))) {
+      for (const file of recursiveFiles(root).filter(path => path.endsWith('.js') && !isHashedAsset(path))) {
         const source = readFileSync(file, 'utf8');
         if (file.includes(`${join(outRoot, 'runtime/generated')}/`) &&
             /JSON\.parse\(["']\{/.test(source)) {
