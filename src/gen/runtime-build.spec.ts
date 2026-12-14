@@ -37,6 +37,14 @@ try {
   assert.deepEqual([rebuilt.changed, rebuilt.removed], [['runtime/core/attotime.js'], ['runtime/core/deleted-module.js']],
     'a build rewrites only what changed and deletes what has no source');
   assert.ok(!existsSync(join(out, 'runtime/core/deleted-module.js')));
+
+  // Content-hashed sibling assets emitted by app-importmap are ignored by
+  // runtime-build (never flagged stale by --check or deleted before refresh).
+  const hashedSibling = join(out, 'runtime/core/attotime.0123456789.js');
+  writeFileSync(hashedSibling, '// previous build hashed copy\n');
+  assert.deepEqual(buildRuntime(out, { check: true }).removed, []);
+  assert.deepEqual(buildRuntime(out).removed, []);
+  assert.ok(existsSync(hashedSibling));
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }

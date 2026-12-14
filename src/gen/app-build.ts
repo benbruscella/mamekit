@@ -10,7 +10,14 @@ import { readBuildManifest } from './build-manifest.ts';
 import { stageGeneratedBoards } from './app-targets.ts';
 import { inputKeys, sixButtonKeys } from './input-bindings.ts';
 import { compileStaged, stageRuntimeTrees, writeStagedTsconfig } from './runtime-build.ts';
-import { buildAppImportMap, renderBuildHead, writeBuildId } from './app-importmap.ts';
+import {
+  buildAppImportMap,
+  removeHashedAssets,
+  renderBuildHead,
+  snapshotPreviousAssets,
+  syncHashedAppAssets,
+  writeBuildId,
+} from './app-importmap.ts';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -80,6 +87,11 @@ export async function buildApp(
   const runtimeCoreDir = join(outRoot, 'runtime/core');
   const buildDir = join(outRoot, '.build');
   const srcDir = join(buildDir, 'src');
+  // Before wiping app/ and runtime/core/, snapshot the previous build's hashed
+  // assets from those trees so an incremental rebuild keeps them on disk for
+  // any open/cached page from the previous build (#353).
+  const previousAssets = snapshotPreviousAssets(outRoot, ['app', 'runtime/core']);
+  try {
   // Recreate every compiled tree so renamed modules cannot survive a rebuild.
   rmSync(appDir, { recursive: true, force: true });
   rmSync(runtimeCoreDir, { recursive: true, force: true });
@@ -96,7 +108,10 @@ export async function buildApp(
   const hardwareManifestPath = join(outRoot, 'runtime/generated/hardware-manifest.json');
   if (existsSync(hardwareManifestPath)) {
     // The generated hardware tree is hundreds of MB; copyTree clones on APFS.
+    // Strip content-hashed copies from the staged tree so the tsc input hash
+    // matches a clean build.
     copyTree(join(outRoot, 'runtime/generated'), join(srcDir, 'runtime/generated'));
+    removeHashedAssets(join(srcDir, 'runtime/generated'));
     const manifest = JSON.parse(readFileSync(hardwareManifestPath, 'utf8')) as {
       hardware?: {
         type: string;
@@ -319,12 +334,13 @@ startApp(mount);
   }
 
   // Content-hashed import map across every shipped ES module and imported JSON:
-  // stamping only main.js left transitive imports (e.g. generated-board.js ->
-  // generated-frame.js) unversioned under GitHub Pages' 10-minute CDN/browser
-  // cache, so a deploy could pair a fresh caller with a cached older callee.
-  // The build id beside it lets a page that outlives a deploy notice
-  // (runtime/core/build-check.ts): the map only helps a page that is current.
+  // each module is emitted at its own content-hashed filename (`x.<hash>.js`,
+  // `x.<hash>.json`) and mapped from its plain specifier, with the previous
+  // build's changed hashed files kept on disk (#353). That way a cached page
+  // from the previous deploy loads its own build's exact files even before
+  // `runtime/core/build-check.ts` reloads it onto the new build.
   const appImportMap = buildAppImportMap(outRoot);
+  syncHashedAppAssets(outRoot, appImportMap, previousAssets);
   const { mainUrl } = appImportMap;
   const importMapTag = renderBuildHead(appImportMap);
   writeBuildId(outRoot, appImportMap);
@@ -440,5 +456,8 @@ ${importMapTag}
   );
   console.log(`app ready: ${join(appDir, 'index.html')}`);
   return true;
+  } finally {
+    previousAssets?.cleanup();
+  }
 }
 

@@ -89,22 +89,55 @@ if [[ -n "$PAGES_DOMAIN" ]]; then
 fi
 
 URL="$(git remote get-url origin)"
-trap 'rm -rf dist/.git' EXIT
+prev_pages="$(mktemp -d)"
+trap 'rm -rf dist/.git "$prev_pages"' EXIT
 rm -rf dist/.git
+
+# Keep the previous deploy's changed content-hashed assets beside the new
+# deploy's ones (#353): a cached page from before this deploy still resolves
+# its own build's exact files while the build check reloads it. Assets older
+# than the immediately previous deploy are dropped.
+ls_status=0
+git ls-remote --exit-code --heads "$URL" gh-pages >/dev/null 2>&1 || ls_status=$?
+if [[ "$ls_status" -eq 0 ]]; then
+  git clone --depth 1 --branch gh-pages --single-branch -q "$URL" "$prev_pages"
+  node --input-type=module -e '
+    import { auditAppImportMap, retainPreviousDeployAssets } from "./src/gen/app-importmap.ts";
+    const retained = retainPreviousDeployAssets("dist", process.argv[1]);
+    console.log(retained.summary);
+    const failures = auditAppImportMap("dist");
+    if (failures.length) {
+      console.error("DEPLOY FAILED: retained previous-deploy assets failed audit:");
+      for (const failure of failures.slice(0, 20)) console.error("- " + failure);
+      process.exit(1);
+    }
+  ' "$prev_pages"
+elif [[ "$ls_status" -eq 2 ]]; then
+  echo "previous deploy: no existing gh-pages branch, shipping current build only"
+else
+  echo "DEPLOY FAILED: could not query gh-pages on $URL (exit $ls_status)" >&2
+  exit 1
+fi
+
 # The site ships what a page loads, and nothing the compiler, the audits or the
 # local dev server alone read (they read dist/ itself, which this leaves as is).
 #
 # Ships: index.html, games.json, app/ (the shelves, each machine's page, its
-#   dossier page and browse/), runtime/ JavaScript, each device's
-#   *.device.ir.json (its generated module imports it), and per game
-#   generated/board.js + board.json, config.json, its software lists,
-#   viewer.html (the knowledge-graph explorer, linked from the menu and the
-#   dossier) and <game>-dossier.md (linked from the dossier page).
+#   dossier page, browse/, build.json, asset-manifest.json and content-hashed
+#   JS), content-hashed runtime/ JavaScript and *.device.ir.<hash>.json, per
+#   game content-hashed generated/board.<hash>.js + board.<hash>.json,
+#   config.json, its software lists, viewer.html (the knowledge-graph explorer,
+#   linked from the menu and the dossier) and <game>-dossier.md (linked from
+#   the dossier page), plus the previous deploy's changed hashed assets.
 #
 # Stays out:
 #   *.ts                 TypeScript twins of the emitted .js; browsers run the .js
-#   devices/**/*.ir.json the compiler's per-type entries; only *.device.ir.json
-#                        is imported
+#   unhashed app/**/*.js, runtime/**/*.js, *.device.ir.json, board.js, board.json
+#                        plain-named twins kept in dist/ for Node consumers
+#                        (acceptance, audits, mamekit build); browsers load the
+#                        content-hashed files through each page's import map
+#   devices/**/*.ir.json the compiler's per-type entries; only hashed
+#                        *.device.ir.<hash>.json is imported
 #   hardware-manifest/graph/report, generated/dsl/   compiler input and reports
 #   graph.full.json, graph.json, graph.cypher   knowledge graph exports; the
 #                        viewer carries its own copy, and nothing links them
@@ -118,12 +151,18 @@ cat > dist/.gitignore <<'IGNORE'
 /.driver-cache.json
 /build-manifest.json
 *.ts
+/app/**/*.js
+!/app/**/*.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].js
+/runtime/**/*.js
+!/runtime/**/*.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].js
+/runtime/**/*.device.ir.json
 /runtime/generated/hardware-manifest.json
 /runtime/generated/hardware-graph.json
 /runtime/generated/hardware-report.md
 /runtime/generated/dsl/
 /runtime/generated/devices/**/*.ir.json
-!/runtime/generated/devices/**/*.device.ir.json
+/games/**/generated/board.js
+/games/**/generated/board.json
 /games/**/graph.full.json
 /games/**/graph.json
 /games/**/graph.cypher
@@ -137,6 +176,26 @@ cat > dist/.gitignore <<'IGNORE'
 IGNORE
 git -C dist init -q -b gh-pages
 git -C dist add -A
+# Verify the staged gh-pages tree carries every hashed asset (current and
+# retained) and none of their unhashed plain twins (which would double site size).
+node --input-type=module -e '
+  import { execFileSync } from "node:child_process";
+  import { plainAssetPath, readAssetManifest } from "./src/gen/app-importmap.ts";
+  const manifest = readAssetManifest("dist");
+  if (!manifest) {
+    console.error("DEPLOY FAILED: dist/app/asset-manifest.json is missing");
+    process.exit(1);
+  }
+  const staged = new Set(execFileSync("git", ["-C", "dist", "ls-files"], { encoding: "utf8" }).split("\n").filter(Boolean));
+  const missing = [...manifest.assets, ...manifest.retained].filter(rel => !staged.has(rel));
+  const plainTwins = manifest.assets.map(plainAssetPath).filter(rel => staged.has(rel));
+  if (missing.length || plainTwins.length) {
+    if (missing.length) console.error("DEPLOY FAILED: hashed assets missing from gh-pages commit:", missing.slice(0, 10));
+    if (plainTwins.length) console.error("DEPLOY FAILED: plain unhashed module twins staged for gh-pages:", plainTwins.slice(0, 10));
+    process.exit(1);
+  }
+  console.log(`staged gh-pages assets: ${manifest.assets.length} current, ${manifest.retained.length} retained`);
+'
 # GitHub refuses any file over 100 MB, but only after the whole pack has gone
 # up. Check what is about to ship first, so the deploy fails in a second with
 # the file named instead of after a 165 MB upload. (Generated IR is written as

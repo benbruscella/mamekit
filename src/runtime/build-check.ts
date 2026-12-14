@@ -1,13 +1,14 @@
-// A page that outlives a deploy must not go on loading modules.
+// A page that outlives a deploy should move onto the current build rather than
+// stay pinned to an older one.
 //
-// Every module URL carries the hash of its content (src/gen/app-importmap.ts),
-// but the hashes live in the page, and a static host ignores the query: a page
-// from before a deploy asks for `x.js?v=<old>` and is handed the new file. A
-// module it already holds is the old one, so the next import pairs a new
-// caller with an old callee. That is how `frameRunner.baseDiffAttos is not a
-// function` reached players. The page's build id is checked against the
-// site's before a machine's modules are imported; a page that has fallen
-// behind is loaded again, which fetches the current page and its hashes.
+// Every module is shipped under its own content-hashed filename
+// (src/gen/app-importmap.ts) and the previous deploy's changed files are kept
+// on gh-pages alongside the current ones (#353), so a cached page from the
+// previous deploy runs consistently on its own build while this check is in
+// flight. Even so, an open tab (or a page left behind by two deploys) needs to
+// transition to the new build before it loads a machine against new config/data.
+// The page's build id is checked against `app/build.json`; a page that has
+// fallen behind reloads once to fetch the current HTML and import map.
 
 export interface BuildCheckHost {
   /** The build this page was written by, when it names one. */
