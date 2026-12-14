@@ -1,0 +1,2112 @@
+{
+  "game": "a2600",
+  "title": "Atari 2600 (NTSC) (Atari, 1977)",
+  "family": "a2600",
+  "kind": "console",
+  "dataPath": "games/consoles/a2600",
+  "board": {
+    "family": "a2600",
+    "cpus": [
+      {
+        "tag": "maincpu",
+        "type": "m6507",
+        "clock": 1193191.6666666667,
+        "region": "maincpu",
+        "ranges": [
+          {
+            "start": 0,
+            "end": 127,
+            "kind": "handler",
+            "mirror": 3840,
+            "read": "tia_video.read",
+            "write": "tia_video.write",
+            "handlerWidth": 8
+          },
+          {
+            "start": 128,
+            "end": 255,
+            "kind": "ram",
+            "mirror": 3328,
+            "share": "riot_ram"
+          },
+          {
+            "start": 640,
+            "end": 640,
+            "kind": "handler",
+            "mirror": 3352,
+            "read": "riot.pa_data_r",
+            "write": "riot.pa_data_w"
+          },
+          {
+            "start": 641,
+            "end": 641,
+            "kind": "handler",
+            "mirror": 3352,
+            "read": "riot.pa_ddr_r",
+            "write": "riot.pa_ddr_w"
+          },
+          {
+            "start": 642,
+            "end": 642,
+            "kind": "handler",
+            "mirror": 3352,
+            "read": "riot.pb_data_r",
+            "write": "riot.pb_data_w"
+          },
+          {
+            "start": 643,
+            "end": 643,
+            "kind": "handler",
+            "mirror": 3352,
+            "read": "riot.pb_ddr_r",
+            "write": "riot.pb_ddr_w"
+          },
+          {
+            "start": 660,
+            "end": 663,
+            "kind": "handler",
+            "mirror": 3328,
+            "write": "riot.timer_off_w"
+          },
+          {
+            "start": 668,
+            "end": 671,
+            "kind": "handler",
+            "mirror": 3328,
+            "write": "riot.timer_on_w"
+          },
+          {
+            "start": 644,
+            "end": 644,
+            "kind": "handler",
+            "mirror": 3346,
+            "read": "riot.timer_off_r"
+          },
+          {
+            "start": 652,
+            "end": 652,
+            "kind": "handler",
+            "mirror": 3346,
+            "read": "riot.timer_on_r"
+          },
+          {
+            "start": 645,
+            "end": 645,
+            "kind": "handler",
+            "mirror": 3354,
+            "read": "riot.irq_r"
+          },
+          {
+            "start": 644,
+            "end": 647,
+            "kind": "handler",
+            "mirror": 3336,
+            "write": "riot.edge_w"
+          }
+        ]
+      }
+    ],
+    "ranges": [
+      {
+        "start": 0,
+        "end": 127,
+        "kind": "handler",
+        "mirror": 3840,
+        "read": "tia_video.read",
+        "write": "tia_video.write",
+        "handlerWidth": 8
+      },
+      {
+        "start": 128,
+        "end": 255,
+        "kind": "ram",
+        "mirror": 3328,
+        "share": "riot_ram"
+      },
+      {
+        "start": 640,
+        "end": 640,
+        "kind": "handler",
+        "mirror": 3352,
+        "read": "riot.pa_data_r",
+        "write": "riot.pa_data_w"
+      },
+      {
+        "start": 641,
+        "end": 641,
+        "kind": "handler",
+        "mirror": 3352,
+        "read": "riot.pa_ddr_r",
+        "write": "riot.pa_ddr_w"
+      },
+      {
+        "start": 642,
+        "end": 642,
+        "kind": "handler",
+        "mirror": 3352,
+        "read": "riot.pb_data_r",
+        "write": "riot.pb_data_w"
+      },
+      {
+        "start": 643,
+        "end": 643,
+        "kind": "handler",
+        "mirror": 3352,
+        "read": "riot.pb_ddr_r",
+        "write": "riot.pb_ddr_w"
+      },
+      {
+        "start": 660,
+        "end": 663,
+        "kind": "handler",
+        "mirror": 3328,
+        "write": "riot.timer_off_w"
+      },
+      {
+        "start": 668,
+        "end": 671,
+        "kind": "handler",
+        "mirror": 3328,
+        "write": "riot.timer_on_w"
+      },
+      {
+        "start": 644,
+        "end": 644,
+        "kind": "handler",
+        "mirror": 3346,
+        "read": "riot.timer_off_r"
+      },
+      {
+        "start": 652,
+        "end": 652,
+        "kind": "handler",
+        "mirror": 3346,
+        "read": "riot.timer_on_r"
+      },
+      {
+        "start": 645,
+        "end": 645,
+        "kind": "handler",
+        "mirror": 3354,
+        "read": "riot.irq_r"
+      },
+      {
+        "start": 644,
+        "end": 647,
+        "kind": "handler",
+        "mirror": 3336,
+        "write": "riot.edge_w"
+      }
+    ],
+    "screen": {
+      "width": 176,
+      "height": 223,
+      "xOffset": 26,
+      "yOffset": 24,
+      "refresh": 59.92324561403509,
+      "frameAttoseconds": "16688014638572568",
+      "htotal": 228,
+      "vtotal": 262,
+      "vbstart": 247,
+      "vbend": 24,
+      "updateMode": "frame",
+      "physicalAspect": [
+        4,
+        3
+      ],
+      "rotate": 0
+    },
+    "clocks": {
+      "namco06": 48000,
+      "wsg": 96000
+    },
+    "videoMode": "handler"
+  },
+  "sound": {
+    "kind": "stream",
+    "clock": 48000,
+    "deviceTag": "tia",
+    "speakerFilter": {
+      "type": "highpass",
+      "frequency": 20,
+      "q": 0.7071067,
+      "source": {
+        "file": "src/emu/audio_effects/filter.cpp",
+        "line": 67
+      }
+    },
+    "speakers": [
+      {
+        "tag": "mono",
+        "sides": [
+          0
+        ]
+      }
+    ]
+  },
+  "roms": [
+    {
+      "region": "maincpu",
+      "size": 8192,
+      "fill": 255,
+      "loads": []
+    }
+  ],
+  "cart": {
+    "interface": "a2600_cart",
+    "list": "a2600",
+    "catalogUrl": "softlist.json",
+    "cartArt": {
+      "2pakblac": {
+        "sticker": "2pakblac.sticker.webp"
+      },
+      "2pakblue": {
+        "sticker": "2pakblue.sticker.webp"
+      },
+      "2pakdblu": {
+        "sticker": "2pakdblu.sticker.webp"
+      },
+      "2pakdo": {
+        "sticker": "2pakdo.sticker.webp"
+      },
+      "2pakgrne": {
+        "sticker": "2pakgrne.sticker.webp"
+      },
+      "2paklgrn": {
+        "sticker": "2paklgrn.sticker.webp"
+      },
+      "2pakmage": {
+        "sticker": "2pakmage.sticker.webp"
+      },
+      "2pakoran": {
+        "sticker": "2pakoran.sticker.webp"
+      },
+      "2pakred": {
+        "sticker": "2pakred.sticker.webp"
+      },
+      "2pakyelo": {
+        "sticker": "2pakyelo.sticker.webp"
+      },
+      "32in1p": {
+        "sticker": "32in1p.sticker.webp"
+      },
+      "3dgensp": {
+        "sticker": "3dgensp.sticker.webp"
+      },
+      "3dghostp": {
+        "sticker": "3dghostp.sticker.webp"
+      },
+      "3dhavocp": {
+        "sticker": "3dhavocp.sticker.webp"
+      },
+      "3dzapper": {
+        "sticker": "3dzapper.sticker.webp"
+      },
+      "abwernie": {
+        "sticker": "abwernie.sticker.webp"
+      },
+      "aciddrop": {
+        "sticker": "aciddrop.sticker.webp"
+      },
+      "actnauts": {
+        "sticker": "actnauts.sticker.webp"
+      },
+      "adventp": {
+        "sticker": "adventp.sticker.webp"
+      },
+      "adventur": {
+        "sticker": "adventur.sticker.webp"
+      },
+      "advtron": {
+        "sticker": "advtron.sticker.webp"
+      },
+      "airlock": {
+        "sticker": "airlock.sticker.webp"
+      },
+      "airraid": {
+        "sticker": "airraid.sticker.webp"
+      },
+      "airseaba": {
+        "sticker": "airseaba.sticker.webp"
+      },
+      "alien": {
+        "sticker": "alien.sticker.webp"
+      },
+      "alligatr": {
+        "sticker": "alligatr.sticker.webp"
+      },
+      "amidar": {
+        "sticker": "amidar.sticker.webp"
+      },
+      "andrmanp": {
+        "sticker": "andrmanp.sticker.webp"
+      },
+      "aquavent": {
+        "sticker": "aquavent.sticker.webp"
+      },
+      "artduel": {
+        "sticker": "artduel.sticker.webp"
+      },
+      "assault": {
+        "sticker": "assault.sticker.webp"
+      },
+      "asteroid": {
+        "snap": "asteroid.snap.webp",
+        "sticker": "asteroid.sticker.webp"
+      },
+      "astrowar": {
+        "sticker": "astrowar.sticker.webp"
+      },
+      "atlantis": {
+        "snap": "atlantis.snap.webp",
+        "sticker": "atlantis.sticker.webp"
+      },
+      "atomsmas": {
+        "sticker": "atomsmas.sticker.webp"
+      },
+      "avc": {
+        "sticker": "avc.sticker.webp"
+      },
+      "baseatak": {
+        "sticker": "baseatak.sticker.webp"
+      },
+      "basprog": {
+        "sticker": "basprog.sticker.webp"
+      },
+      "bbunnyp1": {
+        "sticker": "bbunnyp1.sticker.webp"
+      },
+      "beamridr": {
+        "sticker": "beamridr.sticker.webp"
+      },
+      "beanbopp": {
+        "sticker": "beanbopp.sticker.webp"
+      },
+      "beeftom": {
+        "sticker": "beeftom.sticker.webp"
+      },
+      "bermtria": {
+        "sticker": "bermtria.sticker.webp"
+      },
+      "bernstin": {
+        "sticker": "bernstin.sticker.webp"
+      },
+      "bigbird": {
+        "snap": "bigbird.snap.webp",
+        "sticker": "bigbird.sticker.webp"
+      },
+      "bingo": {
+        "sticker": "bingo.sticker.webp"
+      },
+      "bionicbr": {
+        "sticker": "bionicbr.sticker.webp"
+      },
+      "blckjack": {
+        "sticker": "blckjack.sticker.webp"
+      },
+      "bloodyhf": {
+        "sticker": "bloodyhf.sticker.webp"
+      },
+      "bmx": {
+        "sticker": "bmx.sticker.webp"
+      },
+      "bnje": {
+        "sticker": "bnje.sticker.webp"
+      },
+      "bobhome": {
+        "snap": "bobhome.snap.webp",
+        "sticker": "bobhome.sticker.webp"
+      },
+      "bogeybla": {
+        "sticker": "bogeybla.sticker.webp"
+      },
+      "boggle": {
+        "sticker": "boggle.sticker.webp"
+      },
+      "bowling": {
+        "sticker": "bowling.sticker.webp"
+      },
+      "boxing": {
+        "sticker": "boxing.sticker.webp"
+      },
+      "braingam": {
+        "sticker": "braingam.sticker.webp"
+      },
+      "bridge": {
+        "sticker": "bridge.sticker.webp"
+      },
+      "btcprty": {
+        "sticker": "btcprty.sticker.webp"
+      },
+      "btime": {
+        "sticker": "btime.sticker.webp"
+      },
+      "bugs": {
+        "sticker": "bugs.sticker.webp"
+      },
+      "burndesi": {
+        "sticker": "burndesi.sticker.webp"
+      },
+      "cabbagep": {
+        "snap": "cabbagep.snap.webp",
+        "sticker": "cabbagep.sticker.webp"
+      },
+      "cakewalk": {
+        "sticker": "cakewalk.sticker.webp"
+      },
+      "calgames": {
+        "sticker": "calgames.sticker.webp"
+      },
+      "canyonb": {
+        "sticker": "canyonb.sticker.webp"
+      },
+      "carebear": {
+        "sticker": "carebear.sticker.webp"
+      },
+      "casino": {
+        "sticker": "casino.sticker.webp"
+      },
+      "cathouse": {
+        "sticker": "cathouse.sticker.webp"
+      },
+      "ccastles": {
+        "sticker": "ccastles.sticker.webp"
+      },
+      "cclimber": {
+        "sticker": "cclimber.sticker.webp"
+      },
+      "centiped": {
+        "sticker": "centiped.sticker.webp"
+      },
+      "challeng": {
+        "sticker": "challeng.sticker.webp"
+      },
+      "chaschuk": {
+        "sticker": "chaschuk.sticker.webp"
+      },
+      "chmpsocr": {
+        "sticker": "chmpsocr.sticker.webp"
+      },
+      "chucknor": {
+        "sticker": "chucknor.sticker.webp"
+      },
+      "circusa": {
+        "sticker": "circusa.sticker.webp"
+      },
+      "coconuts": {
+        "sticker": "coconuts.sticker.webp"
+      },
+      "codebrek": {
+        "sticker": "codebrek.sticker.webp"
+      },
+      "colorbar": {
+        "sticker": "colorbar.sticker.webp"
+      },
+      "combat": {
+        "sticker": "combat.sticker.webp"
+      },
+      "combat2": {
+        "sticker": "combat2.sticker.webp"
+      },
+      "comchess": {
+        "sticker": "comchess.sticker.webp"
+      },
+      "commando": {
+        "sticker": "commando.sticker.webp"
+      },
+      "commraid": {
+        "sticker": "commraid.sticker.webp"
+      },
+      "condorat": {
+        "sticker": "condorat.sticker.webp"
+      },
+      "confront": {
+        "sticker": "confront.sticker.webp"
+      },
+      "congo": {
+        "sticker": "congo.sticker.webp"
+      },
+      "cookiemo": {
+        "sticker": "cookiemo.sticker.webp"
+      },
+      "corrida": {
+        "sticker": "corrida.sticker.webp"
+      },
+      "cosmcorr": {
+        "sticker": "cosmcorr.sticker.webp"
+      },
+      "cosmcrep": {
+        "sticker": "cosmcrep.sticker.webp"
+      },
+      "cosmicav": {
+        "sticker": "cosmicav.sticker.webp"
+      },
+      "cracked": {
+        "sticker": "cracked.sticker.webp"
+      },
+      "crossbow": {
+        "sticker": "crossbow.sticker.webp"
+      },
+      "cruisemi": {
+        "sticker": "cruisemi.sticker.webp"
+      },
+      "cryptsch": {
+        "sticker": "cryptsch.sticker.webp"
+      },
+      "cubicolo": {
+        "sticker": "cubicolo.sticker.webp"
+      },
+      "dancingp": {
+        "sticker": "dancingp.sticker.webp"
+      },
+      "ddragon": {
+        "sticker": "ddragon.sticker.webp"
+      },
+      "ddunk": {
+        "sticker": "ddunk.sticker.webp"
+      },
+      "deadlydu": {
+        "sticker": "deadlydu.sticker.webp"
+      },
+      "deathtrp": {
+        "sticker": "deathtrp.sticker.webp"
+      },
+      "decathln1": {
+        "sticker": "decathln1.sticker.webp"
+      },
+      "defender": {
+        "snap": "defender.snap.webp",
+        "sticker": "defender.sticker.webp"
+      },
+      "demodiam": {
+        "sticker": "demodiam.sticker.webp"
+      },
+      "demohrby": {
+        "sticker": "demohrby.sticker.webp"
+      },
+      "depthchp": {
+        "sticker": "depthchp.sticker.webp"
+      },
+      "dicepuzl": {
+        "sticker": "dicepuzl.sticker.webp"
+      },
+      "dishastr": {
+        "sticker": "dishastr.sticker.webp"
+      },
+      "dkong": {
+        "sticker": "dkong.sticker.webp"
+      },
+      "dkongjr": {
+        "sticker": "dkongjr.sticker.webp"
+      },
+      "docastle": {
+        "sticker": "docastle.sticker.webp"
+      },
+      "dodgeem": {
+        "sticker": "dodgeem.sticker.webp"
+      },
+      "donaldds": {
+        "sticker": "donaldds.sticker.webp"
+      },
+      "dragondf": {
+        "sticker": "dragondf.sticker.webp"
+      },
+      "dumbosflp": {
+        "sticker": "dumbosflp.sticker.webp"
+      },
+      "dune": {
+        "sticker": "dune.sticker.webp"
+      },
+      "eggomani": {
+        "sticker": "eggomani.sticker.webp"
+      },
+      "eishocke": {
+        "sticker": "eishocke.sticker.webp"
+      },
+      "elevator": {
+        "sticker": "elevator.sticker.webp"
+      },
+      "elfadven": {
+        "sticker": "elfadven.sticker.webp"
+      },
+      "eliladdr": {
+        "sticker": "eliladdr.sticker.webp"
+      },
+      "elkattac": {
+        "sticker": "elkattac.sticker.webp"
+      },
+      "encountr": {
+        "sticker": "encountr.sticker.webp"
+      },
+      "entewolf": {
+        "sticker": "entewolf.sticker.webp"
+      },
+      "entity": {
+        "sticker": "entity.sticker.webp"
+      },
+      "entombed": {
+        "sticker": "entombed.sticker.webp"
+      },
+      "esb": {
+        "sticker": "esb.sticker.webp"
+      },
+      "espiale": {
+        "sticker": "espiale.sticker.webp"
+      },
+      "exocet": {
+        "sticker": "exocet.sticker.webp"
+      },
+      "farmyard": {
+        "sticker": "farmyard.sticker.webp"
+      },
+      "festival": {
+        "sticker": "festival.sticker.webp"
+      },
+      "feuerweh": {
+        "sticker": "feuerweh.sticker.webp"
+      },
+      "finalapp": {
+        "sticker": "finalapp.sticker.webp"
+      },
+      "firebird": {
+        "sticker": "firebird.sticker.webp"
+      },
+      "firebrds": {
+        "sticker": "firebrds.sticker.webp"
+      },
+      "firefly": {
+        "sticker": "firefly.sticker.webp"
+      },
+      "flagcap": {
+        "sticker": "flagcap.sticker.webp"
+      },
+      "flashg": {
+        "sticker": "flashg.sticker.webp"
+      },
+      "flippern": {
+        "sticker": "flippern.sticker.webp"
+      },
+      "football": {
+        "sticker": "football.sticker.webp"
+      },
+      "forest": {
+        "sticker": "forest.sticker.webp"
+      },
+      "foxgoat": {
+        "sticker": "foxgoat.sticker.webp"
+      },
+      "frankenm": {
+        "sticker": "frankenm.sticker.webp"
+      },
+      "frisco": {
+        "sticker": "frisco.sticker.webp"
+      },
+      "frogdemo": {
+        "sticker": "frogdemo.sticker.webp"
+      },
+      "frogger": {
+        "sticker": "frogger.sticker.webp"
+      },
+      "frogger2e": {
+        "sticker": "frogger2e.sticker.webp"
+      },
+      "frogpond": {
+        "sticker": "frogpond.sticker.webp"
+      },
+      "frogsfli": {
+        "sticker": "frogsfli.sticker.webp"
+      },
+      "frontlin": {
+        "sticker": "frontlin.sticker.webp"
+      },
+      "fuchssch": {
+        "sticker": "fuchssch.sticker.webp"
+      },
+      "funkyfis": {
+        "sticker": "funkyfis.sticker.webp"
+      },
+      "galactic": {
+        "sticker": "galactic.sticker.webp"
+      },
+      "gammaatt": {
+        "sticker": "gammaatt.sticker.webp"
+      },
+      "garfield": {
+        "sticker": "garfield.sticker.webp"
+      },
+      "gashog": {
+        "sticker": "gashog.sticker.webp"
+      },
+      "gauntlet": {
+        "sticker": "gauntlet.sticker.webp"
+      },
+      "geheimk": {
+        "sticker": "geheimk.sticker.webp"
+      },
+      "ghostbs2": {
+        "sticker": "ghostbs2.sticker.webp"
+      },
+      "ghostbst": {
+        "sticker": "ghostbst.sticker.webp"
+      },
+      "gigolo": {
+        "sticker": "gigolo.sticker.webp"
+      },
+      "glacierp": {
+        "sticker": "glacierp.sticker.webp"
+      },
+      "glib": {
+        "sticker": "glib.sticker.webp"
+      },
+      "gogohome": {
+        "sticker": "gogohome.sticker.webp"
+      },
+      "golf": {
+        "sticker": "golf.sticker.webp"
+      },
+      "goodluck": {
+        "sticker": "goodluck.sticker.webp"
+      },
+      "grandprx": {
+        "snap": "grandprx.snap.webp",
+        "sticker": "grandprx.sticker.webp"
+      },
+      "gravitar": {
+        "sticker": "gravitar.sticker.webp"
+      },
+      "gremlins": {
+        "sticker": "gremlins.sticker.webp"
+      },
+      "grovermm": {
+        "sticker": "grovermm.sticker.webp"
+      },
+      "guardian": {
+        "sticker": "guardian.sticker.webp"
+      },
+      "gyruss": {
+        "sticker": "gyruss.sticker.webp"
+      },
+      "hallowen": {
+        "sticker": "hallowen.sticker.webp"
+      },
+      "halo": {
+        "sticker": "halo.sticker.webp"
+      },
+      "hangman": {
+        "sticker": "hangman.sticker.webp"
+      },
+      "hardhead": {
+        "sticker": "hardhead.sticker.webp"
+      },
+      "harem": {
+        "sticker": "harem.sticker.webp"
+      },
+      "haunted": {
+        "sticker": "haunted.sticker.webp"
+      },
+      "hazzard": {
+        "sticker": "hazzard.sticker.webp"
+      },
+      "hazzardp": {
+        "sticker": "hazzardp.sticker.webp"
+      },
+      "hero": {
+        "sticker": "hero.sticker.webp"
+      },
+      "holehunt": {
+        "sticker": "holehunt.sticker.webp"
+      },
+      "holeymol": {
+        "sticker": "holeymol.sticker.webp"
+      },
+      "homerun": {
+        "sticker": "homerun.sticker.webp"
+      },
+      "humancan": {
+        "sticker": "humancan.sticker.webp"
+      },
+      "huntscor": {
+        "sticker": "huntscor.sticker.webp"
+      },
+      "icehock": {
+        "sticker": "icehock.sticker.webp"
+      },
+      "ikari": {
+        "sticker": "ikari.sticker.webp"
+      },
+      "immiesag": {
+        "sticker": "immiesag.sticker.webp"
+      },
+      "infiltra": {
+        "sticker": "infiltra.sticker.webp"
+      },
+      "intsocr": {
+        "sticker": "intsocr.sticker.webp"
+      },
+      "iq180": {
+        "sticker": "iq180.sticker.webp"
+      },
+      "iqmemory": {
+        "sticker": "iqmemory.sticker.webp"
+      },
+      "iwantmom": {
+        "sticker": "iwantmom.sticker.webp"
+      },
+      "ixion": {
+        "sticker": "ixion.sticker.webp"
+      },
+      "jawbreak": {
+        "sticker": "jawbreak.sticker.webp"
+      },
+      "jbond": {
+        "sticker": "jbond.sticker.webp"
+      },
+      "jediaren": {
+        "sticker": "jediaren.sticker.webp"
+      },
+      "jedidsb": {
+        "sticker": "jedidsb.sticker.webp"
+      },
+      "jediewok": {
+        "sticker": "jediewok.sticker.webp"
+      },
+      "jfever": {
+        "sticker": "jfever.sticker.webp"
+      },
+      "journey": {
+        "sticker": "journey.sticker.webp"
+      },
+      "joust": {
+        "sticker": "joust.sticker.webp"
+      },
+      "jrpacman": {
+        "sticker": "jrpacman.sticker.webp"
+      },
+      "jungleh": {
+        "snap": "jungleh.snap.webp",
+        "sticker": "jungleh.sticker.webp"
+      },
+      "kabobber": {
+        "sticker": "kabobber.sticker.webp"
+      },
+      "kaboom": {
+        "sticker": "kaboom.sticker.webp"
+      },
+      "kamikaze": {
+        "sticker": "kamikaze.sticker.webp"
+      },
+      "kangaroo": {
+        "sticker": "kangaroo.sticker.webp"
+      },
+      "karate": {
+        "sticker": "karate.sticker.webp"
+      },
+      "keykaper": {
+        "snap": "keykaper.snap.webp",
+        "sticker": "keykaper.sticker.webp"
+      },
+      "kingkong": {
+        "sticker": "kingkong.sticker.webp"
+      },
+      "knightwn": {
+        "sticker": "knightwn.sticker.webp"
+      },
+      "koolaidm": {
+        "sticker": "koolaidm.sticker.webp"
+      },
+      "krull": {
+        "sticker": "krull.sticker.webp"
+      },
+      "kungfum": {
+        "sticker": "kungfum.sticker.webp"
+      },
+      "kyphus": {
+        "sticker": "kyphus.sticker.webp"
+      },
+      "ladywadn": {
+        "sticker": "ladywadn.sticker.webp"
+      },
+      "laserbls": {
+        "sticker": "laserbls.sticker.webp"
+      },
+      "lasrgats": {
+        "sticker": "lasrgats.sticker.webp"
+      },
+      "lilyadv": {
+        "sticker": "lilyadv.sticker.webp"
+      },
+      "lnc": {
+        "sticker": "lnc.sticker.webp"
+      },
+      "lochjaw": {
+        "sticker": "lochjaw.sticker.webp"
+      },
+      "london": {
+        "sticker": "london.sticker.webp"
+      },
+      "looping": {
+        "sticker": "looping.sticker.webp"
+      },
+      "lostlugg": {
+        "sticker": "lostlugg.sticker.webp"
+      },
+      "lotr": {
+        "sticker": "lotr.sticker.webp"
+      },
+      "m2049v2": {
+        "sticker": "m2049v2.sticker.webp"
+      },
+      "mad": {
+        "sticker": "mad.sticker.webp"
+      },
+      "magicard": {
+        "sticker": "magicard.sticker.webp"
+      },
+      "malagai": {
+        "sticker": "malagai.sticker.webp"
+      },
+      "mangia": {
+        "sticker": "mangia.sticker.webp"
+      },
+      "marauder": {
+        "sticker": "marauder.sticker.webp"
+      },
+      "marble": {
+        "sticker": "marble.sticker.webp"
+      },
+      "marinwar": {
+        "sticker": "marinwar.sticker.webp"
+      },
+      "mario": {
+        "sticker": "mario.sticker.webp"
+      },
+      "mash": {
+        "sticker": "mash.sticker.webp"
+      },
+      "masterb": {
+        "sticker": "masterb.sticker.webp"
+      },
+      "masters": {
+        "sticker": "masters.sticker.webp"
+      },
+      "mathgp": {
+        "sticker": "mathgp.sticker.webp"
+      },
+      "mazecraz": {
+        "sticker": "mazecraz.sticker.webp"
+      },
+      "mcdonald": {
+        "sticker": "mcdonald.sticker.webp"
+      },
+      "megaboy": {
+        "sticker": "megaboy.sticker.webp"
+      },
+      "megafrce": {
+        "sticker": "megafrce.sticker.webp"
+      },
+      "megmania": {
+        "snap": "megmania.snap.webp",
+        "sticker": "megmania.sticker.webp"
+      },
+      "meltdown": {
+        "sticker": "meltdown.sticker.webp"
+      },
+      "midmagic": {
+        "sticker": "midmagic.sticker.webp"
+      },
+      "milliped": {
+        "snap": "milliped.snap.webp",
+        "sticker": "milliped.sticker.webp"
+      },
+      "mine2049": {
+        "sticker": "mine2049.sticker.webp"
+      },
+      "minemino": {
+        "sticker": "minemino.sticker.webp"
+      },
+      "minigolf": {
+        "sticker": "minigolf.sticker.webp"
+      },
+      "missile": {
+        "snap": "missile.snap.webp",
+        "sticker": "missile.sticker.webp"
+      },
+      "missions": {
+        "sticker": "missions.sticker.webp"
+      },
+      "mking": {
+        "sticker": "mking.sticker.webp"
+      },
+      "mogul": {
+        "sticker": "mogul.sticker.webp"
+      },
+      "monsterc": {
+        "sticker": "monsterc.sticker.webp"
+      },
+      "montezum": {
+        "sticker": "montezum.sticker.webp"
+      },
+      "moonswep": {
+        "sticker": "moonswep.sticker.webp"
+      },
+      "motocrs": {
+        "sticker": "motocrs.sticker.webp"
+      },
+      "motorod": {
+        "sticker": "motorod.sticker.webp"
+      },
+      "motox": {
+        "sticker": "motox.sticker.webp"
+      },
+      "motoxrac": {
+        "sticker": "motoxrac.sticker.webp"
+      },
+      "mpatrol": {
+        "snap": "mpatrol.snap.webp",
+        "sticker": "mpatrol.sticker.webp"
+      },
+      "mrdo": {
+        "sticker": "mrdo.sticker.webp"
+      },
+      "mspacman": {
+        "sticker": "mspacman.sticker.webp"
+      },
+      "mtrap": {
+        "sticker": "mtrap.sticker.webp"
+      },
+      "musicmac": {
+        "sticker": "musicmac.sticker.webp"
+      },
+      "mygolf": {
+        "sticker": "mygolf.sticker.webp"
+      },
+      "mysthiefc": {
+        "sticker": "mysthiefc.sticker.webp"
+      },
+      "myway": {
+        "sticker": "myway.sticker.webp"
+      },
+      "namethis": {
+        "sticker": "namethis.sticker.webp"
+      },
+      "nightmar": {
+        "sticker": "nightmar.sticker.webp"
+      },
+      "nitedrvr": {
+        "sticker": "nitedrvr.sticker.webp"
+      },
+      "noescape": {
+        "sticker": "noescape.sticker.webp"
+      },
+      "nuts": {
+        "sticker": "nuts.sticker.webp"
+      },
+      "obelix": {
+        "sticker": "obelix.sticker.webp"
+      },
+      "offrockt": {
+        "sticker": "offrockt.sticker.webp"
+      },
+      "offtwall": {
+        "sticker": "offtwall.sticker.webp"
+      },
+      "oink": {
+        "sticker": "oink.sticker.webp"
+      },
+      "omegarac": {
+        "sticker": "omegarac.sticker.webp"
+      },
+      "opsesame": {
+        "snap": "opsesame.snap.webp",
+        "sticker": "opsesame.sticker.webp"
+      },
+      "oscarace": {
+        "sticker": "oscarace.sticker.webp"
+      },
+      "othello": {
+        "sticker": "othello.sticker.webp"
+      },
+      "outcontr": {
+        "sticker": "outcontr.sticker.webp"
+      },
+      "oystron": {
+        "sticker": "oystron.sticker.webp"
+      },
+      "pacman": {
+        "sticker": "pacman.sticker.webp"
+      },
+      "pandachs": {
+        "sticker": "pandachs.sticker.webp"
+      },
+      "parachut": {
+        "sticker": "parachut.sticker.webp"
+      },
+      "peekaboo": {
+        "sticker": "peekaboo.sticker.webp"
+      },
+      "pengo": {
+        "sticker": "pengo.sticker.webp"
+      },
+      "pepsiinv": {
+        "sticker": "pepsiinv.sticker.webp"
+      },
+      "peterose": {
+        "sticker": "peterose.sticker.webp"
+      },
+      "peterpen": {
+        "sticker": "peterpen.sticker.webp"
+      },
+      "phanttnk": {
+        "sticker": "phanttnk.sticker.webp"
+      },
+      "phantufo": {
+        "sticker": "phantufo.sticker.webp"
+      },
+      "phoenix": {
+        "sticker": "phoenix.sticker.webp"
+      },
+      "picknpil": {
+        "sticker": "picknpil.sticker.webp"
+      },
+      "pickup": {
+        "sticker": "pickup.sticker.webp"
+      },
+      "picnic": {
+        "sticker": "picnic.sticker.webp"
+      },
+      "piececak": {
+        "sticker": "piececak.sticker.webp"
+      },
+      "piggywed": {
+        "sticker": "piggywed.sticker.webp"
+      },
+      "pigspace": {
+        "sticker": "pigspace.sticker.webp"
+      },
+      "pitfall": {
+        "snap": "pitfall.snap.webp",
+        "sticker": "pitfall.sticker.webp"
+      },
+      "pitfall2": {
+        "sticker": "pitfall2.sticker.webp"
+      },
+      "planapes": {
+        "sticker": "planapes.sticker.webp"
+      },
+      "plaqueat": {
+        "snap": "plaqueat.snap.webp",
+        "sticker": "plaqueat.sticker.webp"
+      },
+      "pleiades": {
+        "sticker": "pleiades.sticker.webp"
+      },
+      "polaris": {
+        "sticker": "polaris.sticker.webp"
+      },
+      "polepos": {
+        "snap": "polepos.snap.webp",
+        "sticker": "polepos.sticker.webp"
+      },
+      "polo": {
+        "sticker": "polo.sticker.webp"
+      },
+      "pompeii": {
+        "sticker": "pompeii.sticker.webp"
+      },
+      "pooyan": {
+        "sticker": "pooyan.sticker.webp"
+      },
+      "popeye": {
+        "sticker": "popeye.sticker.webp"
+      },
+      "porkys": {
+        "sticker": "porkys.sticker.webp"
+      },
+      "ppatrol": {
+        "snap": "ppatrol.snap.webp",
+        "sticker": "ppatrol.sticker.webp"
+      },
+      "pressure": {
+        "sticker": "pressure.sticker.webp"
+      },
+      "private": {
+        "sticker": "private.sticker.webp"
+      },
+      "prowres": {
+        "sticker": "prowres.sticker.webp"
+      },
+      "pygmy": {
+        "sticker": "pygmy.sticker.webp"
+      },
+      "qbert": {
+        "sticker": "qbert.sticker.webp"
+      },
+      "qbertq": {
+        "sticker": "qbertq.sticker.webp"
+      },
+      "quadrun": {
+        "sticker": "quadrun.sticker.webp"
+      },
+      "quickstp": {
+        "sticker": "quickstp.sticker.webp"
+      },
+      "quintana": {
+        "sticker": "quintana.sticker.webp"
+      },
+      "rabbittr": {
+        "sticker": "rabbittr.sticker.webp"
+      },
+      "racing": {
+        "sticker": "racing.sticker.webp"
+      },
+      "racquetb": {
+        "sticker": "racquetb.sticker.webp"
+      },
+      "radar": {
+        "sticker": "radar.sticker.webp"
+      },
+      "radarloc": {
+        "sticker": "radarloc.sticker.webp"
+      },
+      "raftridr": {
+        "sticker": "raftridr.sticker.webp"
+      },
+      "raiders": {
+        "sticker": "raiders.sticker.webp"
+      },
+      "ramit": {
+        "sticker": "ramit.sticker.webp"
+      },
+      "rampage": {
+        "sticker": "rampage.sticker.webp"
+      },
+      "rattekar": {
+        "sticker": "rattekar.sticker.webp"
+      },
+      "reactor": {
+        "sticker": "reactor.sticker.webp"
+      },
+      "rescuete": {
+        "sticker": "rescuete.sticker.webp"
+      },
+      "riverai2": {
+        "sticker": "riverai2.sticker.webp"
+      },
+      "riveraid": {
+        "snap": "riveraid.snap.webp",
+        "sticker": "riveraid.sticker.webp"
+      },
+      "roadrun": {
+        "sticker": "roadrun.sticker.webp"
+      },
+      "robottnk": {
+        "sticker": "robottnk.sticker.webp"
+      },
+      "rocnrope": {
+        "sticker": "rocnrope.sticker.webp"
+      },
+      "roomdoom": {
+        "sticker": "roomdoom.sticker.webp"
+      },
+      "rpatrol": {
+        "sticker": "rpatrol.sticker.webp"
+      },
+      "rsbaseb": {
+        "sticker": "rsbaseb.sticker.webp"
+      },
+      "rsbasket": {
+        "sticker": "rsbasket.sticker.webp"
+      },
+      "rsboxing": {
+        "sticker": "rsboxing.sticker.webp"
+      },
+      "rsfootb": {
+        "sticker": "rsfootb.sticker.webp"
+      },
+      "rsphinx": {
+        "sticker": "rsphinx.sticker.webp"
+      },
+      "rssoccer": {
+        "snap": "rssoccer.snap.webp",
+        "sticker": "rssoccer.sticker.webp"
+      },
+      "rstennis": {
+        "snap": "rstennis.snap.webp",
+        "sticker": "rstennis.sticker.webp"
+      },
+      "rsvolley": {
+        "snap": "rsvolley.snap.webp",
+        "sticker": "rsvolley.sticker.webp"
+      },
+      "rubik3d": {
+        "sticker": "rubik3d.sticker.webp"
+      },
+      "rubikcub": {
+        "sticker": "rubikcub.sticker.webp"
+      },
+      "saboteur": {
+        "sticker": "saboteur.sticker.webp"
+      },
+      "savemary": {
+        "sticker": "savemary.sticker.webp"
+      },
+      "savewhal": {
+        "sticker": "savewhal.sticker.webp"
+      },
+      "sbrkout": {
+        "sticker": "sbrkout.sticker.webp"
+      },
+      "scbasbal": {
+        "sticker": "scbasbal.sticker.webp"
+      },
+      "scfootb": {
+        "sticker": "scfootb.sticker.webp"
+      },
+      "schase": {
+        "sticker": "schase.sticker.webp"
+      },
+      "scobra": {
+        "sticker": "scobra.sticker.webp"
+      },
+      "scuba": {
+        "sticker": "scuba.sticker.webp"
+      },
+      "seabattl": {
+        "sticker": "seabattl.sticker.webp"
+      },
+      "seahunt": {
+        "sticker": "seahunt.sticker.webp"
+      },
+      "seamonst": {
+        "sticker": "seamonst.sticker.webp"
+      },
+      "seaquest": {
+        "snap": "seaquest.snap.webp",
+        "sticker": "seaquest.sticker.webp"
+      },
+      "secretag": {
+        "sticker": "secretag.sticker.webp"
+      },
+      "seesaw": {
+        "sticker": "seesaw.sticker.webp"
+      },
+      "sentinel": {
+        "sticker": "sentinel.sticker.webp"
+      },
+      "shootarc": {
+        "sticker": "shootarc.sticker.webp"
+      },
+      "shooting": {
+        "sticker": "shooting.sticker.webp"
+      },
+      "shuttle": {
+        "sticker": "shuttle.sticker.webp"
+      },
+      "shuttlor": {
+        "sticker": "shuttlor.sticker.webp"
+      },
+      "sinistar": {
+        "sticker": "sinistar.sticker.webp"
+      },
+      "sirlance": {
+        "sticker": "sirlance.sticker.webp"
+      },
+      "skateb": {
+        "sticker": "skateb.sticker.webp"
+      },
+      "skeet": {
+        "sticker": "skeet.sticker.webp"
+      },
+      "skihunt": {
+        "sticker": "skihunt.sticker.webp"
+      },
+      "skiing": {
+        "sticker": "skiing.sticker.webp"
+      },
+      "skirun": {
+        "sticker": "skirun.sticker.webp"
+      },
+      "skyalien": {
+        "sticker": "skyalien.sticker.webp"
+      },
+      "skydiver": {
+        "sticker": "skydiver.sticker.webp"
+      },
+      "skyjink": {
+        "sticker": "skyjink.sticker.webp"
+      },
+      "skypatrl": {
+        "sticker": "skypatrl.sticker.webp"
+      },
+      "skyskipp": {
+        "sticker": "skyskipp.sticker.webp"
+      },
+      "slot": {
+        "sticker": "slot.sticker.webp"
+      },
+      "slotrace": {
+        "sticker": "slotrace.sticker.webp"
+      },
+      "smastx7": {
+        "sticker": "smastx7.sticker.webp"
+      },
+      "smurfs": {
+        "sticker": "smurfs.sticker.webp"
+      },
+      "smurfssd": {
+        "sticker": "smurfssd.sticker.webp"
+      },
+      "snail": {
+        "sticker": "snail.sticker.webp"
+      },
+      "sneakpek": {
+        "sticker": "sneakpek.sticker.webp"
+      },
+      "snoopy": {
+        "snap": "snoopy.snap.webp",
+        "sticker": "snoopy.sticker.webp"
+      },
+      "snowwhit": {
+        "sticker": "snowwhit.sticker.webp"
+      },
+      "solarfox": {
+        "sticker": "solarfox.sticker.webp"
+      },
+      "solaris": {
+        "sticker": "solaris.sticker.webp"
+      },
+      "solarstr": {
+        "sticker": "solarstr.sticker.webp"
+      },
+      "sorcappr": {
+        "sticker": "sorcappr.sticker.webp"
+      },
+      "sorcerer": {
+        "sticker": "sorcerer.sticker.webp"
+      },
+      "sos": {
+        "sticker": "sos.sticker.webp"
+      },
+      "spaceatt": {
+        "sticker": "spaceatt.sticker.webp"
+      },
+      "spacecav": {
+        "sticker": "spacecav.sticker.webp"
+      },
+      "spaceinv": {
+        "sticker": "spaceinv.sticker.webp"
+      },
+      "spacejoc": {
+        "sticker": "spacejoc.sticker.webp"
+      },
+      "spacetun": {
+        "sticker": "spacetun.sticker.webp"
+      },
+      "spacewar": {
+        "sticker": "spacewar.sticker.webp"
+      },
+      "spidermn": {
+        "sticker": "spidermn.sticker.webp"
+      },
+      "spidfght": {
+        "snap": "spidfght.snap.webp",
+        "sticker": "spidfght.sticker.webp"
+      },
+      "spidmaze": {
+        "sticker": "spidmaze.sticker.webp"
+      },
+      "spikpeak": {
+        "sticker": "spikpeak.sticker.webp"
+      },
+      "spinfire": {
+        "sticker": "spinfire.sticker.webp"
+      },
+      "spitfire": {
+        "sticker": "spitfire.sticker.webp"
+      },
+      "springer": {
+        "sticker": "springer.sticker.webp"
+      },
+      "sprintm": {
+        "sticker": "sprintm.sticker.webp"
+      },
+      "spyhunt": {
+        "sticker": "spyhunt.sticker.webp"
+      },
+      "sqearth": {
+        "sticker": "sqearth.sticker.webp"
+      },
+      "sqfire": {
+        "sticker": "sqfire.sticker.webp"
+      },
+      "squeeze": {
+        "sticker": "squeeze.sticker.webp"
+      },
+      "squest": {
+        "sticker": "squest.sticker.webp"
+      },
+      "squirrel": {
+        "sticker": "squirrel.sticker.webp"
+      },
+      "squoosh": {
+        "sticker": "squoosh.sticker.webp"
+      },
+      "sqwater": {
+        "sticker": "sqwater.sticker.webp"
+      },
+      "sracer": {
+        "sticker": "sracer.sticker.webp"
+      },
+      "sssnake": {
+        "sticker": "sssnake.sticker.webp"
+      },
+      "stampede": {
+        "sticker": "stampede.sticker.webp"
+      },
+      "starfox": {
+        "sticker": "starfox.sticker.webp"
+      },
+      "stargate": {
+        "sticker": "stargate.sticker.webp"
+      },
+      "stargunn": {
+        "sticker": "stargunn.sticker.webp"
+      },
+      "starmast": {
+        "sticker": "starmast.sticker.webp"
+      },
+      "starraid": {
+        "sticker": "starraid.sticker.webp"
+      },
+      "starship": {
+        "sticker": "starship.sticker.webp"
+      },
+      "starstrk": {
+        "sticker": "starstrk.sticker.webp"
+      },
+      "startrek": {
+        "sticker": "startrek.sticker.webp"
+      },
+      "starwars": {
+        "snap": "starwars.snap.webp",
+        "sticker": "starwars.sticker.webp"
+      },
+      "steeplec": {
+        "sticker": "steeplec.sticker.webp"
+      },
+      "steeplev": {
+        "sticker": "steeplev.sticker.webp"
+      },
+      "stellart": {
+        "sticker": "stellart.sticker.webp"
+      },
+      "stoneage": {
+        "sticker": "stoneage.sticker.webp"
+      },
+      "strategx": {
+        "sticker": "strategx.sticker.webp"
+      },
+      "strawmm": {
+        "sticker": "strawmm.sticker.webp"
+      },
+      "strongh": {
+        "sticker": "strongh.sticker.webp"
+      },
+      "stuntcyc": {
+        "sticker": "stuntcyc.sticker.webp"
+      },
+      "stuntman": {
+        "sticker": "stuntman.sticker.webp"
+      },
+      "subcomm": {
+        "sticker": "subcomm.sticker.webp"
+      },
+      "subscan": {
+        "sticker": "subscan.sticker.webp"
+      },
+      "subterra": {
+        "sticker": "subterra.sticker.webp"
+      },
+      "sumgames": {
+        "sticker": "sumgames.sticker.webp"
+      },
+      "superbas": {
+        "sticker": "superbas.sticker.webp"
+      },
+      "superman": {
+        "sticker": "superman.sticker.webp"
+      },
+      "supfootb": {
+        "sticker": "supfootb.sticker.webp"
+      },
+      "surfpara": {
+        "sticker": "surfpara.sticker.webp"
+      },
+      "surfsup": {
+        "sticker": "surfsup.sticker.webp"
+      },
+      "surround": {
+        "sticker": "surround.sticker.webp"
+      },
+      "svoyager": {
+        "sticker": "svoyager.sticker.webp"
+      },
+      "swordfgt": {
+        "sticker": "swordfgt.sticker.webp"
+      },
+      "tacscan": {
+        "sticker": "tacscan.sticker.webp"
+      },
+      "tanksno": {
+        "sticker": "tanksno.sticker.webp"
+      },
+      "tapeworm": {
+        "sticker": "tapeworm.sticker.webp"
+      },
+      "tapper": {
+        "sticker": "tapper.sticker.webp"
+      },
+      "taxavoid": {
+        "sticker": "taxavoid.sticker.webp"
+      },
+      "taz": {
+        "snap": "taz.snap.webp",
+        "sticker": "taz.sticker.webp"
+      },
+      "telepath": {
+        "sticker": "telepath.sticker.webp"
+      },
+      "tempest": {
+        "sticker": "tempest.sticker.webp"
+      },
+      "tennis": {
+        "snap": "tennis.snap.webp",
+        "sticker": "tennis.sticker.webp"
+      },
+      "texascm": {
+        "sticker": "texascm.sticker.webp"
+      },
+      "threshol": {
+        "sticker": "threshol.sticker.webp"
+      },
+      "thunderg": {
+        "sticker": "thunderg.sticker.webp"
+      },
+      "thwocker": {
+        "sticker": "thwocker.sticker.webp"
+      },
+      "timeplt": {
+        "sticker": "timeplt.sticker.webp"
+      },
+      "timewarp": {
+        "snap": "timewarp.snap.webp",
+        "sticker": "timewarp.sticker.webp"
+      },
+      "tomarc": {
+        "sticker": "tomarc.sticker.webp"
+      },
+      "tomcat": {
+        "sticker": "tomcat.sticker.webp"
+      },
+      "toothpro": {
+        "sticker": "toothpro.sticker.webp"
+      },
+      "towinfer": {
+        "sticker": "towinfer.sticker.webp"
+      },
+      "trackfld": {
+        "sticker": "trackfld.sticker.webp"
+      },
+      "treasisl": {
+        "sticker": "treasisl.sticker.webp"
+      },
+      "treasure": {
+        "sticker": "treasure.sticker.webp"
+      },
+      "tricksht": {
+        "sticker": "tricksht.sticker.webp"
+      },
+      "trondd": {
+        "sticker": "trondd.sticker.webp"
+      },
+      "tunnelrn": {
+        "sticker": "tunnelrn.sticker.webp"
+      },
+      "turbo": {
+        "sticker": "turbo.sticker.webp"
+      },
+      "turmoil": {
+        "sticker": "turmoil.sticker.webp"
+      },
+      "tutankhm": {
+        "sticker": "tutankhm.sticker.webp"
+      },
+      "unichaos": {
+        "sticker": "unichaos.sticker.webp"
+      },
+      "unterwas": {
+        "sticker": "unterwas.sticker.webp"
+      },
+      "upndown": {
+        "sticker": "upndown.sticker.webp"
+      },
+      "vanguard": {
+        "sticker": "vanguard.sticker.webp"
+      },
+      "venetian": {
+        "sticker": "venetian.sticker.webp"
+      },
+      "venture": {
+        "sticker": "venture.sticker.webp"
+      },
+      "videochk": {
+        "sticker": "videochk.sticker.webp"
+      },
+      "videochs": {
+        "sticker": "videochs.sticker.webp"
+      },
+      "videojog": {
+        "sticker": "videojog.sticker.webp"
+      },
+      "videolif": {
+        "sticker": "videolif.sticker.webp"
+      },
+      "videoref": {
+        "sticker": "videoref.sticker.webp"
+      },
+      "wabbit": {
+        "sticker": "wabbit.sticker.webp"
+      },
+      "walker": {
+        "sticker": "walker.sticker.webp"
+      },
+      "wallball": {
+        "sticker": "wallball.sticker.webp"
+      },
+      "wallbrek": {
+        "sticker": "wallbrek.sticker.webp"
+      },
+      "warlords": {
+        "sticker": "warlords.sticker.webp"
+      },
+      "warplock": {
+        "sticker": "warplock.sticker.webp"
+      },
+      "wingames": {
+        "sticker": "wingames.sticker.webp"
+      },
+      "wings": {
+        "sticker": "wings.sticker.webp"
+      },
+      "wingwar": {
+        "sticker": "wingwar.sticker.webp"
+      },
+      "wizard": {
+        "sticker": "wizard.sticker.webp"
+      },
+      "wordsatt": {
+        "sticker": "wordsatt.sticker.webp"
+      },
+      "wordzap": {
+        "sticker": "wordzap.sticker.webp"
+      },
+      "worldend": {
+        "sticker": "worldend.sticker.webp"
+      },
+      "wormwar": {
+        "sticker": "wormwar.sticker.webp"
+      },
+      "wow": {
+        "sticker": "wow.sticker.webp"
+      },
+      "xenophob": {
+        "sticker": "xenophob.sticker.webp"
+      },
+      "xeviousc": {
+        "sticker": "xeviousc.sticker.webp"
+      },
+      "xforce": {
+        "sticker": "xforce.sticker.webp"
+      },
+      "xman": {
+        "sticker": "xman.sticker.webp"
+      },
+      "yarsrev": {
+        "sticker": "yarsrev.sticker.webp"
+      },
+      "zaxxon": {
+        "sticker": "zaxxon.sticker.webp"
+      },
+      "zoofun": {
+        "sticker": "zoofun.sticker.webp"
+      },
+      "zookeeps": {
+        "sticker": "zookeeps.sticker.webp"
+      }
+    },
+    "slots": [
+      "a26_2k_4k",
+      "a26_f8",
+      "a26_f8sw",
+      "a26_f6",
+      "a26_f4",
+      "a26_fa",
+      "a26_3f",
+      "a26_ua",
+      "a26_fv",
+      "a26_8in1",
+      "a26_dpc"
+    ],
+    "defaultSlot": "a26_2k_4k",
+    "romRegion": "cartslot:cart:rom",
+    "extensions": [
+      ".bin",
+      ".a26"
+    ]
+  },
+  "shelves": [
+    {
+      "list": "a2600",
+      "description": "Atari 2600 cartridges",
+      "kind": "cartridge",
+      "url": "shelf/a2600.json",
+      "titles": 753,
+      "versions": 1591
+    }
+  ],
+  "bindings": [
+    {
+      "port": "SWB",
+      "mask": 1,
+      "keys": [
+        "Digit2",
+        "Numpad2"
+      ],
+      "label": "Reset Game",
+      "type": "IPT_OTHER",
+      "activeLow": true
+    },
+    {
+      "port": "SWB",
+      "mask": 2,
+      "keys": [
+        "Digit1",
+        "Numpad1"
+      ],
+      "label": "Select Game",
+      "type": "IPT_OTHER",
+      "activeLow": true
+    },
+    {
+      "port": "SWB",
+      "mask": 8,
+      "keys": [
+        "KeyC"
+      ],
+      "label": "TV Type",
+      "type": "IPT_CONFIG",
+      "activeLow": true,
+      "activeValue": 0,
+      "toggle": true
+    },
+    {
+      "port": "SWB",
+      "mask": 64,
+      "keys": [
+        "Digit3",
+        "Numpad3"
+      ],
+      "label": "Left Diff. Switch",
+      "type": "IPT_CONFIG",
+      "activeLow": true,
+      "activeValue": 64,
+      "toggle": true
+    },
+    {
+      "port": "SWB",
+      "mask": 128,
+      "keys": [
+        "Digit4",
+        "Numpad4"
+      ],
+      "label": "Right Diff. Switch",
+      "type": "IPT_CONFIG",
+      "activeLow": true,
+      "activeValue": 128,
+      "toggle": true
+    },
+    {
+      "port": "joyport1:JOY",
+      "mask": 1,
+      "keys": [
+        "ArrowUp"
+      ],
+      "label": "IPT_JOYSTICK_UP",
+      "type": "IPT_JOYSTICK_UP",
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "joyport1:JOY",
+      "mask": 2,
+      "keys": [
+        "ArrowDown"
+      ],
+      "label": "IPT_JOYSTICK_DOWN",
+      "type": "IPT_JOYSTICK_DOWN",
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "joyport1:JOY",
+      "mask": 4,
+      "keys": [
+        "ArrowLeft"
+      ],
+      "label": "IPT_JOYSTICK_LEFT",
+      "type": "IPT_JOYSTICK_LEFT",
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "joyport1:JOY",
+      "mask": 8,
+      "keys": [
+        "ArrowRight"
+      ],
+      "label": "IPT_JOYSTICK_RIGHT",
+      "type": "IPT_JOYSTICK_RIGHT",
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "joyport1:JOY",
+      "mask": 32,
+      "keys": [
+        "Space",
+        "KeyX"
+      ],
+      "label": "IPT_BUTTON1",
+      "type": "IPT_BUTTON1",
+      "activeLow": true
+    },
+    {
+      "port": "joyport2:JOY",
+      "mask": 1,
+      "keys": [],
+      "label": "IPT_JOYSTICK_UP",
+      "type": "IPT_JOYSTICK_UP",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "joyport2:JOY",
+      "mask": 2,
+      "keys": [],
+      "label": "IPT_JOYSTICK_DOWN",
+      "type": "IPT_JOYSTICK_DOWN",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "joyport2:JOY",
+      "mask": 4,
+      "keys": [],
+      "label": "IPT_JOYSTICK_LEFT",
+      "type": "IPT_JOYSTICK_LEFT",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "joyport2:JOY",
+      "mask": 8,
+      "keys": [],
+      "label": "IPT_JOYSTICK_RIGHT",
+      "type": "IPT_JOYSTICK_RIGHT",
+      "player": 2,
+      "activeLow": true,
+      "ways": 8
+    },
+    {
+      "port": "joyport2:JOY",
+      "mask": 32,
+      "keys": [],
+      "label": "IPT_BUTTON1",
+      "type": "IPT_BUTTON1",
+      "player": 2,
+      "activeLow": true
+    }
+  ],
+  "dipDefaults": [
+    {
+      "port": "SWB",
+      "mask": 8,
+      "value": 8,
+      "name": "TV Type",
+      "config": true,
+      "settings": [
+        {
+          "value": 8,
+          "name": "Color"
+        },
+        {
+          "value": 0,
+          "name": "B&W"
+        }
+      ]
+    },
+    {
+      "port": "SWB",
+      "mask": 64,
+      "value": 0,
+      "name": "Left Diff. Switch",
+      "config": true,
+      "settings": [
+        {
+          "value": 64,
+          "name": "A"
+        },
+        {
+          "value": 0,
+          "name": "B"
+        }
+      ]
+    },
+    {
+      "port": "SWB",
+      "mask": 128,
+      "value": 0,
+      "name": "Right Diff. Switch",
+      "config": true,
+      "settings": [
+        {
+          "value": 128,
+          "name": "A"
+        },
+        {
+          "value": 0,
+          "name": "B"
+        }
+      ]
+    }
+  ],
+  "ports": [
+    {
+      "tag": "SWB",
+      "init": 63
+    },
+    {
+      "tag": "joyport1:JOY",
+      "init": 255
+    },
+    {
+      "tag": "joyport2:JOY",
+      "init": 255
+    }
+  ],
+  "runtimeUrl": "../runtime/generated/audio/",
+  "menuUrl": "./"
+}

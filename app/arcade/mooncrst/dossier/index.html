@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moon Cresta (Nichibutsu) — full dossier</title>
+<style>
+:root{--night:#080a17;--panel:#11162f;--line:#29315f;--gold:#f2c200;--ink:#eef0ff;--muted:#929bd0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% 0,#1b214b 0,var(--night) 42%);
+color:var(--ink);font:15px/1.65 ui-sans-serif,system-ui,sans-serif}a{color:#b8c4ff}nav{position:sticky;top:0;z-index:4;
+display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:13px max(22px,calc((100vw - 1120px)/2));
+background:rgba(8,10,23,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+nav strong{color:var(--gold);margin-right:auto}.button{border:1px solid #5966aa;border-radius:999px;padding:7px 13px;text-decoration:none}
+.button.primary{background:var(--gold);border-color:var(--gold);color:#17130a;font-weight:800}
+main{max-width:1120px;margin:auto;padding:48px 24px 80px}.eyebrow{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:11px;font-weight:800}
+h1{font-size:clamp(38px,7vw,76px);line-height:.96;margin:10px 0 16px;max-width:900px}.dek{color:var(--muted);font-size:18px;margin-bottom:32px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:34px;align-items:end}.hero img{width:100%;max-height:330px;object-fit:contain}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:28px 0}.card,section{background:rgba(17,22,47,.86);
+border:1px solid var(--line);border-radius:16px;padding:24px}section{margin:20px 0}h2{color:var(--gold);margin:0 0 14px;font-size:22px}
+.fact{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #222a54;padding:7px 0}.fact span{color:var(--muted)}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #252d5b}
+th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em}details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;color:var(--gold);font-weight:700}.story{white-space:pre-wrap;color:#cbd0ef}
+@media(max-width:700px){.hero,.grid{grid-template-columns:1fr}.hero img{display:none}nav{position:static}main{padding-top:30px}}
+</style>
+</head>
+<body>
+<nav>
+  <strong>MAME HISTORY · DOSSIER</strong>
+  <a href="../">Back to Moon Cresta (Nichibutsu)</a>
+  <a href="../../../browse/">Browse the archive</a>
+  <a href="../../../../games/arcade/mooncrst/viewer.html">Machine explorer</a>
+  <a class="button primary" href="../../../../games/arcade/mooncrst/mooncrst-dossier.md" download="mooncrst-dossier.md">Download mooncrst-dossier.md</a>
+</nav>
+<main>
+  <div class="hero"><div><div class="eyebrow">Nichibutsu · 1980</div>
+    <h1>Moon Cresta (Nichibutsu)</h1>
+    <p class="dek">A generated preservation dossier drawn from the MAME driver, its knowledge graph, and source history.</p>
+  </div><img src="/artwork/media/marquees/mooncrst.webp" alt=""></div>
+  <div class="grid">
+    <div class="card"><h2>Machine identity</h2>
+      <div class="fact"><span>Set</span><strong>mooncrst</strong></div>
+      <div class="fact"><span>Driver</span><strong>src/mame/galaxian/galaxian.cpp</strong></div>
+      <div class="fact"><span>Board family</span><strong>galaxian</strong></div>
+      <div class="fact"><span>License</span><strong>BSD-3-Clause</strong></div>
+    </div>
+    <div class="card"><h2>Signal and display</h2>
+      <div class="fact"><span>Sound</span><strong>stream</strong></div>
+      <div class="fact"><span>Screen</span><strong>768×224 @ 60.61 Hz</strong></div>
+      <div class="fact"><span>Orientation</span><strong>90°</strong></div>
+    </div>
+  </div>
+  <section><h2>Processors</h2><div class="table-wrap"><table><thead><tr><th>Tag</th><th>Family</th><th>Clock</th><th>Mapped ranges</th></tr></thead><tbody><tr><td>maincpu</td><td>Z80</td><td>3.072 MHz</td><td>17</td></tr></tbody></table></div></section>
+  <section><h2>ROM map</h2><div class="table-wrap"><table><thead><tr><th>Region</th><th>Chip</th><th>Offset</th><th>Size</th><th>CRC</th></tr></thead><tbody><tr><td>maincpu</td><td>mc1</td><td>0x0</td><td>0x800</td><td>7d954a7a</td></tr><tr><td>maincpu</td><td>mc2</td><td>0x800</td><td>0x800</td><td>44bb7cfa</td></tr><tr><td>maincpu</td><td>mc3</td><td>0x1000</td><td>0x800</td><td>9c412104</td></tr><tr><td>maincpu</td><td>mc4</td><td>0x1800</td><td>0x800</td><td>7e9b1ab5</td></tr><tr><td>maincpu</td><td>mc5.7r</td><td>0x2000</td><td>0x800</td><td>16c759af</td></tr><tr><td>maincpu</td><td>mc6.8d</td><td>0x2800</td><td>0x800</td><td>69bcafdb</td></tr><tr><td>maincpu</td><td>mc7.8e</td><td>0x3000</td><td>0x800</td><td>b50dbc46</td></tr><tr><td>maincpu</td><td>mc8</td><td>0x3800</td><td>0x800</td><td>18ca312b</td></tr><tr><td>gfx1</td><td>mcs_b</td><td>0x0</td><td>0x800</td><td>fb0f1f81</td></tr><tr><td>gfx1</td><td>mcs_d</td><td>0x800</td><td>0x800</td><td>13932a15</td></tr><tr><td>gfx1</td><td>mcs_a</td><td>0x1000</td><td>0x800</td><td>631ebb5a</td></tr><tr><td>gfx1</td><td>mcs_c</td><td>0x1800</td><td>0x800</td><td>24cfd145</td></tr><tr><td>proms</td><td>mmi6331.6l</td><td>0x0</td><td>0x20</td><td>6a0c7d87</td></tr></tbody></table></div></section>
+  <section><h2>Controls</h2><div class="table-wrap"><table><thead><tr><th>Key</th><th>Function</th><th>Port</th><th>Bit</th></tr></thead><tbody><tr><td>5</td><td>coin1</td><td>IN0</td><td>0x1</td></tr><tr><td>6</td><td>coin2</td><td>IN0</td><td>0x2</td></tr><tr><td>Left</td><td>joystick left</td><td>IN0</td><td>0x4</td></tr><tr><td>Right</td><td>joystick right</td><td>IN0</td><td>0x8</td></tr><tr><td>Space / X</td><td>button1</td><td>IN0</td><td>0x10</td></tr><tr><td>1</td><td>start1</td><td>IN1</td><td>0x1</td></tr><tr><td>2</td><td>start2</td><td>IN1</td><td>0x2</td></tr></tbody></table></div></section>
+  <section><h2>The people behind the driver</h2>
+    <div class="fact"><span>Driver source</span><strong>src/mame/galaxian/galaxian.cpp</strong></div>
+    <div class="fact"><span>Written by</span><strong>Aaron Giles, Couriersud, Stephane Humbert, Robbbert</strong></div>
+    <div class="fact"><span>Credited by MAMEDEV</span><strong>Robbbert (driver header); Couriersud (driver header); Aaron Giles (driver header); Stephane Humbert (driver header); ClawGrip (33 release notes); Recreativas.org (15 release notes); Steven Coomber (9 release notes); Victor Fernandez (City Game) (5 release notes); Juan Romero (4 release notes); Luis Arrufat (4 release notes); Tafoid (3 release notes); Arcadedealer aka Edgar Solé aka Dios (2 release notes); David Haywood (2 release notes); Devin Acker (2 release notes); Retromaniacs (2 release notes); Ricardo - Factory Arcade (2 release notes); Steve Coomber (2 release notes); Vas Crabb (2 release notes); AJR (1 release note); Arcade Planet (1 release note); Arnaldo Lopes (1 release note); David Bosque (1 release note); Francisco Javier Muñoz Calero (1 release note); GoldS_TCRF (1 release note); hap (1 release note); Ivan Vangelista (1 release note); Javier Alonso (1 release note); jkburks (1 release note); johnmcallister (1 release note); Jordi Tuells (1 release note); Jorge Silva (1 release note); MetalGod (1 release note); Osso (1 release note); Rubén Casaña (1 release note); scoomby (1 release note); sjy96525 (1 release note)</strong></div>
+    <div class="fact"><span>Credit source</span><strong>MAME driver header (copyright-holders) and MAMEDEV release notes</strong></div>
+    <div class="fact"><span>Commit activity</span><strong>659 commits by 49 commit authors, 2007–2026 (git log --follow over the driver file at MAME f34f02505e32; not a statement of authorship)</strong></div>
+  </section>
+  <section><h2>The story</h2><p class="story">Arcade Video game published 46 years ago:
+
+Moon Cresta (c) 1980 Nichibutsu
+
+Moon Cresta is a single screen shoot-em-up with the player controlling an armed ship that moves horizontally along the bottom of the screen and must use their ship to destroy waves of attacking aliens. 
+
+The player begins the game with a small ship armed with a single laser cannon. Upon successful completion of the first four waves of alien attacks, the player's ship will be able to dock with the next 'stage' of fighter ship, although the docking procedure must be completed within a set time. This larger, two-stage ship has increased fire power (three lasers).
+
+After successfully clearing a further two alien waves and surviving a meteor shower, the two-stage ship will be able to dock with the third and final piece, giving the player the largest and most powerful ship, which is now armed with five lasers. Bonus points are awarded depending on how quickly the docking procedures are completed.
+
+If the multi-stage ship is hit, the player continues with whatever stages remain. If players achieve a score of 30,000, they are awarded a free game and their score continues to accumulate.
+
+Upon completion of the first eight screens, the player's ship will revert back to its small, single-stage incarnation and the game begins again with an increased level of difficulty.</p><details><summary>TECHNICAL</summary><p class="story">Model MCA-5001 (Upright)
+
+Main CPU : Zilog Z80 (@ 3.072 Mhz)
+Sound Chips : Tone generator &amp; discrete circuits
+
+Screen orientation : Vertical
+Video resolution : 224 x 256 pixels
+Screen refresh : 60.61 Hz
+Palette colors : 98
+
+Players : 2
+Control : 2-way joystick (RIGHT and LEFT)
+Buttons : 1 (FIRE/THRUST)</p></details><details><summary>TRIVIA</summary><p class="story">Moon Cresta was released on June 1, 1980 in Japan.
+
+Marcus McHaffie holds the official record for this game with 153,490 points.</p></details><details><summary>SCORING</summary><p class="story">Scoring in this game is relatively simple. Each alien (except meteors and arrows) come in two different colors for each screen.
+Eyes (Break in half) : 50 points
+Eyes (Destroy other half) : 100 points
+Flies : 30 points
+Birds : 60 points
+Fireballs : 200 points
+Arrow Ships : 100 points
+
+Docking is a big way to increase your score. You get the time remaining from 30 seconds multiplied by 100 for your docking bonus.</p></details><details><summary>TIPS AND TRICKS</summary><p class="story">* When you start the game, all three stages of your ship will come from the bottom of the screen. After going halfway up, the ship on top separates from the other 2 and it settles onto the bottom of the screen ready for battle.
+
+* Remember, you can only keep one set of shots in the 'air' at one time. This means you need to plan your shots out so you don't end up with a lot of misses when the aliens decided to come after your ship.
+
+* In the later screens, the aliens start moving much quicker and you have to be on your toes to keep up with them and avoid being taken out.
+
+* Although the aliens do not fire, they still can cause a lot of hate and discontent by their wild maneuvering. There is no real safe place on the screen from the aliens since they go into the lower corners of the screen, reappear from the bottom after they have apparently 'left' the screen, or just appear right above your ship.
+
+* In the earlier waves, you have to split apart 2 eyes before the rest automatically split and come after your ship. In the later screens, the eyes automatically split upon entering the screen. That means eight instead of four aliens you have to deal with.
+
+* If you manage to dock all three ships together, you will have a lot of firepower (5 shots at once) to send out. Here are some ways, unfortunately, you can lose ships and what ships are lost :
+1) Besides the aliens, docking is the second way people lose a lot of ships. The only ship destroyed is the ship attempting to dock.
+2) If an alien hits any part of your ships (if all stages are joined), only the stage hit is lost. This can create an amusing circumstance if you lose stage II and you only have stages I and III to fight with.
+
+* Don't worry if you lose Stage I early in the game. One has to be very skilled to fight four screens with Stage I. Stage II is the best stage to fight with. It is a small target plus it has enough firepower to defend itself. Stage III on the other hand, is just a lumbering junkyard. The lasers are too spread out to do much good plus there is a very wide-open area in the middle for aliens to hit.
+
+* The bird stages present the most challenge of the aliens. They appear and disappear at will. Sometimes they will appear right next to your ship so on these stages, be extra alert. If you see one disappear and don't hear the familiar bird chirp of it reappearing, assume it is on the screen somewhere still.
+
+* The best place to 'hide' during the fireball stage is in the lower right corner. The fireballs will not hit your ship in this corner. You can do hit and runs by moving your ship out, shooting at a fireball, then going back to the corner again.
+
+* During the arrow screen, the aliens will hover around the top, then turn into arrows and attempt to ram your ship. In the later screens, they won't even hover but just try to ram your ship.
+
+* Your goal is to make it to 30,000 points so you can have a fresh ship waiting in case you lose all the stages of your present ship.
+
+* Docking isn't that hard to do. After finishing off a wave just before the docking stage, try to center your ship on the screen. That way, all you have to do is move that ship left or right to successfully dock. You want to avoid using the thrusters unless your ship is in extreme peril. The docking bonus can be the most amount of points you score in the game. If you happen to miss a dock, then you will continue the next set of screens with the ship that failed to dock.</p></details><details><summary>STAFF</summary><p class="story">Moon Cresta was developed by game developer company Jorudan.
+
+Designed &amp; programmed by : Shigeki Fujiwara</p></details><details><summary>PORTS</summary><p class="story">* CONSOLES:
+[JP] Nintendo Super Famicom (may.26, 1995) &quot;Nichibutsu Arcade Classics [Model SHVC-AACJ-JPN]&quot; 
+[JP] Sony PlayStation (dec.29, 1995) &quot;Nichibutsu Arcade Classics [Model SLPS-00184]&quot;
+[JP] Sony PS2 (jul.21, 2005) &quot;Moon Cresta [Oretachi Geasen Zoku] [Model SLPM-62645]&quot; 
+Nintendo Wii [Virtual Console Arcade] [JP] (mar.9, 2010) 
+[JP] Sony PS4 [PSN] (aug.26, 2014) &quot;Arcade Archives - Moon Cresta [Model CUSA-00649]&quot; 
+Sony PlayStation 4 [PSN] [US] (may.29, 2015) &quot;Arcade Archives - Moon Cresta [Model CUSA-00982]&quot; 
+Sony PlayStation 4 [PSN] [AS] (june.12, 2015) &quot;Arcade Archives - Moon Cresta&quot; 
+Sony PlayStation 4 [PSN] [EU] [AU] (sept.29, 2015) &quot;Arcade Archives - Moon Cresta [Model CUSA-02669]&quot; 
+Sony PlayStation 4 [PSN] [KO] (nov.13, 2015) &quot;Arcade Archives - Moon Cresta [Model CUSA-00649]&quot; 
+
+* COMPUTERS:
+Microtan 65 [EU] (1985)
+[EU] Sinclair ZX Spectrum (1985)
+[US] Commodore C64 [EU] (1985)
+BBC B [EU] (1985)
+[EU] Amstrad CPC (1986) 
+[EU] Commodore C64 (1992) &quot;Classic Arcadia 3&quot;
+[EU] Sinclair ZX Spectrum (1992) &quot;Classic Arcadia 3&quot; 
+[JP] Sharp X68000 (nov.20, 1992) &quot;Moon Cresta + Terra Cresta [Model DP-3205023]&quot;</p></details><details><summary>SERIES</summary><p class="story">1. Moon Cresta (1980)
+2. Terra Cresta (1985)
+3. Dangar - Ufo Robo (1986)
+4. Terra Force (1987)
+5. Terra Cresta II - Mandoraa no Gyakushuu (1992, NEC PC Engine)</p></details><details><summary>CONTRIBUTE</summary><p class="story">Edit this entry: https://www.arcade-history.com/game/1667/?o=2</p></details><p class="dek">Story courtesy of Gaming History (arcade-history.com)</p></section>
+</main>
+</body>
+</html>
