@@ -1485,6 +1485,12 @@ calls a frame, and Castlevania III ran at 40 ms a frame until both held (#171).
   sensitivity/100 units with the fraction carried across frames, and moves an
   absolute paddle (`IPT_PADDLE`, the NES Vaus) by the same travel between the
   two ends its key halves drive it to (`addPaddles`);
+- `touch-panel.ts` and `touch-controls.ts`: thumbs on a phone. The panel is
+  planned from the generated bindings alone -- which levers, their `PORT_nWAY`
+  gate, how many buttons and their `PORT_NAME`s, a dial or trackball to drag --
+  and posts through the same `press()` and `move()` as the keyboard and mouse.
+  An analogue stick sets its field every frame it is held, since an unheld
+  absolute control springs back;
 - `natural-keyboard.ts`: the fourth -- MAME's natural keyboard, text in and
   key presses out. Which key and which shift key make a character comes from
   each key's generated `PORT_CHAR`s, a character no key makes is typed as
@@ -1596,7 +1602,7 @@ machine*:
 | MAME-derived (generated, never handwritten) | MAMEKIT host feature (handwritten, hardware-neutral) |
 |---|---|
 | CPU opcode semantics and cycle charges | run loop, timestep, fast-forward |
-| device registers, timers, callbacks | input sources: keyboard, gamepad, pointer, light gun, natural keyboard, and any remote player |
+| device registers, timers, callbacks | input sources: keyboard, gamepad, pointer, light gun, touch panel, natural keyboard, and any remote player |
 | address maps, shares, taps, port polarity | ROM ingestion, validation and the picker |
 | video plans, palettes, tilemaps, sprites | canvas presentation, artwork, box-art snapshots |
 | sound chip DSP and routing | Web Audio transport and worklet hosting |
