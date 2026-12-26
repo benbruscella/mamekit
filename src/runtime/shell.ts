@@ -9,6 +9,7 @@ import { bindingsForCards, KeyboardInput, type FieldBinding, type DipDefault, ty
 import { GamepadInput, padName } from './gamepad.ts';
 import { PointerInput } from './pointer.ts';
 import { LightgunInput } from './lightgun.ts';
+import { createTouchControls, keepTouchChoice, touchCapable, touchWanted, type TouchControls } from './touch-controls.ts';
 import { NaturalKeyboard } from './natural-keyboard.ts';
 import { claimImages, TitleStart, withoutSlotFirmware } from './title-start.ts';
 import { createOnscreenKeyboard } from './onscreen-keyboard.ts';
@@ -843,6 +844,7 @@ export async function runShell(
     });
   }
 
+  const leave = (): void => { location.href = cfg.menuUrl ?? './'; };
   // Esc: back to the boot menu (registered first + capture so a single press
   // always works, at any stage of loading). A dialog gets first refusal: a
   // player closing the two-player lobby is not asking to leave the game, and
@@ -852,7 +854,7 @@ export async function runShell(
     ev.preventDefault();
     if (ui.modalOpen()) { ui.dismissModal(); return; }
     if (ui.popoverOpen()) { ui.closePopover(); return; }
-    location.href = cfg.menuUrl ?? './';
+    leave();
   }, { capture: true });
 
   // --- ROM acquisition -------------------------------------------------------
@@ -1012,7 +1014,30 @@ export async function runShell(
     for (const [index, name] of now) if (!knownPads.has(index)) ui.toast(`🎮 ${name} connected as player ${connected.find(pad => pad.index === index)!.player}`);
     for (const [index, name] of knownPads) if (!now.has(index)) ui.toast(`🎮 ${name} disconnected`);
     knownPads = now;
+    showTouch();
   });
+
+  // --- touch controls (issue #355) --------------------------------------------
+  // On a phone the page becomes the machine: its picture, and a control panel
+  // planned from its bindings. A pad in the hand puts the panel away.
+  let touch: TouchControls | undefined;
+  let touchOn = touchWanted();
+  let machineOn = false;
+  const showTouch = (): void => {
+    if (!machineOn) return;
+    const wanted = touchOn && pads.connected().length === 0;
+    if (!wanted) { touch?.release(); ui.touch(undefined); return; }
+    touch ??= createTouchControls({
+      bindings: cfg.bindings,
+      kind: cfg.kind,
+      title: cfg.title,
+      input,
+      pointer,
+      onMenu: () => ui.touchMenu(),
+      keyboard: () => createOnscreenKeyboard(cfg.bindings, (binding, down) => input.press(binding, down, 'onscreen')),
+    });
+    ui.touch(touch);
+  };
 
   const audio = new AudioOutput();
   // Counted, not just forwarded: browser QA compares these against the token's
@@ -1453,6 +1478,7 @@ export async function runShell(
     // two-player room the frame also waits here until the other browser has
     // said what its player did, which is what keeps the two machines
     // identical.
+    if (ui.touching()) touch?.advance();
     pointer.advance();
     if (!netplay.begin()) return false;
     // Typed keys are paced in emulated time, so the source only moves on a
@@ -1542,14 +1568,46 @@ export async function runShell(
       versionedUrl(`${cfg.runtimeUrl}stream-worklet.js`),
       'stream',
     ).catch(err => console.warn('audio unavailable:', err));
-    const resumeAudio = () => audio.resume();
-    addEventListener('pointerdown', resumeAudio, { once: true });
-    addEventListener('keydown', resumeAudio, { once: true });
+    // Not once: a finger going down is no gesture to a browser, only one
+    // coming up is, so the first attempt on a phone is refused. A phone also
+    // takes the sound away for a call and gives it back at the next touch.
+    const resumeAudio = () => { if (!paused) audio.resume(); };
+    for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown']) {
+      addEventListener(type, resumeAudio, { capture: true, passive: true });
+    }
   }
   ui.overlayHide();
+  const cabinetTools = document.createElement('span');
+  cabinetTools.dataset.touchTools = '';
+  cabinetTools.style.cssText = 'display:inline-flex;align-items:center;gap:6px';
+  if (touchCapable()) {
+    const toggle = titleButton('Touch', 'Touch controls', 'Play with a stick and buttons on the screen', 'quiet', 'joystick');
+    toggle.dataset.touchToggle = '';
+    toggle.setAttribute('aria-pressed', String(touchOn));
+    paintTitleButton(toggle, touchOn);
+    toggle.onclick = () => {
+      touchOn = !touchOn;
+      keepTouchChoice(touchOn);
+      toggle.setAttribute('aria-pressed', String(touchOn));
+      paintTitleButton(toggle, touchOn);
+      ui.closeTouchMenu();
+      showTouch();
+      toggle.blur();
+    };
+    // Esc by another name: a page opened from the Home Screen has no Back.
+    const exit = titleButton('Leave', 'Leave the game', 'Back to the menu', 'quiet', 'back');
+    exit.onclick = leave;
+    cabinetTools.append(toggle, exit);
+    ui.addTitleControls(cabinetTools);
+  }
+  machineOn = true;
+  showTouch();
+  // A menu over the picture is no time to lose a life. In a room the other
+  // player's machine waits on this one's frames, so there it runs on.
+  ui.onTouchMenu(open => { if (!netplay.live) setPaused(open); });
   // A dial machine takes the mouse from here on; say so, and how to keep the
   // cursor from wandering off while a spinner turns.
-  if (pointer.active) ui.toast('🖱 Spinner or trackball ready — click the screen to capture it, Esc releases');
+  if (pointer.active && !ui.touching()) ui.toast('🖱 Spinner or trackball ready — click the screen to capture it, Esc releases');
 
   // --- fast-forward -------------------------------------------------------------
   //
@@ -2257,6 +2315,7 @@ function buildDom(cfg: ShellConfig) {
 
   // Nameplate and readout: what machine this is, and what it is doing.
   const plate = strip('10px 16px', true);
+  plate.dataset.plate = '';
   const h1 = document.createElement('h1');
   h1.textContent = cfg.title;
   h1.style.cssText = `font:700 13px ui-sans-serif,system-ui,sans-serif;margin:0;letter-spacing:.5px;
@@ -2347,6 +2406,13 @@ function buildDom(cfg: ShellConfig) {
   let popClose: (() => void) | undefined;
   const placePopover = (): void => {
     if (!popAnchor) return;
+    if (touch) {
+      // Over the menu it was opened from: a phone has no room beside it.
+      pop.style.left = '12px';
+      pop.style.bottom = '12px';
+      tail.style.display = 'none';
+      return;
+    }
     const rect = popAnchor.getBoundingClientRect();
     const width = pop.offsetWidth;
     const centred = rect.left + rect.width / 2 - width / 2;
@@ -2391,7 +2457,9 @@ function buildDom(cfg: ShellConfig) {
   // cabinet column: screen inside cropped bezel art — no banner or marquee,
   // and it goes in first so the machine is the top of the page
   const cab = document.createElement('div');
-  cab.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:0';
+  const CAB_STYLE = 'display:flex;flex-direction:column;align-items:center;gap:0';
+  cab.dataset.cab = '';
+  cab.style.cssText = CAB_STYLE;
   root.appendChild(cab);
   root.appendChild(deck);
 
@@ -2534,7 +2602,109 @@ function buildDom(cfg: ShellConfig) {
     }
     if (framePainted) present();
   };
+  // --- the phone's layout (touch-controls.ts) ---------------------------------
+  // The page is the machine: its picture and the touch panel, edge to edge,
+  // with everything else in the control deck a menu away. The cabinet art is
+  // left out: on a phone it would take the picture's room.
+  const phone = touchWanted();
+  let touch: TouchControls | undefined;
+  let touchMenuListener: ((open: boolean) => void) | undefined;
+  const touchStyle = document.createElement('style');
+  touchStyle.textContent = `
+    [data-touch-play]{position:fixed!important;inset:0;z-index:10;padding:0!important;min-height:0!important;display:block!important;
+      overflow:hidden;overscroll-behavior:none;background:#05060d!important;touch-action:none}
+    [data-touch-play]>*{display:none!important}
+    [data-touch-play]>[data-cab],[data-touch-play]>[data-touch]{display:block!important}
+    [data-touch-play][data-touch-menu]>[data-touch-scrim]{display:block!important}
+    [data-touch-play][data-touch-menu]>[data-deck]{display:block!important;position:absolute!important;left:0;right:0;bottom:0;z-index:12;
+      width:auto!important;max-width:none!important;max-height:86%;overflow:auto!important;border-radius:18px 18px 0 0!important;border-top:1px solid #39437f!important;
+      padding-bottom:max(14px,env(safe-area-inset-bottom));touch-action:pan-y;animation:touch-sheet .18s ease-out}
+    [data-touch-play] [data-deck] [data-strip]:not([style*='display: none']){display:flex!important;flex-wrap:wrap;justify-content:center}
+    [data-touch-play] [data-deck] [data-strip]>[aria-hidden],[data-touch-play] [data-deck] [data-readout=right]{display:none!important}
+    [data-touch-play] [data-deck] [data-plate]{flex-wrap:nowrap!important;justify-content:space-between;padding:14px 18px!important}
+    [data-touch-play] [data-deck] [data-plate] h1{order:-1;flex:1 1 auto;justify-content:flex-start!important;text-align:left!important;font-size:15px!important}
+    [data-touch-play] [data-toolbar]{display:grid!important;flex:1 1 100%!important;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px!important}
+    [data-touch-play] [data-toolbar]>*{display:contents!important}
+    [data-touch-play] [data-toolbar] button{min-height:44px;padding:8px 4px!important;gap:5px!important;font-size:11.5px!important;justify-content:center;white-space:nowrap}
+    [data-touch-play] [data-toolbar] [data-word]{display:inline!important}
+    [data-touch-play] [data-toolbar] span[aria-hidden]:empty{display:none!important}
+    [data-touch-play] [data-deck] [data-plate]>div{flex:0 0 auto}
+    [data-touch-play] [data-toast]{top:auto!important;bottom:10px;width:max-content;max-width:88%!important;box-sizing:border-box;
+      white-space:normal!important;text-align:center;font-size:11.5px!important;line-height:1.3;padding:7px 14px!important;border-radius:14px!important}
+    @keyframes touch-sheet{from{transform:translateY(24px);opacity:0}}
+    @media (prefers-reduced-motion:reduce){[data-deck]{animation:none!important}}`;
+  document.head.appendChild(touchStyle);
+  const scrim = document.createElement('div');
+  scrim.dataset.touchScrim = '';
+  scrim.style.cssText = 'display:none;position:absolute;inset:0;z-index:11;background:rgba(2,3,10,.6);touch-action:none';
+  scrim.addEventListener('click', () => setTouchMenu(false));
+  root.appendChild(scrim);
+  // What the notch and the home bar take, which only CSS is told.
+  const insets = document.createElement('div');
+  insets.style.cssText = `position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)`;
+  document.body.appendChild(insets);
+  const setTouchMenu = (open: boolean): void => {
+    if (open === ('touchMenu' in root.dataset)) return;
+    if (open) root.dataset.touchMenu = ''; else delete root.dataset.touchMenu;
+    if (!open) closePopover();
+    touchMenuListener?.(open);
+  };
+  const viewport = document.querySelector<HTMLMetaElement>('meta[name=viewport]');
+  const pageViewport = viewport?.content;
+  const setTouch = (next: TouchControls | undefined): void => {
+    if (next === touch) return;
+    touch?.element.remove();
+    setTouchMenu(false);
+    touch = next;
+    if (next) {
+      root.dataset.touchPlay = '';
+      // The picture and the panel reach the edges; the controls keep clear of them.
+      if (viewport) viewport.content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+      root.insertBefore(next.element, scrim);
+    } else {
+      delete root.dataset.touchPlay;
+      if (viewport && pageViewport) viewport.content = pageViewport;
+      cab.style.cssText = CAB_STYLE;
+      bezelCanvas.style.display = '';
+    }
+    fit();
+  };
+  /** The machine's picture as its monitor shaped it, width over height. */
+  const pictureShape = (): number => {
+    // screen_device::physical_aspect(): a CRT shows its raster at 4:3 (or
+    // the driver's set_physical_aspect) whatever its dot count, so a 512x240
+    // SNES picture is not 2.13:1. An LCD has none and keeps square pixels.
+    const aspect = cfg.board.screen.physicalAspect;
+    return aspect ? (rotated ? aspect[1] / aspect[0] : aspect[0] / aspect[1]) : dispW / dispH;
+  };
+  const fitTouch = (controls: TouchControls): void => {
+    const edge = getComputedStyle(insets);
+    const { screen } = controls.layout({
+      width: root.clientWidth,
+      height: root.clientHeight,
+      safe: {
+        top: parseFloat(edge.paddingTop) || 0, right: parseFloat(edge.paddingRight) || 0,
+        bottom: parseFloat(edge.paddingBottom) || 0, left: parseFloat(edge.paddingLeft) || 0,
+      },
+      shape: pictureShape(),
+    });
+    cab.style.cssText = `position:absolute;left:${screen.x}px;top:${screen.y}px;width:${screen.width}px;height:${screen.height}px`;
+    holder.style.width = `${screen.width}px`;
+    holder.style.height = `${screen.height}px`;
+    bezelCanvas.style.display = 'none';
+    canvas.style.position = 'absolute';
+    canvas.style.left = canvas.style.top = '0';
+    canvas.style.width = `${screen.width}px`;
+    canvas.style.height = `${screen.height}px`;
+    planScreen();
+  };
   const fit = () => {
+    if (touch) { fitTouch(touch); return; }
+    // The page's own width, not `innerWidth`: a phone widens that to whatever
+    // overflows, so a screen sized from it overflowed further (issue #355).
+    const pageWidth = document.documentElement.clientWidth || innerWidth;
+    const pageHeight = phone ? document.documentElement.clientHeight || innerHeight : innerHeight;
     // The screen takes what the page leaves it: everything else in the column
     // -- title, status, key hint, and a computer's control decks -- is
     // measured, so adding a deck shrinks the screen instead of pushing the
@@ -2543,10 +2713,10 @@ function buildDom(cfg: ShellConfig) {
     const reserved = [...root.children]
       .filter(child => child !== cab)
       .reduce((sum, child) => sum + (child as HTMLElement).offsetHeight + gap, 0);
-    const availH = Math.max(120, innerHeight - reserved - 32);
+    const availH = Math.max(120, pageHeight - reserved - 32);
     if (bezel) {
       const { w, h, win } = bezel;
-      const s = Math.min((innerWidth - 40) / w, availH / h);
+      const s = Math.min((pageWidth - 40) / w, availH / h);
       holder.style.width = bezelCanvas.style.width = `${w * s}px`;
       holder.style.height = bezelCanvas.style.height = `${h * s}px`;
       const winW = win.w * s, winH = win.h * s;
@@ -2559,14 +2729,11 @@ function buildDom(cfg: ShellConfig) {
       canvas.style.width = `${winW}px`;
       canvas.style.height = `${winH}px`;
     } else {
-      // screen_device::physical_aspect(): a CRT shows its raster at 4:3 (or
-      // the driver's set_physical_aspect) whatever its dot count, so a 512x240
-      // SNES picture is not 2.13:1. An LCD has none and keeps square pixels.
       // The screen fills what it is given at that shape: held to a whole
       // multiple of its lines, a 240-line screen took 720 of 900 pixels.
-      const aspect = cfg.board.screen.physicalAspect;
-      const shape = aspect ? (rotated ? aspect[1] / aspect[0] : aspect[0] / aspect[1]) : dispW / dispH;
-      const box = fitScreenBox(shape, innerWidth - 32, availH);
+      const box = fitScreenBox(pictureShape(), pageWidth - 32, availH);
+      holder.style.width = holder.style.height = '';
+      canvas.style.position = '';
       canvas.style.width = `${box.width}px`;
       canvas.style.height = `${box.height}px`;
     }
@@ -2574,17 +2741,23 @@ function buildDom(cfg: ShellConfig) {
     // one cabinet rather than a screen with a widget underneath. Narrow
     // screens get a floor, or the buttons would be stacked six deep.
     const glass = parseFloat(bezel ? holder.style.width : canvas.style.width) || 0;
-    deck.style.width = `${Math.min(innerWidth - 32, Math.max(360, glass))}px`;
+    deck.style.width = `${Math.min(pageWidth - 32, Math.max(360, glass))}px`;
     planScreen();
     compactToolbar();
   };
   fit();
   addEventListener('resize', fit);
+  // The address bar sliding away resizes what is visible without always
+  // resizing the window.
+  globalThis.visualViewport?.addEventListener('resize', fit);
   holder.appendChild(canvas);
   cab.appendChild(holder);
 
   const overlay = document.createElement('div');
   overlay.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(0,0,0,.75);color:#fff;cursor:pointer;padding:20px';
+  // On a phone the drop screen is the page: inside a cabinet's window its
+  // words had a third of the width.
+  if (phone) overlay.style.cssText += ';position:fixed;z-index:9;background:#06070f;overflow:auto;box-sizing:border-box';
   overlay.dataset.overlay = '1'; // stable handle for browser QA
   overlay.textContent = 'Loading…';
   holder.appendChild(overlay);
@@ -2805,6 +2978,13 @@ function buildDom(cfg: ShellConfig) {
     dismissModal: () => dismissModal?.(),
     /** a control changed height (a deck opened or closed): give the screen what is left */
     refit: () => fit(),
+    /** play by touch with these controls, or put them away */
+    touch: (controls: TouchControls | undefined) => setTouch(controls),
+    touching: () => touch !== undefined,
+    /** the control deck as a sheet over a game played by touch */
+    touchMenu: () => setTouchMenu(true),
+    closeTouchMenu: () => setTouchMenu(false),
+    onTouchMenu: (listener: (open: boolean) => void) => { touchMenuListener = listener; },
     /** replace the controls hint, e.g. when a gamepad arrives or leaves */
     controls: (text: string) => { help.textContent = text; fit(); },
     /** show the connected pads beside the title; an empty list hides the badge */
@@ -2892,7 +3072,7 @@ function buildDom(cfg: ShellConfig) {
       const zone = document.createElement('div');
       zone.dataset.dropzone = '1';
       zone.style.cssText = `border:3px dashed rgba(242,194,0,.65);border-radius:16px;
-        padding:34px 40px;max-width:min(440px,84%);background:rgba(8,10,26,.9);
+        padding:${phone ? '26px 18px' : '34px 40px'};max-width:min(440px,${phone ? '100%' : '84%'});box-sizing:border-box;background:rgba(8,10,26,.9);
         display:flex;flex-direction:column;align-items:center;gap:8px;
         box-shadow:0 0 0 rgba(242,194,0,0);
         transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease,background .15s ease`;
@@ -2909,10 +3089,13 @@ function buildDom(cfg: ShellConfig) {
       icon.textContent = '🕹️';
       const big = document.createElement('div');
       big.style.cssText = 'font-size:21px;font-weight:800;color:#f2c200';
-      big.textContent = `Drop ${game}.zip here`;
+      const invitation = phone ? `Choose ${game}.zip` : `Drop ${game}.zip here`;
+      big.textContent = invitation;
       const small = document.createElement('div');
       small.style.cssText = 'color:#9fb0ff';
-      small.textContent = 'or click anywhere on the screen to choose one or more zip files';
+      small.textContent = phone
+        ? 'Tap anywhere to pick one or more zip files from this phone'
+        : 'or click anywhere on the screen to choose one or more zip files';
       // Which sets this machine needs, and what happens to them. It belongs
       // here, on the screen being asked to accept them, rather than in the
       // control panel's gauge underneath.
@@ -3002,7 +3185,7 @@ function buildDom(cfg: ShellConfig) {
           big.textContent = 'Release to insert the ROM!';
           icon.textContent = '⚡';
         },
-        idle: () => { idle(); big.textContent = `Drop ${game}.zip here`; icon.textContent = '🕹️'; },
+        idle: () => { idle(); big.textContent = invitation; icon.textContent = '🕹️'; },
         busy: (name: string) => { idle(); icon.textContent = '⏳'; big.textContent = `Reading ${name}…`; small.textContent = ''; },
         error: (msg: string) => {
           idle();

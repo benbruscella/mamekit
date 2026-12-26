@@ -83,9 +83,9 @@ export function buildSideNav(options: SideNavOptions): SideNav {
   const narrow = document.createElement('style');
   narrow.textContent = `@media (max-width:1000px){
     [data-nav-frame]{flex-direction:column!important}
-    [data-side-nav]{position:static!important;width:auto!important;flex:0 0 auto!important;max-height:none!important;height:auto!important;
+    [data-side-nav]{position:static!important;align-self:stretch!important;min-width:0;max-width:100vw;width:auto!important;flex:0 0 auto!important;max-height:none!important;height:auto!important;
       flex-direction:row!important;overflow-x:auto;align-items:center;padding:8px 12px!important;border-right:0!important;border-bottom:1px solid #1c2247}
-    [data-side-nav] a,[data-side-nav] button{white-space:nowrap;margin-left:0!important;border-left:0!important}
+    [data-side-nav] a,[data-side-nav] button{white-space:nowrap;flex:0 0 auto;margin-left:0!important;border-left:0!important}
     [data-side-nav] [data-nav-extra]{flex-direction:row!important;flex:0 0 auto!important;min-height:0!important;background:none!important;align-items:center;border-top:0!important;margin:0!important;padding:0!important}
     [data-side-nav] [data-nav-context]{padding:0 8px!important}
     [data-side-nav] [data-nav-montage]{display:none}

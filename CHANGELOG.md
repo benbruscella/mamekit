@@ -30,6 +30,12 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Touch controls: play on a phone
+
+**For players:** On a phone or tablet a game now fills the screen, with a control panel to play it by thumb: under the picture when the phone is upright, either side of it when it is turned. The stick comes to wherever the thumb lands and follows it. Each machine gets its own panel: a stick alone, a stick and up to six buttons, two sticks, a trackball or spinner to drag, or buttons alone. Save, load, the other cabinet controls and a way back to the menu slide up from a menu button, which pauses the game outside a two-player room. A connected gamepad puts the panel away, and a Touch button in the control deck turns it on or off. Tested in an emulated phone, not yet on a real one.
+
+**Under the hood:** `touch-panel.ts` plans the panel from the generated bindings (MAME input types, `PORT_nWAY`, `PORT_NAME`) and lays it out; `touch-controls.ts` draws it and posts through `KeyboardInput.press()` and `PointerInput.move()` like the other input sources, so no machine is named. Page sizes come from `documentElement.clientWidth`, since a phone widens `innerWidth` to whatever overflows. Audio now resumes on any later gesture, not only the first. `e2e/specs/touch.spec.ts` plays seven machines with Chromium touch events in both orientations.
+
 ### Living hardware museum & cabinet feel: Glass Cabinet X-Ray, Sound Mixer & Netlist Workbench, Time Machine, Rollback Netplay, DIP Switches, and Phosphor Glow
 
 **For players:** Every machine on the site gains six interactive cabinet and museum features in its control deck:

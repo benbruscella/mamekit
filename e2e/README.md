@@ -20,7 +20,8 @@ e2e/
 │   ├── gamepad.spec.ts    a synthetic Standard Gamepad through the shell's poll
 │   ├── kept-set.spec.ts   a kept set cleared when the machine's requirements change
 │   ├── pointer.spec.ts    real mouse travel over the screen turning a dial (spinner)
-│   └── rom-search.spec.ts opt-in: is the romset findable on the web
+│   ├── rom-search.spec.ts opt-in: is the romset findable on the web
+│   └── touch.spec.ts      thumbs on an emulated phone, upright and on its side
 ├── support/
 │   ├── contracts.ts       the src/games inventory, as data
 │   └── game.ts            booting, replaying, audio and screen read-back

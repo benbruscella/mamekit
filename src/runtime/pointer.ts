@@ -139,8 +139,14 @@ export class PointerInput {
   attach(screen: Element, doc: Document = document): void {
     if (!this.active) return;
     this.target = screen;
+    // A touch is followed by mouse events the browser makes up for it. They
+    // are not a hand on a spinner: the touch panel moves that itself.
+    let touched = false;
+    for (const type of ['pointerdown', 'pointermove']) {
+      doc.addEventListener(type, event => { touched = (event as PointerEvent).pointerType === 'touch'; }, true);
+    }
     (screen.parentElement ?? screen).addEventListener('click', () => {
-      if (doc.pointerLockElement === screen) return;
+      if (touched || doc.pointerLockElement === screen) return;
       // Raw counts, please: the OS's pointer acceleration turns a fast roll
       // of a trackball into a lurch. Older browsers reject the option, and
       // then the plain lock is still better than none.
@@ -152,6 +158,7 @@ export class PointerInput {
     });
     doc.addEventListener('pointerlockchange', () => this.setCaptured(doc.pointerLockElement === screen));
     doc.addEventListener('mousemove', event => {
+      if (touched) return;
       const mouse = event as MouseEvent;
       if (this.captured || doc.hasFocus()) this.move(mouse.movementX, mouse.movementY);
     });
