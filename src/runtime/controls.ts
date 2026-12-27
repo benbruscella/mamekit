@@ -38,7 +38,7 @@ const TONES: Record<Tone, { body: string; border: string; color: string }> = {
  * and its accessible name regardless.
  */
 export type Glyph = 'twoPlayer' | 'save' | 'load' | 'shelf' | 'eject' | 'broom' | 'keys' | 'back'
-  | 'tape' | 'disk' | 'play' | 'stop' | 'rewind' | 'fastForward' | 'power' | 'paste' | 'joystick' | 'flip' | 'scanlines'
+  | 'tape' | 'disk' | 'play' | 'stop' | 'rewind' | 'fastForward' | 'power' | 'paste' | 'joystick' | 'flip' | 'turn' | 'scanlines'
   | 'glow' | 'mixer' | 'switches' | 'xray';
 
 const GLYPHS: Record<Glyph, string> = {
@@ -75,6 +75,8 @@ const GLYPHS: Record<Glyph, string> = {
   joystick: '<circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V14"/><rect x="5" y="14" width="14" height="6" rx="2"/>',
   // over to the other side: the next image of a set
   flip: '<path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 20v-4h4"/>',
+  // a phone laid on its side
+  turn: '<rect x="3" y="10" width="18" height="10" rx="2"/><path d="M8 6a5 5 0 0 1 8-1"/><path d="M16.5 2v3.5H13"/>',
   // a screen crossed by its raster lines
   scanlines: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 9h12M6 12h12M6 15h12"/>',
   // phosphor bloom: a bright beam star
@@ -171,6 +173,20 @@ export function deckVent(side: 'left' | 'right'): HTMLElement {
     <path d="M2.9 10h3.4" stroke="${DECK_GOLD}" stroke-opacity=".8" stroke-width="1.1" stroke-linecap="round"/>
   </svg>`;
   return holder;
+}
+
+/**
+ * Keep a phone's page at its own scale when a text box is tapped.
+ *
+ * An iPhone zooms the page to any box whose words are under 16 pixels and
+ * leaves it zoomed, so a game opened from the shelf's search ran off the glass.
+ */
+export function steadyTextBoxes(): void {
+  if (document.querySelector('[data-steady-text]')) return;
+  const style = document.createElement('style');
+  style.dataset.steadyText = '';
+  style.textContent = '@media (hover:none) and (pointer:coarse){input,select,textarea{font-size:16px!important}}';
+  document.head.appendChild(style);
 }
 
 /** A hairline between two groups of toolbar buttons. */

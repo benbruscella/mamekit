@@ -8,12 +8,15 @@
 // where is planned in touch-panel.ts from the generated bindings.
 //
 // The stick is a picture. What a thumb touches is the whole of its side of
-// the panel, and the stick comes to wherever the thumb lands, so it never has
-// to be looked for. Its centre then follows a thumb that slides past the end
-// of the travel, so turning back answers at once.
+// the panel, so it need not land on it. The base is bolted down, as a cabinet's
+// is: one that came to the thumb was always somewhere else. Only the knob
+// moves, as far as the ring's wall. A console's directional pad is a cross
+// instead, and stays where it is: a tap on an arm is a press, and a thumb rolls
+// from one arm to the next.
 
 import { DECK_GOLD } from './controls.ts';
 import type { FieldBinding, KeyboardInput } from './input.ts';
+import { pointWithin } from './page-turn.ts';
 import type { PointerInput } from './pointer.ts';
 import {
   buttonsUnder, DEADZONE, DIRECTIONS, layoutTouch, leanDirections, placeCluster, planTouchPanel,
@@ -87,6 +90,9 @@ const STYLE = `
   background:linear-gradient(180deg,#232b5c,#141937);border:1px solid #39437f;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 5px rgba(0,0,0,.5)}
 [data-touch-pill=menu]{padding:0;width:44px;flex:0 0 auto}
+[data-touch-slim] [data-touch-bar]{gap:5px}
+[data-touch-slim] [data-touch-pill]{padding:0 9px;letter-spacing:.5px;font-size:10px;min-width:32px}
+[data-touch-slim] [data-touch-pill=menu]{padding:0;width:38px}
 [data-touch-pill][data-down]{color:#231b00;background:linear-gradient(180deg,#ffd83f,${DECK_GOLD});border-color:#b9930a;
   box-shadow:0 0 18px ${DECK_GOLD}88}
 [data-touch-zone]{position:absolute;pointer-events:auto;touch-action:none}
@@ -94,8 +100,8 @@ const STYLE = `
   background:radial-gradient(circle at 50% 42%,rgba(4,6,18,.92) 0 36%,rgba(10,13,34,.75) 62%,rgba(24,30,68,.5) 100%);
   border:1px solid rgba(203,209,255,.22);
   box-shadow:inset 0 6px 18px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,255,255,.08),0 0 0 6px rgba(255,255,255,.022);
-  transition:transform .16s ease-out,border-color .12s,box-shadow .12s}
-[data-touch-stick][data-live]{transition:border-color .12s,box-shadow .12s;border-color:${DECK_GOLD}aa;
+  transition:border-color .12s,box-shadow .12s}
+[data-touch-stick][data-live]{border-color:${DECK_GOLD}aa;
   box-shadow:inset 0 6px 18px rgba(0,0,0,.65),0 0 0 6px ${DECK_GOLD}14,0 0 30px ${DECK_GOLD}33}
 [data-touch-mark]{position:absolute;left:50%;top:50%;width:0;height:0;border:5px solid transparent;border-bottom:7px solid rgba(203,209,255,.34);border-top:0;
   margin:-3.5px 0 0 -5px;transition:border-color .08s}
@@ -103,10 +109,18 @@ const STYLE = `
 [data-touch-nub]{position:absolute;left:50%;top:50%;border-radius:50%;
   background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.55),rgba(190,199,255,.26) 30%,rgba(110,122,196,.20) 62%,rgba(40,48,100,.45) 100%);
   border:1px solid rgba(255,255,255,.38);box-shadow:0 7px 14px rgba(0,0,0,.55),inset 0 -5px 10px rgba(0,0,0,.28);
-  transition:transform .16s cubic-bezier(.2,1.6,.4,1)}
+  transition:transform .08s ease-out}
 [data-touch-stick][data-live] [data-touch-nub]{transition:none;border-color:#ffe27a;
   background:radial-gradient(circle at 36% 28%,#fff3b8,#ffd83f 28%,${DECK_GOLD} 60%,#a67f00 100%);
   box-shadow:0 7px 16px rgba(0,0,0,.55),0 0 24px ${DECK_GOLD}77}
+[data-touch-cross]{position:absolute;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,rgba(4,6,18,.85) 0 40%,rgba(10,13,34,.6) 64%,rgba(24,30,68,.35) 100%);
+  border:1px solid rgba(203,209,255,.16);box-shadow:inset 0 5px 16px rgba(0,0,0,.6);transition:border-color .12s,box-shadow .12s}
+[data-touch-cross][data-live]{border-color:${DECK_GOLD}88;box-shadow:inset 0 5px 16px rgba(0,0,0,.6),0 0 26px ${DECK_GOLD}2a}
+[data-touch-cross] svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 7px rgba(0,0,0,.6));
+  transition:transform .06s ease-out}
+[data-touch-arm]{fill:rgba(203,209,255,.42);transition:fill .06s}
+[data-touch-arm][data-on]{fill:#ffe27a;filter:drop-shadow(0 0 5px ${DECK_GOLD})}
 [data-touch-cap]{position:absolute;border-radius:50%;pointer-events:none;display:flex;align-items:center;justify-content:center;
   color:rgba(255,255,255,.92);font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.6);
   background:radial-gradient(circle at 50% 24%,rgba(159,176,255,.30),rgba(46,55,115,.42) 46%,rgba(8,10,28,.88) 100%);
@@ -182,6 +196,9 @@ export function heldPresses(input: Pick<KeyboardInput, 'press' | 'onReleaseAll'>
   return { sync, want(next) { wanted = new Set(next); sync(); } };
 }
 
+/** Degrees clockwise from up, for whatever is drawn once and turned. */
+const TURN: Record<Direction, number> = { up: 0, right: 90, down: 180, left: 270 };
+
 /** One control on the panel, as the loop and the layout see it. */
 interface Control {
   layout(box: Box): void;
@@ -217,8 +234,8 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
   ): void => {
     let thumb: number | undefined;
     const at = (event: PointerEvent, then: (x: number, y: number) => void): void => {
-      const box = zone.getBoundingClientRect();
-      then(event.clientX - box.left, event.clientY - box.top);
+      const { x, y } = pointWithin(zone, event);
+      then(x, y);
     };
     zone.addEventListener('pointerdown', event => {
       if (thumb !== undefined) return;
@@ -263,8 +280,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     zone.append(ring);
     const hold = holder(`touch:${side}`);
     let radius = 60, travel = 40;
-    let box: Box = { x: 0, y: 0, width: 0, height: 0 };
-    let home = { x: 0, y: 0 }, centre = home;
+    let centre = { x: 0, y: 0 };
     let lean = { x: 0, y: 0 };
     let live = false;
     let active = new Set<Direction>();
@@ -280,10 +296,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
       if (!plan.bindings.up && !plan.bindings.down) dy = 0;
       if (!plan.bindings.left && !plan.bindings.right) dx = 0;
       const out = Math.hypot(dx, dy);
-      if (out > travel) {
-        centre = { x: centre.x + dx * (1 - travel / out), y: centre.y + dy * (1 - travel / out) };
-        dx *= travel / out; dy *= travel / out;
-      }
+      if (out > travel) { dx *= travel / out; dy *= travel / out; }
       lean = { x: dx / travel, y: dy / travel };
       active = new Set(leanDirections(lean.x, lean.y, plan.ways, available, active));
       if (!plan.analog) hold.want([...active].flatMap(direction => plan.bindings[direction]!));
@@ -291,7 +304,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     };
     const up = (): void => {
       live = false;
-      centre = home; lean = { x: 0, y: 0 };
+      lean = { x: 0, y: 0 };
       active = new Set();
       hold.want([]);
       paint();
@@ -299,12 +312,6 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     track(zone, {
       down(x, y) {
         live = true;
-        // The stick comes to the thumb, short of where a lean would run off the glass.
-        const edge = Math.min(travel * 0.8, box.width / 2, box.height / 2);
-        centre = {
-          x: Math.max(edge, Math.min(box.width - edge, x)),
-          y: Math.max(edge, Math.min(box.height - edge, y)),
-        };
         follow(x, y);
       },
       move: follow,
@@ -319,21 +326,19 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     };
     return {
       layout(next) {
-        box = next;
         place(zone, next);
-        const size = Math.max(84, Math.min(136, next.width - 22, next.height - 18));
+        const size = Math.max(84, Math.min(148, next.width - 22, next.height - 18));
         radius = size / 2;
-        const ball = Math.round(size * 0.44);
-        travel = radius - ball * 0.32;
+        const ball = Math.round(size * 0.42);
+        // The knob's edge meets the ring's: the wall is where it looks to be.
+        travel = radius - ball / 2 - 2;
         ring.style.width = ring.style.height = `${size}px`;
         nub.style.width = nub.style.height = `${ball}px`;
         nub.style.margin = `${-ball / 2}px 0 0 ${-ball / 2}px`;
-        const turn: Record<Direction, number> = { up: 0, right: 90, down: 180, left: 270 };
         for (const [direction, mark] of marks) {
-          mark.style.transform = `rotate(${turn[direction]}deg) translateY(${-(radius - 10)}px)`;
+          mark.style.transform = `rotate(${TURN[direction]}deg) translateY(${-(radius - 10)}px)`;
         }
-        home = { x: next.width / 2, y: next.height / 2 };
-        if (!live) centre = home;
+        centre = { x: next.width / 2, y: next.height / 2 };
         paint();
       },
       advance() {
@@ -342,6 +347,53 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
           steer('up', 'down', lean.y);
         } else hold.sync();
       },
+      release: up,
+    };
+  };
+
+  const makeCross = (plan: TouchStick, side: string): Control => {
+    const zone = zoneFor(side, plan.name);
+    const pad = part('cross', side);
+    const available = DIRECTIONS.filter(direction => plan.bindings[direction]?.length);
+    pad.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs><linearGradient id="touch-cross" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3b4377"/><stop offset=".5" stop-color="#232a55"/><stop offset="1" stop-color="#151a38"/></linearGradient></defs>
+      <path d="M48 11h24q6 0 6 6v25h25q6 0 6 6v24q0 6-6 6H78v25q0 6-6 6H48q-6 0-6-6V78H17q-6 0-6-6V48q0-6 6-6h25V17q0-6 6-6z"
+        fill="url(#touch-cross)" stroke="rgba(203,209,255,.4)" stroke-width="1.2"/>
+      <circle cx="60" cy="60" r="10.5" fill="rgba(4,6,18,.38)"/>
+      ${available.map(direction => `<path data-touch-arm="${direction}" d="M60 19l8.5 11.5h-17z" transform="rotate(${TURN[direction]} 60 60)"/>`).join('')}
+    </svg>`;
+    const cross = pad.querySelector('svg')!;
+    const arms = new Map(available.map(direction => [direction, pad.querySelector(`[data-touch-arm=${direction}]`)!]));
+    zone.append(pad);
+    const hold = holder(`touch:${side}`);
+    let centre = { x: 0, y: 0 }, radius = 60;
+    let active = new Set<Direction>();
+    const lean = (x: number, y: number, live: boolean): void => {
+      active = live ? new Set(leanDirections(x, y, plan.ways, available, active)) : new Set();
+      hold.want([...active].flatMap(direction => plan.bindings[direction]!));
+      flag(pad, 'data-live', live);
+      for (const [direction, arm] of arms) flag(arm, 'data-on', active.has(direction));
+      // The cross rocks on its middle towards whichever arm is down.
+      const across = Number(active.has('right')) - Number(active.has('left'));
+      const along = Number(active.has('down')) - Number(active.has('up'));
+      cross.style.transform = across || along ? `perspective(300px) rotateX(${-along * 13}deg) rotateY(${across * 13}deg)` : '';
+    };
+    const at = (x: number, y: number): void => {
+      // In reach of an arm's own length, so only the hub is the middle.
+      lean((x - centre.x) / (radius * 0.6), (y - centre.y) / (radius * 0.6), true);
+    };
+    const up = (): void => lean(0, 0, false);
+    track(zone, { down: at, move: at, up });
+    return {
+      layout(box) {
+        place(zone, box);
+        const size = Math.max(96, Math.min(172, box.width - 18, box.height - 14));
+        radius = size / 2;
+        centre = { x: box.width / 2, y: box.height / 2 };
+        place(pad, { x: centre.x - radius, y: centre.y - radius, width: size, height: size });
+      },
+      advance: hold.sync,
       release: up,
     };
   };
@@ -417,8 +469,8 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
       hold.want([...down].flatMap(index => buttons[index]!.bindings));
     };
     const touch = (event: PointerEvent): void => {
-      const box = zone.getBoundingClientRect();
-      thumbs.set(event.pointerId, buttonsUnder(event.clientX - box.left, event.clientY - box.top, placed));
+      const { x, y } = pointWithin(zone, event);
+      thumbs.set(event.pointerId, buttonsUnder(x, y, placed));
       settle();
     };
     zone.addEventListener('pointerdown', event => {
@@ -484,7 +536,8 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
   const controls: { control: Control; box: (layout: TouchLayout) => Box }[] = [];
   const add = (control: Control, box: (layout: TouchLayout) => Box): void => { controls.push({ control, box }); };
   if (panel.left) {
-    add(panel.left.kind === 'stick' ? makeStick(panel.left, 'left') : makeDrag(panel.left), layout => layout.left);
+    const { left } = panel;
+    add(left.kind === 'drag' ? makeDrag(left) : left.cross ? makeCross(left, 'left') : makeStick(left, 'left'), layout => layout.left);
   } else if (panel.leftButtons.length) add(makeButtons(panel.leftButtons, 'left'), layout => layout.left);
   if (panel.right) {
     add(makeStick(panel.right, 'right'), layout => layout.middle || !panel.buttons.length || layout.portrait
@@ -502,8 +555,9 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
   menu.innerHTML = '<svg width="18" height="14" viewBox="0 0 18 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5h15M1.5 7h15M1.5 12.5h15"/></svg>';
   menu.addEventListener('click', () => { release(); options.onMenu(); });
   const pillFor = (pill: TouchButton): HTMLElement => pressing(pill, button('pill', pill.bindings[0]!.type ?? '', pill.cap));
-  bars[0]!.append(menu, ...panel.pills.map(pillFor));
-  bars[1]!.append(...panel.shoulders.map(pillFor), ...panel.starts.map(pillFor));
+  // One beside the menu; a console with more switches than that has the rest across from it.
+  bars[0]!.append(menu, ...panel.pills.slice(0, 1).map(pillFor));
+  bars[1]!.append(...panel.pills.slice(1).map(pillFor), ...panel.shoulders.map(pillFor), ...panel.starts.map(pillFor));
 
   // A number pad or the computer's own keyboard takes the panel over while it
   // is wanted: there is not the room to show it beside the stick.
@@ -550,6 +604,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     panel,
     layout(geometry) {
       const layout = layoutTouch(panel, geometry);
+      flag(element, 'data-touch-slim', !layout.portrait);
       slabs[0]!.setAttribute('data-touch-slab', layout.portrait ? 'under' : 'left');
       slabs.forEach((slab, index) => {
         const box = layout.slabs[index];

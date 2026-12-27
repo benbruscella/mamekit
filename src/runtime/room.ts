@@ -303,6 +303,18 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     masthead.appendChild(stats);
   }
   root.appendChild(masthead);
+  // On a phone the machine's picture, its settings and the filter strip fill the
+  // glass, and the keyboard covers the rest: a search takes them away, so its
+  // results are under the box. A filter that is in use stays in sight.
+  const searching = document.createElement('style');
+  searching.textContent = `@media (max-width:1000px){
+    [data-searching] :is([data-machine-banner],[data-room-notice],[data-room-controls],[data-shelf-head],[data-room-actions],
+      [data-shelf-filters]>select:not([data-in-use]),[data-filter-kept][aria-pressed=false]){display:none!important}
+    [data-searching] [data-shelf-filters]{margin:10px 0!important;padding:5px 10px!important}
+    [data-searching] [data-shelf-stage]{padding-top:14px!important}
+    [data-searching] [role=tablist]{gap:6px!important;margin:12px 0 0!important}
+    [data-searching] [role=tab]{padding:4px 8px!important;font-size:10px!important;letter-spacing:0!important}}`;
+  root.appendChild(searching);
 
   const board = el('div', 'padding:0 36px;box-sizing:border-box');
   root.appendChild(board);
@@ -310,10 +322,12 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     const b = el('div', `box-sizing:border-box;padding:10px 18px;border:1px solid ${TONE[banner.tone]};border-radius:10px;
       color:${TONE[banner.tone]};background:rgba(0,0,0,.35);font-size:13px;text-align:center;margin-top:14px`);
     b.setAttribute(banner.attr, '');
+    b.setAttribute('data-room-notice', '');
     b.textContent = banner.text;
     board.appendChild(b);
   }
   const controls = el('div', '');
+  controls.setAttribute('data-room-controls', '');
   board.appendChild(controls);
 
   const rowHead = (text: string): HTMLElement => {
@@ -333,6 +347,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
 
   // --- the shelf -----------------------------------------------------------------------
   const shelfHead = rowHead('THE LIBRARY');
+  shelfHead.setAttribute('data-shelf-head', '');
   board.appendChild(shelfHead);
   const tabs = el('div', 'display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px');
   tabs.setAttribute('role', 'tablist');
@@ -372,6 +387,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   filters.append(checkFilter, publisherFilter, decadeFilter, regionFilter, sortBy, keptToggle, clear, count);
   // What can be done with the machine ends the strip.
   const actions = el('div', 'display:flex;gap:8px;align-items:center;flex:0 0 auto');
+  actions.setAttribute('data-room-actions', '');
   for (const action of media.actions(api)) {
     const b = button(action.label, action.primary === true, action.enabled);
     b.setAttribute(action.attr, '');
@@ -405,6 +421,7 @@ export async function runRoom(media: RoomMedia): Promise<void> {
   const stage = el('div', `position:relative;padding:22px 18px 32px;border-radius:14px;
     background:linear-gradient(90deg,#080913,#101329 50%,#080913);
     border:1px solid #202650;box-shadow:inset 0 12px 30px rgba(0,0,0,.65)`);
+  stage.setAttribute('data-shelf-stage', '');
   const grid = el('div', `display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));
     align-items:start;justify-items:center;gap:26px 18px;position:relative;z-index:1`);
   grid.setAttribute('data-shelf', '');
@@ -608,9 +625,11 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     // A filter the new list has nothing for falls back to "all".
     target.value = options.some(([key]) => key === value) ? value : '';
     target.style.display = options.length > 1 && view === 'library' ? '' : 'none';
+    target.toggleAttribute('data-in-use', target.value !== '');
     return target.value;
   };
   const paintFilters = (): void => {
+    root.toggleAttribute('data-searching', query.text.trim() !== '');
     const facets = index ? shelfFacets(index) : { checks: [], publishers: [], decades: [], regions: [] };
     const CHECK_LABEL = { exact: "Picture is MAME's", runs: 'Runs, differs from MAME', failed: 'Did not pass', unchecked: 'Not checked' };
     query.check = fill(checkFilter, 'Checked: all', facets.checks.map(([check, total]) =>
@@ -641,7 +660,12 @@ export async function runRoom(media: RoomMedia): Promise<void> {
     search.value = '';
     changed();
   });
-  search.addEventListener('input', () => { query.text = search.value; changed(); });
+  search.addEventListener('input', () => {
+    query.text = search.value;
+    changed();
+    // With nothing above them, the first results are at the top of the page.
+    if (query.text.trim() && !masthead.offsetHeight) scrollTo({ top: 0 });
+  });
 
   // --- tiles -----------------------------------------------------------------------------
   const coverEl = (svg: string): HTMLElement => {

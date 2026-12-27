@@ -388,6 +388,8 @@ export async function runMenu(): Promise<void> {
     b.box.setAttribute('data-selected', b.entry.game);
     b.box.style.outline = '3px solid #f2c200';
     b.box.style.transform = 'translateY(-12px) scale(1.03)';
+    // The header stays over the wall: a card stops under it, not behind it.
+    b.box.style.scrollMargin = `${bar.element.offsetHeight + 12}px 0 20px`;
     b.box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
 

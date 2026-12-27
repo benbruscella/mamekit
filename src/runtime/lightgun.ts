@@ -9,6 +9,7 @@
 // card they belong to.
 
 import type { FieldBinding, KeyboardInput } from './input.ts';
+import { pointWithin } from './page-turn.ts';
 
 export class LightgunInput {
   private readonly x: FieldBinding[];
@@ -49,9 +50,9 @@ export class LightgunInput {
     if (!this.active) return;
     screen.style.cursor = 'crosshair';
     const aim = (event: PointerEvent): void => {
-      const box = screen.getBoundingClientRect();
-      if (!box.width || !box.height) return;
-      this.aimAt((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
+      const at = pointWithin(screen, event);
+      if (!at.width || !at.height) return;
+      this.aimAt(at.x / at.width, at.y / at.height);
     };
     screen.addEventListener('pointermove', aim);
     screen.addEventListener('pointerdown', event => {
