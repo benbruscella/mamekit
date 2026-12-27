@@ -30,6 +30,12 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Touch controls: more room between the stick and the buttons
+
+**For players:** On a phone held upright, the stick or cross now sits lower and further left, and the buttons higher and further right, so a thumb pushing right no longer runs into the one on the buttons. Turned sideways, nothing changes.
+
+**Under the hood:** `layoutTouch()` gives each side a shift off the middle of its zone, and `shifted()` limits it to the room the zone has. The touch zones are unchanged. The home page's phones use the same shifts.
+
 ### On the home page: play it on your phone
 
 **For players:** The home page shows what playing on a phone looks like: one held upright with an arcade game, one turned sideways with a console, and the different panels that trackball, twin-stick, six-button and button-only games get. On an iPhone or iPad, a game's sound now counts as media playback, so the silent switch should no longer mute it.

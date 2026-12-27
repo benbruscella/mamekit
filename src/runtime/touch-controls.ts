@@ -19,8 +19,8 @@ import type { FieldBinding, KeyboardInput } from './input.ts';
 import { pointWithin } from './page-turn.ts';
 import type { PointerInput } from './pointer.ts';
 import {
-  ballSize, buttonsUnder, crossSize, DEADZONE, DIRECTIONS, layoutTouch, leanDirections, placeCluster, planTouchPanel, stickSize,
-  type Box, type Direction, type PlacedButton, type TouchButton, type TouchDrag, type TouchGeometry, type TouchLayout,
+  ballSize, buttonsUnder, crossSize, DEADZONE, DIRECTIONS, layoutTouch, leanDirections, placeCluster, planTouchPanel, shifted, stickSize,
+  type Box, type Direction, type PlacedButton, type Spot, type TouchButton, type TouchDrag, type TouchGeometry, type TouchLayout,
   type TouchPanel, type TouchStick,
 } from './touch-panel.ts';
 
@@ -217,7 +217,7 @@ export const MENU_LINES = '<svg width="18" height="14" viewBox="0 0 18 14" strok
 
 /** One control on the panel, as the loop and the layout see it. */
 interface Control {
-  layout(box: Box): void;
+  layout(box: Box, shift: Spot): void;
   advance(): void;
   release(): void;
 }
@@ -282,6 +282,10 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     target.style.width = `${box.width}px`; target.style.height = `${box.height}px`;
   };
 
+  /** Where in its zone a control of this size is drawn. */
+  const middle = (box: Box, size: number, shift: Spot): Spot => (
+    { x: box.width / 2 + shifted(box.width - size, shift.x), y: box.height / 2 + shifted(box.height - size, shift.y) });
+
   const makeStick = (plan: TouchStick, side: string): Control => {
     const zone = zoneFor(side, plan.name);
     const ring = part('stick', side);
@@ -341,7 +345,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
       }
     };
     return {
-      layout(next) {
+      layout(next, shift) {
         place(zone, next);
         const size = stickSize(next);
         radius = size / 2;
@@ -354,7 +358,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
         for (const [direction, mark] of marks) {
           mark.style.transform = `rotate(${TURN[direction]}deg) translateY(${-(radius - 10)}px)`;
         }
-        centre = { x: next.width / 2, y: next.height / 2 };
+        centre = middle(next, size, shift);
         paint();
       },
       advance() {
@@ -395,11 +399,11 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     const up = (): void => lean(0, 0, false);
     track(zone, { down: at, move: at, up });
     return {
-      layout(box) {
+      layout(box, shift) {
         place(zone, box);
         const size = crossSize(box);
         radius = size / 2;
-        centre = { x: box.width / 2, y: box.height / 2 };
+        centre = middle(box, size, shift);
         place(pad, { x: centre.x - radius, y: centre.y - radius, width: size, height: size });
       },
       advance: hold.sync,
@@ -436,10 +440,11 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
       up,
     });
     return {
-      layout(box) {
+      layout(box, shift) {
         place(zone, box);
         const size = ballSize(box);
-        place(ball, { x: (box.width - size) / 2, y: (box.height - size) / 2, width: size, height: size });
+        const { x, y } = middle(box, size, shift);
+        place(ball, { x: x - size / 2, y: y - size / 2, width: size, height: size });
       },
       advance() {
         // A trackball is heavy: flicked, it keeps rolling after the hand has
@@ -492,10 +497,10 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     zone.addEventListener('pointerup', up);
     zone.addEventListener('pointercancel', up);
     return {
-      layout(box) {
+      layout(box, shift) {
         place(zone, box);
         const captions = buttons.some(button => button.caption);
-        placed = placeCluster(buttons.length, { ...box, x: 0, y: 0 }, captions, wide);
+        placed = placeCluster(buttons.length, { ...box, x: 0, y: 0 }, captions, wide, shift);
         caps.forEach(({ cap, words }, index) => {
           const { x, y, radius } = placed[index]!;
           place(cap, { x: x - radius, y: y - radius, width: radius * 2, height: radius * 2 });
@@ -542,12 +547,14 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     return made;
   };
 
-  const controls: { control: Control; box: (layout: TouchLayout) => Box }[] = [];
-  const add = (control: Control, box: (layout: TouchLayout) => Box): void => { controls.push({ control, box }); };
+  const controls: { control: Control; box: (layout: TouchLayout) => Box; shift: 'leftShift' | 'rightShift' }[] = [];
+  const add = (control: Control, box: (layout: TouchLayout) => Box, shift: 'leftShift' | 'rightShift' = 'rightShift'): void => {
+    controls.push({ control, box, shift });
+  };
   if (panel.left) {
     const { left } = panel;
-    add(left.kind === 'drag' ? makeDrag(left) : left.cross ? makeCross(left, 'left') : makeStick(left, 'left'), layout => layout.left);
-  } else if (panel.leftButtons.length) add(makeButtons(panel.leftButtons, 'left'), layout => layout.left);
+    add(left.kind === 'drag' ? makeDrag(left) : left.cross ? makeCross(left, 'left') : makeStick(left, 'left'), layout => layout.left, 'leftShift');
+  } else if (panel.leftButtons.length) add(makeButtons(panel.leftButtons, 'left'), layout => layout.left, 'leftShift');
   if (panel.right) {
     add(makeStick(panel.right, 'right'), layout => layout.middle || !panel.buttons.length || layout.portrait
       ? layout.right
@@ -621,7 +628,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
         if (box) place(slab, box);
       });
       bars.forEach((bar, index) => place(bar, layout.bars[index]!));
-      for (const { control, box } of controls) control.layout(box(layout));
+      for (const { control, box, shift } of controls) control.layout(box(layout), layout[shift]);
       place(sheet, layout.portrait
         ? { x: 0, y: layout.left.y, width: geometry.width, height: layout.left.height }
         : { x: 0, y: geometry.height * 0.42, width: geometry.width, height: geometry.height * 0.58 });

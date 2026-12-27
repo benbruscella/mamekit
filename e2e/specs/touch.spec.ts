@@ -104,8 +104,9 @@ for (const [view, viewport] of Object.entries(VIEWS)) {
 
         const caps = page.locator('[data-touch-zone=buttons] [data-touch-cap]');
         const button = await caps.count() ? await middle(page, '[data-touch-zone=buttons] [data-touch-cap]') : undefined;
-        const zone = page.locator('[data-touch-zone=left]');
-        const [x, y] = await zone.count() ? await middle(page, '[data-touch-zone=left]') : [0, 0];
+        // The lever is drawn low in its zone, clear of the buttons: aim at the lever.
+        const drawn = '[data-touch-stick=left],[data-touch-ball]';
+        const [x, y] = await page.locator(drawn).count() ? await middle(page, drawn) : [0, 0];
         const lever = await page.evaluate(() => (window as unknown as App).mamekit.config.bindings
           .filter(b => (b.player ?? 1) === 1).map(b => b.type ?? '').find(type => /^IPT_JOYSTICK(LEFT)?_LEFT$/.test(type)));
         if (await page.locator('[data-touch-stick=left]').count() && lever) {

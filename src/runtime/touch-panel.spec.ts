@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import type { FieldBinding } from './input.ts';
 import {
-  buttonCaption, buttonsUnder, layoutTouch, leanDirections, placeCluster, planTouchPanel,
+  buttonCaption, buttonsUnder, layoutTouch, leanDirections, placeCluster, planTouchPanel, shifted, stickSize,
   type Box, type Direction, type TouchPanel,
 } from './touch-panel.ts';
 
@@ -122,7 +122,7 @@ const caps = (list: { cap: string }[]): string[] => list.map(entry => entry.cap)
 {
   const box = { x: 0, y: 0, width: 200, height: 200 };
   const [left, right] = placeCluster(2, box, false);
-  assert.equal(placeCluster(1, box, false)[0]!.y, 100, 'one button is level with the stick beside it');
+  assert.equal(placeCluster(1, box, false)[0]!.y, 100, 'one button is in the middle of its zone');
   assert.ok(left!.x < right!.x && left!.y > right!.y, 'two buttons rise to the right');
   assert.deepEqual(buttonsUnder(left!.x, left!.y, [left!, right!]), [0]);
   assert.equal(buttonsUnder((left!.x + right!.x) / 2, (left!.y + right!.y) / 2, [left!, right!]).length, 2, 'a thumb across both presses both');
@@ -175,13 +175,34 @@ const caps = (list: { cap: string }[]): string[] => list.map(entry => entry.cap)
           }
           assert.ok(Math.abs(plan.screen.width / plan.screen.height - shape) < 0.02, `${where}: the picture keeps its shape`);
           assert.ok(plan.screen.width * plan.screen.height > width * height * 0.24, `${where}: the picture is small`);
-          for (const button of placeCluster(panel.buttons.length, plan.middle ?? plan.right, true)) {
+          const zone = plan.middle ?? plan.right;
+          const placed = placeCluster(panel.buttons.length, zone, false, false, plan.rightShift);
+          for (const button of placed) {
             assert.ok(button.radius >= 20, `${where}: a button ${button.radius * 2}px across`);
+            assert.ok(button.x - button.radius >= zone.x && button.x + button.radius <= zone.x + zone.width &&
+              button.y - button.radius >= zone.y && button.y + button.radius <= zone.y + zone.height, `${where}: a button outside its zone`);
+          }
+          // Upright, a thumb pushing the lever hard right is not among the buttons.
+          if (upright && panel.left?.kind === 'stick' && !panel.right && placed.length) {
+            const size = stickSize(plan.left);
+            const thumb = (shift: { x: number; y: number }) => ({
+              x: plan.left.x + plan.left.width / 2 + shifted(plan.left.width - size, shift.x) + size / 2,
+              y: plan.left.y + plan.left.height / 2 + shifted(plan.left.height - size, shift.y) });
+            const room = (from: { x: number; y: number }, buttons: typeof placed): number =>
+              Math.min(...buttons.map(button => Math.hypot(button.x - from.x, button.y - from.y) - button.radius));
+            const now = room(thumb(plan.leftShift), placed);
+            const level = room(thumb({ x: 0, y: 0 }), placeCluster(panel.buttons.length, zone, false));
+            assert.ok(now >= level - 0.5, `${where}: ${now} from the lever's thumb to a button, ${level} side by side`);
+            if (placed.length <= 2) assert.ok(now >= 60, `${where}: ${now} from the lever's thumb to a button`);
           }
         }
       }
     }
   }
 }
+
+assert.equal(shifted(100, 30), 30);
+assert.equal(shifted(40, -30), -14, 'no further than its zone has room for');
+assert.equal(shifted(-10, 30), 0, 'none to spare');
 
 console.log('touch-panel.spec: plans, gate, buttons and layouts passed');
