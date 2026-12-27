@@ -10,6 +10,7 @@
 
 import { DECK_GOLD, titleButton } from './controls.ts';
 import type { BoardInspection } from './types.ts';
+import { pointWithin } from './page-turn.ts';
 
 /** Build a direct GitHub permalink into MAMEDEV's source tree at the pinned release. */
 export function mameSourceUrl(file: string, line?: number, tag = 'mame0289'): string {
@@ -424,14 +425,14 @@ export function createGlassCabinetPanel(options: GlassCabinetOptions): GlassCabi
 
   const handleScreenMove = (event: PointerEvent): void => {
     if (!pixelPicking) return;
-    const rect = screenCanvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
+    const at = pointWithin(screenCanvas, event);
+    if (at.width <= 0 || at.height <= 0) return;
     const fb = framebuffer();
     const rotated = rotate === 90 || rotate === 270;
     const dispW = rotated ? fb.height : fb.width;
     const dispH = rotated ? fb.width : fb.height;
-    const dx = ((event.clientX - rect.left) / rect.width) * dispW;
-    const dy = ((event.clientY - rect.top) / rect.height) * dispH;
+    const dx = (at.x / at.width) * dispW;
+    const dy = (at.y / at.height) * dispH;
     const native = displayToNativePixel(dx, dy, dispW, dispH, fb.width, fb.height, rotate);
     pickedPoint = { dx: Math.floor(dx), dy: Math.floor(dy), nx: native.x, ny: native.y };
     paintPixelInspector();

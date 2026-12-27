@@ -30,6 +30,12 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### Phone play: a cross for control pads, a Turn button, a machine drawer and clearer searches
+
+**For players:** On a phone, the on-screen stick's base now stays where it is and its knob stops at the ring. Consoles that came with a control pad (NES, Super NES, Game Boy, Master System) get a cross instead of a stick. A Turn button in the menu draws the game sideways on a phone whose rotation is locked. The picture is larger beside the controls, and Exit game is the first button in the menu. On narrow windows the list of machines is a drawer behind a menu button instead of a strip that scrolled sideways. Tapping a search box no longer leaves the page zoomed, and searching a console's or computer's library puts the results directly under the search box.
+
+**Under the hood:** `touch-panel.ts` picks the cross from the generated bindings (a console whose lever is on a `JOYPAD` port, or that has MAME's start or select input), so no machine is named. `page-turn.ts` rotates the page in CSS and maps pointer positions back for the touch controls, the light gun and the glass cabinet. iOS zooms to any text box under 16px and stays zoomed, so boxes are 16px on touch devices and the game page fixes its scale. `e2e/specs/touch.spec.ts` now also covers the cross, Turn, the drawer and searching.
+
 ### Touch controls: play on a phone
 
 **For players:** On a phone or tablet a game now fills the screen, with a control panel to play it by thumb: under the picture when the phone is upright, either side of it when it is turned. The stick comes to wherever the thumb lands and follows it. Each machine gets its own panel: a stick alone, a stick and up to six buttons, two sticks, a trackball or spinner to drag, or buttons alone. Save, load, the other cabinet controls and a way back to the menu slide up from a menu button, which pauses the game outside a two-player room. A connected gamepad puts the panel away, and a Touch button in the control deck turns it on or off. Tested in an emulated phone, not yet on a real one.

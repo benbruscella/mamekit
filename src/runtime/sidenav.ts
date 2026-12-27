@@ -4,7 +4,8 @@
 // where a room hangs its own views (its library, the visitor's collection).
 // Everything on it comes from the manifest; nothing is listed here.
 
-import { SECTION_LABEL, machineUrl, sectionUrl, type TopSection } from './topbar.ts';
+import { ARCHIVE_URL, SECTION_LABEL, SOURCE_URL, machineUrl, sectionUrl, type TopSection } from './topbar.ts';
+import { steadyTextBoxes } from './controls.ts';
 
 const GOLD = '#f2c200';
 
@@ -79,17 +80,22 @@ export function buildSideNav(options: SideNavOptions): SideNav {
   nav.style.cssText = `flex:0 0 232px;width:232px;box-sizing:border-box;position:sticky;top:74px;align-self:flex-start;
     height:calc(100vh - 74px);overflow-y:auto;padding:18px 12px 0;display:flex;flex-direction:column;gap:2px;
     border-right:1px solid #1c2247;background:#080a17;font:13px ui-sans-serif,system-ui;scrollbar-width:thin`;
-  // A narrow window has no room for a column: the nav lies across the top and scrolls.
+  // A narrow window has no room for a column: the nav is a drawer over the
+  // page, behind the top bar's menu button (withSideNav).
   const narrow = document.createElement('style');
-  narrow.textContent = `@media (max-width:1000px){
-    [data-nav-frame]{flex-direction:column!important}
-    [data-side-nav]{position:static!important;align-self:stretch!important;min-width:0;max-width:100vw;width:auto!important;flex:0 0 auto!important;max-height:none!important;height:auto!important;
-      flex-direction:row!important;overflow-x:auto;align-items:center;padding:8px 12px!important;border-right:0!important;border-bottom:1px solid #1c2247}
-    [data-side-nav] a,[data-side-nav] button{white-space:nowrap;flex:0 0 auto;margin-left:0!important;border-left:0!important}
-    [data-side-nav] [data-nav-extra]{flex-direction:row!important;flex:0 0 auto!important;min-height:0!important;background:none!important;align-items:center;border-top:0!important;margin:0!important;padding:0!important}
-    [data-side-nav] [data-nav-context]{padding:0 8px!important}
-    [data-side-nav] [data-nav-montage]{display:none}
-  }`;
+  narrow.textContent = `[data-nav-toggle],[data-nav-more],[data-nav-scrim]{display:none}
+  @media (max-width:1000px){
+    [data-nav-toggle]{display:inline-flex}
+    [data-nav-more]{display:flex}
+    [data-side-nav]{position:fixed!important;z-index:60;left:0;top:0!important;width:min(310px,84vw)!important;height:100vh!important;height:100dvh!important;
+      padding:calc(14px + env(safe-area-inset-top)) 12px 0!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+      box-shadow:12px 0 40px rgba(0,0,0,.6);transform:translateX(-105%);visibility:hidden;transition:transform .2s ease-out,visibility 0s .2s}
+    [data-side-nav][data-open]{transform:none;visibility:visible;transition:transform .2s ease-out}
+    [data-side-nav] a{padding-top:11px!important;padding-bottom:11px!important}
+    [data-side-nav]>a:not([data-tab]){font-size:14.5px}
+    [data-side-nav][data-open]+[data-nav-scrim]{display:block}
+  }
+  @media (prefers-reduced-motion:reduce){[data-side-nav]{transition:none!important}}`;
   nav.appendChild(narrow);
 
   let active = options.section;
@@ -141,15 +147,78 @@ export function buildSideNav(options: SideNavOptions): SideNav {
   return { element: nav, extra, setActive(section) { active = section; paint(); } };
 }
 
-/** The page: the top bar over the side nav and the page's own content beside it. */
+/**
+ * The page: the top bar over the side nav and the page's own content beside it.
+ *
+ * On a narrow window the nav is a drawer: the bar gets the button that opens
+ * it, and anything chosen in it, a tap beside it or Esc shuts it again.
+ */
 export function withSideNav(bar: HTMLElement, nav: HTMLElement, content: HTMLElement): HTMLElement {
+  steadyTextBoxes();
   const page = document.createElement('div');
   const frame = document.createElement('div');
   frame.setAttribute('data-nav-frame', '');
   frame.style.cssText = 'display:flex;align-items:stretch;background:#06070f';
   content.style.flex = '1 1 0';
   content.style.minWidth = '0';
-  frame.append(nav, content);
+
+  // What the bar has no room for.
+  const more = document.createElement('div');
+  more.setAttribute('data-nav-more', '');
+  more.style.cssText = 'flex-direction:column;flex:0 0 auto;margin:10px -12px 0;padding:8px 12px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #1c2247';
+  for (const [text, href] of [['Browse the archive', ARCHIVE_URL], ['★ On GitHub', SOURCE_URL]] as const) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = text;
+    link.style.cssText = 'display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:#c3c9ee;font-size:14.5px';
+    if (href === SOURCE_URL) { link.target = '_blank'; link.rel = 'noopener'; }
+    more.appendChild(link);
+  }
+  nav.appendChild(more);
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.setAttribute('data-nav-toggle', '');
+  toggle.setAttribute('aria-label', 'Machines');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.style.cssText = `width:44px;height:44px;flex:0 0 auto;align-items:center;justify-content:center;padding:0;margin:0 -2px 0 -4px;
+    border-radius:12px;border:1px solid #39437f;background:linear-gradient(180deg,#232b5c,#141937);color:#d5dbff;cursor:pointer`;
+  toggle.innerHTML = '<svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2h16M2 8h16M2 14h16"/></svg>';
+  const scrim = document.createElement('div');
+  scrim.setAttribute('data-nav-scrim', '');
+  scrim.style.cssText = 'position:fixed;inset:0;z-index:59;background:rgba(2,3,10,.62);touch-action:none';
+
+  const escape = (event: KeyboardEvent): void => {
+    // The page was replaced with its drawer open.
+    if (!nav.isConnected) { removeEventListener('keydown', escape, { capture: true }); return; }
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    show(false);
+    toggle.focus();
+  };
+  const show = (open: boolean): void => {
+    nav.toggleAttribute('data-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    // The page behind stays where it was.
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      addEventListener('keydown', escape, { capture: true });
+      nav.querySelector<HTMLElement>('[data-current],[aria-current]')?.scrollIntoView({ block: 'nearest' });
+    } else removeEventListener('keydown', escape, { capture: true });
+  };
+  toggle.addEventListener('click', () => show(!nav.hasAttribute('data-open')));
+  scrim.addEventListener('click', () => show(false));
+  nav.addEventListener('click', event => {
+    if ((event.target as Element).closest('a,button')) show(false);
+  });
+  // Back to a page kept by the browser finds it as it was left, drawer shut.
+  addEventListener('pageshow', () => { if (nav.hasAttribute('data-open')) show(false); });
+
+  // A page that replaces one whose drawer was open is free to scroll.
+  document.documentElement.style.overflow = '';
+  bar.prepend(toggle);
+  frame.append(nav, scrim, content);
   page.append(bar, frame);
   return page;
 }

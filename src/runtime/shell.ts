@@ -9,6 +9,7 @@ import { bindingsForCards, KeyboardInput, type FieldBinding, type DipDefault, ty
 import { GamepadInput, padName } from './gamepad.ts';
 import { PointerInput } from './pointer.ts';
 import { LightgunInput } from './lightgun.ts';
+import { pageTurned, setPageTurned, turnInsets } from './page-turn.ts';
 import { createTouchControls, keepTouchChoice, touchCapable, touchWanted, type TouchControls } from './touch-controls.ts';
 import { NaturalKeyboard } from './natural-keyboard.ts';
 import { claimImages, TitleStart, withoutSlotFirmware } from './title-start.ts';
@@ -31,7 +32,7 @@ import { createGlassCabinetPanel, type GlassCabinetPanel } from './glass-cabinet
 import { captureState, restoreState } from './machine-state.ts';
 import {
   DECK_GOLD, deckButton, deckPanel, deckVent, paintTitleButton, setDeckButtonState,
-  setTitleButtonText, titleButton, toolbarDivider,
+  setTitleButtonText, steadyTextBoxes, titleButton, toolbarDivider,
 } from './controls.ts';
 import { openRomStore, sampleSetKey, type RomStore, type StoredZip } from './romstore.ts';
 import { CONTRACT_BASE_TIME } from '../ir/host-config.ts';
@@ -1583,21 +1584,40 @@ export async function runShell(
   if (touchCapable()) {
     const toggle = titleButton('Touch', 'Touch controls', 'Play with a stick and buttons on the screen', 'quiet', 'joystick');
     toggle.dataset.touchToggle = '';
-    toggle.setAttribute('aria-pressed', String(touchOn));
-    paintTitleButton(toggle, touchOn);
+    // On the phone's menu it says what a tap does: "Touch", lit, was read as a
+    // way back to the game and took the controls away.
+    const paintToggle = (): void => {
+      toggle.setAttribute('aria-pressed', String(touchOn));
+      setTitleButtonText(toggle, touchOn ? 'Hide controls' : 'Touch controls');
+      paintTitleButton(toggle, false);
+    };
+    paintToggle();
     toggle.onclick = () => {
       touchOn = !touchOn;
       keepTouchChoice(touchOn);
-      toggle.setAttribute('aria-pressed', String(touchOn));
-      paintTitleButton(toggle, touchOn);
+      paintToggle();
       ui.closeTouchMenu();
       showTouch();
       toggle.blur();
     };
+    // For a phone whose rotation is locked, which no page may lift.
+    const turn = titleButton('Turn', 'Turn sideways', 'Play sideways on a phone that is locked upright', 'quiet', 'turn');
+    turn.dataset.turn = '';
+    const paintTurn = (on: boolean): void => {
+      turn.setAttribute('aria-pressed', String(on));
+      paintTitleButton(turn, on);
+    };
+    paintTurn(ui.turnWanted());
+    turn.onclick = () => {
+      paintTurn(ui.turn());
+      ui.closeTouchMenu();
+      turn.blur();
+    };
     // Esc by another name: a page opened from the Home Screen has no Back.
-    const exit = titleButton('Leave', 'Leave the game', 'Back to the menu', 'quiet', 'back');
+    const exit = titleButton('Exit game', 'Exit game', 'Back to where the game was chosen', 'normal', 'back');
+    exit.dataset.exit = '';
     exit.onclick = leave;
-    cabinetTools.append(toggle, exit);
+    cabinetTools.append(toggle, turn, exit);
     ui.addTitleControls(cabinetTools);
   }
   machineOn = true;
@@ -2631,9 +2651,19 @@ function buildDom(cfg: ShellConfig) {
     [data-touch-play] [data-deck] [data-plate]>div{flex:0 0 auto}
     [data-touch-play] [data-toast]{top:auto!important;bottom:10px;width:max-content;max-width:88%!important;box-sizing:border-box;
       white-space:normal!important;text-align:center;font-size:11.5px!important;line-height:1.3;padding:7px 14px!important;border-radius:14px!important}
+    [data-touch-play] [data-exit]{order:-2}[data-touch-play] [data-turn]{order:-1}[data-touch-play] [data-touch-toggle]{order:1}
+    [data-turn]{display:none!important}
+    @media (orientation:portrait){[data-touch-play] [data-turn]{display:inline-flex!important}}
+    html[data-page-turned]{overflow:hidden}
+    html[data-page-turned] body{position:fixed!important;margin:0!important;top:0;left:var(--glass-width);width:var(--glass-height);height:var(--glass-width);
+      min-height:0!important;transform-origin:0 0;transform:rotate(90deg);overflow:hidden}
+    html[data-page-turned] [data-popover]{max-width:84vh!important;max-height:84vw!important}
+    html[data-page-turned] [data-modal]{overflow:auto}
+    html[data-page-turned] [data-touch-play] [data-deck]{touch-action:pan-x pan-y!important}
     @keyframes touch-sheet{from{transform:translateY(24px);opacity:0}}
     @media (prefers-reduced-motion:reduce){[data-deck]{animation:none!important}}`;
   document.head.appendChild(touchStyle);
+  steadyTextBoxes();
   const scrim = document.createElement('div');
   scrim.dataset.touchScrim = '';
   scrim.style.cssText = 'display:none;position:absolute;inset:0;z-index:11;background:rgba(2,3,10,.6);touch-action:none';
@@ -2652,6 +2682,26 @@ function buildDom(cfg: ShellConfig) {
   };
   const viewport = document.querySelector<HTMLMetaElement>('meta[name=viewport]');
   const pageViewport = viewport?.content;
+  // A page turned sideways on a phone locked upright (page-turn.ts). Kept for
+  // the visit, not the browser: the next one may be sitting up.
+  const turnKey = 'mamekit:turn';
+  let turnOn = false;
+  try { turnOn = sessionStorage.getItem(turnKey) === '1'; } catch { /* not kept */ }
+  const turnPage = (): void => {
+    const html = document.documentElement;
+    const width = html.clientWidth, height = innerHeight;
+    // A phone that does rotate has turned the page already.
+    const on = touch !== undefined && turnOn && height > width;
+    if (on !== pageTurned()) {
+      touch?.release();
+      setPageTurned(on);
+      html.toggleAttribute('data-page-turned', on);
+    }
+    if (on) {
+      html.style.setProperty('--glass-width', `${width}px`);
+      html.style.setProperty('--glass-height', `${height}px`);
+    }
+  };
   const setTouch = (next: TouchControls | undefined): void => {
     if (next === touch) return;
     touch?.element.remove();
@@ -2659,8 +2709,9 @@ function buildDom(cfg: ShellConfig) {
     touch = next;
     if (next) {
       root.dataset.touchPlay = '';
-      // The picture and the panel reach the edges; the controls keep clear of them.
-      if (viewport) viewport.content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+      // The picture and the panel reach the edges; the controls keep clear of
+      // them. A page still zoomed from the shelf comes back to its own scale.
+      if (viewport) viewport.content = 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover';
       root.insertBefore(next.element, scrim);
     } else {
       delete root.dataset.touchPlay;
@@ -2683,10 +2734,10 @@ function buildDom(cfg: ShellConfig) {
     const { screen } = controls.layout({
       width: root.clientWidth,
       height: root.clientHeight,
-      safe: {
+      safe: turnInsets({
         top: parseFloat(edge.paddingTop) || 0, right: parseFloat(edge.paddingRight) || 0,
         bottom: parseFloat(edge.paddingBottom) || 0, left: parseFloat(edge.paddingLeft) || 0,
-      },
+      }),
       shape: pictureShape(),
     });
     cab.style.cssText = `position:absolute;left:${screen.x}px;top:${screen.y}px;width:${screen.width}px;height:${screen.height}px`;
@@ -2700,6 +2751,7 @@ function buildDom(cfg: ShellConfig) {
     planScreen();
   };
   const fit = () => {
+    turnPage();
     if (touch) { fitTouch(touch); return; }
     // The page's own width, not `innerWidth`: a phone widens that to whatever
     // overflows, so a screen sized from it overflowed further (issue #355).
@@ -2981,6 +3033,14 @@ function buildDom(cfg: ShellConfig) {
     /** play by touch with these controls, or put them away */
     touch: (controls: TouchControls | undefined) => setTouch(controls),
     touching: () => touch !== undefined,
+    turnWanted: () => turnOn,
+    /** turn the page sideways, or back; says which it now is */
+    turn: (): boolean => {
+      turnOn = !turnOn;
+      try { sessionStorage.setItem(turnKey, turnOn ? '1' : '0'); } catch { /* not kept */ }
+      fit();
+      return turnOn;
+    },
     /** the control deck as a sheet over a game played by touch */
     touchMenu: () => setTouchMenu(true),
     closeTouchMenu: () => setTouchMenu(false),

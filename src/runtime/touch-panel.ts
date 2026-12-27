@@ -26,6 +26,8 @@ export interface TouchStick {
   ways: 2 | 4 | 8;
   /** the stick sets a value in proportion to its lean, not a switch */
   analog: boolean;
+  /** a directional pad, drawn and played as a cross that stays where it is */
+  cross?: true;
 }
 
 /** A spinner, paddle or trackball, turned by dragging. */
@@ -92,6 +94,19 @@ function matching(
     const match = pattern.exec(binding.type ?? '');
     return match ? [{ direction: match[group]!.toLowerCase() as Direction, binding }] : [];
   });
+}
+
+/**
+ * Whether a console's directions are a pad's cross rather than a lever.
+ *
+ * MAME says which it plugged in by the port it reads: a control pad is a
+ * JOYPAD, a digital joystick a JOY. A machine whose controller is built in has
+ * no such port, but Start or Select among its controls is a pad's: a console
+ * from the days of joysticks has those as switches on the console.
+ */
+function isPad(lever: readonly { binding: FieldBinding }[], all: readonly FieldBinding[], kind?: string): boolean {
+  return kind === 'console' && (lever.some(({ binding }) => /(?:^|:)JOYPAD$/.test(binding.port))
+    || all.some(binding => binding.type === 'IPT_START' || binding.type === 'IPT_SELECT'));
 }
 
 /** "Button A" and "A" are both the letter A on a cap. */
@@ -163,7 +178,9 @@ export function planTouchPanel(all: readonly FieldBinding[], kind?: string): Tou
     };
   } else if (analog.length) left = stick('Stick', analog, true);
   else if (wheel.length) left = stick('Steering wheel', wheel, true);
-  else if (main.length) left = stick('Joystick', main);
+  else if (main.length) {
+    left = isPad(main, bindings, kind) ? { ...stick('Directional pad', main), cross: true } : stick('Joystick', main);
+  }
   else if (leftLever.length) left = stick('Left joystick', leftLever);
   const right = rightLever.length ? stick('Right joystick', rightLever) : undefined;
 
@@ -312,7 +329,7 @@ export function placeCluster(count: number, box: Box, captions: boolean, wide = 
   const { spots, width, height } = clusterSpots(count, wide, box.width < 200);
   const largest = count === 1 ? 92 : count <= 4 ? 72 : 62;
   const words = captions ? CAPTION : 0;
-  const size = Math.max(34, Math.min(largest, (box.width - 24) / width, (box.height - 8 - words) / height));
+  const size = Math.max(34, Math.min(largest, (box.width - (box.width < 200 ? 12 : 24)) / width, (box.height - 8 - words) / height));
   const left = box.x + (box.width - width * size) / 2;
   const top = box.y + (box.height - words - height * size) / 2;
   return spots.map(spot => ({ x: left + spot.x * size, y: top + spot.y * size, radius: size / 2 }));
@@ -360,9 +377,9 @@ export interface TouchLayout {
   middle?: Box;
 }
 
-const BAR = 50;
+const BAR = 46;
 /** The least a panel under the picture can be and still fit two thumbs. */
-const PANEL_MIN = 246;
+const PANEL_MIN = 200;
 /** Past this a panel is only further to reach. */
 const PANEL_MAX = 372;
 
@@ -412,7 +429,10 @@ export function layoutTouch(panel: TouchPanel, geometry: TouchGeometry): TouchLa
     };
   }
   const inset = Math.max(safe.left, safe.right);
-  const least = panel.buttons.length > 4 ? 188 : 156;
+  // Every pixel here is one the picture loses twice, so a side is as slim as
+  // the widest thing in it: a stick or two buttons, a diamond, a fighting panel.
+  const many = Math.max(panel.buttons.length, panel.leftButtons.length);
+  const least = many > 4 ? 160 : many > 2 ? 140 : 122;
   const box = fitScreenBox(shape, Math.max(120, width - 2 * (inset + least)), height);
   const screen = { x: (width - box.width) / 2, y: (height - box.height) / 2, width: box.width, height: box.height };
   const side = screen.x;

@@ -45,6 +45,19 @@ const caps = (list: { cap: string }[]): string[] => list.map(entry => entry.cap)
   const handheld = planTouchPanel([...lever(), ...buttons('Button B', 'Button A')], 'console');
   assert.deepEqual(caps(handheld.buttons), ['B', 'A'], 'B is left of A, as on the machine');
 
+  // The cross: a pad's, by MAME's own port name or the pad's Start and Select.
+  const on = (port: string, list: FieldBinding[]): FieldBinding[] => list.map(binding => ({ ...binding, port }));
+  const cross = (list: FieldBinding[], kind?: string): boolean => {
+    const { left } = planTouchPanel(list, kind);
+    return left?.kind === 'stick' && left.cross === true;
+  };
+  assert.equal(cross(on('ctrl1:JOYPAD', [...lever(8), ...buttons(undefined, undefined)]), 'console'), true, 'a control pad');
+  assert.equal(cross([...lever(), ...buttons('Button B', 'Button A'), bind('IPT_START'), bind('IPT_SELECT')], 'console'), true, 'a handheld');
+  assert.equal(cross(on('joyport1:JOY', [...lever(8), ...buttons(undefined)]), 'console'), false, 'a joystick in a console');
+  assert.equal(cross(on('STD_JOY1', lever()), 'console'), false);
+  assert.equal(cross([...lever(8), ...coin]), false, 'an arcade cabinet has a lever');
+  assert.equal(cross(on('JOYPAD', lever(8)), 'computer'), false);
+
   const vcs = [...lever(), ...buttons(undefined), bind('IPT_OTHER', 'Select Game'), bind('IPT_OTHER', 'Reset Game')];
   assert.deepEqual(caps(planTouchPanel(vcs, 'console').pills), ['Select Game', 'Reset Game'], 'the console\'s own switches start its games');
   assert.deepEqual(caps(planTouchPanel(vcs, undefined).pills), [], 'an arcade board\'s IPT_OTHER is a debugging aid');
@@ -155,13 +168,13 @@ const caps = (list: { cap: string }[]): string[] => list.map(entry => entry.cap)
           for (const zone of [...zones, ...plan.bars]) {
             assert.ok(!overlap(plan.screen, zone), `${where}: a control over the picture`);
             assert.ok(zone.x >= 0 && zone.y >= 0 && zone.x + zone.width <= width + 0.5 && zone.y + zone.height <= height + 0.5, `${where}: off the glass`);
-            assert.ok(zone.width >= 80 && zone.height >= 48, `${where}: no room for a thumb (${JSON.stringify(zone)})`);
+            assert.ok(zone.width >= 80 && zone.height >= (plan.bars.includes(zone) ? 44 : 140), `${where}: no room for a thumb (${JSON.stringify(zone)})`);
           }
           for (const [index, zone] of zones.entries()) {
             for (const other of zones.slice(index + 1)) assert.ok(!overlap(zone, other), `${where}: two controls in one place`);
           }
           assert.ok(Math.abs(plan.screen.width / plan.screen.height - shape) < 0.02, `${where}: the picture keeps its shape`);
-          assert.ok(plan.screen.width * plan.screen.height > width * height * 0.18, `${where}: the picture is small`);
+          assert.ok(plan.screen.width * plan.screen.height > width * height * 0.24, `${where}: the picture is small`);
           for (const button of placeCluster(panel.buttons.length, plan.middle ?? plan.right, true)) {
             assert.ok(button.radius >= 20, `${where}: a button ${button.radius * 2}px across`);
           }
