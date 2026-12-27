@@ -1,0 +1,17 @@
+{
+  "name": "Upright_Artwork_Zaccaria",
+  "screen": {
+    "x": 1252,
+    "y": 775,
+    "w": 1392,
+    "h": 1856
+  },
+  "art": {
+    "x": 0,
+    "y": 0,
+    "w": 3865,
+    "h": 3110
+  },
+  "rotate": 0,
+  "tints": []
+}
