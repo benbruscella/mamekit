@@ -68,6 +68,7 @@
 - [POKEY #200](pokey-200.md) · [VRC7/ymfm #188](vrc7-ymfm-188.md) · [TIA audio](tia-audio.md) · [Z80 CTC + daisy chain #181](z80ctc-daisy-181.md) · [Digdug 2/3 logic rate](digdug-music-overrun.md) · [Spy Hunter SSIO sound](spyhunt-ssio-sound.md)
 
 ## Save states and host features
+- [Phone play #355](phone-play-355.md) — iPhone sound needs the playback audio session (confirmed); haptics and more phone changes turned down
 - [Save-state walker](save-state-walker.md) · [Save-state compat policy](save-state-compat-policy.md) · [Save-state shared arrays](save-state-shared-arrays.md) · [Cart battery saves](cart-battery-saves.md)
 - [Analog controls unbound](analog-controls-unbound.md) · [Joystick gate and taps](joystick-gate-and-taps.md) · [PORT_CONDITION controls](port-condition-controls.md) · [Computer keyboard naming](computer-keyboard-naming.md)
 
