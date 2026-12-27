@@ -58,6 +58,10 @@ Object.assign(globalThis, {
   AudioWorkletNode: TestAudioWorkletNode,
 });
 
+// iOS mutes a page's sound with the silent switch unless its session is for playback.
+const audioSession = { type: 'auto' };
+Object.defineProperty(globalThis.navigator, 'audioSession', { value: audioSession, configurable: true });
+
 const output = new AudioOutput();
 output.write(3, 7, 0.25);
 output.flush();
@@ -72,6 +76,7 @@ await output.start({
     source: { file: 'src/emu/audio_effects/filter.cpp', line: 70 },
   },
 }, 'test-worklet.js', 'test');
+assert.equal(audioSession.type, 'playback');
 assert.equal(createdFilter?.type, 'highpass');
 assert.equal(createdFilter?.frequency.value, 20);
 assert.equal(createdFilter?.Q.value, 0.7071067);
