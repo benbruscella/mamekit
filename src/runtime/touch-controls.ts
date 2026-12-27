@@ -19,7 +19,7 @@ import type { FieldBinding, KeyboardInput } from './input.ts';
 import { pointWithin } from './page-turn.ts';
 import type { PointerInput } from './pointer.ts';
 import {
-  buttonsUnder, DEADZONE, DIRECTIONS, layoutTouch, leanDirections, placeCluster, planTouchPanel,
+  ballSize, buttonsUnder, crossSize, DEADZONE, DIRECTIONS, layoutTouch, leanDirections, placeCluster, planTouchPanel, stickSize,
   type Box, type Direction, type PlacedButton, type TouchButton, type TouchDrag, type TouchGeometry, type TouchLayout,
   type TouchPanel, type TouchStick,
 } from './touch-panel.ts';
@@ -68,7 +68,8 @@ export interface TouchControls {
   release(): void;
 }
 
-const STYLE = `
+/** The panel's look: the game page's own, and the home page's picture of it. */
+export const TOUCH_STYLE = `
 [data-touch]{position:absolute;inset:0;pointer-events:none;color:#cbd1ff;font:700 11px ui-sans-serif,system-ui,sans-serif;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 [data-touch] *{box-sizing:border-box}
@@ -197,7 +198,22 @@ export function heldPresses(input: Pick<KeyboardInput, 'press' | 'onReleaseAll'>
 }
 
 /** Degrees clockwise from up, for whatever is drawn once and turned. */
-const TURN: Record<Direction, number> = { up: 0, right: 90, down: 180, left: 270 };
+export const TURN: Record<Direction, number> = { up: 0, right: 90, down: 180, left: 270 };
+
+/** The cross, drawn: one piece, with an arrow on each arm the machine reads. */
+export function crossSvg(arms: readonly Direction[]): string {
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs><linearGradient id="touch-cross" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3b4377"/><stop offset=".5" stop-color="#232a55"/><stop offset="1" stop-color="#151a38"/></linearGradient></defs>
+      <path d="M48 11h24q6 0 6 6v25h25q6 0 6 6v24q0 6-6 6H78v25q0 6-6 6H48q-6 0-6-6V78H17q-6 0-6-6V48q0-6 6-6h25V17q0-6 6-6z"
+        fill="url(#touch-cross)" stroke="rgba(203,209,255,.4)" stroke-width="1.2"/>
+      <circle cx="60" cy="60" r="10.5" fill="rgba(4,6,18,.38)"/>
+      ${arms.map(direction => `<path data-touch-arm="${direction}" d="M60 19l8.5 11.5h-17z" transform="rotate(${TURN[direction]} 60 60)"/>`).join('')}
+    </svg>`;
+}
+
+/** The three lines on the menu pill. */
+export const MENU_LINES = '<svg width="18" height="14" viewBox="0 0 18 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5h15M1.5 7h15M1.5 12.5h15"/></svg>';
 
 /** One control on the panel, as the loop and the layout see it. */
 interface Control {
@@ -214,7 +230,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
   element.setAttribute('role', 'group');
   element.setAttribute('aria-label', `${options.title} touch controls`);
   const style = document.createElement('style');
-  style.textContent = STYLE;
+  style.textContent = TOUCH_STYLE;
   const slabs = [part('slab', 'under'), part('slab', 'right')];
   const bars = [part('bar', 'start'), part('bar', 'end')];
   element.append(style, ...slabs, ...bars);
@@ -327,7 +343,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     return {
       layout(next) {
         place(zone, next);
-        const size = Math.max(84, Math.min(148, next.width - 22, next.height - 18));
+        const size = stickSize(next);
         radius = size / 2;
         const ball = Math.round(size * 0.42);
         // The knob's edge meets the ring's: the wall is where it looks to be.
@@ -355,14 +371,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     const zone = zoneFor(side, plan.name);
     const pad = part('cross', side);
     const available = DIRECTIONS.filter(direction => plan.bindings[direction]?.length);
-    pad.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true">
-      <defs><linearGradient id="touch-cross" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#3b4377"/><stop offset=".5" stop-color="#232a55"/><stop offset="1" stop-color="#151a38"/></linearGradient></defs>
-      <path d="M48 11h24q6 0 6 6v25h25q6 0 6 6v24q0 6-6 6H78v25q0 6-6 6H48q-6 0-6-6V78H17q-6 0-6-6V48q0-6 6-6h25V17q0-6 6-6z"
-        fill="url(#touch-cross)" stroke="rgba(203,209,255,.4)" stroke-width="1.2"/>
-      <circle cx="60" cy="60" r="10.5" fill="rgba(4,6,18,.38)"/>
-      ${available.map(direction => `<path data-touch-arm="${direction}" d="M60 19l8.5 11.5h-17z" transform="rotate(${TURN[direction]} 60 60)"/>`).join('')}
-    </svg>`;
+    pad.innerHTML = crossSvg(available);
     const cross = pad.querySelector('svg')!;
     const arms = new Map(available.map(direction => [direction, pad.querySelector(`[data-touch-arm=${direction}]`)!]));
     zone.append(pad);
@@ -388,7 +397,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     return {
       layout(box) {
         place(zone, box);
-        const size = Math.max(96, Math.min(172, box.width - 18, box.height - 14));
+        const size = crossSize(box);
         radius = size / 2;
         centre = { x: box.width / 2, y: box.height / 2 };
         place(pad, { x: centre.x - radius, y: centre.y - radius, width: size, height: size });
@@ -429,7 +438,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
     return {
       layout(box) {
         place(zone, box);
-        const size = Math.max(84, Math.min(150, box.width - 34, box.height - 30));
+        const size = ballSize(box);
         place(ball, { x: (box.width - size) / 2, y: (box.height - size) / 2, width: size, height: size });
       },
       advance() {
@@ -552,7 +561,7 @@ export function createTouchControls(options: TouchControlsOptions): TouchControl
 
   // --- the pills -------------------------------------------------------------
   const menu = button('pill', 'menu', '', 'Menu');
-  menu.innerHTML = '<svg width="18" height="14" viewBox="0 0 18 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5h15M1.5 7h15M1.5 12.5h15"/></svg>';
+  menu.innerHTML = MENU_LINES;
   menu.addEventListener('click', () => { release(); options.onMenu(); });
   const pillFor = (pill: TouchButton): HTMLElement => pressing(pill, button('pill', pill.bindings[0]!.type ?? '', pill.cap));
   // One beside the menu; a console with more switches than that has the rest across from it.

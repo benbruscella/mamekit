@@ -355,6 +355,11 @@ export function buttonsUnder(x: number, y: number, buttons: readonly PlacedButto
 
 export interface Box { x: number; y: number; width: number; height: number }
 
+/** How large each control is drawn in its zone, shared by the panel and the home page's picture of it. */
+export const stickSize = (box: Box): number => Math.max(84, Math.min(148, box.width - 22, box.height - 18));
+export const crossSize = (box: Box): number => Math.max(96, Math.min(172, box.width - 18, box.height - 14));
+export const ballSize = (box: Box): number => Math.max(84, Math.min(150, box.width - 34, box.height - 30));
+
 export interface TouchGeometry {
   width: number;
   height: number;

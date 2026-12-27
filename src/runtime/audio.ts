@@ -52,6 +52,11 @@ export class AudioOutput {
   async start(core: WorkletCoreConfig, workletUrl: string, processorName = 'stream'): Promise<void> {
     if (this.ctx) return; // already started
 
+    // An iPhone takes a page's sound for background noise and its silent switch
+    // mutes it, unless the page says it is there to be listened to.
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = 'playback';
+
     const ctx = new AudioContext();
     await ctx.audioWorklet.addModule(workletUrl);
 

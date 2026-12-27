@@ -2,12 +2,16 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { FieldBinding } from '../runtime/input.ts';
+import { planTouchPanel } from '../runtime/touch-panel.ts';
 import {
   emitHomePage,
   featuredCovers,
   homePageHtml,
   homeTitle,
   keycap,
+  panelShapes,
+  phonePictures,
   readHomeMachines,
   type HomeMachine,
 } from './home.ts';
@@ -136,6 +140,43 @@ assert.doesNotMatch(forgetful, /#memory/, 'and no nav link to it');
 assert.match(html, />TRACKBALL<\/text>/);
 assert.match(html, />SPINNER<\/text>/);
 
+// The phone section draws the panels the machines really get, and picks its
+// machines by what they are: the oldest upright cabinet with one lever and one
+// button, and the control pad with the most on it.
+const controls = (...types: string[]): FieldBinding[] => types.map((type, bit) => (
+  { port: 'IN0', mask: 1 << bit, keys: [], label: type, type, ways: 4, activeLow: true }) as unknown as FieldBinding);
+const LEVER = ['LEFT', 'RIGHT', 'UP', 'DOWN'].map(way => `IPT_JOYSTICK_${way}`);
+const touched = (base: HomeMachine, shape: number, types: string[], kind?: string): HomeMachine =>
+  ({ ...base, touch: { panel: planTouchPanel(controls(...types), kind), shape } });
+const wideCabinet = touched(machine('wide', '1979'), 4 / 3, [...LEVER, 'IPT_BUTTON1']);
+const tallCabinet = touched(machine('tall', '1981'), 3 / 4, [...LEVER, 'IPT_BUTTON1', 'IPT_COIN1', 'IPT_START1']);
+const flyerless = touched(machine('plain', '1980', 'arcade', false), 3 / 4, [...LEVER, 'IPT_BUTTON1']);
+const snap = { src: 'artwork/carts/pad/best.snap.webp', title: 'Best & Most' };
+const smallPad = { ...touched(machine('small', '1989', 'console'), 10 / 9, [...LEVER, 'IPT_BUTTON1', 'IPT_START'], 'console'), snap };
+const bigPad = { ...touched(machine('big', '1990', 'console'), 4 / 3, [...LEVER, 'IPT_BUTTON1', 'IPT_BUTTON2', 'IPT_START'], 'console'), snap };
+const blankPad = touched(machine('blank', '1991', 'console'), 4 / 3, [...LEVER, 'IPT_BUTTON1', 'IPT_BUTTON2', 'IPT_BUTTON3', 'IPT_START'], 'console');
+const twin = touched(machine('twin', '1982'), 4 / 3,
+  ['LEFT', 'RIGHT', 'UP', 'DOWN'].flatMap(way => [`IPT_JOYSTICKLEFT_${way}`, `IPT_JOYSTICKRIGHT_${way}`]).slice(0, 8));
+for (const side of [twin.touch!.panel.left, twin.touch!.panel.right]) if (side?.kind === 'stick') side.ways = 8;
+const all = [wideCabinet, flyerless, tallCabinet, twin, smallPad, bigPad, blankPad];
+assert.equal(phonePictures(all).upright?.title, 'TALL', 'a tall monitor, with a flyer to show');
+assert.equal(phonePictures(all).side?.title, 'BIG', 'the fullest pad that has a picture of a game');
+assert.deepEqual(panelShapes(all).map(shape => shape.machine.game), ['twin']);
+const phonePage = homePageHtml({ machines: all, keyFor });
+assert.match(phonePage, /<section id="phone">/);
+assert.match(phonePage, /<a href="#phone">Phone<\/a>/);
+assert.match(phonePage, /src="artwork\/covers\/tall\.webp"/);
+assert.match(phonePage, /src="artwork\/carts\/pad\/best\.snap\.webp"/);
+assert.match(phonePage, /data-touch-stick data-live/, 'the arcade phone has a lever');
+assert.match(phonePage, /data-touch-cross data-live/, 'the console phone has a cross');
+assert.match(phonePage, /data-touch-arm="right" data-on/, 'pushed to the right');
+assert.match(phonePage, />COIN<\/div>/i);
+assert.match(phonePage, /<h3><small>Phones and tablets<\/small>Touch<\/h3>/);
+assert.doesNotMatch(phonePage, /(?:undefined|NaN)/);
+assert.doesNotMatch(phonePage, /href="\//);
+assert.doesNotMatch(html, /id="phone"|#phone/, 'no machine to show, no section and no links to it');
+assert.match(html, /<h2>Keyboard, or the real thing\.<\/h2>/);
+
 // Emitting reads the generated tree: meta.json per machine, covers by file.
 const outRoot = mkdtempSync(join(tmpdir(), 'mamekit-home-'));
 try {
@@ -182,4 +223,4 @@ try {
   rmSync(outRoot, { recursive: true, force: true });
 }
 
-console.log('home.spec: titles, featured flyers, legends, escaping and emit from the generated tree passed');
+console.log('home.spec: titles, featured flyers, legends, phone pictures, escaping and emit from the generated tree passed');
