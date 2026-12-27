@@ -7,8 +7,8 @@
 
 import { crossSvg, MENU_LINES, TOUCH_STYLE, TURN } from '../runtime/touch-controls.ts';
 import {
-  ballSize, crossSize, DIRECTIONS, layoutTouch, placeCluster, stickSize,
-  type Box, type Direction, type TouchButton, type TouchGeometry, type TouchPanel, type TouchStick,
+  ballSize, crossSize, DIRECTIONS, layoutTouch, placeCluster, shifted, stickSize,
+  type Box, type Direction, type Spot, type TouchButton, type TouchGeometry, type TouchPanel, type TouchStick,
 } from '../runtime/touch-panel.ts';
 
 const escapeHtml = (value: string): string => value
@@ -16,29 +16,30 @@ const escapeHtml = (value: string): string => value
 
 const px = (value: number): string => `${Math.round(value * 10) / 10}px`;
 const at = (box: Box): string => `left:${px(box.x)};top:${px(box.y)};width:${px(box.width)};height:${px(box.height)}`;
-const square = (box: Box, size: number): Box =>
-  ({ x: box.x + (box.width - size) / 2, y: box.y + (box.height - size) / 2, width: size, height: size });
+const square = (box: Box, size: number, shift: Spot): Box => ({
+  x: box.x + (box.width - size) / 2 + shifted(box.width - size, shift.x),
+  y: box.y + (box.height - size) / 2 + shifted(box.height - size, shift.y), width: size, height: size });
 
-function stickHtml(plan: TouchStick, box: Box, lean?: Direction): string {
+function stickHtml(plan: TouchStick, box: Box, shift: Spot, lean?: Direction): string {
   const arms = DIRECTIONS.filter(direction => plan.bindings[direction]?.length);
   const on = lean && arms.includes(lean) ? lean : undefined;
   const live = on ? ' data-live' : '';
   if (plan.cross) {
     const art = crossSvg(arms).replace(`data-touch-arm="${on}"`, `data-touch-arm="${on}" data-on`);
-    return `<div data-touch-cross${live} style="${at(square(box, crossSize(box)))}">${art}</div>`;
+    return `<div data-touch-cross${live} style="${at(square(box, crossSize(box), shift))}">${art}</div>`;
   }
   const size = stickSize(box), ball = Math.round(size * 0.42), travel = size / 2 - ball / 2 - 2;
   const marks = arms.map(direction => `<div data-touch-mark="${direction}"${direction === on ? ' data-on' : ''} ` +
     `style="transform:rotate(${TURN[direction]}deg) translateY(${px(10 - size / 2)})"></div>`).join('');
   const x = on === 'left' ? -travel : on === 'right' ? travel : 0;
   const y = on === 'up' ? -travel : on === 'down' ? travel : 0;
-  return `<div data-touch-stick${live} style="${at(square(box, size))}">${marks}<div data-touch-nub ` +
+  return `<div data-touch-stick${live} style="${at(square(box, size, shift))}">${marks}<div data-touch-nub ` +
     `style="width:${ball}px;height:${ball}px;margin:${-ball / 2}px 0 0 ${-ball / 2}px;transform:translate(${px(x)},${px(y)})"></div></div>`;
 }
 
-function buttonsHtml(buttons: readonly TouchButton[], box: Box, wide: boolean, down?: number): string {
+function buttonsHtml(buttons: readonly TouchButton[], box: Box, shift: Spot, wide: boolean, down?: number): string {
   const tight = buttons.length > 3;
-  return placeCluster(buttons.length, { ...box, x: 0, y: 0 }, buttons.some(button => button.caption), wide)
+  return placeCluster(buttons.length, { ...box, x: 0, y: 0 }, buttons.some(button => button.caption), wide, shift)
     .map(({ x, y, radius }, index) => {
       const { cap, caption } = buttons[index]!;
       const font = Math.round(radius * (cap.length > 3 ? 0.36 : cap.length > 1 ? 0.5 : 0.68));
@@ -69,13 +70,13 @@ export function touchPanelHtml(panel: TouchPanel, geometry: TouchGeometry, pose:
     `${[...panel.pills.slice(1), ...panel.shoulders, ...panel.starts].map(pill).join('')}</div>`);
   if (panel.left?.kind === 'drag') {
     const { axes } = panel.left;
-    parts.push(`<div data-touch-ball="${axes === 'xy' ? 'ball' : 'knob'}" style="${at(square(layout.left, ballSize(layout.left)))}"><i></i><i></i></div>`);
-  } else if (panel.left) parts.push(stickHtml(panel.left, layout.left, pose.lean));
-  else if (panel.leftButtons.length) parts.push(buttonsHtml(panel.leftButtons, layout.left, false));
-  if (panel.right) parts.push(stickHtml(panel.right, layout.right));
+    parts.push(`<div data-touch-ball="${axes === 'xy' ? 'ball' : 'knob'}" style="${at(square(layout.left, ballSize(layout.left), layout.leftShift))}"><i></i><i></i></div>`);
+  } else if (panel.left) parts.push(stickHtml(panel.left, layout.left, layout.leftShift, pose.lean));
+  else if (panel.leftButtons.length) parts.push(buttonsHtml(panel.leftButtons, layout.left, layout.leftShift, false));
+  if (panel.right) parts.push(stickHtml(panel.right, layout.right, layout.rightShift));
   if (panel.buttons.length) {
     const alone = !panel.left && !panel.leftButtons.length;
-    parts.push(buttonsHtml(panel.buttons, layout.middle ?? layout.right, alone && panel.buttons.length <= 3, pose.down));
+    parts.push(buttonsHtml(panel.buttons, layout.middle ?? layout.right, layout.rightShift, alone && panel.buttons.length <= 3, pose.down));
   }
   return {
     html: `<div data-touch${layout.portrait ? '' : ' data-touch-slim'}>${parts.join('')}</div>`,

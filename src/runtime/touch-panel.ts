@@ -320,18 +320,25 @@ export function clusterSpots(count: number, wide = false, narrow = false): { spo
 
 export interface PlacedButton { x: number; y: number; radius: number }
 
+const CENTRED: Spot = { x: 0, y: 0 };
+
+/** As much of a move off centre as the room round a control allows, short of its zone's edge. */
+export function shifted(room: number, want: number): number {
+  return Math.sign(want) * Math.min(Math.abs(want), Math.max(0, room / 2 - 6));
+}
+
 /** Room under each button for its words. */
 const CAPTION = 15;
 
 /** Fit a cluster into a box: as large as it goes, and never larger than a thumb wants. */
-export function placeCluster(count: number, box: Box, captions: boolean, wide = false): PlacedButton[] {
+export function placeCluster(count: number, box: Box, captions: boolean, wide = false, shift: Spot = CENTRED): PlacedButton[] {
   if (!count) return [];
-  const { spots, width, height } = clusterSpots(count, wide, box.width < 200);
+  const { spots, width, height } = clusterSpots(count, wide, box.width < 180);
   const largest = count === 1 ? 92 : count <= 4 ? 72 : 62;
   const words = captions ? CAPTION : 0;
   const size = Math.max(34, Math.min(largest, (box.width - (box.width < 200 ? 12 : 24)) / width, (box.height - 8 - words) / height));
-  const left = box.x + (box.width - width * size) / 2;
-  const top = box.y + (box.height - words - height * size) / 2;
+  const left = box.x + (box.width - width * size) / 2 + shifted(box.width - width * size, shift.x);
+  const top = box.y + (box.height - words - height * size) / 2 + shifted(box.height - words - height * size, shift.y);
   return spots.map(spot => ({ x: left + spot.x * size, y: top + spot.y * size, radius: size / 2 }));
 }
 
@@ -380,9 +387,19 @@ export interface TouchLayout {
   right: Box;
   /** between two sticks, for a twin-stick machine's button */
   middle?: Box;
+  /** how far off the middle of its zone each side's control is drawn, where there is room */
+  leftShift: Spot;
+  rightShift: Spot;
 }
 
 const BAR = 46;
+/**
+ * Under an upright picture the two thumbs share one panel, and a lever pushed
+ * to the right points its thumb at the buttons. So the lever sits low and out
+ * to the left, the buttons high and out to the right, and it passes below them.
+ */
+const LEVER_SHIFT: Spot = { x: -18, y: 46 };
+const BUTTONS_SHIFT: Spot = { x: 12, y: -38 };
 /** The least a panel under the picture can be and still fit two thumbs. */
 const PANEL_MIN = 200;
 /** Past this a panel is only further to reach. */
@@ -420,15 +437,17 @@ export function layoutTouch(panel: TouchPanel, geometry: TouchGeometry): TouchLa
     // one that is all buttons spreads them across it.
     if (!handed || (!panel.left && !panel.leftButtons.length)) {
       const all = { x: 0, width, ...zone };
-      return { portrait: true, screen, slabs, bars, left: all, right: all };
+      return { portrait: true, screen, slabs, bars, left: all, right: all, leftShift: CENTRED, rightShift: CENTRED };
     }
     const middle = twin && panel.buttons.length
       ? { x: width / 2 - 42, width: 84, ...zone } : undefined;
     // A fighting panel's six buttons need more of the width than the lever.
     const split = twin ? 0.5 : panel.buttons.length > 4 ? 0.42 : panel.buttons.length > 2 ? 0.46 : 0.5;
     const edge = middle ? middle.x : width * split;
+    const apart = !twin && panel.left && panel.buttons.length > 0;
     return {
       portrait: true, screen, slabs, bars, middle,
+      leftShift: apart ? LEVER_SHIFT : CENTRED, rightShift: apart ? BUTTONS_SHIFT : CENTRED,
       left: { x: 0, width: edge, ...zone },
       right: { x: middle ? middle.x + middle.width : edge, width: middle ? edge : width - edge, ...zone },
     };
@@ -449,7 +468,7 @@ export function layoutTouch(panel: TouchPanel, geometry: TouchGeometry): TouchLa
   const zone = { y: BAR + 4, height: height - BAR - 4 - Math.max(safe.bottom, 8) };
   const leftX = inset, rightX = width - side;
   return {
-    portrait: false, screen, slabs,
+    portrait: false, screen, slabs, leftShift: CENTRED, rightShift: CENTRED,
     bars: [
       { x: leftX + 6, y: 4, width: inner - 12, height: BAR },
       { x: rightX + 6, y: 4, width: inner - 12, height: BAR },
