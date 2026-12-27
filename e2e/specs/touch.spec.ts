@@ -284,6 +284,63 @@ for (const [view, viewport] of Object.entries(VIEWS)) {
       expect(faults.errors).toEqual([]);
     });
 
+    // What the home page says of the menu and of a gamepad.
+    if (view === 'upright') test('saves and loads by touch, and a gamepad puts the panel away', async ({ page }) => {
+      const game = 'dkong';
+      test.skip(Boolean(wanted && !wanted.includes(game)), 'not selected');
+      await page.addInitScript(() => {
+        const w = window as unknown as { __pads: unknown[] };
+        w.__pads = [];
+        Object.defineProperty(navigator, 'getGamepads', { value: () => w.__pads, configurable: true });
+      });
+      const faults = await bootGame(page, contractFor(game), { qa: true });
+      const frame = () => page.evaluate(() =>
+        (window as unknown as { mamekit: { board: { snapshot(): { frame: number } } } }).mamekit.board.snapshot().frame);
+      await step(page, 200);
+      const saved = await frame();
+      const menu = page.locator('[data-touch-pill=menu]');
+      const deck = page.locator('[data-saves-deck]');
+      await menu.tap();
+      await deck.getByRole('button', { name: /save state/i }).tap();
+      await expect(page.locator('[data-toast]').last()).toContainText('Saved');
+      await page.touchscreen.tap(viewport.width / 2, 20);
+      await expect(page.locator('[data-deck]')).toBeHidden();
+      await step(page, 200);
+      expect(await frame()).toBeGreaterThan(saved);
+      await menu.tap();
+      await deck.getByRole('button', { name: /load latest/i }).tap();
+      await expect.poll(frame, 'back where it was saved').toBe(saved);
+      await page.evaluate(() => {
+        (window as unknown as { __pads: unknown[] }).__pads = [{
+          index: 0, id: 'Synthetic Pad', mapping: 'standard', connected: true, timestamp: 0, axes: [0, 0, 0, 0],
+          buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })),
+        }];
+      });
+      await step(page);
+      await expect(page.locator('[data-touch-stick]')).toBeHidden();
+      await page.evaluate(() => { (window as unknown as { __pads: unknown[] }).__pads = []; });
+      await step(page);
+      await expect(page.locator('[data-touch-stick]'), 'and comes back without it').toBeVisible();
+      expect(faults.errors).toEqual([]);
+    });
+
+    test('the home page shows it', async ({ page }) => {
+      const faults = watchFaults(page);
+      await page.goto('/');
+      await page.locator('a.onphone').tap();
+      const section = page.locator('#phone');
+      await expect(section.getByRole('heading', { name: 'Play it on your phone.' })).toBeInViewport();
+      for (const phone of await section.locator('.phone').all()) {
+        await phone.scrollIntoViewIfNeeded();
+        const picture = phone.locator('img');
+        await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth), 'its picture is shipped').toBeGreaterThan(0);
+        const box = (await phone.boundingBox())!;
+        expect(box.x >= 0 && box.x + box.width <= viewport.width, 'inside the page').toBe(true);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), 'nothing to scroll sideways').toBe(viewport.width);
+      expect(faults.errors).toEqual([]);
+    });
+
     test('a search shows its results, not the machine', async ({ page }, info) => {
       const faults = watchFaults(page);
       await page.goto('/app/consoles/nes/');

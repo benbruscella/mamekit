@@ -1630,7 +1630,9 @@ requires HTTPS because AudioWorklet requires a secure context.
 artwork ships: machine counts, the year span and the flyer strip are read from
 the generated tree, and its controller legend comes from the generator's key
 table and the runtime's standard gamepad mapping, so the page cannot drift
-from what the app binds. It links only relatively (`app/`, `app/browse/`,
+from what the app binds. Its pictures of phones (`src/gen/home-phone.ts`) are
+the touch panel itself, planned from the same bindings and dressed in the same
+stylesheet. It links only relatively (`app/`, `app/browse/`,
 `artwork/covers/`).
 
 ## 12. CHANGE COMPLETION CHECKLIST

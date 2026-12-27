@@ -11,6 +11,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gameCategory, generatedGameOutputs, machineRoute } from './output-layout.ts';
 import { standardPadButton } from '../runtime/gamepad.ts';
+import type { FieldBinding } from '../runtime/input.ts';
+import { mostReleased } from '../runtime/shelf.ts';
+import { planTouchPanel, type TouchPanel } from '../runtime/touch-panel.ts';
+import { panelHtml, PHONE_STYLE, phoneHtml, type PhoneMachine } from './home-phone.ts';
 
 export type HomeKind = 'arcade' | 'console' | 'computer';
 
@@ -31,6 +35,10 @@ export interface HomeMachine {
   scores: boolean;
   /** it has battery-backed RAM kept between visits: the machine declares an NVRAM device */
   battery: boolean;
+  /** the controls a phone gives it, and its picture's width over its height as the monitor stands */
+  touch?: { panel: TouchPanel; shape: number };
+  /** a screen of its most released title that has one, relative to the page */
+  snap?: { src: string; title: string };
 }
 
 export interface HomeData {
@@ -48,6 +56,15 @@ export interface HomeData {
 /** What `config.json` says about memory kept between visits. */
 interface ConfigShape {
   hiscore?: { rows?: unknown[] };
+  kind?: string;
+  bindings?: FieldBinding[];
+  board?: { screen?: { rotate?: number; physicalAspect?: [number, number] } };
+  shelves?: { list: string; url: string }[];
+}
+
+/** The part of a shelf's index the page reads: which titles have a picture of their screen. */
+interface ShelfShape {
+  titles?: { title: string; versions: unknown[]; art?: { snap?: string } }[];
 }
 
 /** The device list `runtime-report.json` already publishes, as `tag:TYPE`. */
@@ -107,9 +124,59 @@ export function readHomeMachines(outRoot: string, included?: Set<string>): HomeM
       scores: Boolean(config?.hiscore?.rows?.length),
       battery: (report?.requirements?.devices ?? [])
         .some(device => String(device.name ?? '').split(':').at(-1) === 'NVRAM'),
+      touch: touchFacts(config),
+      snap: shelfSnap(outRoot, output.dir, config),
     });
   }
   return machines.sort((a, b) => a.year.localeCompare(b.year) || a.game.localeCompare(b.game));
+}
+
+function touchFacts(config: ConfigShape | undefined): HomeMachine['touch'] {
+  if (!config?.bindings?.length) return undefined;
+  const { rotate = 0, physicalAspect: [across, along] = [4, 3] } = config.board?.screen ?? {};
+  const upright = rotate === 90 || rotate === 270;
+  return { panel: planTouchPanel(config.bindings, config.kind), shape: upright ? along / across : across / along };
+}
+
+function shelfSnap(outRoot: string, dir: string, config: ConfigShape | undefined): HomeMachine['snap'] {
+  for (const shelf of config?.shelves ?? []) {
+    const titles = readJson<ShelfShape>(join(dir, shelf.url))?.titles ?? [];
+    const pictured = titles.filter(title => title.art?.snap &&
+      existsSync(join(outRoot, 'artwork', 'carts', shelf.list, title.art.snap)));
+    const [best] = mostReleased(pictured, 1);
+    if (best) return { src: `artwork/carts/${encodeURIComponent(shelf.list)}/${encodeURIComponent(best.art!.snap!)}`, title: best.title };
+  }
+  return undefined;
+}
+
+/** The two phones: an arcade cabinet's lever and button, and a console's control pad. */
+export function phonePictures(machines: HomeMachine[]): { upright?: PhoneMachine; side?: PhoneMachine } {
+  // A tall monitor fills a phone held upright, and one lever and one button
+  // is the panel most cabinets had. The list is in year order: the first is the oldest.
+  const cabinet = machines.find(({ kind, cover, touch }) => kind === 'arcade' && cover && touch && touch.shape < 1 &&
+    touch.panel.left?.kind === 'stick' && touch.panel.left.ways > 2 && !touch.panel.right && touch.panel.buttons.length === 1);
+  // The pad with the most on it.
+  const [pad] = machines.filter(({ snap, touch }) => snap && touch?.panel.left?.kind === 'stick' && touch.panel.left.cross)
+    .sort((a, b) => b.touch!.panel.buttons.length - a.touch!.panel.buttons.length);
+  return {
+    upright: cabinet && { title: cabinet.title, ...cabinet.touch!,
+      picture: `artwork/covers/${encodeURIComponent(cabinet.game)}.webp`, showing: `${cabinet.title} flyer` },
+    side: pad && { title: pad.title, ...pad.touch!, picture: pad.snap!.src, showing: pad.snap!.title },
+  };
+}
+
+/** One machine for each shape of panel, the oldest of its shape, to show that they differ. */
+export function panelShapes(machines: HomeMachine[]): { machine: HomeMachine; says: string }[] {
+  const shapes: [string, (panel: TouchPanel) => boolean][] = [
+    ['a trackball to roll', panel => panel.left?.kind === 'drag' && panel.left.axes === 'xy' && panel.buttons.length > 0],
+    ['two sticks', panel => panel.right?.ways === 8],
+    ['six buttons, named', panel => panel.buttons.length === 6 && panel.buttons.every(button => button.caption) && panel.left?.kind === 'stick' && !panel.left.analog],
+    ['buttons alone', panel => !panel.left && panel.leftButtons.length > 0],
+  ];
+  return shapes.flatMap(([says, is]) => {
+    const machine = machines.find(({ kind, touch }) => kind === 'arcade' && touch && is(touch.panel));
+    return machine ? [{ machine, says }] : [];
+  });
 }
 
 /** A generated artifact, or undefined: a half-generated tree must not break the page. */
@@ -158,12 +225,12 @@ function plural(n: number, [one, many]: [string, string]): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-const STYLE = `<style>
+const STYLE = `<style>${PHONE_STYLE}
 :root{--night:#080a17;--panel:#121732;--line:#2b3467;--gold:#f2c200;--ink:#eef0ff;--muted:#929bd0;--dim:#5f689c}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh;background:radial-gradient(circle at 70% 0,#20285a 0,var(--night) 42%);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,sans-serif}
 a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:28px 24px 80px}
-nav{display:flex;gap:22px;align-items:center;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em}
+nav{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.04em}
 nav a{text-decoration:none}nav a:hover{color:var(--gold)}nav strong{color:var(--gold);margin-right:auto;font:800 17px/1 ui-monospace,monospace;letter-spacing:.12em;text-shadow:0 0 14px rgba(242,194,0,.45)}
 .hero{padding:76px 0 40px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
 .eyebrow{color:var(--gold);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800}
@@ -211,7 +278,7 @@ h2{font-size:clamp(26px,3.4vw,38px);margin:8px 0 10px;line-height:1.1}
 .pad p{margin:0;color:var(--muted);font-size:14px}
 .legend{margin:0;font-size:12px;color:var(--muted)}.legend .gold{color:var(--gold)}.legend .green{color:#3ccf6a}
 .art{width:100%;height:auto;display:block}
-.pad.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:24px}.pad .copy{display:flex;flex-direction:column;gap:14px}
+.pad.full{grid-column:1/-1}.pad.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:24px}.pad .copy{display:flex;flex-direction:column;gap:14px}
 .partner{display:flex;gap:12px;align-items:center;border:1px solid rgba(242,194,0,.55);background:linear-gradient(90deg,rgba(242,194,0,.12),rgba(242,194,0,.03));border-radius:12px;padding:10px 14px}
 .partner .mark{font-size:22px;line-height:1}.partner b{display:block;color:var(--gold);font-size:14px}.partner em{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:2px}
 .note{font-size:12px;color:var(--dim);margin:0}
@@ -219,6 +286,20 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding-top:24px;color:v
 footer a{text-decoration:none}footer a:hover{color:var(--gold)}footer .rev{margin-left:auto;font:12px ui-monospace,monospace;color:var(--dim)}
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:48px}.pipe,.tenets{grid-template-columns:repeat(2,minmax(0,1fr))}.rooms{grid-template-columns:1fr}}
 @media(max-width:640px){.pads,.pad.wide{grid-template-columns:1fr}.pipe,.tenets{grid-template-columns:1fr}nav{gap:14px;flex-wrap:wrap}nav strong{width:100%;margin-bottom:6px}.wrap{padding-inline:18px}.strip{margin-inline:-18px;padding-inline:18px}}
+.phones{display:grid;grid-template-columns:auto minmax(0,1fr);gap:56px;align-items:center}
+.phones .copy{display:flex;flex-direction:column;gap:26px;min-width:0}.phones .lede{margin:0}.phones h2{margin-bottom:0}
+.phones .phone{margin-left:12px}.phones .side{align-self:center;margin:6px 0}
+.points{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;font-size:14px;color:var(--muted)}
+.points b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+.onphone{display:inline-flex;align-items:center;gap:10px;margin-top:20px;color:var(--muted);font-size:14px;text-decoration:none}
+.onphone svg{flex:0 0 auto;color:var(--gold)}.onphone b{color:var(--ink)}.onphone:hover b{color:var(--gold)}
+.panels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:4px 0 0;padding:0;list-style:none}
+.panels li{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;font-size:13px;color:var(--muted)}.panels b{display:block;color:var(--ink);font-size:14px}
+.phone.panel{--s:.62}.phone{--s:.82}.phone.side{--s:.8}
+@media(max-width:1120px){.phone.side{--s:.66}.phone.panel{--s:.52}}
+@media(max-width:960px){.phones{display:flex;flex-direction:column;align-items:stretch;gap:30px}.phones .copy{display:contents}.phones .intro{order:-2}.phones .lede{order:-1}.phones .phone{align-self:center;margin:14px 0}.phone.side{--s:.8}.panels{grid-template-columns:repeat(2,minmax(0,1fr))}.phone.panel{--s:.8}}
+@media(max-width:760px){.phone.side{--s:.6}.phone.panel{--s:.6}}
+@media(max-width:560px){.phone{--s:.78}.phone.side{--s:.41}.phone.panel{--s:.36}.points{grid-template-columns:1fr}.panels{gap:20px 10px}}
 </style>`;
 
 /**
@@ -531,9 +612,43 @@ export function homePageHtml(data: HomeData): string {
 </section>
 ` : '';
 
+  // The touch controls, drawn from the panels these machines really get.
+  const phones = phonePictures(machines);
+  const shapes = panelShapes(machines);
+  const touchable = Boolean(phones.upright || phones.side);
+  const phoneSection = touchable ? `
+<section id="phone">
+  <div class="phones">
+    ${phones.upright ? phoneHtml(phones.upright, false, { lean: 'right', down: 0 }) : ''}
+    <div class="copy">
+      <div class="intro">
+        <div class="eyebrow">On your phone</div>
+        <h2>Play it on your phone.</h2>
+      </div>
+      <p class="lede">Open a game on a phone or tablet and its control panel comes up on the glass: under the picture when you hold it upright, either side when you turn it.</p>
+      ${phones.side ? phoneHtml(phones.side, true, { lean: 'right', down: 0 }) : ''}
+      <ul class="points">
+        <li><b>The machine's own controls</b>A stick that moves the ways the real one did, and as many buttons as it had.</li>
+        <li><b>A cross where there was one</b>Consoles that came with a control pad get a cross instead of a stick.</li>
+        <li><b>Turn it, even when it's locked</b>A Turn button lays the game on its side if your phone's rotation is locked.</li>
+        <li><b>Everything else in the menu</b>Save, load and the cabinet's other switches slide up from one button. You bring your own ROMs, as on a computer.</li>
+      </ul>
+      <div class="cta"><a class="btn gold" href="app/arcade/">Open the arcade</a></div>
+    </div>
+  </div>
+</section>
+` : '';
+  const touchCard = shapes.length ? `
+    <div class="pad full">
+      <h3><small>Phones and tablets</small>Touch</h3>
+      <p>Nothing to set up: each machine's panel is worked out from the controls it really had, so a trackball game gets a ball to roll and a fighter gets its six named buttons. Connect a gamepad and the panel steps aside.</p>
+      <ul class="panels">${shapes.map(({ machine, says }) =>
+        `<li>${panelHtml(machine.title, machine.touch!.panel, { lean: 'right', down: 0 })}<span><b>${escapeHtml(machine.title)}</b>${escapeHtml(says)}</span></li>`).join('')}</ul>
+    </div>` : '';
+
   const revision = data.mameRevision ? data.mameRevision.slice(0, 10) : '';
   const nav = '<strong>MAME HISTORY</strong><a href="app/">Play</a><a href="#rooms">Rooms</a><a href="app/browse/">Archive</a>' +
-    '<a href="#controllers">Controllers</a>' + (memory ? '<a href="#memory">Memory</a>' : '') +
+    (touchable ? '<a href="#phone">Phone</a>' : '') + '<a href="#controllers">Controllers</a>' + (memory ? '<a href="#memory">Memory</a>' : '') +
     '<a href="#saves">Save states</a><a href="#twoplayer">Two player</a><a href="#mamekit">How it works</a>' +
     '<a href="https://github.com/benbruscella/mamekit" rel="noopener" target="_blank">GitHub</a>';
 
@@ -544,6 +659,7 @@ export function homePageHtml(data: HomeData): string {
     <h1>Retro gaming, <em>transpiled.</em></h1>
     <p class="dek">MAME History runs the classics in your browser, compiled straight from MAME's own source. No plugins, no native build, nothing to install. Bring a ROM once, insert a coin.</p>
     <div class="cta"><a class="btn gold" href="app/">Insert coin</a><a class="btn" href="app/browse/">Browse the archive</a></div>
+    ${touchable ? `<a class="onphone" href="#phone"><svg width="16" height="26" viewBox="0 0 16 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="14" height="24" rx="3.5"/><circle cx="5.5" cy="18" r="1.6"/><path d="M9.5 18h2" stroke-linecap="round"/></svg><span>Now on your phone, with the controls on the screen. <b>See how →</b></span></a>` : ''}
   </div>
   <div class="stats">
     ${kinds.map(kind => `<div class="stat"><b>${counts[kind]}</b><span>${escapeHtml(KIND_LABEL[kind][counts[kind] === 1 ? 0 : 1])}</span></div>`).join('')}
@@ -561,10 +677,11 @@ ${strip ? `<div class="strip">${strip}</div>` : ''}
   <div class="rooms">${kinds.map(kind => roomCard(kind, machines.filter(machine => machine.kind === kind))).join('')}</div>
 </section>
 
+${phoneSection}
 <section id="controllers">
   <div class="eyebrow">Controllers</div>
-  <h2>Keyboard, or the real thing.</h2>
-  <p class="lede">Every machine takes the keyboard out of the box. Plug in a USB pad or fight stick, or pair a Bluetooth pad, and it takes that too, with the controls legend on the game naming whichever you are holding.</p>
+  <h2>${touchable ? 'Keyboard, thumbs, or the real thing.' : 'Keyboard, or the real thing.'}</h2>
+  <p class="lede">Every machine takes the keyboard out of the box${touchable ? ', and a phone or tablet gets its controls on the screen' : ''}. Plug in a USB pad or fight stick, or pair a Bluetooth pad, and it takes that too, with the controls legend on the game naming whichever you are holding.</p>
   <div class="pads">
     <div class="pad">
       <h3><small>Always on</small>Keyboard</h3>
@@ -587,7 +704,7 @@ ${strip ? `<div class="strip">${strip}</div>` : ''}
         <p class="note">To pair a DualShock 4, hold <b>Share</b> and <b>PS</b> together until the light bar flashes in pairs, then choose <b>DUALSHOCK 4 Wireless Controller</b> in your computer's Bluetooth settings. A USB cable works too. On a game with one or two buttons, ${escapeHtml(fire)} both fire.</p>
       </div>
       ${ds4}
-    </div>
+    </div>${touchCard}
   </div>
 </section>
 

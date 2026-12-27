@@ -30,6 +30,12 @@ MAMEDEV's release notes (see the README).
 
 ## Unreleased
 
+### On the home page: play it on your phone
+
+**For players:** The home page shows what playing on a phone looks like: one held upright with an arcade game, one turned sideways with a console, and the different panels that trackball, twin-stick, six-button and button-only games get. On an iPhone or iPad, a game's sound now counts as media playback, so the silent switch should no longer mute it.
+
+**Under the hood:** `home-phone.ts` draws the phones from the machines' generated bindings with the game page's own planner, sizes and stylesheet, so the pictures cannot drift from the controls. The machines are chosen by the shape of their panel, not by name. `AudioOutput.start()` sets `navigator.audioSession.type` to `playback` where the browser has it; the default, `auto`, treats Web Audio as background sound.
+
 ### Phone play: a cross for control pads, a Turn button, a machine drawer and clearer searches
 
 **For players:** On a phone, the on-screen stick's base now stays where it is and its knob stops at the ring. Consoles that came with a control pad (NES, Super NES, Game Boy, Master System) get a cross instead of a stick. A Turn button in the menu draws the game sideways on a phone whose rotation is locked. The picture is larger beside the controls, and Exit game is the first button in the menu. On narrow windows the list of machines is a drawer behind a menu button instead of a strip that scrolled sideways. Tapping a search box no longer leaves the page zoomed, and searching a console's or computer's library puts the results directly under the search box.
